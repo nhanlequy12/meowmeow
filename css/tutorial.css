@@ -90,11 +90,26 @@
 .tut-tbody{flex:1;min-width:0;text-align:left}
 .tut-tbody button{float:right;margin-top:2px}
 .tut-tface{flex:none;line-height:0}
+.tut-txt,.tut-tbody p{text-wrap:pretty}
+.tut-say,.tut-tip,.tut-card{box-sizing:border-box}
 #tut.tiphole>.tut-hole{box-shadow:0 0 0 4px rgba(255,210,74,.35)}
 #tut.tiphole>.tut-hole::after{display:none}
 
 @media (prefers-reduced-motion:reduce){.tut-paw,.tut-hole::after,.tut-more{animation:none}}
 html[data-theme=dark] .tut-hole{outline-color:#f4cc66}
+
+/* Mèo nhỏ nép bên lời chào; đoạn dài được dùng cả chiều ngang bên dưới. */
+@media (max-width:480px){
+  #tut.on:not(.wait)>.tut-say:not([style*="display: none"]){display:flow-root!important;max-height:calc(100vh - 64px);max-height:calc(100dvh - 64px);overflow:auto;overscroll-behavior:contain}
+  #tut>.tut-tip.on{display:flow-root}
+  .tut-tip{max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
+  #tut .tut-face,#tut.big .tut-face,.tut-tface{float:left;margin:0 10px 4px 0}
+  .tut-face img,.tut-tface img{display:block;width:auto;max-width:48px;max-height:56px;height:auto}
+  .tut-txt{min-height:0}
+  .tut-tbody{overflow-wrap:anywhere}
+  .tut-more{clear:both;padding-top:4px;text-wrap:pretty}
+  .tut-tbody button,.tut-skip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
 
 /* điện thoại ngang: khung thoại thành cột hẹp, thẻ gọn lại */
 #tut.side .tut-say{translate:none}

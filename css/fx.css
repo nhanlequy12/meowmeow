@@ -1,5 +1,9 @@
 /* css/fx.css: kiểu đi kèm các sửa hiệu năng và điện thoại trong js/ui.js (2026-11-19). Nạp sau css/mobile.css. */
 
+.cell.variant-locked{cursor:help}
+.cell.variant-locked>img{filter:brightness(0);opacity:1;animation:none}
+.cell.variant-locked:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
 /* 1. Sao 5★ (.stars.s5): trước đây keyframe stGold đổi color và text-shadow làm trình duyệt tính lại bố cục cả trang mỗi khung.
    Nay lớp nền tĩnh mang màu đầu nhịp (#ffd23a, viền nâu) và lớp sáng .s5g chồng khít mang màu giữa nhịp (#fff4b0, có quầng),
    chỉ animate opacity cùng nhịp 1,5 s và cùng --d nên hình như cũ mà không tốn bố cục. Các tia ✦ (stTw) giữ nguyên. */

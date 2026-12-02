@@ -17,7 +17,7 @@ const TUT_TEXT={
     skipText:'Bạn vẫn nhận đủ quà tân thủ. Mọi phần đều xem lại được trong Sổ tay ở ⚙ Cài đặt.',
     skipNeedPick:'Chỉ cần chọn bé khởi đầu nữa là xong.',
     skipYes:'Bỏ qua',
-    skipNo:'Học tiếp',
+    skipNo:'Tiếp tục hướng dẫn',
     replayTag:'Xem lại hướng dẫn',
     replayEnd:'Hết phần xem lại rồi. Sổ tay vẫn luôn ở trong ⚙ Cài đặt nhé!'
   },
@@ -74,6 +74,7 @@ const TUT_TEXT={
     trip:['Mỗi nơi đi mất thời gian khác nhau và mang về số xu khác nhau. Chạm vào một bé để lên đường.'],
     tinfo:['Bé đi rồi! Khi bé về, bấm Nhận quà để lấy xu và kinh nghiệm.',
       'Lên cấp thì cử được nhiều bé đi cùng lúc hơn.'],
+    tinfoWait:['Khi có bé sẵn sàng lên đường, quay lại đây chọn bé và điểm đến nhé. Hết giờ thì bấm Nhận quà.'],
     stab:['Có xu rồi thì ghé Cửa hàng.'],
     shop:['Ở đây có phòng mới và đồ đạc. Nhà đẹp thì các bé vui hơn.',
       'Món có ổ khóa 🔒 sẽ mở khi bạn lên cấp.'],
@@ -183,7 +184,7 @@ const TUT_TEXT={
     popup:['Bé mang xu về kèm kinh nghiệm. Dòng thuộc tính bên dưới cho biết tài lẻ nào của bé vừa giúp sức.'],
     x10:['Đủ xu hoặc vé rồi thì thử Mở ×10: quay 10 lượt một lần rồi xem cả bảng kết quả.'],
     rare:['Sao 7 màu! Bé này mang màu lông hiếm, mắt quý hiếm hoặc trang phục hiếm.','Bé có ô riêng trong Sưu tập đấy.'],
-    five:['Huyền thoại 5★! Trong phòng, bé có hành động riêng và trạng thái đặc biệt kéo dài 60 giây.','Muốn xem lại intro thì vào Sưu tập.'],
+    five:['Huyền thoại 5★! Trong phòng, bé có hành động riêng và trạng thái đặc biệt kéo dài 60 giây.','Muốn xem lại màn chào sân thì vào Sưu tập.'],
     broken:['Ối, đồ bị cào rách nên mất tác dụng rồi. Sửa lại là dùng như mới.',
       'Đặt trụ cào trong phòng thì các bé ít cào đồ hơn.'],
     bowl:['Số suất trong bát ít hơn số mèo, có bé sẽ phải nhịn.','Mua thêm bát ở Cửa hàng, mục Bát ăn nhé.'],
@@ -215,12 +216,12 @@ const TUT_TEXT={
         'Mỗi bé có độ no 🍗, năng lượng ⚡, độ vui 😊; xem chương Ba chỉ số của mèo.',
         'Bé tự sinh hoạt: ngồi, liếm lông, ngủ, đi dạo, chạy, nhảy, trèo đồ nhiều tầng. Mèo con (dưới 3 ngày) hiếu động, mèo già (từ 30 ngày) hay ngủ và ít trèo. Tuổi chỉ đổi cách sinh hoạt, không đổi xu.']},
       {id:'stats',ic:'😊',t:'Ba chỉ số của mèo',p:[
-        'Cả ba chỉ số đều phục vụ viễn chinh: no để được đi, năng lượng để trả cho chuyến đi, vui để chuyến đi mang về nhiều xu.',
+        'Để đi viễn chinh, bé cần đủ no và đủ năng lượng. Bé càng vui thì chuyến đi càng mang về nhiều xu.',
         'Độ no 🍗: tụt dần, từ đầy tới cạn mất khoảng 3 giờ 20 phút. Dưới 20 là bé đói: không đi viễn chinh được và bị trừ 25 độ vui. Đói hẳn về 0 thì năng lượng chỉ hồi 30% tốc độ thường. Cho ăn để làm đầy lại.',
         'Năng lượng ⚡: mỗi chuyến viễn chinh tốn 25 tới 50 tùy điểm đến, thiếu thì không đi được. Ở nhà bé hồi khoảng 1 điểm mỗi phút; đang đi thì không hồi. Nệm ngủ, Phòng ngủ và một vài thuộc tính giúp hồi nhanh hơn; ức gà, cá hồi, hộp cao cấp hồi ngay.',
         'Độ vui 😊: nhân xu viễn chinh từ ×0,8 (vui 0) qua ×1 (vui 50) tới ×1,2 (vui 100). Vuốt ve (+3), món ngon và món khoái khẩu cộng vui ngay.',
         'Về lâu dài, độ vui trôi dần (1 điểm mỗi phút) về một mức do phòng quyết định: nội thất, thuộc tính của bé, bạn cùng phòng. Bé đói hoặc ngồi Phòng chờ thì mức này thấp đi.',
-        'Thuộc tính, buff thức ăn và đồ đạc làm các con số trên nhanh hoặc chậm hơn; chạm vào nhãn thuộc tính để xem.']},
+        'Thuộc tính, hiệu ứng thức ăn và đồ đạc có thể thay đổi các chỉ số này. Chạm vào nhãn thuộc tính để xem tác dụng.']},
       {id:'feed',ic:'🍚',t:'Cho ăn',p:[
         'Thức ăn mua vào kho trước, rồi mới đổ vào bát. Bấm Cho ăn và chọn món: game gợi ý số suất vừa đủ cho các bé đang cần ăn. Muốn số khác thì bấm ✎ Tùy chỉnh số lượng.',
         'Giá niêm yết là cho 8 suất; mua bao nhiêu suất trả bấy nhiêu. Lúc đổ, game lấy trong kho trước, thiếu thì mua thêm đúng số còn thiếu. Muốn mua để dành thì bấm Chỉ mua vào kho. Suất chưa đổ nằm lại trong kho, lần sau dùng tiếp.',
@@ -236,11 +237,12 @@ const TUT_TEXT={
         'Màu sao: 1 trắng, 2 xanh lục, 3 xanh biển, 4 tím, 5 vàng lấp lánh. Màu lông hiếm, mắt quý hiếm và trang phục hiếm có sao 7 màu.',
         'Bảo hiểm: quá 9 lượt liên tiếp chưa ra 4★ thì lượt thứ 10 chắc chắn từ 4★ trở lên (vẫn có thể là 5★, khoảng 1 trên 6).',
         'Bảo hiểm 5★: tối đa 40 lượt liền nhau chưa ra 5★ thì lượt thứ 40 chắc chắn 5★. Ra 5★ thì đếm lại từ 0. Tab Gacha luôn ghi còn bao nhiêu lượt; bộ đếm được lưu.',
-        'Ở 4★ và 5★, khoảng 45% là mèo trang phục (anime, phim, meme). Sao càng nhiều, xu viễn chinh càng cao: 5★ gấp 3,2 lần 1★.']},
+        'Gacha hiện chỉ ra giống mèo thật, kể cả màu lông hiếm và mắt quý hiếm. Mèo nhân vật trong Sưu tập được đánh dấu Coming soon.',
+        'Sao càng nhiều, xu viễn chinh càng cao: 5★ gấp 3,2 lần 1★.']},
       {id:'trait',ic:'✨',t:'Thuộc tính',p:[
         'Mỗi bé có số thuộc tính bằng số sao. Sao càng cao, càng dễ ra thuộc tính tốt.',
         'Nhãn xanh là tốt, hồng là tật xấu, vàng là độc quyền (của mèo trang phục, màu hiếm, trang phục hiếm hay mèo khởi đầu).',
-        'Chạm vào nhãn để đọc tác dụng. Khi bé viễn chinh về, popup ghi rõ thuộc tính nào vừa cộng hay trừ xu.']},
+        'Chạm vào nhãn để đọc tác dụng. Khi bé viễn chinh về, bảng nhận quà ghi rõ thuộc tính nào vừa cộng hay trừ xu.']},
       {id:'detail',ic:'🐱',t:'Màn thông tin mèo',p:[
         'Chạm vào thẻ mèo để mở: ảnh, sao, bậc hiếm; Hồ sơ (giống, màu lông, tuổi, nơi ở, khoái khẩu); Chỉ số; Thuộc tính.',
         'Tiếp theo là các khung Hợp với bé, Thân thiết, Phụ kiện (khi đã mở), rồi Đổi tên, Chuyển phòng và Phóng sinh.']},
@@ -317,10 +319,15 @@ const TUT_TEXT={
       {id:'health',ic:'❤️',t:'Sức khỏe, nước uống và trạng thái',p:[
         'Mèo có thêm Sức khỏe ❤️, Nước uống 💧 và Độ thoải mái. Mỗi phòng được tặng một bát nước, riêng với bát ăn. Nước mua vào kho rồi mới rót vào bát: bấm 💧 Cho uống cạnh nút Cho ăn, chọn loại nước (mỗi chai một lượt uống). Bé khát tự đi tới bát, uống hết một lượt thì bát mới vơi. Máy lọc nước tự rót nước đang có trong kho.',
         'Trạng thái tạm thời: Lạnh 🥶, Nóng quá 🥵, Ướt 💦, Kiệt sức 😵, Ốm 🤒, Khát 💧, Thoải mái 😌, Ngủ ngon 🌙. Màn chi tiết của bé ghi rõ lý do, cách chữa và thời gian còn lại; vật phẩm như thuốc chống cảm, súp nóng dùng được ngay ở đó.',
-        'Lúc bạn vắng, thời tiết không làm mèo tụt quá sâu và không làm mèo bị ốm mới.']},
+        'Khi bé cạn độ no hoặc nước uống, bị bệnh hoặc bị thương khi viễn chinh, sức khỏe có thể tụt đến mức nguy kịch. Thời tiết cực đoan và phòng quá nóng, quá lạnh hoặc ẩm ướt làm nguy cơ tăng. Mèo lớn tuổi dễ suy yếu hơn; tuổi tác tự nó không làm bé qua đời.']},
+      {id:'care',ic:'🩹',t:'Chăm sóc khi mèo nguy kịch',p:[
+        'Khi tình trạng nặng kéo dài 10 phút, cảnh báo hiện ở tab Phòng. Bấm Đã đọc cảnh báo để bắt đầu 24 giờ cứu hộ theo thời gian thực. Đồng hồ vẫn chạy khi bạn thoát game.',
+        'Cho bé ăn, uống và nghỉ ở phòng khô ráo, dễ chịu. Bé nguy kịch có một lần chăm sóc cơ bản miễn phí trong mỗi đợt. Bệnh và chấn thương cần thuốc hoặc bệnh viện. Nhập viện trước hạn kết thúc đợt nguy kịch và bệnh viện có hỗ trợ khi thiếu xu.',
+        'Hết hạn mà bé vẫn nguy kịch thì bé qua đời. Album tưởng niệm giữ tên, mức gắn bó và nối với ảnh có ghi nhận bé trên máy này. Phụ kiện được trả về kho.',
+        'Mèo đi lạc có cách tìm về riêng. Hạn 24 giờ áp dụng cho cảnh báo sức khỏe nguy kịch.']},
       {id:'supply',ic:'🎒',t:'Viễn chinh và vật phẩm sinh tồn',p:[
         'Trước khi đi, màn chọn mèo cho biết thời tiết ở điểm đến, nhiệt độ, mức nguy hiểm, thời tiết từng chặng và tỉ lệ thành công của từng bé. Rừng núi lạnh hơn, đồi cát nóng hơn thành phố.',
-        'Thời tiết xấu có thể gây sự cố nhỏ (lạnh, nóng, ướt, lạc đường) hoặc buộc rút lui sớm: bé vẫn về nhà an toàn và vẫn có một phần phần thưởng. Thời tiết lý tưởng được thưởng thêm. Xem lại ở Nhật ký viễn chinh cuối tab Viễn chinh.',
+        'Thời tiết xấu có thể khiến bé bị lạnh, nóng, ướt, lạc đường, bị thương hoặc phải rút lui sớm. Khi rút lui, bé vẫn nhận một phần thưởng. Thời tiết lý tưởng được thưởng thêm. Xem lại ở Nhật ký viễn chinh cuối tab Viễn chinh và chăm sóc bé nếu bị thương.',
         'Mua vật phẩm sinh tồn ở Cửa hàng, mục 🎒 Sinh tồn, rồi chọn mang theo (tối đa 4 loại). Loại dùng khi xuất phát bị trừ lúc đi; loại tự dùng khi cần (thuốc, sơ cứu, cứu hộ, thanh năng lượng) chỉ bị trừ khi thật sự dùng.']},
       {id:'shop',ic:'🛋',t:'Cửa hàng và nội thất',p:[
         'Có 17 phòng; phòng sau đắt hơn nhưng chứa nhiều mèo hơn và có hiệu ứng riêng như hồi năng lượng, thêm vui, thêm xu.',
@@ -336,9 +343,9 @@ const TUT_TEXT={
         'Phóng sinh: nhận xu theo sao ('+[1,2,3,4,5].map(n=>n+'★ '+STAR[n].sell.toLocaleString('vi-VN')+' xu').join(', ')+'; bé 5★ thêm 1 vé). Bé 4★–5★ được hỏi lại lần hai. Luôn giữ lại ít nhất một bé.']},
       {id:'album',ic:'📖',t:'Sưu tập',p:[
         'Ghi lại mọi giống và mèo trang phục bạn từng gặp, chia nhóm Giống thật, Anime, Phim, Meme & Đặc biệt, Esports, Game, Dễ thương, Màu hiếm.',
-        'Chạm vào một giống đã gặp để xem các màu lông. Bé 5★ có nút xem lại intro.']},
+        'Chạm vào một giống đã gặp để xem các màu lông. Bé 5★ có nút xem lại màn chào sân.']},
       {id:'five',ic:'👑',t:'Mèo 5★ và trang phục hiếm',p:[
-        'Mỗi bé 5★ có intro riêng khi mở hộp, hành động riêng trong phòng và trạng thái đặc biệt kéo dài 60 giây.',
+        'Mỗi bé 5★ có màn chào sân riêng khi mở hộp, hành động riêng trong phòng và trạng thái đặc biệt kéo dài 60 giây.',
         'Mọi 5★ có ít nhất một trang phục hiếm (khoảng 10%): đẹp hơn, có luồng khí, sao 7 màu và thuộc tính riêng.',
         'Màu lông hiếm (9 màu, 4% mỗi lượt) chỉ rơi vào giống thật, luôn là 4★.']},
       {id:'settings',ic:'⚙',t:'Cài đặt',p:[

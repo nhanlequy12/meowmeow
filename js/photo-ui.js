@@ -81,7 +81,7 @@ async function photoShoot(){
     await PHDB.ready;
     const L=PHDB.list(),full=L.length>=PHC.max||PHDB.bytes()+blob.size>PHC.mb*1048576;
     const t=now(),id=t.toString(36)+Math.random().toString(36).slice(2,6),ids=phMatch(snap);
-    const rec={id,t,room:cur,rn:(ROOM[cur]||{}).n||'',names:snap.names,stk:ids,nw:[],fav:0,w:cv.width,h:cv.height,size:blob.size,type:blob.type,blob};
+    const rec={id,t,room:cur,rn:(ROOM[cur]||{}).n||'',names:snap.names,uids:snap.uids,stk:ids,nw:[],fav:0,w:cv.width,h:cv.height,size:blob.size,type:blob.type,blob};
     let saved=!full;
     if(saved){try{await PHDB.put(rec)}catch(e){saved=false}}
     const r=photoAward(ids,saved?id:null,t);rec.nw=r.nw;

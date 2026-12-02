@@ -18,7 +18,7 @@ function fresh(){
 function load(){
   let raw=null; try{raw=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   // bản lưu hợp lệ: đã có mèo, hoặc đang ở giữa hướng dẫn tân thủ (chưa chọn bé khởi đầu)
-  if(raw&&raw.v===2&&Array.isArray(raw.cats)&&(raw.cats.length||(raw.tut&&!raw.tut.done))){S=raw}
+  if(raw&&raw.v===2&&Array.isArray(raw.cats)&&(raw.cats.length||(raw.tut&&!raw.tut.done)||(Array.isArray(raw.memorial)&&raw.memorial.length))){S=raw}
   else{
     fresh();
     try{const o=JSON.parse(localStorage.getItem('meoxu_v1')); if(o&&o.cats){S.coins=(o.coins||0)+100*Object.keys(o.cats).length;S.tickets=o.tickets||1;S.level=o.level||1;S.xp=o.xp||0;
@@ -53,6 +53,7 @@ function load(){
     while(left>0){const st=Math.min(600,left);TOFF+=st*1000;left-=st;tick(st,true)}
     TOFF=0;notify=nt;scratchTick();
   }
+  if(typeof careLifeAfterLoad==='function')careLifeAfterLoad();
 }
 let SAVE_OFF=false; // net.js bật khi đang khôi phục bản lưu từ máy chủ, để trang sắp tải lại không ghi đè bản vừa khôi phục
 function save(){if(SAVE_OFF)return;S.last=now(); try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -196,6 +197,7 @@ function TRAITS_M(c,k){return tM(c,k)}
 
 /* ---------- thời gian trôi ---------- */
 function tick(dt,sim){
+  if(typeof careLifeExpire==='function')careLifeExpire(sim);
   if(S.adm&&S.adm.inf)S.coins=999999999;
   const WXON=typeof wxCat==='function'&&wxOpen(); // thời tiết, khí hậu phòng, sức khỏe, nước uống (js/wx.js); thiếu file thì game chạy như cũ
   const MEDON=typeof medCat==='function'; // nước uống, bệnh tật, bệnh viện (js/med.js)
@@ -229,6 +231,7 @@ function tick(dt,sim){
   if(WXON)wxTick(dt,sim);
   if(MEDON)medTick(dt,sim);
   if(typeof mealTick==='function')mealTick(dt,sim); // mèo đi tới bát, ăn uống vơi dần (js/meal.js)
+  if(typeof careLifeTick==='function')careLifeTick(dt,sim);
   if(typeof strayTick==='function')strayTick(dt,sim); // giận dỗi, bỏ nhà đi, tìm về (js/stray.js)
   if(typeof gardenTick==='function')gardenTick(dt,sim); // vườn nhỏ: cây lớn theo nắng mưa, cá đẻ (js/garden.js)
   if(!sim)scratchTick();
@@ -284,6 +287,7 @@ function tripInfo(c,did,kit){
   if(typeof medTripSlow==='function')o.dur*=medTripSlow(c); // bong gân: đi chậm hơn
   const mw=typeof medTripWhy==='function'?medTripWhy(c):'';
   if(mw)o.why=mw; else if(onTrip(c.uid))o.why='Đang đi vắng'; else if(c.full<20)o.why='Đang đói'; else if(!o.why&&c.en<o.cost)o.why='Không đủ sức (cần '+o.cost+'⚡)';
+  if(!o.why&&typeof careLifeStatus==='function'&&careLifeStatus(c).level!=='well')o.why='Cần nghỉ và được chăm sóc';
   const ctx={night:isNight(),monday:isMonday(),sleepy:c.en<50,hf:happyF(c),bc:bf.coin||0,ac:auraCoin(c)};
   const cc=coinCalc(c,d,ctx);
   return {dur:o.dur,cost:o.cost,why:o.why,wx:o.wx,ctx,est:Math.round(cc.coins),acts:cc.acts};
@@ -396,8 +400,7 @@ function gachaCore(opt){
     const sp=pick(BREEDS.filter(b=>!b.noRare)),rc=typeof opt.rare==='string'?opt.rare:pick(RARES).id;
     star=4;c=newCat(sp,4,rc);c.isNew=!(S.seenRare||{})[rc];
   }else{
-    const vs=VARIANTS.filter(v=>v.r===star),bs=BREEDS.filter(b=>b.r===star);
-    const sp=(vs.length&&Math.random()<.45)?pick(vs):pick(bs);
+    const sp=pick(BREEDS.filter(b=>b.r===star));
     c=newCat(sp,star);c.isNew=!S.seen[sp.id]||(sp.coats&&!(S.seenCoat||{})[lk0(c)]);
   }
   if(star>=4)S.pity=0;

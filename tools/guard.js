@@ -126,7 +126,11 @@ function judge(o){
     return {ok:0,why:'Có mèo không rõ nguồn gốc ('+SP[c.sp].n+' '+c.star+'★)'};
   }
   // mèo mất đi chỉ được tính tiền phóng sinh trong giới hạn số lần phóng sinh
-  const gone=O.cats.filter(c=>!nm.has(c.uid)).concat([...exp.values()]);
+  const memorials=Array.isArray(N.memorial)?N.memorial:[];
+  const memorialIds=new Set(memorials.filter(m=>m&&Number.isFinite(m.at)).map(m=>m.uid));
+  const removed=O.cats.filter(c=>!nm.has(c.uid));
+  const deaths=removed.filter(c=>memorialIds.has(c.uid));
+  const gone=removed.filter(c=>!memorialIds.has(c.uid)).concat([...exp.values()]);
   const dRel=Math.max(0,(N.released|0)-(O.released|0));
   const refund=gone.map(c=>{const g=G.releaseGift(c);return g.coins+TICKET_COST*g.ticket}).sort((a,b)=>a-b).slice(0,dRel).reduce((a,b)=>a+b,0);
   const newRooms=Object.keys(N.rooms).filter(r=>!O.rooms[r]).length;
@@ -141,7 +145,7 @@ function judge(o){
   const known=(gift.coins||0)+TICKET_COST*(gift.tickets||0)+GACHA_COST*nfree+refund+newRooms*(FURN.bowl.price+water)+wxMig*water+(tutOpen?TUT_GIFT:0)+wxGift+pwGift+medGift;
   const lv=Math.min(O.level,MAX_LV),hr=Math.max(0,o.dt)/3600;
   let bc=Math.min(CAP_C(lv),(o.budget&&o.budget.c!=null?o.budget.c:CAP_C(lv))+RATE_C(lv)*hr);
-  const needC=value(N)-value(O)-known;
+  const needC=value(N)-value(O)+GACHA_COST*deaths.length-known;
   if(needC>bc+1)return {ok:0,why:'Tài sản tăng quá nhanh: +'+Math.round(needC).toLocaleString('vi-VN')+' xu trong '+Math.round(o.dt)+' giây (quỹ cho phép '+Math.round(bc).toLocaleString('vi-VN')+')'};
   bc-=Math.max(0,needC);
   let bx=Math.min(CAP_X(lv),(o.budget&&o.budget.x!=null?o.budget.x:CAP_X(lv))+RATE_X(lv)*hr);

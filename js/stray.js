@@ -56,7 +56,7 @@ function strayTick(dt,sim){
   });
   // bỏ đi: luôn giữ ít nhất một bé ở nhà; mỗi lúc chỉ STRAY.max bé đi lạc.
   // Trước ngày 2026-11-12 giới hạn là "mỗi nhịp tick một bé": cả đàn cùng bị bỏ bê thì gần như cả đàn đi (mô phỏng 20 bé: 19 bé đi trong một lần mở game).
-  const out=S.cats.filter(c=>strayCat(c)).length,left=S.cats.length-out,go=home.filter(c=>(c.ng||0)>=STRAY.leave).sort((a,b)=>b.ng-a.ng)[0];
+  const out=S.cats.filter(c=>strayCat(c)).length,left=S.cats.length-out,go=home.filter(c=>(c.ng||0)>=STRAY.leave&&!(S.crisis&&S.crisis[c.uid])).sort((a,b)=>b.ng-a.ng)[0];
   if(go&&left>1&&out<STRAY.max)strayLeave(go);
 }
 function strayLeave(c){

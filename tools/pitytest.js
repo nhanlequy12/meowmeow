@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
 let store={};globalThis.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}};
 (0,eval)(['js/data.js','js/wx-data.js','js/game.js','js/wx.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
-  `\n;globalThis.T={get S(){return S},fresh,load,save,gachaRoll,gachaCore,prng,PITY,PITY5,KEY,setNotify:f=>{notify=f}};`);
+  `\n;globalThis.T={get S(){return S},fresh,load,save,gachaRoll,gachaCore,prng,PITY,PITY5,KEY,BREEDS,setNotify:f=>{notify=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
 const R0=Math.random;
@@ -12,6 +12,16 @@ const reset=()=>{T.fresh();const S=T.S;S.tut={done:1,hints:{}};S.coins=1e9;S.tic
 const roll=(tk)=>{const r=T.gachaRoll(!!tk);T.S.cats.length=Math.min(T.S.cats.length,2);return r.cat.star};
 // "xui": Math.random luôn trả 0,5 nên không bao giờ tự ra 5★ (và không ra màu hiếm)
 const unlucky=f=>{Math.random=()=>.5;try{return f()}finally{Math.random=R0}};
+
+{ reset();
+  const breeds=new Set(T.BREEDS.map(b=>b.id));
+  Math.random=()=>.1;
+  try{
+    const cats=[1,2,3,4,5].map(star=>T.gachaRoll(false,{free:1,star}).cat);
+    const rare=T.gachaRoll(false,{free:1,rare:true}).cat;
+    ok('Gacha chỉ ra giống thật ở cả 5 bậc, kể cả màu hiếm',cats.every((c,i)=>breeds.has(c.sp)&&c.star===i+1)&&breeds.has(rare.sp)&&rare.star===4);
+  }finally{Math.random=R0}
+}
 
 { const S=reset();ok('Ván mới: bộ đếm bắt đầu từ 0',(S.pity5||0)===0);
   const st=unlucky(()=>{const a=[];for(let i=0;i<40;i++)a.push(roll());return a});

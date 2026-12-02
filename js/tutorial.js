@@ -56,15 +56,21 @@ const TUT=(()=>{
   const waterOK=()=>typeof mlStat==='function'&&homeCats(cur).length>0&&mlStat('w',cur).all.length>0;
   const waterFull=()=>mlStat('w',cur).free<=0;
   // tách câu thành từng "ký tự" để chạy chữ; emoji có icon thì thành một ảnh
-  function toks(s){const out=[];let last=0;s=esc(s);s.replace(EMO_RE,(m,k,i)=>{for(const ch of s.slice(last,i))out.push(ch);out.push(icoTag(EMO_IC[k]));last=i+m.length;return m});
-    for(const ch of s.slice(last))out.push(ch);return out}
+  function toks(s){const out=[];let last=0;s=esc(s);
+    const append=text=>{for(const ch of text)out.push(ch==='\n'?'<br>':ch)};
+    s.replace(EMO_RE,(m,k,i)=>{append(s.slice(last,i));out.push(icoTag(EMO_IC[k]));last=i+m.length;return m});
+    append(s.slice(last));return out}
 
   /* ---------- các bước của luồng chính ---------- */
   const tabBtn=t=>'#tabs button[onclick="setTab(\''+t+'\')"]';
   const modalOn=()=>$('modal').style.display==='flex';
   const isCat=()=>modalOn()&&$('mbox').querySelector('.cd-head');
-  const cdSec=i=>()=>QA('#mbox .cd-sec')[i];
+  const higherDialog=()=>!!Q('#appwel, .mxd-ov');
+  const photoAlbumOpen=()=>!!Q('#phalb.on');
+  const ensureCat=()=>{const c=gcat();if(c&&!isCat())openCat(c.uid)};
   const cdTraits=()=>{const e=Q('#mbox .cd-tags');return e&&e.closest('.cd-sec')};
+  const canTripTo=dest=>DEST[dest].lvl<=S.level&&S.cats.some(c=>!tripInfo(c,dest,pk.kit).why);
+  const skipTrip=()=>!!(!rp&&S.trips[0])||(!canTripTo(pk.dest)&&!canTripTo('alley'));
   function ensureTab(t){if(tab!==t)setTab(t)}
   function catRect(){
     const c=starter();if(!c||tab!=='home')return null;
@@ -78,7 +84,7 @@ const TUT=(()=>{
     {id:'room',say:'room',tab:'home',target:'#roomwrap',pass:1,enter(){const c=starter();if(c&&c.room!=='wait'&&c.room!==cur)setRoom(c.room)}},
     {id:'pet',say:'pet',tab:'home',target:catRect,act:'petCat',enter(){const c=starter();reveal($('room'));if(c&&!onTrip(c.uid))follow(c.uid)},skip:()=>!starter()||onTrip(starter().uid)||starter().room!==cur},
     {id:'fol',say:'fol',tab:'home',target:'#folcard',enter(){const c=starter();if(c&&!fol&&!onTrip(c.uid)&&c.room===cur)follow(c.uid)}},
-    {id:'poses',say:'poses',card:'poses'},
+    {id:'poses',say:'poses',card:'poses',skip:()=>!starter()},
     {id:'view',say:'view',tab:'home',target:['#roomwrap','#zoomb'],pass:1,enter(){if(fol)unfollow(true)}},
     {id:'feed',say:'feed',tab:'home',target:'#panel button[onclick="openFeed()"]',act:'openFeed',done:()=>modalOn(),skip:()=>!bowlReady(cur)||!homeCats(cur).length},
     {id:'food',say:()=>foodFav()?'food':'foodLock',target:'#mbox .ml-go',act:'doFeed',enter(){if(!modalOn())openFeed()},skip:()=>!bowlReady(cur)||!homeCats(cur).length,close:1},
@@ -94,17 +100,20 @@ const TUT=(()=>{
     {id:'pull',say:'pull',tab:'gacha',target:'#panel button[onclick="doGacha(true)"]',act:'pull',skip:()=>!rp&&!!catBy(st().gcat)},
     {id:'reveal',say:'reveal',sayTop:1,target:['#grev .gv-row','#grev .gv-btn'],act:'gachaDone',wait:'gReveal',replayOff:1,
       skip:()=>!$('gz').classList.contains('on'),leave(){const c=catBy(st().gcat);if(c)delete c.isNew}},
-    {id:'dhead',say:'dhead',target:'#mbox .cd-head',enter(){if(!isCat())openCat(gcat().uid)}},
-    {id:'dprof',say:'dprof',target:cdSec(0),enter(){if(!isCat())openCat(gcat().uid)}},
-    {id:'dtrait',say:'dtrait',target:cdTraits,pass:1,enter(){if(!isCat())openCat(gcat().uid)}},
-    {id:'dlike',say:'dlike',target:'#mbox .cp-sec',enter(){if(!isCat())openCat(gcat().uid)},skip:()=>typeof cpCatSec!=='function'},
+    {id:'dhead',say:'dhead',target:'#mbox .cd-head',enter:ensureCat,skip:()=>!gcat()},
+    {id:'dprof',say:'dprof',target:'#mbox [data-cat-section="profile"]',enter:ensureCat,skip:()=>!gcat()},
+    {id:'dtrait',say:'dtrait',target:cdTraits,pass:1,enter:ensureCat,skip:()=>!gcat()},
+    {id:'dlike',say:'dlike',target:'#mbox .cp-sec',enter:ensureCat,skip:()=>!gcat()||typeof cpCatSec!=='function'},
     {id:'atab',say:'atab',target:tabBtn('album'),act:'setTab',done:()=>tab==='album',enter(){if(modalOn())closeModal()}},
     {id:'album',say:'album',tab:'album',target:'#panel > .row.wrap',enter(){if(albumG!=='breed'){albumG='breed';renderPanel()}}},
     {id:'rare',say:'rare',tab:'album',target:'#panel button[onclick*="albumG=\'rare\'"]'},
     {id:'ttab',say:'ttab',target:tabBtn('trip'),act:'setTab',done:()=>tab==='trip'},
-    {id:'slot',say:'slot',tab:'trip',target:'#panel button[onclick="openPicker(0)"]',act:'openPicker',done:()=>modalOn(),skip:()=>!rp&&!!S.trips[0]},
-    {id:'trip',say:'trip',target:'#mbox .card.tap',act:'doTrip',done:()=>!!S.trips[0],enter(){if(!modalOn())openPicker(0)},skip:()=>!rp&&!!S.trips[0],close:1},
-    {id:'tinfo',say:'tinfo',tab:'trip',target:()=>Q('#panel > .card'),enter(){if(modalOn())closeModal()}},
+    {id:'slot',say:'slot',tab:'trip',target:'#panel button[onclick="openPicker(0)"]',act:'openPicker',done:()=>modalOn(),skip:skipTrip},
+    {id:'trip',say:'trip',target:'#mbox .card.tap',act:'doTrip',done:()=>!!S.trips[0],enter(){
+      if(!canTripTo(pk.dest)){pk.dest='alley';openPicker(0)}
+      else if(!modalOn())openPicker(0)
+    },skip:skipTrip,close:1},
+    {id:'tinfo',say:()=>S.trips[0]?'tinfo':'tinfoWait',tab:'trip',target:()=>Q('#panel > .card'),enter(){if(modalOn())closeModal()}},
     {id:'stab',say:'stab',target:tabBtn('shop'),act:'setTab',done:()=>tab==='shop'},
     {id:'shop',say:'shop',tab:'shop',target:['#panel > .row.wrap','#panel > .dim'],enter(){if(shopT!=='rooms'){shopT='rooms';renderPanel()}}},
     {id:'mtab',say:'mtab',target:tabBtn('cats'),act:'setTab',done:()=>tab==='cats',enter(){if(modalOn())closeModal()}},
@@ -123,7 +132,7 @@ const TUT=(()=>{
   function addFlow(id,f){FLOWS[id]=f;f.six=Object.fromEntries(f.steps.map((s,i)=>[s.id,i]));
     f.steps.forEach(s=>{if(s.act&&!subs['@'+s.act]){subs['@'+s.act]=1;on(s.act,(a,r)=>act(s.act,a,r))}})}
   function run(id,step){const f=FLOWS[id];if(!f||cs)return;build();fl=id;ST=f.steps;SX=f.six;go(step&&SX[step]!=null?step:ST[0].id)}
-  const quiet=()=>!cs&&!rp&&!modalOn()&&!$('gz').className&&!(typeof bookOn==='function'&&bookOn())&&!(typeof pwBookOn==='function'&&pwBookOn())&&!(typeof medOn==='function'&&medOn())&&!document.hidden&&!(typeof popOn!=='undefined'&&(popOn||popQ.length));
+  const quiet=()=>!cs&&!rp&&!modalOn()&&!higherDialog()&&!photoAlbumOpen()&&!$('gz').className&&!(typeof bookOn==='function'&&bookOn())&&!(typeof pwBookOn==='function'&&pwBookOn())&&!(typeof medOn==='function'&&medOn())&&!document.hidden&&!(typeof popOn!=='undefined'&&(popOn||popQ.length));
   /* Popup viễn chinh (#pop) và hướng dẫn nhường nhau (2026-11-21): luồng phụ (lên cấp 2, 3…) chỉ bắt đầu khi popup đã đóng (quiet ở trên);
      bé viễn chinh về giữa lúc đang hướng dẫn thì popup nằm chờ trong hàng popQ, hướng dẫn xong mới hiện. Popup giữ nguyên, chỉ đổi lúc hiện. */
   if(typeof nextPop==='function'&&typeof popQ!=='undefined'){const np0=nextPop;let hold=0;
@@ -222,7 +231,11 @@ const TUT=(()=>{
     if(typ){clearInterval(typ);typ=null;E.txt.innerHTML=E.txt.dataset.full;return}
     const L=lines();
     if(line<L.length-1){line++;say();return}
-    if(isAct()){nudge();return}
+    if(isAct()){
+      if((cs.id==='slot'||cs.id==='trip')&&skipTrip())next();
+      else nudge();
+      return
+    }
     if((cs.card==='gift'||cs.btn)&&!rp)return nudge();
     next();
   }
@@ -399,11 +412,11 @@ const TUT=(()=>{
     tipQ.push({id,o,t:Date.now()});pump();return true;
   }
   function pump(){
-    if(tipOn||!tipQ.length)return;build();
+    if(tipOn||!tipQ.length||higherDialog()||photoAlbumOpen())return;build();
     const i=tipQ.findIndex(x=>!cs&&!$('gz').className&&(x.o.modal||!modalOn()));if(i<0)return;
     const x=tipQ.splice(i,1)[0];if(seen(x.id)&&!x.o.force)return pump();
     tipOn=x;x.shown=performance.now();const L=(x.o.lines||TX.hints[x.id]||[]).map(s=>fill(s));
-    E.tip.innerHTML=emo('<div class="tut-tface">'+pose(TX.guide.key,'sit',1)+'</div><div class="tut-tbody">'+L.map(s=>'<p>'+esc(s)+'</p>').join('')+'<button class="sm go">'+TX.ui.ok+'</button></div>');
+    E.tip.innerHTML=emo('<div class="tut-tface">'+pose(TX.guide.key,'sit',1)+'</div><div class="tut-tbody">'+L.map(s=>'<p>'+esc(s).replace(/\n/g,'<br>')+'</p>').join('')+'<button class="sm go">'+TX.ui.ok+'</button></div>');
     E.tip.querySelector('button').onclick=closeTip;
     E.tip.classList.add('on');E.root.classList.add('tipon');
     if(!raf)raf=requestAnimationFrame(frame);
@@ -414,7 +427,7 @@ const TUT=(()=>{
   }
   function tipFrame(){
     const W=vw(),H=vh(),m=8,el=E.tip;
-    if((tipOn.o.modal?false:modalOn())||$('gz').className||cs){/* hộp thoại khác, gacha hay hướng dẫn vừa mở đè lên: tạm cất mẹo */tipQ.unshift(tipOn);tipOn=null;el.classList.remove('on');E.root.classList.remove('tipon','tiphole');E.hole.classList.remove('soft');return}
+    if((!tipOn.o.modal&&modalOn())||higherDialog()||photoAlbumOpen()||$('gz').className||cs){/* hộp thoại khác, gacha hay hướng dẫn vừa mở đè lên: tạm cất mẹo */tipQ.unshift(tipOn);tipOn=null;el.classList.remove('on');E.root.classList.remove('tipon','tiphole');E.hole.classList.remove('soft');return}
     // mẹo gắn với một hộp thoại mà hộp thoại đã đóng: bỏ, chưa tính là đã xem (lần sau gặp lại vẫn hiện)
     if(tipOn.o.modal&&!modalOn()&&tipOn.shown&&performance.now()-tipOn.shown>300){tipOn=null;el.classList.remove('on');E.root.classList.remove('tipon','tiphole');E.hole.classList.remove('soft');return}
     let r=null;const t=tipOn.o.target;
@@ -434,7 +447,7 @@ const TUT=(()=>{
 
   /* ---------- phím: chặn Esc, Tab, Enter ra ngoài ở bước bắt buộc ---------- */
   addEventListener('keydown',ev=>{
-    if(!cs||!E||!E.root.classList.contains('on')||waiting)return;
+    if(!cs||!E||!E.root.classList.contains('on')||waiting||higherDialog())return;
     const inTut=E.root.contains(ev.target);
     if(ev.key==='Escape'){ev.stopImmediatePropagation();ev.preventDefault();return}
     if(inTut)return;
@@ -463,8 +476,9 @@ const TUT=(()=>{
 
   /* ---------- khởi động ---------- */
   function start(){
+    if(higherDialog())return;
     build();const t=st();
-    if(t.done&&S.cats.length){auto();return}
+    if(t.done&&(S.cats.length||S.memorial?.length)){auto();return}
     if(!t.step)t.step='hi';
     if(!S.cats.length){t.done=0;if(SI[t.step]==null||SI[t.step]>SI.pick)t.step='pick'} // bản lưu chưa có mèo: quay lại bước chọn mèo
     go(t.step);

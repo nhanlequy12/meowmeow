@@ -1552,7 +1552,7 @@ function openCat(uid,back){
     '<div class="cd-head r'+c.star+(rb?' rb':'')+'">'+catTag(big(c),3)+'<h2>'+esc(c.name)+' '+sexIc(c)+'</h2>'+
       '<div class="cd-star">'+starsC(c)+'</div><div class="cd-rank" style="color:'+scol(c.star)+'">'+STAR[c.star].n+(rb?' · '+(isRare(c)?'✨ Màu hiếm':formOf(c)?'✨ Trang phục hiếm':'💎 Mắt quý hiếm'):'')+'</div></div>'+
     // hồ sơ
-    '<div class="cd-sec"><h4>Hồ sơ</h4><div class="cd-grid">'+
+    '<div class="cd-sec" data-cat-section="profile"><h4>Hồ sơ</h4><div class="cd-grid">'+
       row('Giống','<b>'+sp.n+'</b>'+(sp.base?' <span class="dim">· gốc '+SP[sp.base].n+(sp.short?' (chân ngắn)':'')+'</span>':''))+
       kindRow(sp,row)+
       (ct?row(coatLbl(c),'<b>'+ct.n+'</b> '+coatTags(c)):'')+
@@ -1833,7 +1833,8 @@ const PANEL={
     sr[r.id]?'<div class="cell">'+catTag(sr[r.id]+'~'+r.id,1.5)+'<br><b style="color:'+scol(4)+'">'+r.n+'</b><br>'+starsOf(4,1)+'<br><span class="dim" style="font-size:11px">gặp lần đầu ở '+SP[sr[r.id]].n+'<br>'+tagOf(r.tr)+'</span></div>'
              :'<div class="cell" style="opacity:.75"><div style="font-size:44px;line-height:80px;color:var(--dim)">?</div><b style="color:'+scol(4)+'">???</b></div>').join('')+'</div>';
   const ax=typeof cpaAlbum==='function'?cpaAlbum(of(albumG)):null,all=ax&&ax.list?ax.list:of(albumG).slice().sort((a,b)=>a.r-b.r);
-  return tabs+(ax?ax.bar:'')+'<div class="dim" style="margin-bottom:8px">'+(albumG==='breed'?'Chạm vào một giống đã gặp để xem các màu lông của giống đó.':'Chạm vào một bé đã gặp để xem các trang phục và thông tin của bé.')+'</div><div class="grid">'+all.map(s=>
+  return tabs+(ax?ax.bar:'')+'<div class="dim" style="margin-bottom:8px">'+(albumG==='breed'?'Chạm vào một giống đã gặp để xem các màu lông của giống đó.':'Coming soon')+'</div><div class="grid">'+all.map(s=>
+    VARIANTS.some(v=>v.id===s.id)?'<div class="cell variant-locked" tabindex="0" aria-label="Coming soon" data-tip="Coming soon">'+catTag(s.id,1.5)+'<br><b style="color:'+scol(s.r)+'">???</b><br>'+starsOf(s.r)+'</div>':
     S.seen[s.id]?'<div class="cell tap" onclick="openBreed(\''+s.id+'\')">'+catTag(s.id,1.5)+'<br><b style="color:'+scol(s.r)+'">'+s.n+'</b><br>'+starsOf(s.r)+(ax?ax.tag(s):'')+(s.coats?'<br><b>'+(s.xt?'Trang phục':'Màu')+': '+nCoat(s)+'/'+s.coats.length+'</b>':'')+'<br><span class="dim" style="font-size:11px">'+s.d+(s.xt?'<br>'+tagOf(s.xt):'')+'</span>'+(s.r===5?'<br><button class="sm" onclick="event.stopPropagation();replayIntro(\''+s.id+'\')">▶ Xem lại intro</button>':'')+'</div>'
                :'<div class="cell unk">'+catTag(s.id,1.5)+'<br><b style="color:'+scol(s.r)+'">???</b><br>'+starsOf(s.r)+(ax?ax.tag(s):'')+'</div>').join('')+'</div>';
  }
@@ -1841,6 +1842,7 @@ const PANEL={
 // xem một giống hoặc một mèo trang phục trong Sưu tập: các màu lông (giống thật) hoặc các trang phục (mèo trang phục).
 // Mèo trang phục không có trang phục hiếm thì chỉ có một ô là trang phục thường
 function openBreed(id){
+  if(VARIANTS.some(v=>v.id===id))return;
   const b=SP[id],sc=S.seenCoat||{},th=themeOf(b);
   const head='<h3>'+b.n+' '+starsOf(b.r)+'</h3>'+(th?'<div style="margin-bottom:4px"><b>'+th+'</b></div>':'')+'<div class="dim">'+b.d+(b.short?' Giống chân ngắn.':'')+'</div>'+(b.xt?'<div style="margin-top:6px">'+tagOf(b.xt)+'</div>':'')+(typeof cpaBreed==='function'?cpaBreed(id):'');
   if(!b.coats){modal(head+'<div class="grid" style="grid-template-columns:1fr;margin:10px 0"><div class="cell">'+catTag(id,2)+'<br><b>Trang phục thường</b><br><span class="dim">Bé này chỉ có một kiểu trang phục.</span></div></div>'+

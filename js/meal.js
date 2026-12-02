@@ -157,7 +157,7 @@ function mealEnd(c,b){const m=c.meal;const r=mealGain(c,b,m.k,m.id,m.por);delete
 function mealStop(c,why){
   const m=mealOf(c);if(!m){delete c.meal;return}
   const b=S.items.find(i=>i.iid===m.iid);
-  if(m.st==='eat'&&b){const pr=mealProg(m),eaten=m.por*pr,rest=m.por-eaten;mealGain(c,b,m.k,m.id,eaten);
+  if(m.st==='eat'&&b){const pr=mealProg(m),eaten=m.por*pr,rest=m.por-eaten;if(why!=='care-life')mealGain(c,b,m.k,m.id,eaten);
     // phần chưa ăn luôn trả về bát (kể cả bát hỏng hay đã cất vào kho): gộp với phần dở cùng món, đủ một suất thì thành suất nguyên
     if(rest>MEALC.minPart&&MK[m.k].ok(b)){const L=mParts(m.k,b),q=L.find(p=>p.id===m.id);
       if(q){q.r+=rest;if(q.r>=1-1e-9){q.r-=1;MK[m.k].list(b).push(m.id);MK[m.k].sync(b)}}else L.push({id:m.id,r:rest});

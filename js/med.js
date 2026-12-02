@@ -159,17 +159,20 @@ function hospPlan(uid){
   const L=ills(c);if(!L.length)return {err:c.name+' đang khỏe mạnh.'};
   const inj=L.filter(e=>DIS[e.k].inj),complex=inj.length>=2&&inj.some(e=>DIS[e.k].sev>=3);
   const list=L.map(e=>({e,D:DIS[e.k],cost:complex&&DIS[e.k].inj?0:DIS[e.k].cost}));
-  const total=list.reduce((a,x)=>a+x.cost,0)+(complex?MED_COMPLEX:0),sev=L.some(e=>DIS[e.k].sev>=3),coins=Math.floor(S.coins);
+  const total=list.reduce((a,x)=>a+x.cost,0)+(complex?MED_COMPLEX:0),sev=L.some(e=>DIS[e.k].sev>=3)||!!(S.crisis&&S.crisis[uid]),coins=Math.floor(S.coins);
   const o={c,list,total,complex,pay:total,min:MEDC.hospMin,charity:0};
   if(coins<total){if(!sev)return Object.assign(o,{err:'Không đủ xu: cần '+total.toLocaleString('vi-VN')+' xu.'});o.charity=1;o.pay=coins;o.min=MEDC.hospMin*MEDC.charityK}
   return o;
 }
 function hospAdmit(uid){
+  if(typeof careLifeExpire==='function')careLifeExpire(false);
   const p=hospPlan(uid);if(p.err)return p;const c=p.c;
   S.coins-=p.pay;S.hosp=S.hosp||{};
   S.hosp[uid]={t0:now(),until:now()+p.min*MIN,eids:p.list.map(x=>x.e.eid),ks:p.list.map(x=>x.e.k),cost:p.pay,ch:p.charity};
   delete c.bed;delete c.bk;delete c.bm;
-  medLog(c,'hosp',{ks:S.hosp[uid].ks,cost:p.pay,ch:p.charity});save();return p;
+  medLog(c,'hosp',{ks:S.hosp[uid].ks,cost:p.pay,ch:p.charity});
+  if(S.crisis)delete S.crisis[uid];
+  save();return p;
 }
 const hospLeft=uid=>inHosp(uid)?Math.max(0,S.hosp[uid].until-now()):0;
 function hospOut(uid){
