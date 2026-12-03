@@ -183,6 +183,8 @@ Người dùng bảo "còn làm gì nữa làm luôn". Claude tự làm độ th
 
 - 2026-12-03: Nhà thuốc ghi "70% khỏi bệnh" thay cho "khỏi 70%", mô tả thuốc nói rõ dùng khi nào (bỏ "Thuốc điều trị bậc N", bỏ dòng "Dùng cho" lặp ý), câu báo khi uống thuốc chưa khỏi nói tự nhiên hơn; bỏ biểu tượng ba lô trước "Mang theo" ở màn chọn mèo viễn chinh và mục Sinh tồn (dễ nhầm với Túi chống nước). medtest, wxtest đạt.
 
+- 2026-12-03: gacha và vé mua bằng xu chỉnh lại 500 xu một lượt (trước đó 1.000). pitytest đạt.
+
 ## Quyết định kỹ thuật quan trọng
 
 Xem `CLAUDE.md`. Vài điểm hay bị quên:
