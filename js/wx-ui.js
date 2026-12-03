@@ -107,7 +107,7 @@ function bookLeft(){
     (dg?'<div class="wb-warn">⚠ '+(dg===o?'Đang có '+o.w.n.toLowerCase()+'!':dg.w.n+' lúc '+hhmm(dg.s)+' (còn '+fmtL(dg.s-t)+').')+' Đưa các bé ở phòng ngoài trời vào nhà, bật sưởi hoặc quạt, hoãn viễn chinh nếu chưa có vật phẩm.</div>':'')+
     '<h4>'+fc.length+' đợt tới'+(st?'':' <span class="dim" style="text-transform:none;letter-spacing:0" data-tip="Lắp Trạm dự báo thời tiết (Cửa hàng, mục Chống thời tiết) để xem 6 đợt tới và được báo trước sớm hơn.">· 📡 thêm trạm để xem xa hơn</span>')+'</h4>'+
     '<div class="wb-fc">'+fc.map(row).join('')+'</div>'+
-    '<div class="wb-fx"><b>🐱 Với mèo:</b> '+o.w.d+'<br><b>🎒 Viễn chinh:</b> thời gian '+x2(o.w.dur)+', năng lượng '+x2(o.w.cost)+(o.w.risk?', dễ gặp sự cố (+'+Math.round(o.w.risk*100)+'%)':', ít rủi ro')+(o.w.coin>1?', thưởng thêm xu':'')+'.</div>';
+    '<div class="wb-fx"><b>🐱 Với mèo:</b> '+o.w.d+'<br><b>Viễn chinh:</b> thời gian '+x2(o.w.dur)+', năng lượng '+x2(o.w.cost)+(o.w.risk?', dễ gặp sự cố (+'+Math.round(o.w.risk*100)+'%)':', ít rủi ro')+(o.w.coin>1?', thưởng thêm xu':'')+'.</div>';
 }
 function bookRight(){
   const rooms=ownedRooms();
@@ -211,9 +211,9 @@ function doUseSupply(id,uid){const r=useSupply(id,uid);if(r.err){toast(r.err,{ty
   const lk=!wxOpen(),lab=h=>lk?['warm','cool','shield','care','supply'].reduce((x,c)=>{const n=FCATS.find(q=>q[0]===c)[1];return x.replace('>'+n+'</button>','>🔒 '+n+'</button>')},h):h;
   if(shopT!=='supply')return lab(P0.apply(this,arguments));
   const tabs='<div class="row wrap" style="margin-bottom:8px"><button class="sm" onclick="shopT=\'rooms\';renderPanel()">🚪 Phòng</button>'+FCATS.map(c=>'<button class="sm '+(shopT===c[0]?'on':'')+'" onclick="shopT=\''+c[0]+'\';shopSel=null;renderPanel()">'+c[1]+'</button>').join('')+'</div>';
-  const card=s=>'<div class="card">'+furnTag('sp_'+s.id,'',40,40)+'<div class="g"><b>'+s.ic+' '+s.n+'</b> <span class="tag '+(s.rare>=3?'x':s.rare>=2?'g':'')+'">'+RARE_N[s.rare]+'</span><div class="sp-d">'+s.d+'</div><div class="sp-meta"><span>'+(s.on==='start'?'🚩 Dùng lúc đi':'✨ Tự dùng khi cần')+'</span><span>🎒 Mang '+s.max+'</span>'+(s.home?'<span>🏠 Dùng ở nhà</span>':'')+'<span>📦 Có <b>'+invN(s.id)+'</b></span></div></div><div class="row" style="flex-direction:column;gap:4px"><button class="sm on" '+(S.coins<s.price?'disabled':'')+' onclick="doBuySupply(\''+s.id+'\',1)">🪙 '+s.price+'</button><button class="sm" '+(S.coins<s.price*5?'disabled':'')+' onclick="doBuySupply(\''+s.id+'\',5)">×5 · '+(s.price*5).toLocaleString('vi-VN')+'</button></div></div>';
+  const card=s=>'<div class="card">'+furnTag('sp_'+s.id,'',40,40)+'<div class="g"><b>'+s.ic+' '+s.n+'</b> <span class="tag '+(s.rare>=3?'x':s.rare>=2?'g':'')+'">'+RARE_N[s.rare]+'</span><div class="sp-d">'+s.d+'</div><div class="sp-meta"><span>'+(s.on==='start'?'🚩 Dùng lúc đi':'✨ Tự dùng khi cần')+'</span><span>Mang tối đa '+s.max+'</span>'+(s.home?'<span>🏠 Dùng ở nhà</span>':'')+'<span>📦 Có <b>'+invN(s.id)+'</b></span></div></div><div class="row" style="flex-direction:column;gap:4px"><button class="sm on" '+(S.coins<s.price?'disabled':'')+' onclick="doBuySupply(\''+s.id+'\',1)">🪙 '+s.price+'</button><button class="sm" '+(S.coins<s.price*5?'disabled':'')+' onclick="doBuySupply(\''+s.id+'\',5)">×5 · '+(s.price*5).toLocaleString('vi-VN')+'</button></div></div>';
   if(lk)return lab(tabs)+'<div class="card" style="opacity:.75"><div style="font-size:26px">🔒</div><div class="g"><b>Vật phẩm sinh tồn</b><br><small>Mở khóa ở cấp '+WX_LV+' cùng hệ thống thời tiết. Bạn đang ở cấp '+S.level+'.</small></div><button class="sm" disabled>🔒 Cấp '+WX_LV+'</button></div>';
-  return tabs+'<div class="dim" style="margin-bottom:8px">🎒 Đồ mang theo khi đi viễn chinh, chọn ở màn chọn mèo (tối đa '+WXC.kitSlots+' loại). Trời đẹp thì không cần.</div>'+
+  return tabs+'<div class="dim" style="margin-bottom:8px">Đồ mang theo khi đi viễn chinh, chọn ở màn chọn mèo (tối đa '+WXC.kitSlots+' loại). Trời đẹp thì không cần.</div>'+
     SUPPLY.filter(s=>!s.med).map(s=>[s,(s.d.length+(s.home?14:0))]).sort((a,b)=>b[1]-a[1]).map(x=>card(x[0])).join('');   // món mô tả dài đứng cạnh nhau để mỗi hàng cao gần bằng nhau
 }}
 function doBuySupply(id,n){const r=buySupply(id,n);if(r.err){toast(r.err,{type:'warn'});return}toast('Đã mua '+r.n+' '+SUP[id].n+' · −'+r.cost.toLocaleString('vi-VN')+' xu',{icon:SUP[id].ic,title:'Sinh tồn',key:'buysup'});render()}
@@ -232,7 +232,7 @@ function wxPrep(){
     '<div>'+st.w.ic+' Lúc xuất phát: <b>'+st.w.n+'</b>, '+fmtT(st.temp)+' · khí hậu '+(D.n||'bình thường')+' · nguy hiểm <b style="color:'+(dg>=2?'var(--bad)':dg?'var(--gold)':'var(--good)')+'">'+DANGER_N[dg]+'</b></div>'+
     '<div class="dim">Từng chặng 10 phút: '+cps.map(c=>c.w.ic).join(' ')+' · thời gian ×'+String(st.w.dur).replace('.',',')+', năng lượng ×'+String(st.w.cost).replace('.',',')+(cps.some(c=>c.w.res==='heat')?', khát nhanh':'')+'</div>'+
     (rec.length?'<div class="dim">💡 Nên mang: '+rec.map(s=>s.ic+' '+s.n).join(', ')+'</div>':'<div class="dim">💡 Trời thuận lợi, không cần vật phẩm.</div>')+
-    '<h4 style="margin-top:8px">🎒 Mang theo ('+ks.length+'/'+WXC.kitSlots+' loại)</h4>'+(own.length?'<div class="row wrap">'+own.map(chip).join('')+'</div>':'<div class="dim">Túi đồ trống. Mua vật phẩm ở Cửa hàng, mục 🎒 Sinh tồn.</div>')+'</div>';
+    '<h4 style="margin-top:8px">Mang theo ('+ks.length+'/'+WXC.kitSlots+' loại)</h4>'+(own.length?'<div class="row wrap">'+own.map(chip).join('')+'</div>':'<div class="dim">Túi đồ trống. Mua vật phẩm ở Cửa hàng, mục Sinh tồn.</div>')+'</div>';
 }
 function wxKit(id){const s=SUP[id],q=pk.kit[id]||0;pk.kit[id]=q>=Math.min(s.max,invN(id))?0:q+1;if(!pk.kit[id])delete pk.kit[id];drawPicker()}
 function wxRiskTag(inf){

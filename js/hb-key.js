@@ -38,7 +38,7 @@ const HB_KEY={
   climfix:{g:'wx',h:'Lạnh, nóng, ướt thì làm gì',k:['Lạnh: **tắt quạt**, đặt máy sưởi, rèm giữ nhiệt.','Nóng: **tắt sưởi**, đặt quạt, rót nước.','Ướt: **mái che**, rèm chắn mưa, máy sấy lông.']},
   health:{g:'wx',h:'Sức khỏe, nước, trạng thái',k:['Thêm **Sức khỏe ❤️**, **Nước 💧**, **Thoải mái**.','Nhãn trạng thái (🥶 🥵 💦 🤒…) trên thẻ mèo cho biết bé đang bị gì.','Lúc bạn vắng, bé **không tụt quá sâu**, không ốm mới.']},
   disease:{g:'wx',h:'16 bệnh và chấn thương',k:['Từ **cấp 3**; bệnh chỉ phát sinh **lúc đang mở game**.','Bệnh nhẹ **tự khỏi** khi bé nghỉ ở phòng dễ chịu, đủ nước.','Bệnh nghiêm trọng (🔴) **chỉ bệnh viện chữa được**.']},
-  medshop:{g:'wx',h:'Thuốc, bệnh viện, đồ bảo hộ',k:['Nút **🏥 Nhà thuốc** ở thanh bên trái.','Thuốc điều trị **thử tối đa 2 lần**; bệnh viện **chắc chắn khỏi** sau 60 phút.','Thiếu xu vẫn được nhận: **quỹ cứu trợ**.']},
+  medshop:{g:'wx',h:'Thuốc, bệnh viện, đồ bảo hộ',k:['Nút **🏥 Nhà thuốc** ở thanh bên trái.','Mỗi lần ốm dùng thuốc điều trị **tối đa 2 lần**; bệnh viện **chắc chắn khỏi** sau 60 phút.','Thiếu xu vẫn được nhận: **quỹ cứu trợ**.']},
   stray:{g:'wx',h:'Đừng bỏ bê quá lâu',k:['Từ **cấp 4**: vừa đói vừa buồn khoảng **6 giờ** thì một bé bỏ đi.','Mèo **không bao giờ chết**, bé chỉ đi lạc tạm.','Đưa về: nhờ bé khác **đi tìm** hoặc đặt **bát mồi**.']},
   power:{g:'pw',h:'Pin và cách sạc',k:['Máy điện chạy **pin**; hết pin thì ngừng chạy.','Chạm vào máy → **🔌 Sạc** ở ổ điện cùng phòng, trả xu.']},
   solar:{g:'pw',h:'Giảm 50% phí sạc',k:['Từ **cấp 6**, chỉ lắp ở **Ban công** hoặc **Sân thượng**.','Bộ lưu trữ đủ điện thì sạc **giảm 50%**.','Ban đêm và trời mưa tạo ít điện.']},

@@ -120,10 +120,10 @@ function mdShopItem(m,sub,extra){
 function mdShop(){
   const sym=MEDS.filter(m=>m.kind==='sym'),cure=MEDS.filter(m=>m.kind==='cure'),tool=MEDS.filter(m=>m.kind==='tool');
   return '<div class="md-counter"><div class="md-plank">💊 Quầy thuốc</div>'+
-      '<div class="md-h2">Giảm triệu chứng <small>· dịu trong '+MEDC.relief+' phút, không chữa khỏi</small></div><div class="md-shelf">'+
-        sym.map(m=>mdShopItem(m,m.d+' Hợp: '+m.grp.map(g=>GRP_N[g]).join('; ')+'.')).join('')+'</div>'+
-      '<div class="md-h2">Thuốc điều trị <small>· mỗi đợt bệnh thử tối đa '+MEDC.tries+' lần</small></div><div class="md-shelf">'+
-        cure.map(m=>mdShopItem(m,m.d,' <span class="md-rate">khỏi <b>'+Math.round(m.rate*100)+'%</b></span>')).join('')+'</div></div>'+
+      '<div class="md-h2">Giảm triệu chứng <small>· bé đỡ khó chịu '+MEDC.relief+' phút, chưa khỏi bệnh</small></div><div class="md-shelf">'+
+        sym.map(m=>mdShopItem(m,m.d)).join('')+'</div>'+
+      '<div class="md-h2">Thuốc điều trị <small>· mỗi lần ốm dùng được tối đa '+MEDC.tries+' lần</small></div><div class="md-shelf">'+
+        cure.map(m=>mdShopItem(m,m.d,' <span class="md-rate"><b>'+Math.round(m.rate*100)+'%</b> khỏi bệnh</span>')).join('')+'</div></div>'+
     '<div class="md-counter tool"><div class="md-plank">🩹 Quầy dụng cụ y tế</div>'+
       '<div class="md-h2">Dụng cụ</div><div class="md-shelf">'+tool.map(m=>mdShopItem(m,m.d)).join('')+'</div>'+
       '<div class="md-h2">Đồ bảo hộ <small>· mang theo khi viễn chinh</small></div><div class="md-shelf">'+GEAR.map(m=>mdShopItem(m,m.d)).join('')+'</div></div>'+
@@ -143,17 +143,17 @@ function mdFits(m,e){const D=DIS[e.k];if(m.kind==='sym')return m.grp.includes(D.
 function mdUseRow(c,e,m){
   const n=invN(m.id),why=medCan(c,e,m),eid=e?e.eid:'null';
   const act=why?'<button class="sm" disabled>Dùng</button>':n<1?'<button class="sm" onclick="medTab(\'shop\')">Mua</button>':'<button class="sm go" onclick="doMedUse('+c.uid+','+eid+',\''+m.id+'\',this)">Dùng</button>';
-  return '<div class="md-use'+(why?' off':'')+'"><span class="md-ic s">'+m.ic+'</span><div class="g">'+m.n+(m.kind==='cure'?' <span class="md-rate">khỏi <b>'+Math.round(m.rate*100)+'%</b></span>':m.kind==='sym'?' <span class="dim">· giảm triệu chứng</span>':'')+
+  return '<div class="md-use'+(why?' off':'')+'"><span class="md-ic s">'+m.ic+'</span><div class="g">'+m.n+(m.kind==='cure'?' <span class="md-rate"><b>'+Math.round(m.rate*100)+'%</b> khỏi bệnh</span>':m.kind==='sym'?' <span class="dim">· đỡ khó chịu</span>':'')+
     '<small>'+(why?'<span class="md-why">'+esc(why)+'</span>':n?'có '+n:'hết hàng')+'</small></div>'+act+'</div>';
 }
 function mdEpisode(c,e){
   const D=DIS[e.k],rel=now()<(e.rel||0),need=D.hosp||e.fail,L=MEDS.filter(m=>!m.tonic&&mdFits(m,e));
   return '<div class="md-ep sv'+D.sev+'"><div class="md-eph"><span class="md-ic">'+D.ic+'</span><div class="g"><b class="md-dn">'+D.n+'</b> '+mdSevTag(D)+'</div></div>'+
     '<div class="md-kv"><span>Triệu chứng</span><span>'+D.sym+'</span><span>Nguyên nhân</span><span>'+D.cause+'</span>'+
-      (!D.hosp&&!D.inj?'<span>Đã thử thuốc</span><span>'+e.tries+'/'+MEDC.tries+' lần</span>':'')+'</div>'+
+      (!D.hosp&&!D.inj?'<span>Đã dùng thuốc</span><span>'+e.tries+'/'+MEDC.tries+' lần</span>':'')+'</div>'+
     '<div class="md-flags">'+(rel?'<span class="md-fl b">💧 Đang giảm triệu chứng, còn '+fmtL(e.rel-now())+'</span>':'')+(e.sp?'<span class="md-fl b">🦯 Đã nẹp cố định</span>':'')+
       (D.self>0?'<span class="md-fl g">🌿 Tự khỏi sau khoảng '+fmtL(D.self*MIN)+' khi nghỉ ở chỗ tốt</span>':'<span class="md-fl">Không tự khỏi</span>')+'</div>'+
-    (need?'<div class="md-need"><div>🚑 Cần đưa đến bệnh viện<small>'+(D.hosp?'Ca này chỉ bệnh viện chữa được.':'Đã thử đủ '+MEDC.tries+' lần thuốc mà chưa khỏi.')+'</small></div><button class="sm bad" onclick="medTab(\'hosp\','+c.uid+')">Bệnh viện ›</button></div>':'')+
+    (need?'<div class="md-need"><div>🚑 Cần đưa đến bệnh viện<small>'+(D.hosp?'Bệnh này phải chữa ở bệnh viện.':'Đã dùng thuốc '+MEDC.tries+' lần mà chưa khỏi.')+'</small></div><button class="sm bad" onclick="medTab(\'hosp\','+c.uid+')">Bệnh viện ›</button></div>':'')+
     (L.length?'<div class="md-uses">'+L.map(m=>mdUseRow(c,e,m)).join('')+'</div>':need?'':'<div class="dim" style="margin-top:6px">Không có thuốc nào hợp. Hãy cho bé nghỉ hoặc đưa đến bệnh viện.</div>')+'</div>';
 }
 function mdRes(){
@@ -186,7 +186,7 @@ function doMedUse(uid,eid,id,btn){
     else if(m.tonic){MU.res={t:'ok',ic:m.ic,h:esc(c.name)+' đã lại sức.'};toast('đã lại sức nhờ '+m.n+'.',{icon:m.ic,title:c.name,key:'meduse'})}
     else{const D=r.D;
       if(r.cured){MU.res={t:'ok',ic:'😺',h:esc(c.name)+' đã khỏi <b>'+D.n+'</b>!'};toast('đã khỏi '+D.n.toLowerCase()+' nhờ '+m.n+'.',{icon:'😺',title:c.name,key:'medcure'})}
-      else if(r.fail){const t=r.left>0?'chưa khỏi, còn '+r.left+' lần thử':'chưa khỏi, cần đến bệnh viện';
+      else if(r.fail){const t=r.left>0?'chưa khỏi, còn dùng thuốc được '+r.left+' lần':'chưa khỏi, đưa bé vào viện nhé';
         MU.res={t:'bad',ic:'😿',h:esc(c.name)+': <b>'+D.n+'</b> '+t+'.'};toast(m.n+': '+t+'.',{type:'warn',icon:'😿',title:c.name,key:'medfail'})}
       else{const t=m.splint?'đã được nẹp cố định, đỡ đau hơn':'dịu triệu chứng trong '+MEDC.relief+' phút';
         MU.res={t:'info',ic:m.ic,h:esc(c.name)+' '+t+'.'};toast(t+'.',{icon:m.ic,title:c.name,key:'meduse'})}}

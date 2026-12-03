@@ -54,7 +54,7 @@
   const offerCard=()=>'<h3>'+TX.med.offerTitle+'</h3><div style="text-align:left;line-height:1.45">'+TX.med.offer+'</div>'+
     '<div class="row" style="justify-content:center;margin-top:10px"><button class="go" onclick="TUT._fa(1)">'+TX.med.offerYes+'</button><button onclick="TUT._fa(0)">'+TX.med.offerNo+'</button></div>';
   const giftCard=()=>'<h3>'+TX.med.giftTitle+'</h3><div class="tut-gift">'+GIFT.map(([id,n])=>{const m=item(id);
-      return '<div><span style="font-size:22px">'+m.ic+'</span><span><b>'+n+' × '+m.n+'</b><br><small>'+(m.kind==='cure'?'Thuốc điều trị, tỉ lệ khỏi '+pct(m.rate)+'.':m.kind==='sym'?'Giảm triệu chứng '+MEDC.relief+' phút. '+m.d:m.d)+'</small></span></div>'}).join('')+'</div>'+
+      return '<div><span style="font-size:22px">'+m.ic+'</span><span><b>'+n+' × '+m.n+'</b><br><small>'+(m.kind==='cure'?pct(m.rate)+' khỏi bệnh.':m.kind==='sym'?'Bé đỡ khó chịu '+MEDC.relief+' phút. '+m.d:m.d)+'</small></span></div>'}).join('')+'</div>'+
     (!live()||got('medgift')?'<div class="dim">'+TX.med.giftGot+'</div>':'<button class="go tut-giftbtn" onclick="TUT._fa()">🎁 '+TX.med.giftBtn+'</button>');
 
   /* ---------- các bước ---------- */

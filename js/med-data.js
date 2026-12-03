@@ -80,19 +80,19 @@ const GRP_N={resp:'đường hô hấp',fever:'sốt',ors:'mất nước, kiệt
    kind 'cure': thuốc điều trị, rate là tỉ lệ khỏi; chỉ dùng cho bệnh không phải chấn thương và không thuộc loại "chỉ bệnh viện".
    kind 'tool': dụng cụ; cure: danh sách bệnh chữa khỏi ngay; splint: cố định tạm; tonic: hỗ trợ phục hồi cho bé không bệnh. */
 const MEDS=[
-  {id:'m_fever',n:'Thuốc giảm sốt',ic:'🌡️',price:20,kind:'sym',grp:['fever'],en:5,d:'Dịu cơn sốt.'},
-  {id:'m_digest',n:'Thuốc hỗ trợ tiêu hóa',ic:'🍵',price:20,kind:'sym',grp:['digest'],hp:5,d:'Êm bụng, đỡ mệt.'},
-  {id:'m_resp',n:'Thuốc hỗ trợ đường hô hấp',ic:'🌿',price:20,kind:'sym',grp:['resp'],en:5,d:'Dễ thở, bớt hắt hơi.'},
-  {id:'m_itch',n:'Thuốc giảm ngứa',ic:'🧴',price:20,kind:'sym',grp:['itch','eye'],hp:5,d:'Dịu da, dịu mắt.'},
-  {id:'m_recover',n:'Thuốc hỗ trợ hồi phục',ic:'🍵',price:25,kind:'sym',grp:['calm','fever','resp'],hp:5,en:5,d:'Thư giãn, lại sức.'},
-  {id:'m_ors',n:'Dung dịch bù nước cho thú cưng',ic:'🧪',price:25,kind:'sym',grp:['ors','digest'],wa:25,d:'Bù nước, +25 nước.'},
-  {id:'t_basic',n:'Thuốc cơ bản',ic:'💊',price:50,kind:'cure',rate:.3,d:'Thuốc điều trị bậc 1.'},
-  {id:'t_good',n:'Thuốc tốt',ic:'💊',price:120,kind:'cure',rate:.5,d:'Thuốc điều trị bậc 2.'},
-  {id:'t_premium',n:'Thuốc cao cấp',ic:'💉',price:250,kind:'cure',rate:.7,d:'Thuốc điều trị bậc 3.'},
-  {id:'t_special',n:'Thuốc đặc trị',ic:'⚕️',price:500,kind:'cure',rate:.9,d:'Thuốc điều trị bậc 4.'},
+  {id:'m_fever',n:'Thuốc giảm sốt',ic:'🌡️',price:20,kind:'sym',grp:['fever'],en:5,d:'Hạ sốt cho bé.'},
+  {id:'m_digest',n:'Thuốc hỗ trợ tiêu hóa',ic:'🍵',price:20,kind:'sym',grp:['digest'],hp:5,d:'Êm bụng khi bé rối loạn tiêu hóa.'},
+  {id:'m_resp',n:'Thuốc hỗ trợ đường hô hấp',ic:'🌿',price:20,kind:'sym',grp:['resp'],en:5,d:'Dễ thở khi bé cảm, hắt hơi.'},
+  {id:'m_itch',n:'Thuốc giảm ngứa',ic:'🧴',price:20,kind:'sym',grp:['itch','eye'],hp:5,d:'Dịu ngứa da, dị ứng, đau mắt.'},
+  {id:'m_recover',n:'Thuốc hỗ trợ hồi phục',ic:'🍵',price:25,kind:'sym',grp:['calm','fever','resp'],hp:5,en:5,d:'Bé thư giãn, lại sức khi căng thẳng, sốt, cảm.'},
+  {id:'m_ors',n:'Dung dịch bù nước cho thú cưng',ic:'🧪',price:25,kind:'sym',grp:['ors','digest'],wa:25,d:'Bù nước khi bé mất nước, say nắng, tiêu chảy. +25 nước.'},
+  {id:'t_basic',n:'Thuốc cơ bản',ic:'💊',price:50,kind:'cure',rate:.3,d:'Rẻ nhất, thử trước với bệnh nhẹ.'},
+  {id:'t_good',n:'Thuốc tốt',ic:'💊',price:120,kind:'cure',rate:.5,d:'Giá vừa, khỏi một nửa số lần.'},
+  {id:'t_premium',n:'Thuốc cao cấp',ic:'💉',price:250,kind:'cure',rate:.7,d:'Hiệu quả cao.'},
+  {id:'t_special',n:'Thuốc đặc trị',ic:'⚕️',price:500,kind:'cure',rate:.9,d:'Gần như chắc chắn khỏi.'},
   {id:'bandage',n:'Băng gạc',ic:'🩹',price:30,kind:'tool',cure:['scratch'],d:'Chữa khỏi Trầy xước.'},
-  {id:'splint',n:'Nẹp chân tạm thời',ic:'🦯',price:80,kind:'tool',splint:['sprain','fracH','fracF'],d:'Cố định tạm: triệu chứng bong gân, gãy chân còn một nửa. Không chữa khỏi gãy chân.'},
-  {id:'tonic',n:'Vật phẩm hỗ trợ phục hồi',ic:'🍯',price:60,kind:'tool',tonic:1,d:'Cho bé không bệnh: +'+MEDC.tonic.en+' năng lượng, +'+MEDC.tonic.he+' sức khỏe. Hợp lúc vừa ra viện.'},
+  {id:'splint',n:'Nẹp chân tạm thời',ic:'🦯',price:80,kind:'tool',splint:['sprain','fracH','fracF'],d:'Bé bong gân, gãy chân đỡ đau một nửa. Gãy chân vẫn phải vào viện.'},
+  {id:'tonic',n:'Vật phẩm hỗ trợ phục hồi',ic:'🍯',price:60,kind:'tool',tonic:1,d:'+'+MEDC.tonic.en+' năng lượng, +'+MEDC.tonic.he+' sức khỏe cho bé khỏe mạnh. Hợp lúc vừa ra viện.'},
 ];
 MEDS.forEach(m=>{m.grp2='med'});
 const MED=Object.fromEntries(MEDS.map(m=>[m.id,m]));
@@ -105,7 +105,7 @@ const GEAR=[
   {id:'catboots',n:'Giày bảo hộ mèo',ic:'🥾',price:120,rare:1,on:'start',max:1,med:1,inj:.3,d:'Giảm 30% khả năng chấn thương trong một chuyến.'},
   {id:'pads',n:'Bộ đệm chống va đập',ic:'🛡️',price:150,rare:2,on:'start',max:1,med:1,inj:.15,soft:.5,d:'Giảm 15% khả năng chấn thương; nếu vẫn bị thì 50% nhẹ đi một bậc.'},
   {id:'brace',n:'Nẹp hỗ trợ phòng chấn thương',ic:'🦿',price:180,rare:2,on:'start',max:1,med:1,inj:.15,frac:.5,d:'Giảm 15% khả năng chấn thương, giảm một nửa khả năng gãy chân.'},
-  {id:'medbag',n:'Túi y tế viễn chinh',ic:'👜',price:200,rare:2,on:'auto',max:1,med:1,medbag:1,d:'Tự dùng khi bé bị chấn thương trên đường: trầy xước được xử lý tại chỗ, bong gân được nẹp sẵn. Không dùng thì trả lại túi.'},
+  {id:'medbag',n:'Túi y tế viễn chinh',ic:'👜',price:200,rare:2,on:'auto',max:1,med:1,medbag:1,d:'Bé bị thương trên đường thì tự dùng: trầy xước khỏi ngay, bong gân được nẹp sẵn.'},
 ];
 GEAR.forEach(s=>{if(SUP[s.id])throw new Error('trùng id vật phẩm '+s.id);SUPPLY.push(s);SUP[s.id]=s});
 // nước và thuốc dùng chung túi đồ S.inv với vật phẩm sinh tồn (trọng tài máy chủ định giá theo SUP), nhưng không nằm trong danh sách SUPPLY của viễn chinh

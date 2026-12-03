@@ -123,7 +123,7 @@ function medCan(c,e,m){
   if(m.tonic){if(ills(c).length)return 'Bé đang bệnh, cần chữa trước.';if(now()<(c.ton||0))return 'Vừa dùng, chờ '+Math.ceil((c.ton-now())/MIN)+' phút nữa.';return ''}
   if(!e)return 'Chọn một bệnh để chữa.';const D=DIS[e.k];
   if(m.kind==='sym'){if(!m.grp.includes(D.grp))return 'Không hợp với '+D.n.toLowerCase()+'.';if(now()<(e.rel||0))return 'Thuốc trước còn tác dụng '+Math.ceil((e.rel-now())/MIN)+' phút.';return ''}
-  if(m.kind==='cure'){if(D.hosp)return 'Ca nghiêm trọng: chỉ bệnh viện chữa được.';if(D.inj)return 'Chấn thương không chữa bằng thuốc.';if(e.fail||e.tries>=MEDC.tries)return 'Đã thử đủ '+MEDC.tries+' lần: cần đưa bé đến bệnh viện.';return ''}
+  if(m.kind==='cure'){if(D.hosp)return 'Bệnh nặng, phải đưa bé vào viện.';if(D.inj)return 'Chấn thương không chữa bằng thuốc.';if(e.fail||e.tries>=MEDC.tries)return 'Đã dùng thuốc '+MEDC.tries+' lần chưa khỏi, đưa bé vào viện nhé.';return ''}
   if(m.cure)return m.cure.includes(e.k)?'':'Không hợp với '+D.n.toLowerCase()+'.';
   if(m.splint)return !m.splint.includes(e.k)?'Chỉ dùng cho bong gân, gãy chân.':e.sp?'Đã nẹp rồi.':'';
   return 'Không dùng được.';
