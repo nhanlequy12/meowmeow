@@ -17,14 +17,19 @@ const accSolo=(m,a)=>accBase(m)+'~@'+ACC_SLOTS.map(sl=>sl===a.sl?a.id:'').join('
 const ACC_ICO={};
 function accIco(id){
   if(id in ACC_ICO)return ACC_ICO[id];
-  const a=ACC[id],pose='sit';
+  const a=ACC[id],pose='sit',ghost=a.sl==='b'||a.sl==='f';
   try{
     const c0=catCv('muop',pose,6),c1=catCv('muop~@'+ACC_SLOTS.map(s=>s===a.sl?id:'').join('.'),pose,6),w=c0.width,h=c0.height;
     const d0=c0.getContext('2d').getImageData(0,0,w,h).data,d1=c1.getContext('2d').getImageData(0,0,w,h).data;
-    const o=document.createElement('canvas');o.width=w;o.height=h;const cx=o.getContext('2d'),im=cx.createImageData(w,h);let L=w,T=h,R=-1,B=-1;
+    const o=document.createElement('canvas');o.width=w;o.height=h;const cx=o.getContext('2d'),im=cx.createImageData(w,h);let L=w,T=h,R=-1,B=-1,gL=w,gT=h,gR=-1,gB=-1;
     for(let i=0;i<w*h;i++){const j=i*4;
-      if(d1[j+3]&&(!d0[j+3]||d0[j]!==d1[j]||d0[j+1]!==d1[j+1]||d0[j+2]!==d1[j+2])){im.data.set(d1.subarray(j,j+4),j);const x=i%w,y=(i/w)|0;L=Math.min(L,x);R=Math.max(R,x);T=Math.min(T,y);B=Math.max(B,y)}}
+      if(d1[j+3]&&(!d0[j+3]||d0[j]!==d1[j]||d0[j+1]!==d1[j+1]||d0[j+2]!==d1[j+2])){im.data.set(d1.subarray(j,j+4),j);const x=i%w,y=(i/w)|0;L=Math.min(L,x);R=Math.max(R,x);T=Math.min(T,y);B=Math.max(B,y)}
+      else if(ghost&&d1[j+3]){const g=(d1[j]*.3+d1[j+1]*.59+d1[j+2]*.11)*.35+150;im.data[j]=im.data[j+1]=g;im.data[j+2]=g-6;im.data[j+3]=170;const x=i%w,y=(i/w)|0;gL=Math.min(gL,x);gR=Math.max(gR,x);gT=Math.min(gT,y);gB=Math.max(gB,y)}}
     if(R<L)return ACC_ICO[id]=null;
+    if(ghost){ // cắt khung dọc quanh món, giữ bóng mèo mờ làm nền để biết món mặc ở đâu
+      const iw=R-L+1,ih=B-T+1,cw=Math.round(iw*1.2),chh=Math.round(Math.max(ih*4,cw*1.5)),mx=(L+R)/2,my=(T+B)/2;
+      L=Math.max(gL,Math.round(mx-cw/2));R=Math.min(gR,L+cw-1);T=Math.max(gT,Math.round(my-chh*.7));B=Math.min(gB,T+chh-1);
+    }
     cx.putImageData(im,0,0);const pad=3,cw=R-L+1,ch=B-T+1,out=document.createElement('canvas');out.width=cw+pad*2;out.height=ch+pad*2;
     out.getContext('2d').drawImage(o,L,T,cw,ch,pad,pad,cw,ch);return ACC_ICO[id]=out.toDataURL()
   }catch(e){return ACC_ICO[id]=null}}
