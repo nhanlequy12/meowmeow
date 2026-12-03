@@ -35,3 +35,17 @@
   #panel .shoptabs::-webkit-scrollbar{display:none;width:0;height:0}
   #panel .shoptabs button{flex:none;white-space:nowrap;scroll-snap-align:center}
 }
+
+/* mô tả món nội thất (furnDesc trong ui.js): câu chính rồi mỗi thông tin một dòng, nhãn in đậm màu vàng nâu */
+.fdesc{display:grid;gap:5px;margin-top:6px;line-height:1.5}
+.fdesc .fd-main{color:var(--ink);font-weight:600}
+.fd-ln{display:block;padding:4px 8px;border-radius:8px;background:var(--panel2);font-size:13px;color:var(--ink)}
+.fd-ln>b{color:var(--gold);white-space:nowrap;margin-right:6px}
+.fd-rare{display:inline-block;padding:0 6px;border-radius:6px;font-size:11px;font-weight:800;vertical-align:1px;background:var(--soft);color:var(--ink)}
+.fd-rare.r2{background:#bfe0f5;color:#1f4a6e}.fd-rare.r3{background:#e3cbf5;color:#4f2273}.fd-rare.r4{background:#ffe08a;color:#6e4a02}
+
+/* cửa hàng: thẻ cùng hàng cao bằng nhau, không còn khoảng hở dưới thẻ ngắn */
+#app[data-tab=shop] #panel{align-items:stretch}
+.sp-d{font-size:13px;line-height:1.5;margin-top:2px}
+.sp-meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.sp-meta>span{font-size:12px;padding:1px 7px;border-radius:999px;background:var(--panel2);white-space:nowrap}

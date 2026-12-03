@@ -114,15 +114,15 @@ const WXDEV=[
  WD('heatmini','Máy sưởi mini',300,'floor',16,18,'warm',2,1,{heat:4},{max:2,anim:1,use:NAPA(13,1),d:'Làm ấm phòng thêm 4°C khi đang bật. Mèo lạnh hay nằm cạnh.'}),
  WD('heatpro','Máy sưởi cao cấp',1400,'floor',20,26,'warm',7,2,{heat:8,auto:1},{max:1,anim:1,use:NAPA(15,1),d:'Tự sưởi khi phòng lạnh, tối đa thêm 8°C, không làm phòng nóng quá.'}),
  WD('heatlamp','Đèn sưởi',700,'floor',14,40,'warm',4,1,{heat:5,outok:1},{max:2,anim:1,d:'Làm ấm thêm 5°C, dùng được cả ngoài ban công, sân vườn.'}),
- WD('eblanket','Chăn điện',650,'floor',40,10,'warm',4,2,{lheat:8,comfort:3},{anim:1,bed:{en:3.5,at:[[-9,-3],[9,-3]]},use:NAPA(0,-3),d:'Ổ ngủ 2 chỗ: bé nằm trên chăn được sưởi thêm 8°C.'}),
- WD('furblanket','Chăn lông dày',450,'floor',44,12,'warm',3,1,{lheat:5,comfort:5},{bed:{en:3.2,at:[[-10,-4],[10,-4]]},use:NAPA(0,-4),d:'Ổ ngủ 2 chỗ: ấm thêm 5°C cho bé nằm trên, phòng thoải mái hơn.'}),
- WD('heatcatbed','Giường mèo có sưởi',900,'floor',36,18,'warm',5,2,{lheat:7},{anim:1,bed:{en:4,at:[[0,-5]]},use:NAPA(0,-5),d:'Ổ ngủ 1 chỗ có sưởi: bé nằm trên ấm thêm 7°C, hồi năng lượng nhanh gấp 4 lần.'}),
- WD('heatmat','Thảm sưởi',800,'floor',56,8,'warm',5,1,{heat:2,lheat:5},{anim:1,bed:{en:3,at:[[-16,-2],[0,-2],[16,-2]]},use:NAPA(0,-2),d:'Ấm phòng thêm 2°C; ổ ngủ 3 chỗ ấm thêm 5°C.'}),
+ WD('eblanket','Chăn điện',650,'floor',40,10,'warm',4,2,{lheat:8,comfort:3},{anim:1,bed:{en:3.5,at:[[-9,-3],[9,-3]]},use:NAPA(0,-3),d:'Bé nằm trên chăn được sưởi thêm 8°C.'}),
+ WD('furblanket','Chăn lông dày',450,'floor',44,12,'warm',3,1,{lheat:5,comfort:5},{bed:{en:3.2,at:[[-10,-4],[10,-4]]},use:NAPA(0,-4),d:'Bé nằm trên ấm thêm 5°C, phòng thoải mái hơn.'}),
+ WD('heatcatbed','Giường mèo có sưởi',900,'floor',36,18,'warm',5,2,{lheat:7},{anim:1,bed:{en:4,at:[[0,-5]]},use:NAPA(0,-5),d:'Có sưởi: bé nằm trên ấm thêm 7°C.'}),
+ WD('heatmat','Thảm sưởi',800,'floor',56,8,'warm',5,1,{heat:2,lheat:5},{anim:1,bed:{en:3,at:[[-16,-2],[0,-2],[16,-2]]},use:NAPA(0,-2),d:'Ấm phòng thêm 2°C; bé nằm trên ấm thêm 5°C.'}),
  WD('fireplace','Lò sưởi',3200,'floor',48,44,'warm',10,3,{heat:10,comfort:8,rooms:'in'},{max:1,anim:1,use:NAPA(0,1),d:'Làm ấm phòng thêm 10°C, phòng thoải mái hơn. Mèo thích nằm sưởi trước lò.'}),
- WD('waterheater','Máy nước nóng',900,'wall',18,24,'warm',5,1,{bath:1,rooms:['bathroom']},{max:1,anim:1,d:'Chỉ dùng ở Phòng tắm: tắm nước ấm, không còn khó chịu khi trời lạnh, lông khô nhanh gấp 3.'}),
+ WD('waterheater','Máy nước nóng',900,'wall',18,24,'warm',5,1,{bath:1,rooms:['bathroom']},{max:1,anim:1,d:'Tắm nước ấm, không khó chịu khi trời lạnh, lông khô nhanh gấp 3.'}),
  WD('glassdoor','Cửa kính cách nhiệt',1200,'wall',32,40,'warm',6,2,{ins:.35,wind:.5},{max:2,d:'Cách nhiệt 35%, chắn gió 50%.'}),
  WD('thermcurtain','Rèm giữ nhiệt',500,'wall',30,34,'warm',3,1,{ins:.25},{max:2,d:'Cách nhiệt 25%: phòng ít bị nóng lạnh theo ngoài trời.'}),
- WD('wintercathouse','Nhà mèo chống rét',1600,'floor',40,36,'warm',8,2,{lheat:8,lshelter:1},{bed:{en:4,at:[[-8,-2],[8,-2]]},use:NAPA(0,-2),d:'Ổ ngủ 2 chỗ: ấm thêm 8°C, không bị ướt, không bị gió.'}),
+ WD('wintercathouse','Nhà mèo chống rét',1600,'floor',40,36,'warm',8,2,{lheat:8,lshelter:1},{bed:{en:4,at:[[-8,-2],[8,-2]]},use:NAPA(0,-2),d:'Bé nằm trong ấm thêm 8°C, không bị ướt, không bị gió.'}),
  // làm mát
  WD('fanmini','Quạt mini',250,'floor',14,16,'cool',2,1,{cool:3},{max:2,anim:1,d:'Làm mát phòng 3°C khi đang bật.'}),
  WD('fanstand','Quạt đứng',600,'floor',16,34,'cool',4,1,{cool:5},{max:2,anim:1,d:'Làm mát phòng 5°C khi đang bật.'}),
@@ -131,30 +131,30 @@ const WXDEV=[
  WD('ac2','Điều hòa hai chiều',3600,'wall',40,16,'cool',11,3,{cool:10,heat:8,auto:1,rooms:'in'},{max:1,anim:1,d:'Tự làm mát (tối đa 10°C) hoặc sưởi (tối đa 8°C) để giữ phòng dễ chịu.'}),
  WD('mistfan','Quạt phun sương',1100,'floor',18,34,'cool',6,2,{cool:6,hum:10,outok:1},{max:2,anim:1,d:'Làm mát 6°C, thêm độ ẩm; dùng được cả ngoài trời.'}),
  WD('aircooler','Máy làm mát không khí',1000,'floor',22,30,'cool',6,1,{cool:6,hum:5},{max:1,anim:1,d:'Làm mát 6°C, thêm chút độ ẩm.'}),
- WD('coolmat','Thảm làm mát',500,'floor',48,8,'cool',3,1,{lcool:7},{bed:{en:3,at:[[-11,-2],[11,-2]]},use:NAPA(0,-2),d:'Ổ ngủ 2 chỗ: bé nằm trên mát thêm 7°C.'}),
- WD('coolbed','Giường làm mát',700,'floor',34,16,'cool',4,2,{lcool:8},{bed:{en:3.5,at:[[0,-5]]},use:NAPA(0,-5),d:'Ổ ngủ 1 chỗ: bé nằm trên mát thêm 8°C.'}),
+ WD('coolmat','Thảm làm mát',500,'floor',48,8,'cool',3,1,{lcool:7},{bed:{en:3,at:[[-11,-2],[11,-2]]},use:NAPA(0,-2),d:'Bé nằm trên mát thêm 7°C.'}),
+ WD('coolbed','Giường làm mát',700,'floor',34,16,'cool',4,2,{lcool:8},{bed:{en:3.5,at:[[0,-5]]},use:NAPA(0,-5),d:'Bé nằm trên mát thêm 8°C.'}),
  WD('airpurifier','Máy lọc không khí',900,'floor',16,28,'cool',5,1,{comfort:6,health:.05},{max:1,anim:1,d:'Phòng thoải mái hơn, mèo hồi sức khỏe nhanh hơn.'}),
  WD('sunblind','Rèm chống nắng',450,'wall',30,34,'cool',3,1,{sun:.3,cool:2},{max:2,d:'Khi trời nóng: chặn 30% hơi nóng ngoài trời và làm mát thêm 2°C.'}),
- WD('insulcathouse','Nhà mèo cách nhiệt',1800,'floor',40,36,'cool',9,2,{lauto:7,lshelter:1},{bed:{en:4,at:[[-8,-2],[8,-2]]},use:NAPA(0,-2),d:'Ổ ngủ 2 chỗ: luôn giữ nhiệt độ dễ chịu cho bé nằm trong (tối đa ±7°C), không ướt, không gió.'}),
+ WD('insulcathouse','Nhà mèo cách nhiệt',1800,'floor',40,36,'cool',9,2,{lauto:7,lshelter:1},{bed:{en:4,at:[[-8,-2],[8,-2]]},use:NAPA(0,-2),d:'Giữ nhiệt độ dễ chịu cho bé nằm trong (tối đa ±7°C), không ướt, không gió.'}),
  // chống thời tiết xấu
  WD('dehumid','Máy hút ẩm',700,'floor',16,24,'shield',4,1,{hum:-20,dry:1},{max:1,anim:1,d:'Giảm 20% độ ẩm, lông ướt khô nhanh hơn.'}),
  WD('humidifier','Máy tạo độ ẩm',500,'floor',14,20,'shield',3,1,{hum:15},{max:1,anim:1,d:'Thêm 15% độ ẩm khi không khí khô.'}),
- WD('balconyroof','Mái che ban công',1500,'wall',80,16,'shield',4,2,{shelter:.7,sun:.2,rooms:'out'},{max:1,d:'Chỉ dùng ở phòng ngoài trời: che 70% mưa tuyết, che bớt nắng.'}),
- WD('raincurtain','Rèm chắn mưa',600,'wall',36,38,'shield',4,1,{shelter:.4,wind:.3,rooms:'out'},{max:2,d:'Phòng ngoài trời: che 40% mưa, chắn 30% gió.'}),
+ WD('balconyroof','Mái che ban công',1500,'wall',80,16,'shield',4,2,{shelter:.7,sun:.2,rooms:'out'},{max:1,d:'Che 70% mưa tuyết, che bớt nắng.'}),
+ WD('raincurtain','Rèm chắn mưa',600,'wall',36,38,'shield',4,1,{shelter:.4,wind:.3,rooms:'out'},{max:2,d:'Che 40% mưa, chắn 30% gió.'}),
  WD('winddoor','Cửa chống gió',900,'wall',30,40,'shield',5,1,{wind:.7,ins:.1},{max:1,d:'Chắn 70% gió, cách nhiệt thêm 10%.'}),
- WD('raintent','Lều trú mưa',900,'floor',44,30,'shield',4,1,{shelter:.2,lshelter:1,rooms:'out'},{bed:{en:3,at:[[-12,-2],[0,-2],[12,-2]]},use:NAPA(0,-2),d:'Phòng ngoài trời: ổ ngủ 3 chỗ không bị ướt, không bị gió; che thêm 20% mưa cho cả phòng.'}),
- WD('gardenhouse','Nhà kính sân vườn',4000,'floor',80,56,'shield',9,3,{shelter:.8,ins:.4,heat:3,rooms:'out'},{max:1,bed:{en:3.5,at:[[-24,-3],[-8,-3],[8,-3],[24,-3]]},use:NAPA(0,-3),d:'Phòng ngoài trời: che 80% mưa tuyết, cách nhiệt 40%, ấm thêm 3°C; ổ ngủ 4 chỗ.'}),
+ WD('raintent','Lều trú mưa',900,'floor',44,30,'shield',4,1,{shelter:.2,lshelter:1,rooms:'out'},{bed:{en:3,at:[[-12,-2],[0,-2],[12,-2]]},use:NAPA(0,-2),d:'Bé nằm trong không bị ướt, không bị gió; che thêm 20% mưa cho cả phòng.'}),
+ WD('gardenhouse','Nhà kính sân vườn',4000,'floor',80,56,'shield',9,3,{shelter:.8,ins:.4,heat:3,rooms:'out'},{max:1,bed:{en:3.5,at:[[-24,-3],[-8,-3],[8,-3],[24,-3]]},use:NAPA(0,-3),d:'Che 80% mưa tuyết, cách nhiệt 40%, ấm thêm 3°C.'}),
  WD('hairdryer','Máy sấy lông',450,'floor',14,20,'shield',2,1,{dry:80},{max:1,anim:1,d:'Bé bị ướt trong phòng được sấy khô gần như ngay.'}),
- WD('wxstation','Trạm dự báo thời tiết',1200,'floor',18,34,'shield',5,2,{station:1},{max:1,anim:1,d:'Đặt ở phòng nào cũng được: dự báo 6 đợt thời tiết tới, báo trước thời tiết nguy hiểm, hiện chính xác tỉ lệ thành công viễn chinh.'}),
- WD('shadetree','Cây che bóng',1100,'floor',40,60,'shield',6,1,{sun:.25,cool:3,shelter:.3,comfort:4,rooms:'out'},{max:2,d:'Phòng ngoài trời: che nắng, mát thêm 3°C, che 30% mưa.'}),
+ WD('wxstation','Trạm dự báo thời tiết',1200,'floor',18,34,'shield',5,2,{station:1},{max:1,anim:1,d:'Dự báo 6 đợt thời tiết tới, báo trước trời nguy hiểm, cho biết chính xác tỉ lệ thành công viễn chinh.'}),
+ WD('shadetree','Cây che bóng',1100,'floor',40,60,'shield',6,1,{sun:.25,cool:3,shelter:.3,comfort:4,rooms:'out'},{max:2,d:'Che nắng, mát thêm 3°C, che 30% mưa.'}),
  // tiện nghi và chăm sóc
- WD('waterbowl','Bát nước',40,'floor',16,8,'care',1,1,{},{water:{cap:8},d:'Bát nước 8 lượt uống. Bấm "Đổ nước" (miễn phí) để đổ đầy. Mỗi phòng được tặng một bát.'}),
+ WD('waterbowl','Bát nước',40,'floor',16,8,'care',1,1,{},{water:{cap:8},d:'Bát nước 8 lượt uống. Rót nước bằng nút 💧 Cho uống. Mỗi phòng được tặng một bát.'}),
  WD('thermobottle','Bình nước giữ nhiệt',350,'floor',12,16,'care',3,1,{},{water:{cap:10,cool:1},d:'Giữ nước mát 10 lượt uống: trời nóng uống vào đỡ khát hơn và hạ nhiệt cho bé.'}),
  WD('waterfilter','Máy lọc nước',900,'floor',20,16,'care',4,2,{},{anim:1,water:{cap:12,auto:1,happy:3},d:'Tự đổ đầy nước mỗi 10 phút (kể cả lúc vắng); mỗi lần uống +3 độ vui.'}),
  WD('whitenoise','Máy tạo tiếng ồn trắng',400,'floor',12,12,'care',3,1,{quiet:1},{max:1,anim:1,d:'Át tiếng sấm: mưa giông không làm mèo trong phòng kém vui; ngủ ngon hơn.'}),
- WD('premiumpad','Đệm ngủ cao cấp',1400,'floor',44,14,'care',7,2,{comfort:4},{bed:{en:4.5,at:[[-10,-5],[10,-5]]},use:NAPA(0,-5),d:'Ổ ngủ 2 chỗ, hồi năng lượng nhanh gấp 4,5 lần; phòng thoải mái hơn.'}),
- WD('smartbed','Giường thông minh',3000,'floor',48,22,'care',10,3,{lauto:12},{anim:1,bed:{en:5,at:[[-11,-6],[11,-6]]},use:NAPA(0,-6),d:'Ổ ngủ 2 chỗ tự chỉnh nhiệt độ cho bé nằm trên (tối đa ±12°C), hồi năng lượng nhanh gấp 5 lần.'}),
- WD('thermostat','Bộ điều chỉnh nhiệt độ tự động',1500,'wall',10,14,'care',7,2,{thermo:1},{max:1,anim:1,d:'Máy sưởi, quạt, máy làm mát trong phòng tự bật tắt theo nhiệt độ, không cần bật tắt tay.'}),
+ WD('premiumpad','Đệm ngủ cao cấp',1400,'floor',44,14,'care',7,2,{comfort:4},{bed:{en:4.5,at:[[-10,-5],[10,-5]]},use:NAPA(0,-5),d:'Phòng thoải mái hơn.'}),
+ WD('smartbed','Giường thông minh',3000,'floor',48,22,'care',10,3,{lauto:12},{anim:1,bed:{en:5,at:[[-11,-6],[11,-6]]},use:NAPA(0,-6),d:'Tự chỉnh nhiệt độ cho bé nằm trên (tối đa ±12°C).'}),
+ WD('thermostat','Bộ điều chỉnh nhiệt độ tự động',1500,'wall',10,14,'care',7,2,{thermo:1},{max:1,anim:1,d:'Máy sưởi, quạt trong phòng tự bật tắt theo nhiệt độ.'}),
  WD('sensor','Bộ cảm biến nhiệt độ và độ ẩm',300,'wall',10,12,'care',2,1,{sensor:1},{max:1,d:'Báo cho bạn khi phòng quá lạnh, quá nóng hoặc mèo trong phòng bị lạnh, nóng, ướt.'}),
 ];
 // biểu tượng vật phẩm sinh tồn: hình 16x16, id hình là "sp_" + id
@@ -203,9 +203,10 @@ WXDEV.forEach(f=>{
   if(FURN[f.id])throw new Error('trùng id nội thất '+f.id);
   f.price=f.water&&f.id==='waterbowl'?nicePrice(f.price*BOWL_K):nicePrice(f.price*(FURN_K0+FURN_KS*(f.ul-1))); // cùng hệ số giá cày lâu với nội thất khác
   const w=f.wx,rm=w.rooms==='out'?'phòng ngoài trời':w.rooms==='in'?'phòng trong nhà':Array.isArray(w.rooms)?w.rooms.map(r=>ROOM[r].n).join(', '):'';
-  f.d='['+RARE_N[f.rare]+'] '+f.d+(rm?' Chỉ có tác dụng ở '+rm+'.':'')+(f.max?' Tối đa '+f.max+' món cùng loại có tác dụng trong một phòng.':'');
-  if((f.wx.heat||f.wx.cool)&&!f.wx.auto)f.d+=' Chạm vào món trong phòng để bật tắt.';
-  if(f.bed)f.d+=' Ổ ngủ: chạm vào để cho '+(f.bed.at.length>1?'tối đa '+f.bed.at.length+' bé':'một bé')+' đi ngủ, hồi năng lượng nhanh gấp '+String(f.bed.en).replace('.',',')+' lần.';
+  if(rm)fNote(f,'📍 Dùng ở',rm);
+  if(f.max)fNote(f,'🔢 Mỗi phòng',f.max+' món có tác dụng');
+  if((f.wx.heat||f.wx.cool)&&!f.wx.auto)fNote(f,'👆 Bật tắt','chạm vào máy trong phòng');
+  if(f.bed)bedNote(f);
   FURNS.push(f);FURN[f.id]=f;
 });
 // Thời tiết mở ở cấp WX_LV (2): mọi thiết bị thời tiết, kể cả ba món rẻ nhất, không mua được trước cấp đó. Đặt sau khi tính giá để giá không đổi.

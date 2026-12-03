@@ -1789,7 +1789,7 @@ const PANEL={
   const full=S.cats.length>=totalCap();
   return '<div class="card" style="flex-direction:column;text-align:center">'+furnTag('gift','#ffd24a',84,84)+'<div>Hộp quà mèo</div>'+
    (full?'<div class="dim">Các phòng đã đầy: bé mới sẽ vào Phòng chờ cho đến khi bạn xếp phòng.</div>':'')+
-   '<div class="row wrap" style="justify-content:center"><button class="on" '+(S.coins<GACHA_COST?'disabled':'')+' onclick="doGacha(false)">Mở · '+GACHA_COST+' xu</button><button '+(S.tickets<1?'disabled':'')+' onclick="doGacha(true)">Dùng vé 🎟 ('+S.tickets+')</button></div>'+
+   '<div class="row wrap" style="justify-content:center"><button class="on" '+(S.coins<GACHA_COST?'disabled':'')+' onclick="doGacha(false)">Mở · '+GACHA_COST.toLocaleString('vi-VN')+' xu</button><button '+(S.tickets<1?'disabled':'')+' onclick="doGacha(true)">Dùng vé 🎟 ('+S.tickets+')</button></div>'+
    '<div class="row wrap" style="justify-content:center;margin-top:6px"><button class="on" '+(S.coins<GACHA_COST*10?'disabled':'')+' onclick="doGacha10(false)">Mở ×10 · '+(GACHA_COST*10).toLocaleString('vi-VN')+' xu</button><button '+(S.tickets<10?'disabled':'')+' onclick="doGacha10(true)">×10 bằng 10 vé 🎟</button></div>'+
    // mua vé bằng xu: một vé, hoặc mua đủ số vé còn thiếu để quay ×10 (vd có 3 vé và 700 xu thì mua 7 vé)
    '<div class="row wrap" style="justify-content:center;margin-top:6px"><button class="sm" '+(S.coins<TICKET_COST?'disabled':'')+' onclick="doBuyTk(1)">Mua 1 vé 🎟 · '+TICKET_COST+' xu</button>'+
@@ -1809,7 +1809,7 @@ const PANEL={
   if(shopT==='rooms')return tabs+hint+ROOMS.filter(r=>r.price).map(r=>'<div class="card"'+(locked(r)&&!S.rooms[r.id]?' style="opacity:.6"':'')+'><div style="font-size:26px">'+(S.rooms[r.id]?'✅':locked(r)?'🔒':'🚪')+'</div><div class="g"><b>'+r.n+'</b> <small>· chứa '+r.cap+' mèo</small><br><small>'+r.d+'</small></div>'+(S.rooms[r.id]?'<button class="sm" onclick="setRoom(\''+r.id+'\');setTab(\'home\')">Vào xem</button>':locked(r)?lockBtn(r):'<button class="sm" '+(S.coins<r.price?'disabled':'')+' onclick="doBuyRoom(\''+r.id+'\')">🪙 '+r.price.toLocaleString('vi-VN')+'</button>')+'</div>').join('');
   const items=FURNS.filter(f=>f.cat===shopT).sort((a,b)=>a.ul-b.ul||a.price-b.price),f=FURN[shopSel]&&FURN[shopSel].cat===shopT?FURN[shopSel]:items[0],own=S.items.filter(i=>i.fid===f.id).length;
   const KIND={floor:'Đặt sàn',wall:'Treo tường',rug:'Thảm trải sàn'};
-  return tabs+hint+'<div class="card prev"><div class="pv">'+furnTag(f.id,'',150,110)+'</div><div class="g"><b style="font-size:16px">'+f.n+'</b>'+(f.set?' <span class="tag x">Bộ '+f.set+'</span>':'')+'<br><small>'+KIND[f.kind]+(f.use?' · mèo tương tác được':'')+(own?' · đang có '+own:'')+'</small><br>'+f.d+
+  return tabs+hint+'<div class="card prev"><div class="pv">'+furnTag(f.id,'',150,110)+'</div><div class="g"><b style="font-size:16px">'+f.n+'</b>'+(f.set?' <span class="tag x">Bộ '+f.set+'</span>':'')+'<br><small>'+KIND[f.kind]+(f.use?' · mèo tương tác được':'')+(own?' · đang có '+own:'')+'</small>'+furnDesc(f)+
     '<div style="margin-top:8px">'+(locked(f)?'<button disabled>🔒 Mở khóa ở cấp '+f.ul+' · 🪙 '+f.price.toLocaleString('vi-VN')+'</button></div><small>Bạn đang ở cấp '+S.level+'</small>':'<button class="on" '+(S.coins<f.price?'disabled':'')+' onclick="doBuy(\''+f.id+'\')">Mua · 🪙 '+f.price.toLocaleString('vi-VN')+'</button></div><small>Sẽ đặt vào '+ROOM[cur].n+'</small>')+'</div></div>'+
    shopGrid(items,f.id)+
    '<div class="dim" style="margin-top:8px">Mỗi loại đồ chỉ tính hiệu ứng một lần. Độ vui từ nội thất trong một phòng tối đa +'+HAPPY_CAP+'; xu và tốc độ tính cho cả nhà.</div>';
@@ -1974,3 +1974,9 @@ setInterval(()=>{
 
 // icon ở phần đầu trang (HTML tĩnh)
 ['.hdr h1','.hdr button'].forEach(q=>{const el=document.querySelector(q);if(el)emoEl(el)});
+
+// mô tả món nội thất: câu mô tả ngắn, rồi mỗi thông tin phụ (f.dl: pin, ổ ngủ, phòng dùng được…) một dòng có nhãn in đậm
+function furnDesc(f){
+  const rr=f.rare?'<span class="fd-rare r'+f.rare+'">'+RARE_N[f.rare]+'</span> ':'';
+  return '<div class="fdesc"><div class="fd-main">'+rr+f.d+'</div>'+(f.dl||[]).map(l=>'<div class="fd-ln"><b>'+l[0]+'</b><span>'+l[1]+'</span></div>').join('')+'</div>';
+}

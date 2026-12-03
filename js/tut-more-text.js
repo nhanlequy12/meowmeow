@@ -69,7 +69,7 @@
     const low=typeof WXC!=='undefined'?WXC.water.low:25;
     after('detail',{id:'compat',ic:'❤',t:'Gợi ý tương thích',p:[
       'Dấu trên mặt mèo cho biết bé có hợp với phòng, món ăn hay nước uống không. Có bốn mức:',
-      '♥ Rất hợp (xanh lục) · ✓ Hợp (xanh biển) · Không có dấu: Bình thường · ! Không hợp (đỏ). Bạn có thể nhìn dấu để phân biệt các mức, ngoài màu sắc.',
+      '♥ Rất hợp (xanh lục) · ✓ Hợp (xanh biển) · Không có dấu: Bình thường · ! Không hợp (đỏ).',
       'Gặp ở đâu: dòng "Mèo hợp với phòng này" và dòng "Nên cho phòng này ăn … uống …" dưới mỗi phòng ở tab Phòng; bảng Cho ăn và Cho uống (mặt các bé hợp từng món, từng loại nước); khung "Hợp với bé" trong màn thông tin mèo; bộ lọc theo sự phù hợp ở tab Mèo và Sưu tập.',
       'Mặt mèo sáng là bé bạn đang nuôi: bấm vào để chuyển bé sang phòng đó. Mặt mèo mờ là bé bạn chưa có, bóng đen là bé chưa từng gặp.',
       'Rê chuột hoặc nhấn giữ vào mặt mèo để xem vì sao bé hợp hay không hợp.',

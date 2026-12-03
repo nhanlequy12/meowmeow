@@ -11,7 +11,7 @@
   const RW={coins:200,tickets:1};
   TX.wx={
     offerTitle:'🌦 Tính năng mới: Thời tiết',
-    offer:'Bản cập nhật thêm thời tiết, khí hậu từng phòng và thiết bị sưởi, làm mát. Tiến độ của bạn giữ nguyên. Xem hướng dẫn ngắn (khoảng 1 phút) để nhận một thiết bị miễn phí và quà nhé?',
+    offer:'Nhà mình có thời tiết rồi: nắng, mưa, nóng, lạnh, mỗi phòng một kiểu. Xem hướng dẫn ngắn để nhận một máy sưởi hoặc quạt và quà nhé?',
     offerYes:'Xem ngay',offerNo:'Để sau',
     fxTitle:'Thời tiết ảnh hưởng tới mèo thế nào?',
     fx:[['🔥','Nóng (trên 28°C)','Năng lượng hồi chậm, mau khát, độ Vui giảm.'],
@@ -21,25 +21,25 @@
     devTitle:'🎁 Thiết bị đầu tiên, miễn phí',
     devBtn:'Nhận và đặt vào phòng',devGot:'Đã nhận thiết bị này',
     rwTitle:'🎉 Hoàn thành hướng dẫn thời tiết',rwBtn:'Nhận thưởng',rwGot:'Đã nhận thưởng',
-    skip:'Bạn vẫn nhận thiết bị miễn phí và phần thưởng. Xem lại lúc nào cũng được trong Sổ tay ở ⚙ Cài đặt.',
+    skip:'Bạn vẫn nhận đủ quà. Xem lại trong Sổ tay ở ⚙ Cài đặt.',
     replay:'▶ Xem lại hướng dẫn thời tiết',
     locked:'🔒 Các chương về thời tiết mở ở cấp '
   };
   Object.assign(TX.steps,{
     wx_offer:['Chào bạn! Nhà mình vừa có thêm thời tiết đó.'],
     wx_hi:['Lên cấp '+WX_LV+' rồi! Từ giờ ngoài trời có nắng, mưa, gió, tuyết, và mỗi phòng có khí hậu riêng.','Tớ chỉ nhanh cách xem thời tiết và giữ cho các bé dễ chịu nhé.'],
-    wx_chip:['Ô này là thời tiết ngoài trời: biểu tượng trời đang thế nào và nhiệt độ hiện tại.','Khi sắp có thời tiết nguy hiểm, ô này hiện dấu ⚠ để báo trước.'],
+    wx_chip:['Ô này là thời tiết ngoài trời. Trời sắp xấu thì có dấu ⚠.'],
     wx_open:['Bấm vào ô thời tiết để mở Sách khí hậu.'],
-    wx_left:['Trang bên trái là dự báo: trời bây giờ, mùa, các đợt sắp tới và cảnh báo nếu trời sắp xấu.','Dòng cuối trang nói ngắn gọn trời này ảnh hưởng gì tới mèo và viễn chinh.'],
-    wx_right:['Trang bên phải là các phòng của bạn: nhiệt độ, độ ẩm, độ thoải mái, thiết bị đang chạy và cảnh báo quá nóng, quá lạnh.','Nhiều phòng thì lật trang bằng nút ◀ ▶. Bấm vào một phòng để xem chi tiết và thiết bị của phòng đó.'],
-    wx_fx:['Nóng, lạnh, mưa, gió đều tác động lên ba chỉ số Vui, Năng lượng và Thức ăn của mèo.'],
-    wx_stab:['Giờ mình ghé Cửa hàng xem đồ giữ ấm và làm mát nhé. Bấm vào tab Cửa hàng.'],
-    wx_cat:['Cửa hàng có thêm các mục Giữ ấm, Làm mát, Chống thời tiết, Tiện nghi và Sinh tồn.','Máy sưởi làm phòng ấm lên, quạt và điều hòa làm phòng mát đi. Món nào chưa đủ cấp sẽ ghi 🔒 kèm cấp cần đạt.'],
-    wx_gift:['Tớ tặng bạn một thiết bị chạy pin hợp với thời tiết lúc này. Bấm nút để nhận, tớ đặt luôn vào phòng cho.'],
-    wx_dev:['Máy đã nằm trong phòng rồi đó. Chạm vào máy để bật hoặc tắt. Máy chạy pin và không tự sạc: hết pin thì cắm vào ổ điện để sạc bằng xu (tớ chỉ ngay sau đây).','Muốn dời chỗ thì bấm ✏ Sắp xếp đồ rồi kéo máy đi.'],
-    wx_room:['Đây là trang chi tiết của phòng: thiết bị vừa đặt đã có tác dụng, nhiệt độ phòng đổi theo.','Phòng nào hay quá nóng hoặc quá lạnh thì mua thêm thiết bị cho phòng đó nhé.'],
+    wx_left:['Trang trái là dự báo: trời bây giờ và các đợt sắp tới.'],
+    wx_right:['Trang phải là các phòng của bạn: nóng hay lạnh, có dễ chịu không.','Bấm vào một phòng để xem kỹ hơn.'],
+    wx_fx:['Trời khó chịu thì các bé kém vui, mau mệt, mau đói.'],
+    wx_stab:['Ghé Cửa hàng xem đồ giữ ấm, làm mát nhé. Bấm tab Cửa hàng.'],
+    wx_cat:['Máy sưởi làm phòng ấm lên, quạt và điều hòa làm phòng mát đi.'],
+    wx_gift:['Tớ tặng bạn một cái máy hợp với trời lúc này. Bấm nút, tớ đặt vào phòng cho.'],
+    wx_dev:['Máy đã ở trong phòng rồi. Chạm vào máy để bật hoặc tắt.','Muốn dời chỗ thì bấm ✏ Sắp xếp đồ.'],
+    wx_room:['Máy vừa đặt đã làm phòng dễ chịu hơn rồi đó.'],
     wx_done:['Xong rồi! Quà nhỏ cho bạn đây.'],
-    wx_bye:['Nhớ ngó ô thời tiết mỗi lần ghé nhà. Cần xem lại thì mở Sổ tay trong ⚙ Cài đặt. Chúc các bé luôn dễ chịu!']
+    wx_bye:['Nhớ ngó ô thời tiết mỗi lần ghé nhà nhé. Chúc các bé luôn dễ chịu!']
   });
 
   /* ---------- thiết bị tặng: chọn theo thời tiết lúc nhận, đặt vào phòng đang xem ---------- */

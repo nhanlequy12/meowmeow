@@ -50,20 +50,20 @@ const PWITEMS=[
   PD('out1','Ổ điện đơn',150,'wall',8,9,2,{outlet:{ports:1},d:'Ổ gắn tường 1 cổng: sạc 1 thiết bị một lúc.'}),
   PD('out2','Ổ điện đôi',300,'wall',12,9,2,{outlet:{ports:2},d:'Ổ gắn tường 2 cổng: sạc 2 thiết bị cùng lúc.'}),
   PD('out4','Ổ điện 4 cổng',700,'wall',18,9,3,{outlet:{ports:4},d:'Ổ gắn tường 4 cổng: sạc 4 thiết bị cùng lúc.'}),
-  PD('outsmart','Ổ điện thông minh',900,'wall',12,11,4,{outlet:{ports:2,smart:1},anim:1,d:'Ổ 2 cổng có màn hình: hiện % pin và thời gian sạc còn lại ngay trên tường, báo khi sạc xong.'}),
-  PD('outwet','Ổ điện chống nước',600,'wall',12,10,4,{outlet:{ports:2,wet:1},d:'Ổ 2 cổng có nắp che: dùng được ở chỗ ẩm (phòng tắm) và ngoài trời (ban công, sân vườn, hồ bơi, sân thượng).'}),
+  PD('outsmart','Ổ điện thông minh',900,'wall',12,11,4,{outlet:{ports:2,smart:1},anim:1,d:'Ổ 2 cổng có màn hình: xem % pin ngay trên tường, báo khi sạc xong.'}),
+  PD('outwet','Ổ điện chống nước',600,'wall',12,10,4,{outlet:{ports:2,wet:1},d:'Ổ 2 cổng có nắp che, dùng được ở phòng tắm và ngoài trời.'}),
   PD('outpro','Ổ điện cao cấp',1800,'wall',14,10,6,{outlet:{ports:2,speed:PWC.speedPro},anim:1,d:'Ổ 2 cổng sạc nhanh gấp '+PWC.speedPro+' lần.'}),
   // đèn khẩn cấp: tự sáng khi mất điện
-  PD('elamp','Đèn khẩn cấp dùng pin',350,'floor',10,16,2,{anim:1,d:'Tự sáng khi mất điện: phòng không tối, các bé đỡ sợ hơn. Chạy pin, cần sạc tay.'}),
+  PD('elamp','Đèn khẩn cấp dùng pin',350,'floor',10,16,2,{anim:1,d:'Tự sáng khi mất điện: phòng không tối, các bé đỡ sợ hơn.'}),
   // điện mặt trời: chỉ lắp ở ban công hoặc sân thượng
   PD('solar1','Tấm pin mặt trời cơ bản',3000,'floor',28,20,SOLAR_LV,{solar:{rate:20},rooms:['balcony','rooftop'],anim:1,d:'Tạo khoảng 20 đơn vị điện mỗi giờ lúc nắng đẹp giữa trưa.'}),
-  PD('solarbat','Bộ lưu trữ nâng cấp',2000,'floor',14,18,8,{solar:{stor:PWC.solar.stor},d:'Tăng dung lượng lưu trữ điện mặt trời thêm '+PWC.solar.stor+' đơn vị (tối đa '+PWC.solar.storMax+' bộ có tác dụng). Đặt ở phòng nào cũng được.'}),
+  PD('solarbat','Bộ lưu trữ nâng cấp',2000,'floor',14,18,8,{solar:{stor:PWC.solar.stor},d:'Thêm '+PWC.solar.stor+' đơn vị lưu điện mặt trời. Tối đa '+PWC.solar.storMax+' bộ, đặt phòng nào cũng được.'}),
   PD('solar2','Tấm pin mặt trời cao cấp',9000,'floor',30,22,10,{solar:{rate:45},rooms:['balcony','rooftop'],anim:1,d:'Tạo khoảng 45 đơn vị điện mỗi giờ lúc nắng đẹp giữa trưa.'}),
-  PD('solarsmart','Hệ mặt trời thông minh',15000,'floor',40,28,12,{solar:{rate:60,stor:200,smart:1},rooms:['balcony','rooftop'],anim:1,d:'Trọn bộ: tạo khoảng 60 đơn vị mỗi giờ, thêm 200 đơn vị lưu trữ, sách điện hiện dự báo sản lượng các đợt thời tiết tới.'}),
+  PD('solarsmart','Hệ mặt trời thông minh',15000,'floor',40,28,12,{solar:{rate:60,stor:200,smart:1},rooms:['balcony','rooftop'],anim:1,d:'Trọn bộ: tạo khoảng 60 đơn vị mỗi giờ, lưu thêm 200, có dự báo sản lượng trong Sách điện.'}),
   // máy phát dự phòng (bộ lưu điện an toàn, không khí thải): chỉ đặt ở tầng hầm
-  PD('gen1','Máy phát dự phòng mini',3000,'floor',20,16,GEN_LV,{gen:{run:5,fee:80},rooms:['basement'],anim:1,d:'Bộ lưu điện an toàn, không khí thải. Chạy 5 phút khi mất điện (không đủ cho cả một lần mất điện 15 phút).'}),
-  PD('gen2','Máy phát dự phòng tiêu chuẩn',7000,'floor',24,20,GEN_LV,{gen:{run:15,fee:150},rooms:['basement'],anim:1,d:'Bộ lưu điện an toàn, không khí thải. Chạy 15 phút khi mất điện, đủ cho một lần mất điện.'}),
-  PD('gen3','Máy phát dự phòng cao cấp',14000,'floor',30,24,15,{gen:{run:30,fee:250},rooms:['basement'],anim:1,d:'Bộ lưu điện an toàn, không khí thải. Chạy 30 phút khi mất điện.'}),
+  PD('gen1','Máy phát dự phòng mini',3000,'floor',20,16,GEN_LV,{gen:{run:5,fee:80},rooms:['basement'],anim:1,d:'Chạy 5 phút khi mất điện, chưa đủ cho cả một lần mất điện.'}),
+  PD('gen2','Máy phát dự phòng tiêu chuẩn',7000,'floor',24,20,GEN_LV,{gen:{run:15,fee:150},rooms:['basement'],anim:1,d:'Chạy 15 phút khi mất điện, đủ cho cả một lần.'}),
+  PD('gen3','Máy phát dự phòng cao cấp',14000,'floor',30,24,15,{gen:{run:30,fee:250},rooms:['basement'],anim:1,d:'Chạy 30 phút khi mất điện.'}),
 ];
 
 /* ---------- gắn vào nội thất, cửa hàng, lộ trình ---------- */
@@ -71,9 +71,9 @@ FCATS.push(['power','⚡ Điện năng']);
 PWITEMS.forEach(f=>{if(FURN[f.id])throw new Error('trùng id nội thất '+f.id);FURNS.push(f);FURN[f.id]=f});
 Object.entries(PW_DEV).forEach(([id,a])=>{const f=FURN[id];if(!f)throw new Error('PW_DEV: không có món '+id);
   f.pw={batteryCapacity:a[0],powerConsumption:a[1],chargingCost:a[2],chargingDuration:a[3],requiresElectricity:true,mode:a[4]};
-  const h=a[0]/a[1];f.d+=' 🔋 Chạy pin '+(h>=1?String(Math.round(h*10)/10).replace('.',',')+' giờ':Math.round(h*60)+' phút')+(a[4]==='auto'?' khi đang chạy':a[4]==='bed'?' khi có bé nằm':'')+', sạc đầy '+a[2]+' xu ('+a[3]+' phút). Không tự sạc: cắm vào ổ điện gắn tường để sạc.';});
-PW_GRID.forEach(id=>{const f=FURN[id];if(f){f.grid=1;f.d+=' Đèn nối điện lưới: tắt khi mất điện.'}});
-FEATS.push({lv:WX_LV,id:'pw',ic:'🔌',n:'Điện năng',d:'Thiết bị điện chạy pin và phải sạc tay bằng xu qua ổ điện gắn tường. Mở sách điện ở ô ⚡ trên cùng.'},
+  const h=a[0]/a[1];fNote(f,'🔋 Pin',(h>=1?String(Math.round(h*10)/10).replace('.',',')+' giờ':Math.round(h*60)+' phút')+(a[4]==='auto'?' khi đang chạy':a[4]==='bed'?' khi có bé nằm':'')+' · sạc đầy '+a[2]+' xu');});
+PW_GRID.forEach(id=>{const f=FURN[id];if(f){f.grid=1;fNote(f,'💡 Điện nhà','tắt khi mất điện')}});
+FEATS.push({lv:WX_LV,id:'pw',ic:'🔌',n:'Điện năng',d:'Máy điện chạy pin, sạc bằng xu qua ổ điện trên tường. Xem pin ở ô ⚡ trên cùng.'},
   {lv:SOLAR_LV,id:'solar',ic:'☀️',n:'Điện mặt trời',d:'Tấm pin ở ban công hoặc sân thượng: giảm 50% phí sạc khi bộ lưu trữ còn đủ điện.'},
   {lv:GEN_LV,id:'gen',ic:'🔋',n:'Máy phát dự phòng',d:'Đặt ở tầng hầm: tự cấp điện khi sét đánh mất điện.'});
 // trạng thái Hoảng sợ (hiện cùng các trạng thái thời tiết trên thẻ mèo và màn chi tiết)

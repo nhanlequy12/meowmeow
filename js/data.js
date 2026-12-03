@@ -6,7 +6,7 @@ const STAR=[null,
  {n:'Hiếm',c:'#2464aa',g:'#5aa9ff',m:1.7,p:14,good:.65,sell:50},
  {n:'Sử thi',c:'#7a4ccc',g:'#b98bff',m:2.3,p:5,good:.75,sell:150},
  {n:'Huyền thoại',c:'#855a05',g:'#ffd24a',m:3.2,p:1,good:.88,sell:500}]; // sell: xu khi phóng sinh (giảm một nửa ngày 2026-11-13 để quay gacha rồi phóng sinh không còn quá rẻ; 5★ thêm 1 vé, xem releaseGift)
-const GACHA_COST=100, PITY=10, PITY5=40, TICKET_COST=100; // TICKET_COST: giá mua một vé gacha bằng xu (bằng giá một lượt nên không lời lỗ)
+const GACHA_COST=1000, PITY=10, PITY5=40, TICKET_COST=1000; // TICKET_COST: giá mua một vé gacha bằng xu (bằng giá một lượt nên không lời lỗ)
 
 /* ============ GIỐNG MÈO ============ */
 const BLK='#3a3448',WHT='#fbf7f0',ORG='#f0a050',DORG='#c96f28',CRM='#f6dfb8',GRY='#9aa3b5',DGRY='#646c80',BLU='#8794ad',BRN='#a8754a',DBRN='#5e3d28',SEAL='#5a4032',CHOC='#7a5238',SIL='#cfd4dc',GOLD='#e0b060',PNK='#f1c3b8',RUD='#c9783c',FAWN='#d9b48a',SAB='#6b4630';
@@ -775,7 +775,10 @@ const BSPOT=(xs,dy)=>xs.map(x=>[x,dy]),NAPU=dy=>({dx:0,dy,front:1,sleep:1,emo:'z
  F('kennel','Chuồng mèo lớn',2400,'floor',84,52,'bed','kennel',[],{happy:4,regen:1.05,bed:{en:4,at:BSPOT([-32,-16,0,16,32],-3)},d:'+4 độ vui, hồi năng lượng cả phòng nhanh hơn 5%.',use:NAPU(-3)}),
  F('mansion','Biệt thự mèo',4000,'floor',110,72,'bed','mansion',[],{happy:6,regen:1.1,bed:{en:4.5,at:BSPOT([-39,-13,13,39],-3).concat(BSPOT([-26,0,26],-37))},d:'+6 độ vui, hồi năng lượng cả phòng nhanh hơn 10%. Hai tầng, tầng trên có ban công.',use:NAPU(-3)}),
 ].forEach(f=>{if(FURN[f.id])throw new Error('trùng id nội thất '+f.id);FURNS.push(f);FURN[f.id]=f});
-FURNS.forEach(f=>{if(f.bed)f.d+=' Ổ ngủ: chạm vào ổ trong phòng để cho '+(f.bed.at.length>1?'tối đa '+f.bed.at.length+' bé':'một bé')+' đi ngủ, hồi năng lượng nhanh gấp '+String(f.bed.en).replace('.',',')+' lần.'});
+// thông tin phụ của món (ổ ngủ, pin, phòng dùng được…) không nối vào f.d mà ghi thành dòng riêng f.dl=[[nhãn, chữ]], furnDesc (ui.js) vẽ mỗi dòng một hàng
+const fNote=(f,k,t)=>{(f.dl||(f.dl=[])).push([k,t])};
+const bedNote=f=>fNote(f,'🛏 Ổ ngủ',(f.bed.at.length>1?f.bed.at.length+' chỗ':'1 chỗ')+', hồi năng lượng nhanh gấp '+String(f.bed.en).replace('.',',')+' lần');
+FURNS.forEach(f=>{if(f.bed)bedNote(f)});
 // gán cấp mở khóa (trường ul; trường lv của nội thất là các tầng leo trèo, đừng nhầm)
 const priceLv=p=>p<=150?1:p<=260?2:p<=400?3:p<=600?4:p<=900?5:p<=1200?6:p<=1500?7:p<=2200?8:p<=3200?10:12;
 const ROOM_LV={living:1,bedroom:2,kitchen:3,balcony:4,bathroom:5,playroom:6,dining:7,attic:8,garden:9,library:10,gameroom:11,greenhouse:12,tatami:13,basement:14,pool:15,rooftop:16,royal:18};

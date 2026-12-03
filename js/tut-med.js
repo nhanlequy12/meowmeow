@@ -15,10 +15,10 @@
   const vn=n=>Number(n).toLocaleString('vi-VN'),pct=x=>vn(Math.round(x*1000)/10)+'%';
   TX.med={
     offerTitle:'🏥 Tính năng mới: Nhà thuốc & Bệnh viện thú y',
-    offer:'Bản cập nhật thêm bệnh tật, thuốc và bệnh viện cho các bé. Tiến độ của bạn giữ nguyên. Xem hướng dẫn ngắn (khoảng 1 phút) để nhận thuốc và nước miễn phí nhé?',
+    offer:'Các bé giờ có thể ốm, và nhà mình có Nhà thuốc rồi. Xem hướng dẫn ngắn để nhận thuốc và nước nhé?',
     offerYes:'Xem ngay',offerNo:'Để sau',
     giftTitle:'🎁 Túi thuốc đầu tiên',giftBtn:'Nhận quà',giftGot:'Đã nhận quà này',
-    skip:'Bạn vẫn nhận đủ thuốc và nước tặng. Xem lại lúc nào cũng được trong Sổ tay ở ⚙ Cài đặt.',
+    skip:'Bạn vẫn nhận đủ quà. Xem lại trong Sổ tay ở ⚙ Cài đặt.',
     replay:'▶ Xem lại hướng dẫn Nhà thuốc',
     locked:'🔒 Chương bệnh tật và Nhà thuốc mở ở cấp ',
     note:'Đây là luật chơi của game, không phải hướng dẫn thú y ngoài đời.'
@@ -26,14 +26,14 @@
   Object.assign(TX.steps,{
     med_offer:['Chào bạn! Nhà mình vừa có Nhà thuốc đó.'],
     med_hi:['Nhà thuốc & Bệnh viện thú y đã mở cửa! Từ giờ các bé có thể ốm hoặc bị thương.','Đừng lo, tớ chỉ nhanh cách chăm các bé nhé.'],
-    med_chip:['Nút 🏥 Nhà thuốc ở thanh bên trái báo có bao nhiêu bé đang cần chăm sóc.'],
-    med_open:['Bấm nút 🏥 Nhà thuốc ở thanh bên trái để mở Nhà thuốc & Bệnh viện thú y.'],
-    med_care:['Mục Mèo cần chăm sóc liệt kê các bé đang ốm, bị thương hoặc nằm viện.','Bấm vào một bé để xem bệnh và cách chữa.'],
-    med_shop:['Mục Mua thuốc có hai loại. Thuốc giảm triệu chứng rẻ, giúp bé dễ chịu một lúc nhưng không chữa khỏi.','Thuốc điều trị có tỉ lệ khỏi ghi sẵn. Mỗi đợt bệnh chỉ thử được tối đa '+MEDC.tries+' lần.'],
-    med_treat:['Mục Điều trị: chọn bé, chọn bệnh rồi chọn thuốc đang có trong kho.','Thử đủ '+MEDC.tries+' lần mà chưa khỏi thì đưa bé đến bệnh viện.'],
-    med_hosp:['Bệnh viện chữa khỏi chắc chắn, mất '+MEDC.hospMin+' phút thật. Thời gian vẫn trôi khi bạn thoát game.','Ca nghiêm trọng như sốc nhiệt, gãy chân thì phải vào viện, thuốc không chữa được.'],
+    med_chip:['Nút 🏥 hiện số bé đang cần chăm.'],
+    med_open:['Bấm 🏥 để vào Nhà thuốc.'],
+    med_care:['Đây là các bé đang ốm hoặc bị thương. Bấm vào bé để xem cách chữa.'],
+    med_shop:['Thuốc rẻ giúp bé đỡ khó chịu một lúc. Thuốc điều trị mới chữa khỏi bệnh.'],
+    med_treat:['Chọn bé, chọn bệnh rồi chọn thuốc.','Uống thuốc chưa khỏi thì đưa bé vào viện.'],
+    med_hosp:['Bệnh viện chữa khỏi chắc chắn, mất '+MEDC.hospMin+' phút.','Bệnh nặng như gãy chân thì phải vào viện.'],
     med_gift:['Tớ tặng bạn ít thuốc và nước để phòng khi cần.'],
-    med_bye:['Thấy nút 🏥 Nhà thuốc hiện số thì ghé xem ngay nhé. Cần xem lại thì mở Sổ tay trong ⚙ Cài đặt. Chúc các bé luôn khỏe!']
+    med_bye:['Thấy nút 🏥 hiện số thì ghé xem nhé. Chúc các bé luôn khỏe!']
   });
 
   /* ---------- quà một lần ---------- */

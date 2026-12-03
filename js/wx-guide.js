@@ -141,7 +141,7 @@ function wgTab(t,rid){
     gl('y','🌬 Gió lùa','','Bé thấy <b>lạnh hơn</b> tới 4°C, phòng <b>giảm thoải mái</b>.',rc&&rc.wind>.3)+
     gl('f','Khắc phục','','<b>Cho mèo vào nhà</b>. Phòng ngoài trời: mái che, rèm chắn mưa, lều trú mưa. Gió: cửa chống gió. Sấm: <b>Máy tạo tiếng ồn trắng</b>. Lắp <b>Trạm dự báo</b> để biết sớm.')+'</ul>'}
   // Xử lý: theo đúng vấn đề của phòng đang xem; không có phòng thì gợi ý chung
-  const I=rid?wxIssues(rid):[],k0=WB.g&&WB.g.k,bat='<div class="wg-tip">🔋 Thiết bị hết pin: bấm <b>🔌 Sạc</b>, chọn ổ điện trong cùng phòng và trả xu. <b>Pin không tự sạc.</b></div>';
+  const I=rid?wxIssues(rid):[],k0=WB.g&&WB.g.k,bat='<div class="wg-tip">🔋 Thiết bị hết pin: bấm <b>🔌 Sạc</b>, chọn ổ điện trong cùng phòng và trả xu.</div>';
   if(rid&&I.length){const mv=wgRooms(rid);
     return I.map(x=>'<div class="wg-fix'+(x.k===k0?' cur':'')+'" data-k="'+x.k+'"><div class="wg-ct">'+wl(x.lv,x.t)+' <small class="dim">'+x.why+'</small></div>'+
       wgRows(x.k,rid).map(wgRow).join('')+(x.k==='bat'?bat:'')+'</div>').join('')+

@@ -57,7 +57,7 @@ function openDev(iid){
     '<div class="k">Tác dụng</div><div>'+(w.heat?'🔥 ấm thêm '+String(w.heat).replace('.',',')+'°C ':'')+(w.cool?'❄️ mát '+String(w.cool).replace('.',',')+'°C':'')+'</div>'+
     (f.pw?'<div class="k">🔋 Pin</div><div>'+batTxt(i)+wxBar(pct,pct<20?'#ff6b6b':'#5fd08a')+'</div>':'')+
     '<div class="k">Phòng</div><div>'+ROOM[i.room].n+' · '+fmtT(rc.T)+'</div></div></div>'+
-    '<div class="dim" style="margin-top:6px">'+f.d+'</div>'+
+    '<div class="dim" style="margin-top:6px">'+furnDesc(f)+'</div>'+
     '<div class="row" style="justify-content:center;margin-top:8px">'+(i.broken||dead?'':'<button class="sm '+(i.off?'on':'')+'" onclick="wxToggle('+iid+',1)">'+(i.off?'▶ Bật':'⏸ Tắt')+'</button>')+'<button class="sm" onclick="openClimate(\''+i.room+'\')">🌡 Khí hậu phòng</button></div>');
 }
 
@@ -211,9 +211,10 @@ function doUseSupply(id,uid){const r=useSupply(id,uid);if(r.err){toast(r.err,{ty
   const lk=!wxOpen(),lab=h=>lk?['warm','cool','shield','care','supply'].reduce((x,c)=>{const n=FCATS.find(q=>q[0]===c)[1];return x.replace('>'+n+'</button>','>🔒 '+n+'</button>')},h):h;
   if(shopT!=='supply')return lab(P0.apply(this,arguments));
   const tabs='<div class="row wrap" style="margin-bottom:8px"><button class="sm" onclick="shopT=\'rooms\';renderPanel()">🚪 Phòng</button>'+FCATS.map(c=>'<button class="sm '+(shopT===c[0]?'on':'')+'" onclick="shopT=\''+c[0]+'\';shopSel=null;renderPanel()">'+c[1]+'</button>').join('')+'</div>';
-  const card=s=>'<div class="card">'+furnTag('sp_'+s.id,'',40,40)+'<div class="g"><b>'+s.ic+' '+s.n+'</b> <span class="tag '+(s.rare>=3?'x':s.rare>=2?'g':'')+'">'+RARE_N[s.rare]+'</span><br><small>'+s.d+'<br>'+(s.on==='start'?'Dùng khi xuất phát':'Tự dùng khi cần, không dùng thì trả lại túi')+' · mang tối đa '+s.max+(s.home?' · dùng được ở nhà':'')+' · đang có <b>'+invN(s.id)+'</b></small></div><div class="row" style="flex-direction:column;gap:4px"><button class="sm on" '+(S.coins<s.price?'disabled':'')+' onclick="doBuySupply(\''+s.id+'\',1)">🪙 '+s.price+'</button><button class="sm" '+(S.coins<s.price*5?'disabled':'')+' onclick="doBuySupply(\''+s.id+'\',5)">×5 · '+(s.price*5).toLocaleString('vi-VN')+'</button></div></div>';
+  const card=s=>'<div class="card">'+furnTag('sp_'+s.id,'',40,40)+'<div class="g"><b>'+s.ic+' '+s.n+'</b> <span class="tag '+(s.rare>=3?'x':s.rare>=2?'g':'')+'">'+RARE_N[s.rare]+'</span><div class="sp-d">'+s.d+'</div><div class="sp-meta"><span>'+(s.on==='start'?'🚩 Dùng lúc đi':'✨ Tự dùng khi cần')+'</span><span>🎒 Mang '+s.max+'</span>'+(s.home?'<span>🏠 Dùng ở nhà</span>':'')+'<span>📦 Có <b>'+invN(s.id)+'</b></span></div></div><div class="row" style="flex-direction:column;gap:4px"><button class="sm on" '+(S.coins<s.price?'disabled':'')+' onclick="doBuySupply(\''+s.id+'\',1)">🪙 '+s.price+'</button><button class="sm" '+(S.coins<s.price*5?'disabled':'')+' onclick="doBuySupply(\''+s.id+'\',5)">×5 · '+(s.price*5).toLocaleString('vi-VN')+'</button></div></div>';
   if(lk)return lab(tabs)+'<div class="card" style="opacity:.75"><div style="font-size:26px">🔒</div><div class="g"><b>Vật phẩm sinh tồn</b><br><small>Mở khóa ở cấp '+WX_LV+' cùng hệ thống thời tiết. Bạn đang ở cấp '+S.level+'.</small></div><button class="sm" disabled>🔒 Cấp '+WX_LV+'</button></div>';
-  return tabs+'<div class="dim" style="margin-bottom:8px">🎒 Vật phẩm sinh tồn dùng một lần cho viễn chinh: chọn mang theo ở màn chọn mèo trước khi đi (tối đa '+WXC.kitSlots+' loại). Vật phẩm "dùng khi xuất phát" bị trừ lúc đi; vật phẩm "tự dùng khi cần" chỉ bị trừ khi thật sự dùng. Kháng cùng loại cộng tối đa '+Math.round(WXC.resCap*100)+'%. Không bắt buộc phải mua: thời tiết tốt thì không cần. Đồ bảo hộ chống chấn thương bán ở 🏥 Nhà thuốc.</div>'+SUPPLY.filter(s=>!s.med).map(card).join('');
+  return tabs+'<div class="dim" style="margin-bottom:8px">🎒 Đồ mang theo khi đi viễn chinh, chọn ở màn chọn mèo (tối đa '+WXC.kitSlots+' loại). Trời đẹp thì không cần.</div>'+
+    SUPPLY.filter(s=>!s.med).map(s=>[s,(s.d.length+(s.home?14:0))]).sort((a,b)=>b[1]-a[1]).map(x=>card(x[0])).join('');   // món mô tả dài đứng cạnh nhau để mỗi hàng cao gần bằng nhau
 }}
 function doBuySupply(id,n){const r=buySupply(id,n);if(r.err){toast(r.err,{type:'warn'});return}toast('Đã mua '+r.n+' '+SUP[id].n+' · −'+r.cost.toLocaleString('vi-VN')+' xu',{icon:SUP[id].ic,title:'Sinh tồn',key:'buysup'});render()}
 

@@ -232,7 +232,7 @@ const TUT_TEXT={
         'Mỗi món có tác dụng riêng: hạt khô rẻ và no lâu, cá ngừ tăng xu viễn chinh, ức gà thêm năng lượng... Món khoái khẩu ❤ cho no và vui hơn.',
         'Mỗi bát có số suất giới hạn. Thiếu suất thì có bé phải nhịn: mua thêm bát ở Cửa hàng. Lúc bạn vắng, bé đói tự ra ăn suất còn thừa, Máy cho ăn tự động còn tự đổ hạt khô.']},
       {id:'gacha',ic:'🥚',t:'Gacha và độ hiếm',p:[
-        'Một lượt tốn 100 xu hoặc 1 vé; Mở ×10 tốn 1.000 xu hoặc 10 vé.',
+        'Một lượt tốn '+GACHA_COST.toLocaleString('vi-VN')+' xu hoặc 1 vé; Mở ×10 tốn '+(GACHA_COST*10).toLocaleString('vi-VN')+' xu hoặc 10 vé.',
         'Tỉ lệ: 1★ Phổ thông 50%, 2★ Không phổ biến 30%, 3★ Hiếm 14%, 4★ Sử thi 5%, 5★ Huyền thoại 1%.',
         'Màu sao: 1 trắng, 2 xanh lục, 3 xanh biển, 4 tím, 5 vàng lấp lánh. Màu lông hiếm, mắt quý hiếm và trang phục hiếm có sao 7 màu.',
         'Bảo hiểm: quá 9 lượt liên tiếp chưa ra 4★ thì lượt thứ 10 chắc chắn từ 4★ trở lên (vẫn có thể là 5★, khoảng 1 trên 6).',
@@ -299,12 +299,12 @@ const TUT_TEXT={
         'Mẹo: Bộ cảm biến nhiệt độ báo cho bạn khi phòng khó chịu; Bộ điều chỉnh nhiệt độ biến máy sưởi, quạt trong phòng thành tự động; Trạm dự báo cho xem trước 6 đợt thời tiết để chuẩn bị. Lúc bạn vắng, thời tiết không làm mèo tụt quá sâu và không làm mèo bị ốm mới.']},
       {id:'power',ic:'🔌',t:'Điện năng: pin và sạc tay',p:[
         'Mọi thiết bị điện (quạt, máy sưởi, đèn sưởi, điều hòa, máy lọc không khí, máy hút ẩm, máy tạo độ ẩm, máy nước nóng, máy sấy lông, máy cho ăn tự động, máy lọc nước, cảm biến, trạm dự báo…) đều có pin tích hợp. Pin tụt khi máy chạy; máy tự động (điều hòa, máy sưởi cao cấp) chỉ tốn pin lúc đang thật sự sưởi hoặc làm mát; chăn điện, giường sưởi chỉ tốn pin khi có bé nằm. Hết pin thì máy ngừng chạy và mất tác dụng. Chăn, rèm, giường gỗ, mái che không dùng điện.',
-        'Pin KHÔNG BAO GIỜ tự sạc: không tự sạc khi pin yếu, khi đăng nhập hay lúc bạn vắng. Dưới 20% game báo, ô ⚡ trên cùng hiện số 🪫, và trên đầu máy hiện vạch pin đỏ.',
+        'Pin yếu (dưới 20%): game báo, ô ⚡ trên cùng hiện số 🪫, trên đầu máy hiện vạch đỏ.',
         'Cách sạc: chạm vào thiết bị trong phòng (hoặc chọn nó trong ✏ Sắp xếp đồ, hoặc trong Sách điện) → 🔌 Sạc thiết bị → chọn một ổ còn cổng trống trong cùng phòng → xem phí → Xác nhận. Xu bị trừ một lần lúc xác nhận. Dây cắm nối ổ với máy; đầy thì tự rút. Rút sạc giữa chừng được hoàn phần xu của lượng pin chưa nạp.',
         'Phí tính theo lượng pin nạp (làm tròn lên): pin còn một nửa thì trả khoảng nửa phí sạc đầy. Phí sạc đầy: quạt mini 10 xu, quạt đứng 20, đèn sưởi 25, máy lọc không khí 30, máy hút ẩm 35, máy sưởi 45, máy nước nóng 50, điều hòa 70, điều hòa hai chiều 90, thiết bị cao cấp 120. Đang cắm sạc và có điện thì máy chạy bằng điện của ổ, không tốn pin.',
-        'Ổ điện gắn tường (mục ⚡ Điện năng trong Cửa hàng): đơn 1 cổng, đôi 2 cổng, 4 cổng, thông minh (hiện % và thời gian sạc ngay trên tường, báo khi xong), chống nước (bắt buộc ở phòng tắm và phòng ngoài trời), cao cấp (sạc nhanh gấp 2). Ổ tự bám sát chân tường, không lơ lửng, không chồng lên đồ khác. Đèn cây, đèn ngủ, dây đèn… nối điện lưới của nhà nên không cần sạc.']},
+        'Ổ điện gắn tường (mục ⚡ Điện năng trong Cửa hàng): đơn 1 cổng, đôi 2 cổng, 4 cổng, thông minh (hiện % và thời gian sạc ngay trên tường, báo khi xong), chống nước (bắt buộc ở phòng tắm và phòng ngoài trời), cao cấp (sạc nhanh gấp 2). Đèn cây, đèn ngủ, dây đèn… nối điện lưới của nhà nên không cần sạc.']},
       {id:'solar',ic:'☀️',t:'Điện mặt trời',p:[
-        'Mở ở cấp '+SOLAR_LV+'. Tấm pin chỉ lắp ở Ban công (tối đa 2 tấm có tác dụng) hoặc Sân thượng (tối đa 4 tấm), không lắp trong nhà hay tầng hầm, và không chồng lên đồ khác.',
+        'Mở ở cấp '+SOLAR_LV+'. Tấm pin chỉ lắp ở Ban công (tối đa 2 tấm có tác dụng) hoặc Sân thượng (tối đa 4 tấm).',
         'Tấm pin tạo điện vào bộ lưu trữ tích hợp (80 đơn vị khi có ít nhất một tấm; Bộ lưu trữ nâng cấp +150 mỗi bộ, tối đa 2 bộ; Hệ mặt trời thông minh +200). Nắng đẹp giữa trưa: tấm cơ bản 20, cao cấp 45, hệ thông minh 60 đơn vị mỗi giờ. Nhiều mây (gió, sương) giảm, mưa giảm mạnh, ban đêm không tạo điện.',
         'Khi sạc, nếu bộ lưu trữ còn đủ điện thì phí giảm 50%, làm tròn lên (45 xu còn 23 xu) và bộ lưu trữ trừ đúng phần được giảm. Không đủ thì trả giá thường. Nhiều tấm pin không giảm quá 50%, chỉ làm đầy bộ lưu trữ nhanh hơn. Sách điện ghi tổng số xu đã tiết kiệm.']},
       {id:'outage',ic:'⛈',t:'Sét đánh, mất điện và mèo hoảng sợ',p:[
@@ -313,9 +313,9 @@ const TUT_TEXT={
         'Mèo ở nhà bị Hoảng sợ 😱: mất 5 vui lúc sét đánh, rồi khoảng 1 vui mỗi phút, tốn năng lượng hơn; bé đang ngủ bị đánh thức, giật mình, run, cúi rạp và trốn vào ổ, nhà mèo hoặc góc phòng. Phòng tối thì sợ lâu và mất vui nhanh hơn. Có điện lại thì nỗi sợ giảm dần. Mèo không bao giờ bị mất hay chết vì chuyện này.',
         'Làm dịu: vuốt ve từng bé (vỗ về), Đèn khẩn cấp dùng pin (tự sáng khi mất điện), soi Đèn pin (vật phẩm Sinh tồn, sáng một phòng 15 phút), cho bé nằm ổ hoặc nhà mèo, và máy phát dự phòng.']},
       {id:'generator',ic:'🔋',t:'Máy phát dự phòng',p:[
-        'Mở ở cấp '+GEN_LV+' và chỉ dùng được khi đặt trong Tầng hầm (phải mở Tầng hầm trước). Đây là bộ lưu điện an toàn, không có khí thải. Mini chạy 5 phút (sạc 80 xu), tiêu chuẩn 15 phút (150 xu), cao cấp 30 phút (250 xu); máy mini không đủ cho cả một lần mất điện 15 phút.',
-        'Máy có thanh năng lượng riêng; bạn tự sạc bằng xu khi đang có điện (bấm vào máy hoặc trong Sách điện). Máy không bao giờ tự sạc, kể cả lúc bạn vắng.',
-        'Khi mất điện, máy đã sạc tự chuyển sang nguồn dự phòng: đèn sáng lại, ổ điện sạc tiếp được, các bé hết sợ nhanh hơn. Có điện lại thì máy đã chạy về 0% và chuyển sang trạng thái cần sạc; game không tự trừ xu.']},
+        'Mở ở cấp '+GEN_LV+' và chỉ dùng được khi đặt trong Tầng hầm (phải mở Tầng hầm trước).  Mini chạy 5 phút (sạc 80 xu), tiêu chuẩn 15 phút (150 xu), cao cấp 30 phút (250 xu); máy mini không đủ cho cả một lần mất điện 15 phút.',
+        'Máy có thanh năng lượng riêng; bạn tự sạc bằng xu khi đang có điện (bấm vào máy hoặc trong Sách điện).',
+        'Khi mất điện, máy đã sạc tự cấp điện: đèn sáng lại, ổ điện sạc tiếp được, các bé hết sợ nhanh hơn. Dùng xong thì sạc lại.']},
       {id:'health',ic:'❤️',t:'Sức khỏe, nước uống và trạng thái',p:[
         'Mèo có thêm Sức khỏe ❤️, Nước uống 💧 và Độ thoải mái. Mỗi phòng được tặng một bát nước, riêng với bát ăn. Nước mua vào kho rồi mới rót vào bát: bấm 💧 Cho uống cạnh nút Cho ăn, chọn loại nước (mỗi chai một lượt uống). Bé khát tự đi tới bát, uống hết một lượt thì bát mới vơi. Máy lọc nước tự rót nước đang có trong kho.',
         'Trạng thái tạm thời: Lạnh 🥶, Nóng quá 🥵, Ướt 💦, Kiệt sức 😵, Ốm 🤒, Khát 💧, Thoải mái 😌, Ngủ ngon 🌙. Màn chi tiết của bé ghi rõ lý do, cách chữa và thời gian còn lại; vật phẩm như thuốc chống cảm, súp nóng dùng được ngay ở đó.',

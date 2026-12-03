@@ -74,6 +74,7 @@
 .tut-poses img,.tut-pk img{image-rendering:pixelated}
 .tut-gift{display:grid;gap:6px;margin:6px 0 10px;text-align:left}
 .tut-gift>div{background:var(--panel);border-radius:12px;padding:6px 10px;display:flex;align-items:center;gap:8px}
+.tut-gift>div>span>br{display:none}.tut-gift>div>span>b{color:var(--gold);font-size:15px}.tut-gift>div>span>small{display:block;margin-top:2px;line-height:1.5;font-size:13px}
 .tut-giftbtn{width:100%;font-size:16px}
 .tut-next{text-align:left;margin:4px 0;padding-left:0;list-style:none;display:grid;gap:5px}
 .tut-next li{background:var(--panel);border-radius:10px;padding:6px 10px;font-size:13.5px;line-height:1.35}
