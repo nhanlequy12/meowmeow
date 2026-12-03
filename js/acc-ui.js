@@ -26,22 +26,25 @@ const accHideTxt=(c,sl)=>accHidden(look(accBase(c)),sl)?'<div class="dim acc-hid
   const o=p.look;p.look=(p.look||(e.fm&&e.fm.key)||k0)+sfx;try{return D0.apply(this,arguments)}finally{p.look=o}}}
 
 /* ---------- màn chi tiết mèo ---------- */
-function accSec(c){
-  if(!accOpen())return '<div class="cd-sec acc-sec"><h4>🎀 Phụ kiện</h4><div class="dim">🔒 Mở khóa ở cấp '+ACC_LV+': mũ, nơ, kính, vòng cổ, khăn, áo, tất cho bé.</div></div>';
-  const slot=sl=>{const id=accOf(c,sl),a=ACC[id];
-    return '<div class="acc-slot"><div class="acc-ic">'+(a?a.ic:'➕')+'</div><div class="g"><small>'+ACC_SL[sl]+'</small><br><b>'+(a?a.n:'Chưa đeo')+'</b>'+(a&&a.hp?' <small>· +'+a.hp+' vui</small>':'')+'</div>'+
-      '<button class="sm on" onclick="openAcc('+c.uid+',\''+sl+'\')">'+(a?'Đổi':'Chọn')+'</button>'+(a?'<button class="sm" onclick="doAccOff('+c.uid+',\''+sl+'\',1)">Tháo</button>':'')+'</div>'};
-  const hp=accHp(c);
-  return '<div class="cd-sec acc-sec"><h4>🎀 Phụ kiện</h4><div class="acc-slots">'+ACC_SLOTS.map(slot).join('')+'</div>'+
-    '<div class="dim">Thuần trang trí'+(hp?', bé vui thêm +'+hp:'')+'. Tháo ra thì món về kho, đeo cho bé khác được.</div></div>'}
 {const O0=openCat;openCat=function(uid){O0.apply(this,arguments);const c=catBy(uid),mb=$('mbox');if(!c||!mb)return;
   if(!accHooked()&&c.acc){const im=mb.querySelector('.cd-head img');if(im){const k=c.sp==='v_gojo'?accBase(c)+'!open'+accSfx(c):accKey(c);im.src=catSrc(k,3)}}
-  const d=document.createElement('div');d.innerHTML=emo(accSec(c));const el=d.firstElementChild;
-  const ref=[...mb.querySelectorAll('.cd-sec h4')].find(h=>h.textContent==='Đổi tên');
-  if(ref)ref.parentElement.parentElement.insertBefore(el,ref.parentElement);else mb.appendChild(el)}}
+  }}
 
 /* ---------- tủ đồ của một bé ---------- */
 let ACCV={uid:0,sl:'h'};
+// hàng chọn bé: các bé ở nhà cùng phòng với bé đang thay đồ (hoặc phòng đang xem)
+function accCats(c){
+  const rid=c.room||cur,L=S.cats.filter(k=>k.room===rid&&!onTrip(k.uid));if(!L.includes(c))L.unshift(c);
+  return '<div class="acc-cats">'+L.map(k=>faceChip({key:lk(k),lv:0,here:k.uid===c.uid,tip:k.name,on:'openAcc('+k.uid+')'})).join('')+'</div>'}
+// nút Thay đồ ở hàng nút dưới phòng: mở tủ đồ cho bé đang theo dõi, không thì bé đầu tiên trong phòng
+function accBtn(){if(!accOpen())return '';
+  return '<button class="acgo" onclick="accGo()" aria-label="Thay đồ" data-tip="Thay đồ: mũ, khăn, áo, tất cho bé. Chọn bé ở đầu bảng.">👗 <span class="ac-l">Thay đồ</span><span class="ac-sh">Đồ</span></button>'}
+function accGo(){
+  const c=(fol&&catBy(fol.uid))||S.cats.find(k=>k.room===cur&&!onTrip(k.uid))||S.cats.find(k=>!onTrip(k.uid));
+  if(!c){toast('Chưa có bé nào ở nhà để thay đồ.',{type:'warn'});return}openAcc(c.uid)}
+{const H0=PANEL.home;PANEL.home=function(){
+  const h=H0.apply(this,arguments);if(edit)return h;const b=accBtn();if(!b)return h;
+  const k='<button onclick="toggleEdit()">',i=h.indexOf(k);return i<0?h:h.slice(0,i)+b+h.slice(i)}}
 function openAcc(uid,sl){const c=catBy(uid);if(!c)return;ACCV={uid,sl:sl||ACCV.sl||'h'};sl=ACCV.sl;
   if(!accOpen()){toast('Phụ kiện mở khóa ở cấp '+ACC_LV+'.',{type:'warn'});return}
   const tabs='<div class="row wrap acc-tabs">'+ACC_SLOTS.map(s=>'<button class="sm '+(s===sl?'on':'')+'" onclick="openAcc('+uid+',\''+s+'\')">'+ACC_SL_IC[s]+' '+ACC_SL[s]+(accOf(c,s)?' · '+ACC[accOf(c,s)].ic:'')+'</button>').join('')+'</div>';
@@ -49,7 +52,7 @@ function openAcc(uid,sl){const c=catBy(uid);if(!c)return;ACCV={uid,sl:sl||ACCV.s
     const btn=on?'<button class="sm" onclick="doAccOff('+uid+',\''+a.sl+'\')">Tháo</button>':n?'<button class="sm on" onclick="doAccWear('+uid+',\''+a.id+'\')">Đeo</button>':
       lock?'<button class="sm" disabled>🔒 Cấp '+a.ul+'</button>':'<button class="sm on" '+(S.coins<a.price?'disabled':'')+' onclick="doAccBuy(\''+a.id+'\','+uid+')">Mua và đeo · 🪙 '+accCnt(a.price)+'</button>';
     return '<div class="acc-c'+(on?' on':'')+(lock?' lk':'')+'"><div class="acc-pv">'+catTag(accTry(c,a.id),1.5)+'</div><b>'+a.ic+' '+a.n+'</b><small>'+(on?'✓ Đang đeo':'Kho: '+n)+(a.hp?' · +'+a.hp+' vui':'')+'</small>'+btn+'</div>'};
-  modal('<div class="acc-box"><div class="row acc-hd"><button class="sm" onclick="openCat('+uid+')">‹ '+esc(c.name)+'</button><b class="g">🎀 Tủ phụ kiện</b><span class="dim">🪙 '+accCnt(S.coins)+'</span></div>'+tabs+accHideTxt(c,sl)+
+  modal('<div class="acc-box"><div class="row acc-hd"><b class="g">👗 Thay đồ cho '+esc(c.name)+'</b><span class="dim">🪙 '+accCnt(S.coins)+'</span></div>'+accCats(c)+tabs+accHideTxt(c,sl)+
     '<div class="acc-g">'+ACCS.filter(a=>a.sl===sl).map(card).join('')+'</div>'+
     '<div class="dim" style="margin-top:8px">Mỗi bé đeo một món ở mỗi ô: đầu, cổ, áo, tất. Món mua về nằm trong kho chung; mua ở đây thì đeo luôn cho '+esc(c.name)+'.</div></div>')}
 function accDone(uid,msg,o){if(msg)toast(msg,o||{});if(typeof render==='function')render();if(uid)openAcc(uid,ACCV.sl)}
