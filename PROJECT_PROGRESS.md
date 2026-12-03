@@ -185,6 +185,8 @@ Người dùng bảo "còn làm gì nữa làm luôn". Claude tự làm độ th
 
 - 2026-12-03: gacha và vé mua bằng xu chỉnh lại 500 xu một lượt (trước đó 1.000). pitytest đạt.
 
+- `a5b638b` (2026-12-03): app 1.2.4. Nhạc nền tự phát khi mở app (WebView2 `--autoplay-policy=no-user-gesture-required`); trên trình duyệt, nhạc bật mà chưa có tiếng thì nút 🎵 ghi "Nghe nhạc", bấm là phát. Mèo nhân vật đang khóa bỏ khỏi thành tựu (chuỗi `cos`; chuỗi `five` chỉ đếm 5 giống thật), gợi ý mèo hợp phòng và bộ lọc Sưu tập. flow 57/57, smoke 100/101 (hỏng `resetWindow` ra 1278×799, chập chờn do DPI như bản 1.2.0). Đã đăng Pre-release `app-v1.2.4` (https://github.com/nhanlequy12/meowmeow/releases/tag/app-v1.2.4), SHA-256 tải về khớp; đã cài đè ở `D:\Conda\Mèo Xu`.
+
 ## Quyết định kỹ thuật quan trọng
 
 Xem `CLAUDE.md`. Vài điểm hay bị quên:
