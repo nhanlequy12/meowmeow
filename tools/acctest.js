@@ -18,7 +18,7 @@ const reset=lv=>{STORE=null;T.fresh();const S=T.S;S.tut={done:1,hints:{},got:{}}
   while(S.cats.length<3){const c=T.newCat(T.SP.muop,1);c.room='living';S.cats.push(c)}return S};
 
 // 1. dữ liệu
-ok('Có 30–40 phụ kiện, id không trùng, đủ bốn ô',T.ACCS.length>=30&&T.ACCS.length<=40&&new Set(T.ACCS.map(a=>a.id)).size===T.ACCS.length&&['h','n','b','f'].every(s=>T.ACCS.some(a=>a.sl===s)),T.ACCS.length);
+ok('Có 50–70 phụ kiện, id không trùng, đủ bốn ô',T.ACCS.length>=50&&T.ACCS.length<=70&&new Set(T.ACCS.map(a=>a.id)).size===T.ACCS.length&&['h','n','b','f'].every(s=>T.ACCS.some(a=>a.sl===s)),T.ACCS.length);
 ok('Mở từ cấp 4, món sớm nhất cấp 4, độ vui 1–2',T.ACC_LV===4&&Math.min(...T.ACCS.map(a=>a.ul))===4&&T.ACCS.every(a=>a.hp>=1&&a.hp<=2&&a.price>0&&['h','n','b','f'].includes(a.sl)));
 ok('FEATS có dòng phụ kiện cấp 4, FCATS có mục acc',T.FEATS.some(f=>f.id==='acc'&&f.lv===4)&&T.FCATS.some(c=>c[0]==='acc'));
 ok('Mọi món có hình ở đúng ô',T.ACCS.every(a=>({h:T.ACCART.HEAD,n:T.ACCART.NECK,b:T.ACCART.BODY,f:T.ACCART.FOOT})[a.sl][a.id]));

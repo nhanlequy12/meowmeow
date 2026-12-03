@@ -40,7 +40,30 @@ const ACCS=[
   {id:'boots',   sl:'f',n:'Ủng mưa',           ic:'🥾',price:720, ul:10,hp:1,d:'Ủng cao su vàng bóng có đế đen, lội vũng không sợ.'},
   {id:'wrap',    sl:'n',n:'Khăn len quấn cổ',  ic:'🧣',price:480, ul:8, hp:1,d:'Khăn len dày quấn hai vòng, đuôi khăn rủ trước ngực.'},
   {id:'cowl',    sl:'n',n:'Len ống ấm cổ',     ic:'🧶',price:420, ul:7, hp:1,d:'Khăn ống len bó sát cổ, gấp hai nếp.'},
-  {id:'knitbow', sl:'n',n:'Khăn len thắt nơ',  ic:'🎀',price:560, ul:9, hp:1,d:'Khăn len mỏng thắt nơ to bên cổ, hai đuôi bay nhẹ.'}
+  {id:'knitbow', sl:'n',n:'Khăn len thắt nơ',  ic:'🎀',price:560, ul:9, hp:1,d:'Khăn len mỏng thắt nơ to bên cổ, hai đuôi bay nhẹ.'},
+  // ---- đợt 3: thêm 22 món tự sáng tác. Hình do Codex vẽ ở js/acc/art2-*.js ----
+  {id:'phones',  sl:'h',n:'Tai nghe to',       ic:'🎧',price:540, ul:6, hp:1,d:'Tai nghe chụp tai tròn màu mint, vòng đệm đỏ.'},
+  {id:'cowboy',  sl:'h',n:'Mũ cao bồi',        ic:'🤠',price:680, ul:8, hp:1,d:'Mũ cao bồi nâu vành cong, dải da và khóa vàng.'},
+  {id:'pirate',  sl:'h',n:'Mũ cướp biển',      ic:'🏴',price:820, ul:10,hp:1,d:'Mũ ba cạnh đen viền vàng, hình đầu lâu nhỏ.'},
+  {id:'sailorhat',sl:'h',n:'Mũ thủy thủ',      ic:'⚓',price:640, ul:9, hp:1,d:'Mũ thủy thủ trắng viền xanh, dải ruy băng rủ sau.'},
+  {id:'halo',    sl:'h',n:'Vòng thiên thần',   ic:'😇',price:1300,ul:12,hp:2,d:'Vòng vàng sáng lơ lửng trên đầu, đung đưa nhẹ.'},
+  {id:'devil',   sl:'h',n:'Sừng tiểu quỷ',     ic:'😈',price:1100,ul:11,hp:1,d:'Đôi sừng đỏ nhỏ trên băng đô đen, dễ thương chứ không đáng sợ.'},
+  {id:'necktie', sl:'n',n:'Cà vạt sọc',        ic:'👔',price:380, ul:7, hp:1,d:'Cà vạt sọc xanh đỏ thắt gọn trước cổ.'},
+  {id:'daisy',   sl:'n',n:'Vòng cổ hoa cúc',   ic:'🌼',price:520, ul:8, hp:1,d:'Chuỗi hoa cúc trắng nhụy vàng xâu quanh cổ.'},
+  {id:'medal',   sl:'n',n:'Huy chương vàng',   ic:'🥇',price:960, ul:11,hp:1,d:'Huy chương vàng trên dải ruy băng đỏ xanh.'},
+  {id:'cape',    sl:'n',n:'Áo choàng đỏ',      ic:'🦸',price:1200,ul:12,hp:2,d:'Áo choàng đỏ buộc dây ở cổ, bay phấp phới khi chạy.'},
+  {id:'sailor',  sl:'b',n:'Áo thủy thủ',       ic:'⚓',price:700, ul:9, hp:1,d:'Áo thủy thủ trắng cổ xanh navy có nơ đỏ.'},
+  {id:'tux',     sl:'b',n:'Vest lịch lãm',     ic:'🤵',price:1000,ul:11,hp:1,d:'Vest đen sơ mi trắng và nơ nhỏ, đi tiệc không lo.'},
+  {id:'pajama',  sl:'b',n:'Đồ ngủ sọc',        ic:'😴',price:600, ul:8, hp:1,d:'Bộ đồ ngủ xanh nhạt sọc trắng, cổ có nút.'},
+  {id:'puffer',  sl:'b',n:'Áo phao',           ic:'🧥',price:900, ul:10,hp:1,d:'Áo phao cam phồng nhiều đốt, kéo khóa tới cổ.'},
+  {id:'apron',   sl:'b',n:'Tạp dề nấu ăn',     ic:'🍳',price:560, ul:7, hp:1,d:'Tạp dề kem có túi ngực và dây buộc sau lưng.'},
+  {id:'kimono',  sl:'b',n:'Áo yukata',         ic:'🎐',price:1500,ul:13,hp:2,d:'Áo yukata chàm họa tiết hoa anh đào, thắt obi hồng.'},
+  {id:'tutu',    sl:'b',n:'Váy múa tutu',      ic:'🩰',price:1800,ul:14,hp:2,d:'Váy tutu hồng nhiều lớp xòe tròn quanh eo.'},
+  {id:'sneakers',sl:'f',n:'Giày thể thao',     ic:'👟',price:600, ul:8, hp:1,d:'Giày thể thao trắng đế xanh, dây buộc đỏ.'},
+  {id:'slippers',sl:'f',n:'Dép bông',          ic:'🐾',price:420, ul:7, hp:1,d:'Dép bông hồng mềm tai nhỏ trên mũi.'},
+  {id:'sock_p',  sl:'f',n:'Tất chấm bi',       ic:'⚪',price:360, ul:6, hp:1,d:'Tất xanh nhạt chấm bi trắng.'},
+  {id:'sock_r',  sl:'f',n:'Tất cầu vồng',      ic:'🌈',price:800, ul:12,hp:2,d:'Tất sọc bảy màu mỗi chân một sắc.'},
+  {id:'bootb',   sl:'f',n:'Bốt da nâu',        ic:'🥾',price:1100,ul:13,hp:1,d:'Bốt da nâu cổ thấp buộc dây, đế gỗ.'}
 ];
 const ACC=Object.fromEntries(ACCS.map(a=>[a.id,a]));
 const ACC_SL={h:'Đầu',n:'Cổ',b:'Áo',f:'Tất'};
