@@ -1,3 +1,82 @@
+# VIỆC CHƯA LÀM: bản tổng hợp khi chuyển máy (2026-12-03)
+
+Đây là danh sách đầy đủ, đọc phần này là đủ. Các mục cũ bên dưới chỉ để tra lịch sử. Mọi thứ trong game đã commit và push tới `0bd1842`. App bản mới nhất là 1.2.2, đã đăng Pre-release `app-v1.2.2`.
+
+## A. Cần chủ dự án quyết (Claude không tự làm)
+
+1. **Nguồn bài hát «Nắng trên đệm mèo»** (`audio/nang-tren-dem-meo.mp3`): ai sáng tác, có tạo bằng AI không, điều khoản của công cụ tạo nhạc. Biết rồi thì sửa dòng ghi công trong `js/credits.js` và bảng ở `docs/PHAP-LY.md`.
+2. **Mèo nhân vật và người thật** (Naruto, Goku, Hello Kitty, Faker…): gacha đã thôi ra các bé này (commit `e98a0e0`), nhưng mã, hình, intro vẫn nằm trong repo công khai và file .exe trên GitHub Releases. Chọn một trong ba hướng ở `docs/PHAP-LY.md` mục 2:
+   - chuyển repo sang riêng tư và gỡ các bản Pre-release;
+   - làm bản công khai bỏ hẳn mèo nhân vật;
+   - thay bằng trang phục tự sáng tác.
+3. **Tra nhãn hiệu "Mèo Xu"** bằng tay (WIPO Global Brand Database, iplib.ipvietnam.gov.vn; nhóm 9 và 41). Cách tra ở `docs/PHAP-LY.md` mục 3.
+4. **Máy chủ bạn bè** (`server.py`):
+   - tự xóa hồ sơ không chơi sau bao lâu (cần chốt mốc);
+   - có băm hoặc cắt bớt IP để người host không thấy IP đầy đủ không.
+5. **8 câu hỏi cho luật sư**: `docs/PHAP-LY.md` mục 6.
+6. **Sưu tập**: nhóm mèo nhân vật đang hiện "Sắp ra mắt" từ commit `e98a0e0`. Giữ vậy, hay ẩn hẳn?
+
+## B. Tính năng gợi ý, chưa chọn
+
+1. **Trang phục tự sáng tác thay mèo nhân vật.** Việc lớn: tự làm lõi trước, rồi chia Codex hoặc agent vẽ song song (cách chia ở CLAUDE.md mục 2). Đi cùng hướng 2 hoặc 3 của mục A2.
+2. **Xuất và nhập bản lưu** cho chế độ chơi một mình (hiện chỉ chuyển máy được qua `server.py`).
+3. **App tự kiểm tra bản mới** trên GitHub Releases rồi báo người chơi.
+4. **Mèo đi dạo trên thanh taskbar** (phần D của kế hoạch app, mục 52b).
+5. **Hình riêng cho mèo con và mèo già**: hiện tuổi chỉ đổi cách sinh hoạt trong phòng.
+6. **Âm thanh trong phòng** (meo khi vuốt, rừ rừ, tiếng ăn), có công tắc tắt.
+7. **Chữ ký số cho file .exe**, để SmartScreen không cảnh báo; cần mua chứng chỉ.
+
+## C. Chưa ai thử bằng tay (người dùng tự xem)
+
+- App: bấm ✕ bằng chuột thật, Alt+F4, tắt máy khi app đang mở, menu khay, toast Windows, Focus Assist, màn HiDPI, máy khác chưa có WebView2, SmartScreen trên máy lạ.
+- Âm thanh bằng tai: giọng meo trong intro, nhạc nền, âm bấm giao diện.
+- Nhiều máy thật cùng lúc qua LAN hoặc đường hầm HTTPS; điện thoại thật (Safari iOS, Chrome Android); Firefox.
+- Thông báo đẩy thật tới trình duyệt (cần HTTPS).
+- Cân bằng xu lâu dài với người chơi thật. Bot `tools/ecobot.js` chưa mô phỏng vườn, vật phẩm sinh tồn, thăm nhà bạn.
+
+## D. Hạn chế đã biết (chưa sửa)
+
+- Bé đang lơ lửng (Gojo, Phi Hành Gia, Nyan) mà nhảy lên đồ thì bị giật xuống sàn một khung trước khi nhảy.
+- Goku dạng God không đổi ngoại hình khi biến hình, chỉ bùng hào quang đỏ.
+- Mèo đang nằm trên tầng cao không xuống ăn khi vừa đổ bát (vẫn được tính là đã ăn).
+- Tóc trắng của Inumaki chìm vào lông; mặt Luna và Berlioz tối, khó thấy nét.
+- Bong bóng 💭 bị khung theo dõi che ở điện thoại dọc (nay điện thoại chỉ chơi ngang nên ít gặp).
+- Chi tiết trang phục kiểu cũ chưa chuyển sang lưới mịn (băng trán, bảy bộ `COS`).
+- Ở chế độ hạt "Tự động", màn thường chỉ 2 điểm ảnh mỗi hạt.
+- Chữ pixel 12px hơi mềm ở màn hệ số 1.
+- Danh sách đầy đủ hơn ở CLAUDE.md mục 7 và phần "Chưa kiểm tra" của từng mục.
+
+## E. Cài máy mới
+
+### Bắt buộc để làm game
+1. Git và khóa SSH đã thêm vào GitHub, rồi `git clone git@github.com:nhanlequy12/meowmeow.git`. Đặt `git config user.name nhan.lequy12`.
+2. Node (máy cũ dùng 26.13.1) và Python 3 (máy cũ 3.12.10).
+3. `gh auth login`, để đăng Release.
+4. Chạy thử: `python server.py` (cổng 8765), hoặc `python -m http.server 8765` nếu chỉ chơi một mình.
+
+### Để build app Windows (`desktop/`)
+1. Rust bản stable-msvc (rustup), đường dẫn cargo trong PATH. Trên máy cũ cargo nằm ở `%USERPROFILE%\.cargo\bin` với RUSTUP_HOME mặc định (ghi chú D:\DevTools ở CLAUDE.md mục 53 không còn đúng).
+2. Visual Studio Build Tools 2022, phần "Desktop development with C++" (MSVC và Windows SDK).
+3. `cd desktop` rồi `npm install`.
+4. `npm run build` ra `desktop/dist/MeoXu-Setup-<phiên bản>.exe` và bản portable. Build bằng PowerShell, vì PATH trong Git Bash có thể thiếu cargo.
+5. Test app (`scripts/smoke.js`, `flow.js`, `install-test.js`) cần `playwright-core`: tạo một thư mục tạm, `npm i playwright-core`, rồi đặt biến `PLAYWRIGHT_CORE` trỏ tới `node_modules\playwright-core` trong đó. Các test này mở cửa sổ app và gửi phím thật, nên chỉ chạy khi không dùng máy.
+
+### Codex (chỉ khi cần vẽ hình bằng Codex)
+1. `npm install -g @openai/codex` rồi `codex login`.
+2. Tạo `~/.codex/config.toml` có dòng `[windows]` và `sandbox = "unelevated"`.
+3. Chép `tools/skills/sprite-lean/` vào `~/.codex/skills/`.
+
+### File không có trong git, phải chép tay từ máy cũ
+| Gì | Ở đâu trên máy cũ | Khi nào cần |
+|---|---|---|
+| Dữ liệu máy chủ: `admin_key.txt` (mã quản trị), `players/` (hồ sơ bạn bè), `vapid.json` (khóa thông báo đẩy), `wx_seed.txt` (hạt giống thời tiết) | `D:\nhanle\meo-xu\data\` | Nếu máy mới sẽ host `server.py` cho bạn bè. Đây là dữ liệu bí mật, đừng commit |
+| File WAV gốc của bài hát | `D:\nhanle\meo-xu\Nang-tren-dem-meo (1).wav` | Không bắt buộc, bản mp3 đã có trong repo |
+| Bản lưu game của bạn | App: `%APPDATA%\Mèo Xu\`. Trình duyệt: dùng "Chuyển sang máy khác" khi chơi qua `server.py` | Nếu muốn chơi tiếp tiến độ cũ |
+| Ảnh xem trước `preview/` | `D:\nhanle\meo-xu\preview\` | Không bắt buộc, sinh lại được bằng các lệnh `tools/*prev.js` |
+| Trí nhớ của Claude | `C:\Users\nhan.le\.claude\projects\D--nhanle-meo-xu\memory\` | Không bắt buộc. Hiện chỉ có một ghi chú: không chạy test mở cửa sổ app khi người dùng đang dùng máy |
+
+---
+
 # Việc cần làm tiếp: app Windows, font pixel, bản quyền (dừng ngày 2026-11-20)
 
 Người dùng bảo dừng giữa chừng. Đã xong và đã push: mục 1 "hành vi khi đóng app" và hộp thoại kiểu pixel (commit `5056a11`, CLAUDE.md mục 52b chưa ghi phần này).
