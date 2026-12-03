@@ -179,6 +179,8 @@ Người dùng bảo "còn làm gì nữa làm luôn". Claude tự làm độ th
 
 - `e98a0e0` (2026-12-02) thêm hạn cứu mèo 24 giờ sau khi đọc cảnh báo, chăm sóc khẩn cấp và Album tưởng niệm. Gacha chỉ ra giống thật, mèo nhân vật khóa trong Sưu tập. Hướng dẫn khoanh đúng Hồ sơ, có bố cục cho màn hẹp và xử lý nhóm mèo chưa thể viễn chinh.
 
+- `c056555` (2026-12-03): chữ trong game viết cho người chơi (bỏ "không tự sạc", "ổ không lơ lửng", "bản cập nhật thêm…"; rút gọn hướng dẫn điện, thời tiết, Nhà thuốc); mô tả món tách thành dòng có nhãn in đậm (`fNote`, `furnDesc`); thẻ cửa hàng cùng hàng cao bằng nhau, mục Sinh tồn xếp món dài cạnh nhau; gacha và vé 1.000 xu. 18 bộ test Node đạt; đã xem cửa hàng ở 1560×900 và 1280×800. Chưa chạy lại bot kinh tế với giá gacha mới, chưa build lại app.
+
 ## Quyết định kỹ thuật quan trọng
 
 Xem `CLAUDE.md`. Vài điểm hay bị quên:
