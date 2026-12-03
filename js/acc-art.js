@@ -125,9 +125,9 @@ function band(T,F,rows,colF){const A=F.A,l=new L(T.W),ok=notHead(T);
     for(let i=0;i<N;i++)if(T.cat[i]&&(fp[i]===P.HEAD||fp[i]===P.EAR)){d[i]=0;q.push(i)}
     for(let h=0;h<q.length;h++){const i=q[h],x=i%W,y=(i-x)/W;if(d[i]>=rows)continue;
       for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const u=x+dx,v=y+dy;if(u<0||v<0||u>=W||v>=H)continue;const j=v*W+u;if(d[j]!==255||!body(j))continue;d[j]=d[i]+1;q.push(j)}}
-    for(let i=0;i<N;i++){if(d[i]<1||d[i]>rows)continue;const x=i%W,y=(i-x)/W;if(x<nx-3||y<ny-3)continue;l.set(x,y,colF(d[i]-1,x+y))}
+    for(let i=0;i<N;i++){if(d[i]<1||d[i]>rows)continue;const x=i%W,y=(i-x)/W;if(x<nx-3||y<ny-3)continue;l.set(x,y,colF(d[i]-1,F.u?F.u[i]+F.v[i]:x+y))}
     return l}
-  const [cx,ny]=A.neck;for(let r=0;r<rows;r++){const y=ny+r,s=span(T,y,cx-16,cx+16,i=>ok(i%T.W,y));if(!s)continue;for(let x=s[0];x<=s[1];x++)l.set(x,y,colF(r,x))}
+  const [cx,ny]=A.neck;for(let r=0;r<rows;r++){const y=ny+r,s=span(T,y,cx-16,cx+16,i=>ok(i%T.W,y));if(!s)continue;for(let x=s[0];x<=s[1];x++)l.set(x,y,colF(r,F.u?F.u[y*T.W+x]:x))}
   return l}
 // điểm giữa trước cổ (treo chuông, mặt dây, nút nơ) và điểm gáy (đuôi khăn bay ra sau)
 function neckPts(T,F){const A=F.A;

@@ -5,6 +5,21 @@ const {L,stamp,C,hx,lag,P,BASE,ACC_OC}=ACCART.kit;
 const {PAW}=CatKit.FT;
 const {BODY}=ACCART;
 
+/* u, v của hoa văn theo hộp thân ở khung nghỉ (ngồi 0 / đứng 0), không theo hộp thân của khung đang vẽ: hộp đó đổi theo từng bước đi,
+   làm vằn, vùng sáng tối, hàng cúc trượt trên áo. Dáng ngủ vẫn dùng u, v của chính khung (thân nằm, không di chuyển). */
+const RBOX={};
+ACCART.rUV=(F,i,u,v)=>{
+  if(F.anim==='sleep'||!F.u)return [u,v];
+  const k=F.shape+'|'+F.view;let b=RBOX[k];
+  if(!b){
+    const B=CatKit.baseFrame(F.shape,F.view==='side'?'stand':'sit',0);let l=1e9,r=-1e9,t=1e9;
+    for(let i=0;i<B.part.length;i++)if(B.role[i]>1&&B.part[i]===P.BODY){l=Math.min(l,B.u[i]);r=Math.max(r,B.u[i]);t=Math.min(t,B.v[i])}
+    const A=B.A,fl=F.view==='side'?A.belly[1]:Math.min(A.pawL[1],A.pawR[1])-3;
+    b=RBOX[k]={l,w:Math.max(1,r-l),t,h:Math.max(1,fl-t)};
+  }
+  return [(F.u[i]-b.l)/b.w,(F.v[i]-b.t)/b.h];
+};
+
 function wear(T,F,{
   fabric, details, cut, rib, length=0, sleeves=6, flutter=false
 }){
@@ -49,7 +64,7 @@ function wear(T,F,{
       if(y>hem||(!profile&&y<opening(x)))continue;
       if(cut&&!cut(u,v,g))continue;
       cloth[i]=1;
-      l.set(x,y,fabric(x-left,y-top,u,v,g));
+      l.set(x,y,fabric(F.u[i],F.v[i],...ACCART.rUV(F,i,u,v),g));
     }
   }
 

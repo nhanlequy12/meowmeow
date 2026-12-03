@@ -28,13 +28,13 @@ NECK.wrap=(T,F)=>{
       const [x,y]=back;
       const sway=Math.max(-4,Math.min(4,prevY-ny));
       tail.poly([[x+2,y+1],[x+2,y+6],[x-5,y+7],[x-13,y+5+sway],[x-12,y+1+sway],[x-5,y+3]],
-        (u,v)=>(u%3===0?lavenderLight:lavender));
+        (u,v)=>(((u-x)%3+3)%3===0?lavenderLight:lavender));
       tail.line(x-13,y+4+sway,x-12,y+1+sway,violetDark);
     }else{
       const [cx,y]=front;
       const x=cx+3, end=x+1+prevX-nx;
       tail.poly([[x,y+1],[x+6,y+1],[end+6,y+12],[end,y+12]],
-        (u,v)=>(v>=y+9?violet:v%3===0?lavenderLight:lavender));
+        (u,v)=>(v>=y+9?violet:(v-y)%3===0?lavenderLight:lavender));
       tail.rect(end,y+12,7,1,violetDark);
     }
     stamp(T,tail,{clip});

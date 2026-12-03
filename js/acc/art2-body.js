@@ -44,7 +44,7 @@ const wear=(T,F,{fabric,details,cut,length=0,sleeves=5,flutter=false,hemColor=AC
       const hem=floor+length+(side?-3+3*round+sway*(1-u):sleep?0:-1+2*round);
       if(y>hem||(!profile&&y<opening(x))||(cut&&!cut(u,v,g)))continue;
       cloth[i]=1;
-      l.set(x,y,fabric(x-left,y-top,u,v,g));
+      l.set(x,y,fabric(F.u[i],F.v[i],...ACCART.rUV(F,i,u,v),g));
     }
   }
 
