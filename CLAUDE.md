@@ -1115,3 +1115,10 @@ Người dùng duyệt: Galmuri11 (đổi tên "MeoXu Pixel", cắt Latin + ti�
 ## 54. Popup viễn chinh và hướng dẫn nhường nhau (2026-11-21)
 - `js/tutorial.js`: luồng phụ (hướng dẫn lên cấp 2, 3…) chỉ bắt đầu khi popup viễn chinh đã đóng và hàng `popQ` trống (`quiet()` xét `popOn`, `popQ`). Bé viễn chinh về giữa lúc đang có thẻ hướng dẫn (`cs` hoặc xem lại `rp`) thì popup nằm chờ: `nextPop` được bọc, giữ hàng, 0,6 giây xét lại, hướng dẫn xong mới hiện. Popup không đổi hình, chỉ đổi lúc hiện.
 - Đã thử trong trình duyệt: lên cấp lúc popup đang mở thì hướng dẫn chờ; popup tới giữa hướng dẫn thì chờ tới khi bỏ qua hoặc xong; hai popup liền nhau thì hướng dẫn kế tiếp chỉ chạy sau popup cuối.
+
+## 55. Giấy phép, ghi công và quyền riêng tư (2026-12-03)
+Báo cáo đầy đủ, bảng tài nguyên và câu hỏi cho luật sư: `docs/PHAP-LY.md`.
+- Trang "📜 Giấy phép & Ghi công" trong Cài đặt: `js/credits.js` (nạp sau `js/fontfx.js`; ui.js gọi `creditsCard()` sau thẻ chuyển máy). Thêm font, nhạc, ảnh hay thư viện mới thì thêm một dòng vào `CR_ITEMS`.
+- `legal/third-party-rust.txt`: giấy phép của mọi crate Rust trong `MeoXu.exe`, sinh bằng `node tools/mknotices.js` (cần cargo ở `%USERPROFILE%\.cargoin`). Chạy lại sau khi đổi `Cargo.lock`. Thư mục `legal/` được `server.py` phục vụ và `stage.js` chép vào app. Không có crate GPL, AGPL.
+- Chính sách quyền riêng tư bản 2 (`desktop/legal/privacy_vi.txt`) theo Luật 91/2025 và Nghị định 356/2025; `TERMS_VER` trong lib.rs lên 2 nên app hỏi đồng ý lại (smoke.js, flow.js đã đổi theo). Hộp vào máy chủ (`netAskName`) có ô đồng ý không đánh sẵn, gửi `pv` (`PRIV_VER` trong net.js); `server.py` từ chối hồ sơ mới thiếu `pv` và lưu `consent:{v,t}`. Đổi chính sách thì tăng cả `PRIV_VER` lẫn `TERMS_VER`.
+- Chưa làm vì cần chủ dự án quyết: nguồn bài hát «Nắng trên đệm mèo»; mèo nhân vật và người thật vẫn có trong repo công khai và bản Release; tra nhãn hiệu; tự xóa hồ sơ không chơi lâu; ẩn IP với người host. App chưa build lại với điều khoản bản 2.

@@ -26,16 +26,19 @@ function netInit(){
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')netSync()});
   }).catch(()=>{});
 }
+const PRIV_VER=2; // số bản của desktop/legal/privacy_vi.txt; máy chủ lưu lại bản người chơi đã đồng ý
 function netAskName(){
   if($('modal').style.display==='flex'||$('gz').className||(typeof TUT!=='undefined'&&TUT.active())){setTimeout(netAskName,3000);return} // đang bận hộp thoại khác, đang quay gacha hoặc đang hướng dẫn tân thủ: hỏi sau
   modal('<h3>👋 Chào mừng tới Mèo Xu</h3><div class="dim">Game đang chạy trên máy chủ chung. Đặt một cái tên để quản trị viên nhận ra bạn (đổi sau được, nhờ quản trị viên).</div>'+
     '<div class="row" style="margin-top:8px"><input id="npname" maxlength="20" autocapitalize="words" enterkeyhint="done" placeholder="Tên của bạn" style="flex:1" onkeydown="if(event.key===\'Enter\')netJoin()"><button class="sm on" onclick="netJoin()">Vào chơi</button></div><div id="nperr" class="dim" style="color:var(--bad)"></div>'+
+    '<label class="row" style="gap:6px;margin-top:8px;align-items:flex-start;text-align:left"><input type="checkbox" id="npok"><small>Tôi đã đọc và đồng ý với <a href="https://github.com/nhanlequy12/meowmeow/blob/main/desktop/legal/privacy_vi.txt" target="_blank" rel="noopener">Chính sách quyền riêng tư</a>: máy chủ này lưu tên, bản lưu, địa chỉ IP và nhật ký trong game của tôi. Dưới 16 tuổi thì cần cha mẹ đồng ý.</small></label>'+
     '<div class="row" style="justify-content:center;margin-top:6px"><button class="sm" onclick="xferEnter()">🔑 Đã chơi trên máy khác? Nhập mã chuyển máy</button></div>',true);
   setTimeout(()=>{const i=$('npname');if(i)i.focus()},50);
 }
 function netJoin(){
   const name=($('npname').value||'').trim();if(!name){$('nperr').textContent='Hãy nhập một cái tên.';return}
-  api('join',{name}).then(j=>{NET.pl={id:j.id,tok:j.tok,name:j.name};lsSet(PKEY,JSON.stringify(NET.pl));closeModal();toast('Xin chào '+j.name+'! Bản lưu của bạn sẽ được sao lên máy chủ.',{icon:'👋',title:'Đã vào máy chủ'});netSync()})
+  if(!$('npok').checked){$('nperr').textContent='Hãy đọc và đánh dấu đồng ý chính sách quyền riêng tư.';return}
+  api('join',{name,pv:PRIV_VER}).then(j=>{NET.pl={id:j.id,tok:j.tok,name:j.name};lsSet(PKEY,JSON.stringify(NET.pl));closeModal();toast('Xin chào '+j.name+'! Bản lưu của bạn sẽ được sao lên máy chủ.',{icon:'👋',title:'Đã vào máy chủ'});netSync()})
     .catch(e=>{$('nperr').textContent='Không vào được: '+e.message});
 }
 function netSync(){

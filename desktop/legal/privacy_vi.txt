@@ -1,34 +1,52 @@
-CHÍNH SÁCH QUYỀN RIÊNG TƯ MÈO XU (bản 1, ngày 20/11/2026)
+CHÍNH SÁCH QUYỀN RIÊNG TƯ MÈO XU (bản 2, ngày 03/12/2026)
 
-Mèo Xu không có quảng cáo, không phân tích, không theo dõi. Bản này nói rõ dữ liệu nào nằm ở đâu.
+Mèo Xu không có quảng cáo, không phân tích, không theo dõi. Bản này nói rõ dữ liệu nào nằm ở đâu, ai giữ, giữ bao lâu và bạn có quyền gì, theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.
 
 1. Dữ liệu lưu trên máy bạn
-Ứng dụng lưu trong thư mục %APPDATA%\Mèo Xu:
+Ứng dụng lưu trong thư mục %APPDATA%\Mèo Xu (bản chơi trên trình duyệt thì lưu trong bộ nhớ của trình duyệt):
   a) Bản lưu game (tiến độ, mèo, xu, nội thất).
   b) Ảnh bạn chụp trong game và bài nhạc bạn tự chọn làm nhạc nền, nếu có.
-  c) Tệp config.json ghi chế độ chơi bạn đã chọn.
-Những thứ này không rời khỏi máy bạn khi chơi ở chế độ "Chơi một mình". Gỡ ứng dụng không xóa thư mục này, nên tiến độ vẫn còn khi cài lại.
+  c) Tệp config.json ghi chế độ chơi và các tùy chọn của ứng dụng.
+Ở chế độ "Chơi một mình", những thứ này không rời khỏi máy bạn và không ai khác xử lý chúng. Gỡ ứng dụng không xóa thư mục này, nên tiến độ vẫn còn khi cài lại.
 
-2. Chế độ "Chơi cùng bạn bè" gửi gì, cho ai
-Ứng dụng kết nối tới máy chủ do người host dựng, địa chỉ do bạn nhập. Máy chủ nhận:
-  a) Tên người chơi bạn đặt.
-  b) Bản lưu game của bạn, để kiểm tra chống gian lận và để bạn chơi tiếp khi đổi máy.
-  c) Địa chỉ IP của bạn, dùng để chống spam và khóa khi đoán sai mã.
-  d) Nhật ký sự kiện trong game, như lên cấp hay nhận mèo 5 sao.
-Người host (quản trị) xem được hồ sơ, tặng quà, xóa hồ sơ của bạn. Các người chơi khác chỉ thấy phần dùng cho thăm nhà và bảng xếp hạng, như tên, cấp, mèo và nội thất đang đặt. Họ không thấy xu, vé hay mã của bạn. Nếu địa chỉ máy chủ bắt đầu bằng http trong mạng nhà, dữ liệu đi dạng chữ thường và người cùng mạng có thể đọc được. Địa chỉ https (ví dụ qua đường hầm) thì được mã hóa.
+2. Chế độ "Chơi cùng bạn bè": ai giữ dữ liệu
+Ứng dụng kết nối tới máy chủ do một người chơi dựng (người host), địa chỉ do bạn nhập. Người host là bên kiểm soát và xử lý dữ liệu của bạn trên máy chủ đó. Tác giả Mèo Xu chỉ viết phần mềm, không nhận và không giữ dữ liệu của bạn.
+Trước khi vào máy chủ, game hỏi bạn có đồng ý với chính sách này không (ô đồng ý không đánh sẵn). Máy chủ ghi lại thời điểm và số bản chính sách bạn đã đồng ý.
 
-3. Điều ứng dụng không làm
-Ứng dụng không gửi dữ liệu tới tác giả hay bất kỳ bên thứ ba nào khác. Không quảng cáo, không công cụ phân tích, không theo dõi hành vi. Ứng dụng không dùng thông báo đẩy.
+3. Máy chủ nhận gì và để làm gì
+  a) Tên người chơi bạn đặt (tối đa 20 ký tự): để hiện trong game và để người host nhận ra bạn. Không cần dùng tên thật.
+  b) Bản lưu game: để chống gian lận, đồng bộ và để bạn chơi tiếp khi đổi máy.
+  c) Địa chỉ IP: để giới hạn số yêu cầu, chống tạo hồ sơ hàng loạt và khóa khi đoán sai mã. Người host xem được IP gần nhất của bạn.
+  d) Nhật ký sự kiện trong game (lên cấp, nhận mèo hiếm, lần chuyển máy…): để người host quản trị và phát hiện gian lận.
+  e) Mã chuyển máy và mã khôi phục chỉ được lưu dưới dạng băm, không lưu mã gốc.
+Các người chơi khác chỉ thấy phần dùng cho thăm nhà và bảng xếp hạng: tên, cấp, mèo và nội thất đang đặt. Họ không thấy xu, vé, IP hay mã của bạn.
+Máy chủ không nhận dữ liệu nhạy cảm như số điện thoại, email, giấy tờ tùy thân, vị trí hay thông tin tài chính.
 
-4. Trẻ em
-Mèo Xu không nhắm vào việc thu thập thông tin của trẻ em. Trẻ dưới 13 tuổi nên có phụ huynh đồng ý trước khi chơi chế độ bạn bè, vì chế độ này gửi tên và bản lưu tới máy chủ của người khác.
+4. Giữ bao lâu
+Hồ sơ trên máy chủ được giữ tới khi bạn hoặc người host xóa nó. Nhật ký chỉ giữ 300 dòng gần nhất, dòng cũ tự bị xóa. Giới hạn theo IP chỉ nằm trong bộ nhớ của máy chủ và mất khi máy chủ khởi động lại. Nếu bạn thôi chơi, hãy nhờ người host xóa hồ sơ.
 
-5. Xóa dữ liệu
-  a) Trên máy bạn: đóng ứng dụng rồi xóa thư mục %APPDATA%\Mèo Xu. Thao tác này xóa hết bản lưu và không hoàn lại được.
+5. Đường truyền
+Nếu địa chỉ máy chủ bắt đầu bằng http trong mạng nhà, dữ liệu đi dạng chữ thường và người cùng mạng có thể đọc được. Địa chỉ https (ví dụ qua đường hầm cloudflared) thì được mã hóa; khi đó dữ liệu đi qua máy chủ của nhà cung cấp đường hầm, có thể đặt ở nước ngoài. Người host nên cho bạn biết họ dùng cách nào.
+
+6. Quyền của bạn
+Bạn có quyền: được biết dữ liệu nào đang được xử lý; xem và sửa (ví dụ đổi tên); yêu cầu xóa hồ sơ; rút lại sự đồng ý; phản đối hoặc hạn chế xử lý; khiếu nại. Gửi yêu cầu cho người host (bằng cách bạn liên lạc với họ). Người host nên phản hồi trong 2 ngày làm việc, xem hoặc sửa trong 10 ngày, rút đồng ý trong 15 ngày, xóa trong 20 ngày.
+Rút lại sự đồng ý nghĩa là hồ sơ của bạn trên máy chủ bị xóa và bạn không chơi tiếp được ở máy chủ đó; bản lưu trên máy bạn vẫn còn.
+
+7. Điều ứng dụng không làm
+Ứng dụng không gửi dữ liệu tới tác giả hay bất kỳ bên thứ ba nào khác ngoài máy chủ bạn chọn. Không quảng cáo, không công cụ phân tích, không theo dõi hành vi. Ứng dụng Windows không dùng thông báo đẩy qua mạng; thông báo của nó được tạo ngay trên máy bạn.
+
+8. Trẻ em
+Mèo Xu không nhắm vào việc thu thập thông tin của trẻ em. Trẻ dưới 16 tuổi cần cha mẹ hoặc người giám hộ đồng ý trước khi chơi chế độ bạn bè; với trẻ từ đủ 7 tuổi, cần cả trẻ và cha mẹ cùng đồng ý. Cha mẹ có thể thay trẻ yêu cầu xóa hồ sơ.
+
+9. Xóa dữ liệu
+  a) Trên máy bạn: đóng ứng dụng rồi xóa thư mục %APPDATA%\Mèo Xu (hoặc xóa dữ liệu trang web trong trình duyệt). Thao tác này xóa hết bản lưu và không hoàn lại được.
   b) Trên máy chủ: nhờ người host xóa hồ sơ của bạn. Tác giả không giữ bản sao nào.
 
-6. Thay đổi chính sách
-Nếu chính sách đổi, bản mới sẽ ghi số bản và ngày ở dòng đầu, đi kèm bản phát hành mới.
+10. Sự cố
+Nếu dữ liệu trên máy chủ bị lộ, người host nên báo cho người chơi càng sớm càng tốt và cho biết nên làm gì (ví dụ đổi máy chủ, tạo mã khôi phục mới).
 
-7. Liên hệ
-Câu hỏi về quyền riêng tư: mở một Issue tại https://github.com/nhanlequy12/meowmeow/issues
+11. Thay đổi chính sách
+Nếu chính sách đổi, bản mới ghi số bản và ngày ở dòng đầu, đi kèm bản phát hành mới. Ứng dụng hỏi bạn đồng ý lại khi có bản mới.
+
+12. Liên hệ
+Câu hỏi về dữ liệu trên một máy chủ: hỏi người host của máy chủ đó. Câu hỏi về phần mềm: mở một Issue tại https://github.com/nhanlequy12/meowmeow/issues

@@ -42,7 +42,7 @@ use tauri::{
 };
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const TERMS_VER: u32 = 1;
+const TERMS_VER: u32 = 2;
 const LABEL: &str = "main";
 const PING_TIMEOUT: Duration = Duration::from_secs(5);
 const INIT_JS: &str = include_str!("init.js");

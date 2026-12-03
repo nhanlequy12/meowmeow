@@ -2,7 +2,7 @@
 
 Người dùng bảo dừng giữa chừng. Đã xong và đã push: mục 1 "hành vi khi đóng app" và hộp thoại kiểu pixel (commit `5056a11`, CLAUDE.md mục 52b chưa ghi phần này).
 
-## 1. Font pixel tiếng Việt (mục 2): XONG ngày 2026-11-20, xem CLAUDE.md mục 53. Còn: xem chủ đề tối. App 1.2.0 đã build và đăng Pre-release app-v1.2.0.
+## 1. Font pixel tiếng Việt (mục 2): XONG ngày 2026-11-20, xem CLAUDE.md mục 53. Chủ đề tối đã xem ngày 2026-12-03: chữ rõ. App 1.2.0 đã build và đăng Pre-release app-v1.2.0.
 
 Ghi chú cũ khi đang làm dở:
 - Người dùng đã duyệt: **Galmuri11 + đậm giả (text-shadow)** cho tiêu đề, nút, nhãn, tab, chip; **Nunito** nhúng sẵn cho đoạn văn. Cả hai OFL 1.1, đủ 134 chữ tiếng Việt.
@@ -14,7 +14,9 @@ Ghi chú cũ khi đang làm dở:
   - Ảnh xem trước và số đo của bước nghiên cứu nằm ở scratchpad phiên cũ (có thể đã mất); tóm tắt: ở hệ số 1, chữ pixel 12px hơi mềm (ClearType), 24px và hệ số 1,5 sắc hoàn toàn.
   - Chạy lại tools/*test.js, build app (desktop: npm run build), smoke.js, flow.js.
 
-## 2. Rà soát bản quyền và pháp lý (mục 3, CHƯA LÀM)
+## 2. Rà soát bản quyền và pháp lý: ĐÃ LÀM ngày 2026-12-03, xem `docs/PHAP-LY.md` và CLAUDE.md mục 55. Còn chờ chủ dự án: nguồn bài hát, hướng xử lý mèo nhân vật trong repo công khai, tự tra nhãn hiệu, build và đăng app bản điều khoản 2.
+
+Ghi chú cũ:
 - Lập bảng Tài nguyên | Nguồn | Giấy phép | Dùng thương mại? | Ghi công? | Rủi ro cho: font (Galmuri, Nunito), sprite/hình (vẽ thủ tục trong art.js, CatKit, js/cats/ do Codex vẽ), icon (tools/mkicons.js), âm thanh tự tổng hợp, bài hát "Nắng trên đệm mèo" (file WAV người dùng đưa, CHƯA RÕ NGUỒN — hỏi người dùng), thư viện: Tauri và crate Rust (đọc `cargo metadata`, cảnh báo GPL/AGPL), npm (@tauri-apps/cli), NSIS, WebView2 bootstrapper (giấy phép phân phối lại của Microsoft).
 - RỦI RO LỚN NHẤT: tên và hình nhân vật có bản quyền (Naruto, Goku, Gojo, Harry Potter, Darth Vader, Hello Kitty, Kuromi, Pusheen, Doraemon…) và người thật (Faker, Oner, Keria, Hackclaw). Trước đây chỉ host cho bạn bè; nay app đã đăng công khai trên GitHub Releases (repo công khai). Phải HỎI người dùng trước khi thay hay gỡ (thay đổi nội dung game rất lớn); các lựa chọn: chuyển repo riêng tư / gỡ Releases, hoặc làm bản phát hành công khai có mèo trang phục tự sáng tác.
 - Kiểm tên "Mèo Xu" và logo có trùng nhãn hiệu đã đăng ký không (tra cứu nhãn hiệu Cục Sở hữu trí tuệ Việt Nam, WIPO Global Brand Database).

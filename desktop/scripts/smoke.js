@@ -291,7 +291,7 @@ async function main() {
       if (!('mode' in M) || !(M.mode === null || M.mode === 'solo' || M.mode === 'friend')) miss.push('mode');
       return { miss, isApp: M.isApp, version: M.version, dev: M.dev, mode: M.mode, terms: M.terms, termsVer: M.termsVer };
     });
-    check('MXAPP đủ khóa và đúng kiểu', r.miss.length === 0 && r.isApp === true && r.version === VER && r.mode === null && r.terms === 0 && r.termsVer === 1,
+    check('MXAPP đủ khóa và đúng kiểu', r.miss.length === 0 && r.isApp === true && r.version === VER && r.mode === null && r.terms === 0 && r.termsVer === 2,
       r.miss.length ? 'thiếu/sai: ' + r.miss.join(', ') : JSON.stringify(r));
     check('MXAPP.dev đúng loại bản build', r.dev === /[\\/]debug[\\/]/i.test(EXE), 'dev=' + r.dev);
   });
@@ -338,7 +338,7 @@ async function main() {
     await app.page.reload({ waitUntil: 'load' });
     const after = await app.page.evaluate(() => MXAPP.terms);
     const cfg = JSON.parse(fs.readFileSync(path.join(APPDIR, 'config.json'), 'utf8'));
-    check('acceptTerms cập nhật MXAPP.terms tại chỗ, sau tải lại và trong config.json', now === 1 && after === 1 && cfg.terms === 1, 'tại chỗ ' + now + ', sau tải lại ' + after + ', config ' + cfg.terms);
+    check('acceptTerms cập nhật MXAPP.terms tại chỗ, sau tải lại và trong config.json', now === 2 && after === 2 && cfg.terms === 2, 'tại chỗ ' + now + ', sau tải lại ' + after + ', config ' + cfg.terms);
   });
   /* ---------- Phần B: hành vi như app thật ---------- */
   await step('splash', async () => {
@@ -532,7 +532,7 @@ async function main() {
     check('setMode("friend") chuyển cửa sổ sang máy chủ', u, u || app.page.url());
     await waitLoaded(app.page);
     const r = await app.page.evaluate(() => ({ mode: MXAPP.mode, server: MXAPP.server, terms: MXAPP.terms }));
-    check('trang máy chủ: MXAPP.mode === "friend", server đúng', r.mode === 'friend' && r.server === SRV && r.terms === 1, JSON.stringify(r));
+    check('trang máy chủ: MXAPP.mode === "friend", server đúng', r.mode === 'friend' && r.server === SRV && r.terms === 2, JSON.stringify(r));
     const on = await waitFor(() => app.page.evaluate(() => typeof NET === 'object' && NET.on === true), 15000);
     check('trang máy chủ: NET.on === true', on);
     const ipc = await app.page.evaluate(u => MXAPP.ping(u), SRV);

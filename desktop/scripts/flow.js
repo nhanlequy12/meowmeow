@@ -209,6 +209,7 @@ async function joinServer(page, name, srvId) {
   }, 30000, 500);
   if (!asked) throw new Error('game không hỏi tên (bỏ qua hướng dẫn: ' + sk + ')');
   await page.fill('#npname', name);
+  await page.check('#npok');
   await tap(page, '#mbox button:has-text("Vào chơi")');
   const id = await waitFor(() => page.evaluate(() => NET.pl && NET.pl.id), 10000);
   if (!id) throw new Error('không vào được máy chủ');
@@ -264,7 +265,7 @@ async function main() {
     const s2 = await waitFor(() => app.page.evaluate(() => document.querySelector('#appwel [data-act=solo]') && (document.querySelector('#appwel .aw-step') || {}).textContent), 10000);
     check('sang bước 2 (chọn chế độ) với hai thẻ', s2 && /Bước 2\/2/.test(s2) && await visible(app.page, '#appwel [data-act=friend]'), s2);
     const cfgT = readCfg();
-    check('config.json ghi terms=1 ngay sau khi đồng ý', cfgT && cfgT.terms === 1, JSON.stringify(cfgT));
+    check('config.json ghi terms=2 ngay sau khi đồng ý', cfgT && cfgT.terms === 2, JSON.stringify(cfgT));
     // Chơi một mình
     await mark(app.page);
     await tap(app.page, '#appwel [data-act=solo]');
@@ -272,9 +273,9 @@ async function main() {
     check('chọn "Chơi một mình": trang tải lại', rl, app.page.url());
     await sleep(2000);
     const r = await app.page.evaluate(() => ({ wel: !!document.getElementById('appwel'), mode: MXAPP.mode, terms: MXAPP.terms, url: location.href }));
-    check('sau khi tải lại: không còn #appwel, MXAPP.mode==="solo", terms===1', !r.wel && r.mode === 'solo' && r.terms === 1 && r.url.startsWith(INTERNAL + '/index.html'), JSON.stringify(r));
+    check('sau khi tải lại: không còn #appwel, MXAPP.mode==="solo", terms===2', !r.wel && r.mode === 'solo' && r.terms === 2 && r.url.startsWith(INTERNAL + '/index.html'), JSON.stringify(r));
     const cfg = readCfg();
-    check('config.json: mode "solo", terms 1', cfg && cfg.mode === 'solo' && cfg.terms === 1, JSON.stringify(cfg));
+    check('config.json: mode "solo", terms 2', cfg && cfg.mode === 'solo' && cfg.terms === 2, JSON.stringify(cfg));
     const tut = await waitFor(() => app.page.evaluate(() => TUT.active() && !(S.tut && S.tut.done) && TUT.step()), 12000);
     check('hướng dẫn tân thủ hiện', tut, 'bước ' + tut);
     const e = errsSince(t0);
@@ -536,7 +537,7 @@ async function main() {
     await waitLoaded(app.page);
     const st = await waitFor(() => app.page.evaluate(() => typeof NET === 'object' && NET.on === true && { mode: MXAPP.mode, wel: !!document.getElementById('appwel'), xf: !!document.getElementById('xfwel') }), 15000);
     const cfg = readCfg(DIR2);
-    check('Kết nối từ màn chào: sang máy chủ, mode friend, không còn #appwel, lớp chào chuyển máy hiện', u && st && st.mode === 'friend' && !st.wel && cfg && cfg.mode === 'friend' && cfg.terms === 1,
+    check('Kết nối từ màn chào: sang máy chủ, mode friend, không còn #appwel, lớp chào chuyển máy hiện', u && st && st.mode === 'friend' && !st.wel && cfg && cfg.mode === 'friend' && cfg.terms === 2,
       JSON.stringify(st) + ' config ' + JSON.stringify(cfg));
     const e = errsSince(t0);
     check('không có pageerror trong bước 9', e.length === 0, e.map(x => x.m).slice(0, 3).join(' | '));

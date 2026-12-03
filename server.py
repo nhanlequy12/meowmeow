@@ -45,7 +45,7 @@ PLAN_AT = {}           # id người chơi -> thời điểm của việc sớm 
 EP_OF = {}             # địa chỉ đăng ký đẩy -> id người chơi
 RQ_N = 30              # số lượt gacha phát sẵn cho mỗi người chơi
 STATIC_FILES = {'', 'index.html', 'manifest.json', 'sw.js'}
-STATIC_DIRS = ('js/', 'css/', 'icons/', 'audio/')
+STATIC_DIRS = ('js/', 'css/', 'icons/', 'audio/', 'legal/')
 AUDIO_MIME = {'.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.wav': 'audio/wav'}
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
        "media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; "
@@ -822,7 +822,11 @@ class H(SimpleHTTPRequestHandler):
             if ep == 'join':
                 if not RATE.hit(('join', self.ip()), LIM_JOIN):
                     return self.send_json({'err': 'Đã tạo quá nhiều hồ sơ từ máy này, thử lại sau'}, 429)
+                pv = b.get('pv')
+                if not isinstance(pv, int) or pv < 1:
+                    return self.send_json({'err': 'Cần đồng ý chính sách quyền riêng tư'}, 400)
                 p = {'id': secrets.token_hex(6), 'tok': secrets.token_hex(16), 'name': clean_name(b.get('name')), 'created': now(), 'last': now(),
+                     'consent': {'v': pv, 't': now()},   # bằng chứng đồng ý (Nghị định 356/2025 Điều 6)
                      'play': 0, 'cn': 0, 'nn': 0, 'cmds': [], 'log': [], 'sum': None, 'save': None}
                 psave(p)
                 return self.send_json({'ok': 1, 'id': p['id'], 'tok': p['tok'], 'name': p['name']})

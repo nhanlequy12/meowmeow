@@ -13,7 +13,7 @@ const DESK = path.resolve(__dirname, '..');
 const ROOT = path.resolve(DESK, '..');
 const OUT = path.join(DESK, 'web');
 const FILES = ['index.html', 'manifest.json'];
-const DIRS = ['js', 'css', 'icons', 'audio'];
+const DIRS = ['js', 'css', 'icons', 'audio', 'legal'];
 const SKIP = /\.(wav|md|py|map)$|(^|[\/])\./i; // file ẩn, nhạc gốc .wav, ghi chú
 
 function copyDir(src, dst) {

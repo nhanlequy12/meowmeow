@@ -33,7 +33,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     await sleep(800);   // trọng tài khởi động
     const AK=fs.readFileSync(path.join(dir,'admin_key.txt'),'utf8').trim(),ADM={'X-Admin-Key':AK};
     const P={};
-    for(const [k,nm] of [['A','Anh'],['B','Bình'],['C','Chi']]){const r=await call('join',{name:nm});P[k]=Object.assign({cn:0},r.j)}
+    for(const [k,nm] of [['A','Anh'],['B','Bình'],['C','Chi']]){const r=await call('join',{name:nm,pv:2});P[k]=Object.assign({cn:0},r.j)}
     const sv={A:mkSave(3,[['khaomanee',5],['muop',1]]),B:mkSave(4,[['muop',1],['vang',1],['trang',2]]),C:mkSave(1,[['muop',1]])};
     {const d=new Date();sv.A.ct={d:d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),th:'x',e:{u:[],b:77,at:Date.now(),nm:[]}}}   // A đã gửi bài Cuộc thi mèo hôm nay (js/contest.js)
     const sync=async(k,save)=>{const r=await call('sync',{id:P[k].id,tok:P[k].tok,cn:P[k].cn,save:save?JSON.stringify(save):undefined});return r};
