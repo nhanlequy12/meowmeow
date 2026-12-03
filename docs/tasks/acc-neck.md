@@ -1,0 +1,4 @@
+# Nhiệm vụ acc-neck: 3 món ô CỔ (`ACCART.NECK`), file `js/acc/art-neck.js`
+Đọc `docs/tasks/acc-common.md` trước. Dùng `band(T,F,rows,colF)` và `neckPts(T,F)` (xem `NECK.scarf`, `NECK.bandana`, `NECK.bell` trong js/acc-art.js làm mẫu): dải len ôm cổ, tô lên ô có mèo và không phải đầu/tai (`notHead(T)`), đuôi khăn dùng `lag(F,k)` để trễ nhịp bay theo bước chạy.
+Các id: `wrap` (khăn len dày quấn hai vòng: dải dày 5-6 hàng có hai lớp sọc len khác tông, một đuôi khăn rủ trước ngực, nhìn ngang đuôi bay ra sau), `cowl` (khăn ống len bó sát cổ, gấp hai nếp, dày vừa 4 hàng, hoa văn dệt chéo nhỏ, không có đuôi), `knitbow` (khăn len mỏng 2 hàng ở cổ, thắt nơ to lệch bên cổ với hai đuôi nhỏ bay nhẹ; bỏ nơ khi ngủ).
+Phải khác hẳn `scarf` (khăn sọc đỏ kem) cả về màu lẫn dáng: dùng tông len pastel (lavender, mint, mustard, hồng đào...).

@@ -11,16 +11,16 @@
 function accS(){if(!S.acc||typeof S.acc!=='object')S.acc={own:{},n:{}};S.acc.own=S.acc.own||{};S.acc.n=S.acc.n||{};return S.acc}
 const accOpen=()=>!!S&&S.level>=ACC_LV;
 const accOwn=id=>accS().own[id]|0;                                               // trong kho
-const accWorn=id=>S.cats.filter(c=>c.acc&&(c.acc.h===id||c.acc.n===id)).length;  // đang đeo
+const accWorn=id=>S.cats.filter(c=>c.acc&&ACC_SLOTS.some(sl=>c.acc[sl]===id)).length;  // đang đeo
 const accTotal=id=>accOwn(id)+accWorn(id);
 const accOf=(c,sl)=>c&&c.acc&&ACC[c.acc[sl]]&&ACC[c.acc[sl]].sl===sl?c.acc[sl]:'';
-// hậu tố khóa ngoại hình (js/acc-art.js đọc): '~@<đầu>.<cổ>', rỗng khi bé không đeo gì
-function accSfx(c){const h=accOf(c,'h'),n=accOf(c,'n');return h||n?'~@'+h+'.'+n:''}
+// hậu tố khóa ngoại hình (js/acc-art.js đọc): '~@<đầu>.<cổ>.<áo>.<tất>', rỗng khi bé không đeo gì (bản cũ 2 ô vẫn đọc được)
+function accSfx(c){const a=ACC_SLOTS.map(sl=>accOf(c,sl));return a.some(Boolean)?'~@'+a.join('.'):''}
 // khóa ngoại hình có phụ kiện. Không gọi lk() (lk có thể đã gồm hậu tố) mà tự tính khóa gốc như lk của game.js.
 function accBase(c){const sp=SP[c.sp];return sp.coats?c.sp+'~'+(c.coat||sp.coats[0]):c.sp}
 function accKey(c){return accBase(c)+accSfx(c)}
 // độ vui cộng thêm của bé
-function accHp(c){let h=0;['h','n'].forEach(sl=>{const id=accOf(c,sl);if(id)h+=ACC[id].hp||0});return Math.min(ACC_HP_CAP,h)}
+function accHp(c){let h=0;ACC_SLOTS.forEach(sl=>{const id=accOf(c,sl);if(id)h+=ACC[id].hp||0});return Math.min(ACC_HP_CAP,h)}
 
 function accBuy(id,n){n=Math.max(1,n|0||1);const a=ACC[id];
   if(!a)return {err:'Không có phụ kiện này.'};
@@ -38,17 +38,17 @@ function accWear(uid,id){const c=catBy(uid),a=ACC[id];
   const A=accS(),old=accOf(c,a.sl);c.acc=c.acc||{};
   if(old)A.own[old]=(A.own[old]|0)+1;
   A.own[id]--;c.acc[a.sl]=id;onAct('accwear',1);save();return {ok:1,old}}
-// tháo món ở ô sl ('h' | 'n'), về kho
-function accOff(uid,sl){const c=catBy(uid),id=accOf(c,sl);if(!id)return false;const A=accS();A.own[id]=(A.own[id]|0)+1;delete c.acc[sl];if(!c.acc.h&&!c.acc.n)delete c.acc;save();return true}
+// tháo món ở ô sl ('h' | 'n' | 'b' | 'f'), về kho
+function accOff(uid,sl){const c=catBy(uid),id=accOf(c,sl);if(!id)return false;const A=accS();A.own[id]=(A.own[id]|0)+1;delete c.acc[sl];if(!ACC_SLOTS.some(s=>c.acc[s]))delete c.acc;save();return true}
 // tháo hết món của một bé (không lưu): dùng khi phóng sinh
-function accStrip(c){if(!c||!c.acc)return 0;const A=accS();let k=0;['h','n'].forEach(sl=>{const id=accOf(c,sl);if(id){A.own[id]=(A.own[id]|0)+1;k++}});delete c.acc;return k}
+function accStrip(c){if(!c||!c.acc)return 0;const A=accS();let k=0;ACC_SLOTS.forEach(sl=>{const id=accOf(c,sl);if(id){A.own[id]=(A.own[id]|0)+1;k++}});delete c.acc;return k}
 // dọn bản lưu: id lạ, món nằm sai ô, số âm
 function accFix(){const A=accS();
   for(const id in A.own){if(!ACC[id]||!(A.own[id]>0))delete A.own[id];else A.own[id]=Math.floor(A.own[id])}
   for(const id in A.n)if(!ACC[id])delete A.n[id];
   S.cats.forEach(c=>{if(!c.acc)return;if(typeof c.acc!=='object'){delete c.acc;return}
-    ['h','n'].forEach(sl=>{if(c.acc[sl]&&!accOf(c,sl))delete c.acc[sl]});for(const k in c.acc)if(k!=='h'&&k!=='n')delete c.acc[k];
-    if(!c.acc.h&&!c.acc.n)delete c.acc})}
+    ACC_SLOTS.forEach(sl=>{if(c.acc[sl]&&!accOf(c,sl))delete c.acc[sl]});for(const k in c.acc)if(!ACC_SLOTS.includes(k))delete c.acc[k];
+    if(!ACC_SLOTS.some(s=>c.acc[s]))delete c.acc})}
 
 // móc vào game
 {const L0=load;load=function(){const r=L0.apply(this,arguments);try{accFix()}catch(e){}return r}}

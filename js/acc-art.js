@@ -4,7 +4,7 @@
    ở mọi dáng: ngồi, chớp mắt, vẫy đuôi, ngủ, liếm lông, đứng, đi, chạy, nhảy. Không đổi một ô nào của đầu, tai, thân mèo:
    phụ kiện chỉ phủ lên trên (vòng cổ, khăn thì bị cằm và chân giơ lên che, như đeo thật).
    Cách móc (không sửa catkit.js, ui.js):
-   - Khóa ngoại hình có thêm hậu tố "~@<đầu>.<cổ>", ví dụ "muop~mackerel~@bow.bell", "v_grumpy~@.scarf". Hàm accSfx(c) (js/acc.js) sinh hậu tố.
+   - Khóa ngoại hình có thêm hậu tố "~@<đầu>.<cổ>.<áo>.<tất>", ví dụ "muop~mackerel~@bow.bell..", "v_grumpy~@.scarf.tee.sock_w". Hàm accSfx(c) (js/acc.js) sinh hậu tố.
      Hậu tố đứng sau "~" nên các chỗ tách khóa theo "~" (catTag, KITONLY, look) vẫn đọc đúng giống và màu.
    - Bọc look(key): bỏ hậu tố, lấy ngoại hình gốc, trả bản sao có thêm s.acc={h,n}.
    - Bọc CatKit.render(s,pose): dựng mèo như cũ, rồi vẽ phụ kiện lên Buf trả về. Bộ nhớ đệm catCv theo khóa nên khóa có hậu tố được đệm riêng.
@@ -12,9 +12,11 @@
    Toạ độ là toạ độ kit (lưới mịn 72x80 nhìn thẳng, 100x80 nhìn ngang quay PHẢI); Buf của khung nhìn ngang đã lật nên ghi lại phải lật. */
 const ACC_RE=/~@[^~!]*/;
 const ACC_OC=[78,48,38];   // viền nâu đậm chung của game
-function accParse(key){const m=String(key).match(ACC_RE);if(!m)return null;const [h,n]=m[0].slice(2).split('.');return {base:String(key).replace(ACC_RE,''),h:ACC[h]?h:'',n:ACC[n]?n:''}}
+function accParse(key){const m=String(key).match(ACC_RE);if(!m)return null;const v=m[0].slice(2).split('.'),o={base:String(key).replace(ACC_RE,'')};ACC_SLOTS.forEach((sl,i)=>{const id=v[i];o[sl]=ACC[id]&&ACC[id].sl===sl?id:''});return o}
 // ô nào của ngoại hình s bị ẩn (mèo trang phục đã có mũ, băng trán, vòng cổ...)
 function accHidden(s,sl){if(!s)return false;const bid=s.bid||s.id;
+  if(sl==='f')return false;                                  // tất: chân luôn thấy được
+  if(sl==='b')return /^v_/.test(String(bid));                // áo: mèo trang phục đã mặc bộ riêng
   if(ACC_HIDE[sl].includes(bid)||(s.ct&&ACC_HIDE_CT[sl].includes(s.ct)))return true;
   const P=sl==='h'?ACC_HEAD_PARTS:ACC_NECK_PARTS,cos=s.cos;
   if(!cos)return false;if(!Array.isArray(cos))return P.includes(cos);
@@ -169,20 +171,24 @@ const NECK={
 
 /* vẽ phụ kiện của ngoại hình s lên Buf b (đã dựng bởi CatKit) ở tư thế pose */
 function draw(b,s,pose){
-  const a=s.acc;if(!a||(!a.h&&!a.n))return b;
+  const a=s.acc;if(!a||!ACC_SLOTS.some(sl=>a[sl]))return b;
   const F=K.frameOf(s,pose);if(!F||!F.A||!F.A.crown)return b;
   const W=F.W,side=F.view==='side',N=W*H,idx=i=>{const x=i%W,y=(i-x)/W;return y*W+(side?W-1-x:x)};
   const T={W,F,col:new Array(N),own:new Uint8Array(N),cat:new Uint8Array(N)};
   for(let i=0;i<N;i++){const j=idx(i);T.col[i]=b.c[j]||null;if(b.c[j])T.cat[i]=1}
-  if(a.h&&HEAD[a.h]&&!accHidden(s,'h'))HEAD[a.h](T,F);
-  if(a.n&&NECK[a.n]&&!accHidden(s,'n'))NECK[a.n](T,F);
+  // thứ tự vẽ: áo, tất, đầu, cổ (cổ đè lên áo)
+  const run=(sl,tbl)=>{if(a[sl]&&tbl[a[sl]]&&!accHidden(s,sl))tbl[a[sl]](T,F)};
+  run('b',BODY);run('f',FOOT);run('h',HEAD);run('n',NECK);
   for(let i=0;i<N;i++)if(T.own[i]){const j=idx(i);b.c[j]=T.col[i];b.r[j]=T.own[i]===2?'o':'x'}
   return b}
-return {draw,HEAD,NECK,headBox};
+/* đồ mặc thân và tất: các file js/acc/art-*.js thêm món vào bảng này (ACCART.BODY.<id>=(T,F)=>{…}); bộ công cụ vẽ ở ACCART.kit */
+const BODY={},FOOT={};
+const kit={L,stamp,grad,C,lt,dk,mix,hx,span,notHead,lag,neckPts,band,headBox,P,H,BASE,ACC_OC,RING};
+return {draw,HEAD,NECK,BODY,FOOT,headBox,kit};
 })();
 
 // móc: look(key) hiểu hậu tố phụ kiện; CatKit.render vẽ thêm phụ kiện
 {const L0=look,LC={};look=function(key){const p=accParse(key);if(!p)return L0.apply(this,arguments);
-  if(LC[key])return LC[key];const b=L0(p.base);return LC[key]=(p.h||p.n)?Object.assign({},b,{acc:{h:p.h,n:p.n}}):b}}
+  if(LC[key])return LC[key];const b=L0(p.base),acc={};ACC_SLOTS.forEach(sl=>{acc[sl]=p[sl]});return LC[key]=ACC_SLOTS.some(sl=>p[sl])?Object.assign({},b,{acc}):b}}
 {const R0=CatKit.render;CatKit.render=function(s,pose){const b=R0.apply(this,arguments);if(!b||!s||!s.acc)return b;
   try{ACCART.draw(b,s,pose)}catch(e){if(typeof console!=='undefined')console.warn('acc',e)}return b}}

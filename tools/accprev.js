@@ -10,6 +10,7 @@ globalThis.localStorage={getItem(){return null},setItem(){}};
 const files=['js/data.js','js/sprites.js','js/art.js','js/catkit.js'];
 fs.readdirSync(path.join(R,'js/cats')).filter(f=>f.endsWith('.js')).sort().forEach(f=>files.push('js/cats/'+f));
 files.push('js/acc-data.js','js/acc-art.js');
+if(fs.existsSync(path.join(R,'js/acc')))fs.readdirSync(path.join(R,'js/acc')).filter(f=>f.endsWith('.js')).sort().forEach(f=>files.push('js/acc/'+f));
 (0,eval)(files.map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+'\n;globalThis.__G={Art,look,CatKit,ACCS,ACC,VARIANTS,BREEDS,COATS,FORMS:typeof FORMS!=="undefined"?FORMS:{},accHidden};');
 const G=globalThis.__G,K=+process.env.K||3,OUT=path.join(R,'preview','acc');fs.mkdirSync(OUT,{recursive:true});
 const BG=[196,179,154];
@@ -31,6 +32,7 @@ function sheet(name,grid,label){
     if((r+ci)%2)for(let y=0;y<RH;y++)for(let x=0;x<CW;x++){const j=((oy+y)*W+ci*CW+x)*4;img[j]=188;img[j+1]=170;img[j+2]=146}
     for(let y=0;y<b.H;y++)for(let x=0;x<bw;x++){const i=(y*bw+x)*4;if(d[i+3]<10)continue;for(let yy=0;yy<K;yy++)for(let xx=0;xx<K;xx++){const j=((oy+y*K+yy)*W+ox+x*K+xx)*4;img[j]=d[i];img[j+1]=d[i+1];img[j+2]=d[i+2]}}}));
   fs.writeFileSync(path.join(OUT,name+'.png'),png(W,Hh,img));console.log('→ preview/acc/'+name+'.png',label||'',err?err+' lỗi':'');return err}
+const sfxOf=a=>'~@'+['h','n','b','f'].map(s=>s===a.sl?a.id:'').join('.');
 const BREEDS5=['muop','munchkin','persian','scottish','sphynx'];
 const POSES=['sit','sitb','sleep1','groom2','groom4','stand','walk3','run6','leap0','land0'];
 const arg=process.argv.slice(2);let errs=0;
@@ -42,9 +44,9 @@ if(arg[0]==='costumes'){
   keys.forEach(k=>{const s=G.look(k);const h=G.accHidden(s,'h'),n=G.accHidden(s,'n');if(h||n)console.log(k.padEnd(28),h?'ẩn đầu':'      ',n?'ẩn cổ':'')});
 }else{
   const ids=arg.length?arg:G.ACCS.map(a=>a.id);
-  ids.forEach(id=>{const a=G.ACC[id],sfx=a.sl==='h'?'~@'+id+'.':'~@.'+id;errs+=sheet(id,BREEDS5.map(b=>POSES.map(p=>({key:b+sfx,pose:p}))),a.n)});
-  if(!arg.length){const rows=G.ACCS.map(a=>{const sfx=a.sl==='h'?'~@'+a.id+'.':'~@.'+a.id;return ['muop','persian','sphynx'].flatMap(b=>[{key:b+sfx,pose:'sit'},{key:b+sfx,pose:'walk1'}])});
-    rows.push(['muop~@crown.pearls','munchkin~@party.bowtie','scottish~@beanie.scarf','sphynx~@shades.bandana','persian~@flowers.bell','muop~@straw.scarf'].map(k=>({key:k,pose:'sit'})));
+  ids.forEach(id=>{const a=G.ACC[id],sfx=sfxOf(a);errs+=sheet(id,BREEDS5.map(b=>POSES.map(p=>({key:b+sfx,pose:p}))),a.n)});
+  if(!arg.length){const rows=G.ACCS.map(a=>{const sfx=sfxOf(a);return ['muop','persian','sphynx'].flatMap(b=>[{key:b+sfx,pose:'sit'},{key:b+sfx,pose:'walk1'}])});
+    rows.push(['muop~@crown.pearls.tee.sock_w','munchkin~@party.bowtie.hoodie.sock_s','scottish~@beanie.scarf.overalls.boots','sphynx~@shades.bandana.dress.sock_h','persian~@flowers.bell.hawaii.sock_k','muop~@straw.scarf.raincoat.boots'].map(k=>({key:k,pose:'sit'})));
     errs+=sheet('all',rows,'mọi phụ kiện')}
 }
 process.exit(errs?1:0);

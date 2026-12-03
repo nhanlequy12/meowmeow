@@ -8,7 +8,7 @@ let STORE=null;globalThis.localStorage={getItem(k){return k==='meoxu_v2'?STORE:n
 globalThis.performance=globalThis.performance||{now:()=>Date.now()};
 const files=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/acc-data.js','js/sprites.js','js/art.js','js/catkit.js'];
 fs.readdirSync(path.join(R,'js/cats')).filter(f=>f.endsWith('.js')).sort().forEach(f=>files.push('js/cats/'+f));
-files.push('js/acc-art.js','js/game.js','js/wx.js','js/pw.js','js/med.js','js/meal.js','js/stray.js','js/garden.js','js/acc.js');
+files.push('js/acc-art.js');fs.readdirSync(path.join(R,'js/acc')).filter(f=>f.endsWith('.js')).sort().forEach(f=>files.push('js/acc/'+f));files.push('js/game.js','js/wx.js','js/pw.js','js/med.js','js/meal.js','js/stray.js','js/garden.js','js/acc.js');
 (0,eval)(files.filter(f=>fs.existsSync(path.join(R,f))).map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
   `\n;globalThis.T={get S(){return S},fresh,newCat,tick,load,save,lk,lk0,happyTarget,rehome,catBy,look,Art,CatKit,ACC,ACCS,ACC_LV,ACC_HP_CAP,FEATS,FCATS,SP,BREEDS,VARIANTS,COATS,
     accS,accOpen,accOwn,accWorn,accTotal,accOf,accSfx,accKey,accBase,accHp,accBuy,accWear,accOff,accStrip,accFix,accHidden,accParse,ACCART,setNotify:f=>{notify=f}};`);
@@ -18,10 +18,10 @@ const reset=lv=>{STORE=null;T.fresh();const S=T.S;S.tut={done:1,hints:{},got:{}}
   while(S.cats.length<3){const c=T.newCat(T.SP.muop,1);c.room='living';S.cats.push(c)}return S};
 
 // 1. dữ liệu
-ok('Có 10–14 phụ kiện, id không trùng, đủ hai ô',T.ACCS.length>=10&&T.ACCS.length<=14&&new Set(T.ACCS.map(a=>a.id)).size===T.ACCS.length&&T.ACCS.some(a=>a.sl==='h')&&T.ACCS.some(a=>a.sl==='n'),T.ACCS.length);
-ok('Mở từ cấp 4, món sớm nhất cấp 4, độ vui 1–2',T.ACC_LV===4&&Math.min(...T.ACCS.map(a=>a.ul))===4&&T.ACCS.every(a=>a.hp>=1&&a.hp<=2&&a.price>0));
+ok('Có 30–40 phụ kiện, id không trùng, đủ bốn ô',T.ACCS.length>=30&&T.ACCS.length<=40&&new Set(T.ACCS.map(a=>a.id)).size===T.ACCS.length&&['h','n','b','f'].every(s=>T.ACCS.some(a=>a.sl===s)),T.ACCS.length);
+ok('Mở từ cấp 4, món sớm nhất cấp 4, độ vui 1–2',T.ACC_LV===4&&Math.min(...T.ACCS.map(a=>a.ul))===4&&T.ACCS.every(a=>a.hp>=1&&a.hp<=2&&a.price>0&&['h','n','b','f'].includes(a.sl)));
 ok('FEATS có dòng phụ kiện cấp 4, FCATS có mục acc',T.FEATS.some(f=>f.id==='acc'&&f.lv===4)&&T.FCATS.some(c=>c[0]==='acc'));
-ok('Mọi món có hình ở đúng ô',T.ACCS.every(a=>(a.sl==='h'?T.ACCART.HEAD:T.ACCART.NECK)[a.id]));
+ok('Mọi món có hình ở đúng ô',T.ACCS.every(a=>({h:T.ACCART.HEAD,n:T.ACCART.NECK,b:T.ACCART.BODY,f:T.ACCART.FOOT})[a.sl][a.id]));
 
 // 2. bản lưu cũ, khóa cấp
 {const S=reset(3);delete S.acc;ok('Bản lưu cũ không có S.acc: accS() tạo kho rỗng',T.accOwn('bow')===0&&S.acc&&S.acc.own);
@@ -38,8 +38,8 @@ ok('Mọi món có hình ở đúng ô',T.ACCS.every(a=>(a.sl==='h'?T.ACCART.HEA
  ok('Kho hết thì bé khác không đeo được',!!T.accWear(c2.uid,'bow').err);
  T.accWear(u,'crown');ok('Đổi sang vương miện: nơ về kho',c.acc.h==='crown'&&T.accOwn('bow')===1&&T.accOwn('crown')===1);
  T.accBuy('scarf');T.accWear(u,'scarf');ok('Ô cổ độc lập ô đầu',c.acc.h==='crown'&&c.acc.n==='scarf');
- ok('Hậu tố khóa ngoại hình','~@crown.scarf'===T.accSfx(c)&&T.accKey(c)===T.accBase(c)+'~@crown.scarf');
- ok('lk() của game gộp hậu tố phụ kiện, lk0() thì không (seenCoat dùng lk0)',String(T.lk(c)).endsWith('~@crown.scarf')&&!String(T.lk0(c)).includes('~@'));
+ ok('Hậu tố khóa ngoại hình','~@crown.scarf..'===T.accSfx(c)&&T.accKey(c)===T.accBase(c)+'~@crown.scarf..');
+ ok('lk() của game gộp hậu tố phụ kiện, lk0() thì không (seenCoat dùng lk0)',String(T.lk(c)).endsWith('~@crown.scarf..')&&!String(T.lk0(c)).includes('~@'));
  T.accOff(u,'n');ok('Tháo khăn: về kho, bé chỉ còn ô đầu',T.accOwn('scarf')===1&&!c.acc.n&&c.acc.h==='crown');
  T.accOff(u,'h');ok('Tháo hết: c.acc bị xóa',!c.acc&&T.accOwn('crown')===2);
  S.trips.push({uid:c2.uid,did:'alley',start:Date.now(),end:Date.now()+600000});ok('Bé đang vắng nhà không đeo được',!!T.accWear(c2.uid,'bow').err);S.trips.length=0;}
@@ -81,7 +81,7 @@ function check(key,pose,sfx,want){
   return {n,low,bad}}
 if(!QUICK){
   const B5=['muop','munchkin','persian','scottish','sphynx'];let errs=[],cnt=0,empty=[];
-  T.ACCS.forEach(a=>B5.forEach(k=>POSES.forEach(p=>{const sfx=a.sl==='h'?'~@'+a.id+'.':'~@.'+a.id,r=check(k,p,sfx,a.sl);cnt++;
+  T.ACCS.forEach(a=>B5.forEach(k=>POSES.forEach(p=>{const sfx='~@'+['h','n','b','f'].map(s=>s===a.sl?a.id:'').join('.'),r=check(k,p,sfx,a.sl);cnt++;
     if(typeof r==='string'||r.low||r.bad)errs.push(a.id+' '+k+' '+p+' '+JSON.stringify(r));
     else if(!r.n&&!(a.sl==='n'&&/^sleep/.test(p)))empty.push(a.id+' '+k+' '+p)})));
   ok('Mọi phụ kiện × 5 giống (thường, chân ngắn, lông dài, tai cụp, không lông) × '+POSES.length+' khung: vẽ được, trong vùng đầu/cổ, không dưới hàng 77',!errs.length,cnt+' hình'+(errs.length?'; '+errs.slice(0,4).join(' | '):''));
@@ -90,7 +90,7 @@ if(!QUICK){
   T.BREEDS.forEach(b=>looks.push(b.id));T.VARIANTS.forEach(v=>{looks.push(v.id);(v.coats||[]).forEach(ct=>{if((T.COATS[ct]||{}).form)looks.push(v.id+'~'+ct)})});
   T.BREEDS.filter(b=>b.r===5).forEach(b=>b.coats.forEach(ct=>{if((T.COATS[ct]||{}).form)looks.push(b.id+'~'+ct)}));
   let e2=[],c2=0;const t0=Date.now();
-  looks.forEach((k,j)=>[0,1].forEach(q=>{const h=H[(j*2+q)%H.length].id,n=N[(j*2+q)%N.length].id;POSES.forEach(p=>{c2++;try{const b=T.Art.cat(T.look(k+'~@'+h+'.'+n),p),b0=T.Art.cat(T.look(k),p);if(!b)e2.push(k+' '+p+' null');else{for(let y=78;y<80;y++)for(let x=0;x<b.W;x++)if(String(b.c[y*b.W+x])!==String(b0.c[y*b.W+x])){e2.push(k+' '+p+' dưới đáy');y=99;break}}}catch(e){e2.push(k+' '+p+' '+e.message)}})}));
+  looks.forEach((k,j)=>[0,1].forEach(q=>{const h=H[(j*2+q)%H.length].id,n=N[(j*2+q)%N.length].id;POSES.forEach(p=>{c2++;try{const b=T.Art.cat(T.look(k+'~@'+h+'.'+n+'..'),p),b0=T.Art.cat(T.look(k),p);if(!b)e2.push(k+' '+p+' null');else{for(let y=78;y<80;y++)for(let x=0;x<b.W;x++)if(String(b.c[y*b.W+x])!==String(b0.c[y*b.W+x])){e2.push(k+' '+p+' dưới đáy');y=99;break}}}catch(e){e2.push(k+' '+p+' '+e.message)}})}));
   ok('Mọi giống và mèo trang phục ('+looks.length+' ngoại hình) × '+POSES.length+' khung × 2 cặp phụ kiện: không lỗi',!e2.length,c2+' hình, '+((Date.now()-t0)/1000).toFixed(0)+' giây'+(e2.length?'; '+e2.slice(0,4).join(' | '):''));
 }
 

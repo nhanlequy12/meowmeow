@@ -9,8 +9,10 @@
 let ACC_HK=null;const accHooked=()=>ACC_HK!==null?ACC_HK:(ACC_HK=(()=>{try{return String(lk({sp:BREEDS[0].id,coat:'',acc:{h:ACCS[0].id}})).includes('~@')}catch(e){return false}})());
 const accCnt=n=>n.toLocaleString('vi-VN');
 // ảnh một bé đeo thử món id (thay món cùng ô)
-function accTry(c,id){const a=ACC[id],h=a.sl==='h'?id:accOf(c,'h'),n=a.sl==='n'?id:accOf(c,'n');return accBase(c)+'~@'+h+'.'+n}
-const accHideTxt=(c,sl)=>accHidden(look(accBase(c)),sl)?'<div class="dim acc-hid">👀 Trang phục của bé đã có đồ ở '+(sl==='h'?'đầu':'cổ')+': món ở ô này vẫn đeo, vẫn cộng vui, chỉ không hiện trên hình.</div>':'';
+function accTry(c,id){const a=ACC[id];return accBase(c)+'~@'+ACC_SLOTS.map(sl=>sl===a.sl?id:accOf(c,sl)).join('.')}
+// ảnh xem thử trong cửa hàng: chỉ món đó, không đồ khác
+const accSolo=(m,a)=>accBase(m)+'~@'+ACC_SLOTS.map(sl=>sl===a.sl?a.id:'').join('.');
+const accHideTxt=(c,sl)=>accHidden(look(accBase(c)),sl)?'<div class="dim acc-hid">👀 Trang phục của bé đã có đồ ở '+({h:'đầu',n:'cổ',b:'thân',f:'chân'}[sl])+': món ở ô này vẫn đeo, vẫn cộng vui, chỉ không hiện trên hình.</div>':'';
 
 /* ---------- trong phòng ---------- */
 {const D0=drawEnt;drawEnt=function(e,p){
@@ -25,12 +27,12 @@ const accHideTxt=(c,sl)=>accHidden(look(accBase(c)),sl)?'<div class="dim acc-hid
 
 /* ---------- màn chi tiết mèo ---------- */
 function accSec(c){
-  if(!accOpen())return '<div class="cd-sec acc-sec"><h4>🎀 Phụ kiện</h4><div class="dim">🔒 Mở khóa ở cấp '+ACC_LV+': mũ, nơ, kính, vòng cổ, khăn cho bé.</div></div>';
+  if(!accOpen())return '<div class="cd-sec acc-sec"><h4>🎀 Phụ kiện</h4><div class="dim">🔒 Mở khóa ở cấp '+ACC_LV+': mũ, nơ, kính, vòng cổ, khăn, áo, tất cho bé.</div></div>';
   const slot=sl=>{const id=accOf(c,sl),a=ACC[id];
     return '<div class="acc-slot"><div class="acc-ic">'+(a?a.ic:'➕')+'</div><div class="g"><small>'+ACC_SL[sl]+'</small><br><b>'+(a?a.n:'Chưa đeo')+'</b>'+(a&&a.hp?' <small>· +'+a.hp+' vui</small>':'')+'</div>'+
       '<button class="sm on" onclick="openAcc('+c.uid+',\''+sl+'\')">'+(a?'Đổi':'Chọn')+'</button>'+(a?'<button class="sm" onclick="doAccOff('+c.uid+',\''+sl+'\',1)">Tháo</button>':'')+'</div>'};
   const hp=accHp(c);
-  return '<div class="cd-sec acc-sec"><h4>🎀 Phụ kiện</h4><div class="acc-slots">'+slot('h')+slot('n')+'</div>'+
+  return '<div class="cd-sec acc-sec"><h4>🎀 Phụ kiện</h4><div class="acc-slots">'+ACC_SLOTS.map(slot).join('')+'</div>'+
     '<div class="dim">Thuần trang trí'+(hp?', bé vui thêm +'+hp:'')+'. Tháo ra thì món về kho, đeo cho bé khác được.</div></div>'}
 {const O0=openCat;openCat=function(uid){O0.apply(this,arguments);const c=catBy(uid),mb=$('mbox');if(!c||!mb)return;
   if(!accHooked()&&c.acc){const im=mb.querySelector('.cd-head img');if(im){const k=c.sp==='v_gojo'?accBase(c)+'!open'+accSfx(c):accKey(c);im.src=catSrc(k,3)}}
@@ -42,14 +44,14 @@ function accSec(c){
 let ACCV={uid:0,sl:'h'};
 function openAcc(uid,sl){const c=catBy(uid);if(!c)return;ACCV={uid,sl:sl||ACCV.sl||'h'};sl=ACCV.sl;
   if(!accOpen()){toast('Phụ kiện mở khóa ở cấp '+ACC_LV+'.',{type:'warn'});return}
-  const tabs='<div class="row wrap acc-tabs">'+['h','n'].map(s=>'<button class="sm '+(s===sl?'on':'')+'" onclick="openAcc('+uid+',\''+s+'\')">'+(s==='h'?'🎩 Đầu':'🧣 Cổ')+(accOf(c,s)?' · '+ACC[accOf(c,s)].ic:'')+'</button>').join('')+'</div>';
+  const tabs='<div class="row wrap acc-tabs">'+ACC_SLOTS.map(s=>'<button class="sm '+(s===sl?'on':'')+'" onclick="openAcc('+uid+',\''+s+'\')">'+ACC_SL_IC[s]+' '+ACC_SL[s]+(accOf(c,s)?' · '+ACC[accOf(c,s)].ic:'')+'</button>').join('')+'</div>';
   const card=a=>{const on=accOf(c,a.sl)===a.id,n=accOwn(a.id),lock=S.level<a.ul;
     const btn=on?'<button class="sm" onclick="doAccOff('+uid+',\''+a.sl+'\')">Tháo</button>':n?'<button class="sm on" onclick="doAccWear('+uid+',\''+a.id+'\')">Đeo</button>':
       lock?'<button class="sm" disabled>🔒 Cấp '+a.ul+'</button>':'<button class="sm on" '+(S.coins<a.price?'disabled':'')+' onclick="doAccBuy(\''+a.id+'\','+uid+')">Mua và đeo · 🪙 '+accCnt(a.price)+'</button>';
     return '<div class="acc-c'+(on?' on':'')+(lock?' lk':'')+'"><div class="acc-pv">'+catTag(accTry(c,a.id),1.5)+'</div><b>'+a.ic+' '+a.n+'</b><small>'+(on?'✓ Đang đeo':'Kho: '+n)+(a.hp?' · +'+a.hp+' vui':'')+'</small>'+btn+'</div>'};
   modal('<div class="acc-box"><div class="row acc-hd"><button class="sm" onclick="openCat('+uid+')">‹ '+esc(c.name)+'</button><b class="g">🎀 Tủ phụ kiện</b><span class="dim">🪙 '+accCnt(S.coins)+'</span></div>'+tabs+accHideTxt(c,sl)+
     '<div class="acc-g">'+ACCS.filter(a=>a.sl===sl).map(card).join('')+'</div>'+
-    '<div class="dim" style="margin-top:8px">Mỗi bé đeo một món ở đầu và một món ở cổ. Món mua về nằm trong kho chung; mua ở đây thì đeo luôn cho '+esc(c.name)+'.</div></div>')}
+    '<div class="dim" style="margin-top:8px">Mỗi bé đeo một món ở mỗi ô: đầu, cổ, áo, tất. Món mua về nằm trong kho chung; mua ở đây thì đeo luôn cho '+esc(c.name)+'.</div></div>')}
 function accDone(uid,msg,o){if(msg)toast(msg,o||{});if(typeof render==='function')render();if(uid)openAcc(uid,ACCV.sl)}
 function doAccWear(uid,id){const r=accWear(uid,id);if(r.err){toast(r.err,{type:'warn'});return}const c=catBy(uid);accDone(uid,c.name+' đã đeo '+ACC[id].n+'.',{icon:ACC[id].ic,title:'Phụ kiện',key:'acc'})}
 function doAccOff(uid,sl,back){const c=catBy(uid),id=accOf(c,sl);if(!accOff(uid,sl))return;toast('Đã tháo '+ACC[id].n+' về kho.',{icon:ACC[id].ic,title:'Phụ kiện',key:'acc'});render();if(back)openCat(uid);else openAcc(uid,sl)}
@@ -71,11 +73,11 @@ function accPick(id){const a=ACC[id],L=S.cats.filter(c=>!onTrip(c.uid));
   head=head.replace('class="sm on" onclick="shopT=\'rooms\'','class="sm" onclick="shopT=\'rooms\'').replace('class="sm " onclick="shopT=\'acc\'','class="sm on" onclick="shopT=\'acc\'');
   if(!accOpen())head=head.replace('>🎀 Phụ kiện</button>','>🔒 🎀 Phụ kiện</button>');
   const m=S.cats.find(c=>c.room===cur&&!onTrip(c.uid))||S.cats[0];
-  const intro='<div class="dim acc-intro">🎀 Phụ kiện thuần trang trí cho mọi bé: mỗi bé một món ở <b>đầu</b> (mũ, nơ, kính, vòng hoa) và một món ở <b>cổ</b> (vòng, khăn, nơ). Đeo thêm vui một chút, không đổi thuộc tính. '+
+  const intro='<div class="dim acc-intro">🎀 Phụ kiện thuần trang trí cho mọi bé: mỗi bé một món ở <b>đầu</b> (mũ, nơ, kính, vòng hoa), <b>cổ</b> (vòng, khăn len), <b>áo</b> (áo thun, hoodie, yếm, váy) và <b>tất</b> (tất, ủng). Đeo thêm vui một chút, không đổi thuộc tính. '+
     'Món mua về nằm trong kho chung; đeo ở đây (nút Đeo cho bé…) hoặc trong màn chi tiết mèo.'+(m?' Ảnh xem thử trên <b>'+esc(m.name)+'</b>.':'')+'</div>';
   if(!accOpen())return head+'<div class="card"><div style="font-size:28px">🔒</div><div class="g"><b>Phụ kiện mở khóa ở cấp '+ACC_LV+'</b><br><small>Bạn đang ở cấp '+S.level+'. Kinh nghiệm đến từ viễn chinh, cho ăn, vuốt ve, gacha và mua sắm.</small></div></div>'+intro;
   const card=a=>{const lock=S.level<a.ul,n=accOwn(a.id),w=accWorn(a.id);
-    return '<div class="card acc-shop'+(lock?' lk':'')+'"><div class="acc-pv">'+(m?catTag(accBase(m)+(a.sl==='h'?'~@'+a.id+'.':'~@.'+a.id),1.5):a.ic)+'</div><div class="g"><b>'+a.ic+' '+a.n+'</b> <small>· '+ACC_SL[a.sl]+(a.hp?' · +'+a.hp+' vui':'')+'</small><br><small>'+a.d+'</small><br><small>Kho: <b>'+n+'</b>'+(w?' · đang đeo '+w:'')+'</small></div>'+
+    return '<div class="card acc-shop'+(lock?' lk':'')+'"><div class="acc-pv">'+(m?catTag(accSolo(m,a),1.5):a.ic)+'</div><div class="g"><b>'+a.ic+' '+a.n+'</b> <small>· '+ACC_SL[a.sl]+(a.hp?' · +'+a.hp+' vui':'')+'</small><br><small>'+a.d+'</small><br><small>Kho: <b>'+n+'</b>'+(w?' · đang đeo '+w:'')+'</small></div>'+
       '<div class="acc-btns">'+(lock?'<button class="sm" disabled>🔒 Cấp '+a.ul+'</button>':'<button class="sm on" '+(S.coins<a.price?'disabled':'')+' onclick="doAccBuy(\''+a.id+'\')">🪙 '+accCnt(a.price)+'</button>')+
       (n?'<button class="sm" onclick="accPick(\''+a.id+'\')">Đeo cho bé…</button>':'')+'</div></div>'};
   return head+intro+ACCS.slice().sort((x,y)=>(S.level<x.ul)-(S.level<y.ul)||x.ul-y.ul||x.price-y.price).map(card).join('')}}
@@ -83,11 +85,11 @@ function accPick(id){const a=ACC[id],L=S.cats.filter(c=>!onTrip(c.uid));
 /* ---------- Sổ tay ---------- */
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const P=TUT_TEXT.book.pages;if(P.some(p=>p.id==='acc'))return;
   const i=P.findIndex(p=>p.id==='garden');P.splice(i<0?P.length:i+1,0,{id:'acc',ic:'🎀',t:'Phụ kiện cho mèo',p:[
-    'Từ cấp '+ACC_LV+', Cửa hàng có mục 🎀 Phụ kiện: mũ, nơ, kính, vòng hoa (ô đầu) và vòng cổ, khăn, nơ cổ (ô cổ). Món xịn hơn mở dần tới cấp '+Math.max(...ACCS.map(a=>a.ul))+'.',
-    'Mỗi bé đeo được một món ở đầu và một món ở cổ. Mở màn chi tiết mèo (bấm thẻ mèo), khung 🎀 Phụ kiện, bấm Chọn hoặc Đổi. Ở Cửa hàng cũng có nút Đeo cho bé….',
-    'Phụ kiện thuần trang trí: không đổi thuộc tính, không đổi xu. Bé đeo đồ vui hơn một chút (+1 hoặc +2, tối đa +'+ACC_HP_CAP+' mỗi bé).',
+    'Từ cấp '+ACC_LV+', Cửa hàng có mục 🎀 Phụ kiện: mũ, nơ, kính, vòng hoa (ô đầu), vòng cổ, khăn, nơ cổ (ô cổ), áo thun, hoodie, yếm, váy (ô áo) và tất, ủng (ô tất). Món xịn hơn mở dần tới cấp '+Math.max(...ACCS.map(a=>a.ul))+'.',
+    'Mỗi bé đeo được một món ở mỗi ô: đầu, cổ, áo, tất. Mở màn chi tiết mèo (bấm thẻ mèo), khung 🎀 Phụ kiện, bấm Chọn hoặc Đổi. Ở Cửa hàng cũng có nút Đeo cho bé….',
+    'Phụ kiện thuần trang trí: không đổi thuộc tính, không đổi xu. Bé đeo đồ vui hơn một chút (+1 hoặc +2 mỗi món, tối đa +'+ACC_HP_CAP+' mỗi bé).',
     'Món mua về nằm trong kho chung. Tháo ra, đổi món khác hay phóng sinh bé thì món về lại kho, đeo cho bé khác được. Phụ kiện không bán lại lấy xu.',
-    'Mèo trang phục đã có mũ, băng trán, mặt nạ hay vòng cổ riêng (Naruto, Gojo, Darth Vader…) thì món ở ô đó không hiện trên hình, nhưng vẫn đeo và vẫn cộng vui.']})})();
+    'Mèo trang phục đã có mũ, băng trán, mặt nạ hay vòng cổ riêng (Naruto, Gojo, Darth Vader…) thì món ở ô đó không hiện trên hình (mèo trang phục cũng không mặc thêm áo), nhưng vẫn đeo và vẫn cộng vui.']})})();
 if(typeof TUT_TEXT!=='undefined'&&TUT_TEXT.hints&&!TUT_TEXT.hints.acc)TUT_TEXT.hints.acc=['Mục 🎀 Phụ kiện đã mở: mua mũ, nơ, kính, vòng cổ cho các bé.','Mua xong bấm Đeo cho bé…, hoặc đeo trong màn chi tiết mèo.'];
 
 /* ---------- mẹo lần đầu: khi mở Cửa hàng từ cấp ACC_LV ---------- */
@@ -106,5 +108,5 @@ setInterval(()=>{try{
   const el=d.firstElementChild;if(row&&row.parentElement)row.parentElement.insertBefore(el,row);else mb.appendChild(el)}}
 function admAcc(k){const A=accS();
   if(k===1){ACCS.forEach(a=>{A.own[a.id]=(A.own[a.id]|0)+2});save();admDone('Đã thêm 2 mỗi món vào kho',1);return}
-  if(k===2){let n=0;homeCats(cur).forEach((c,i)=>{const h=ACCS.filter(a=>a.sl==='h'),m=ACCS.filter(a=>a.sl==='n');accStrip(c);c.acc={h:h[(i*5+c.uid)%h.length].id,n:m[(i*3+c.uid)%m.length].id};n++});save();admDone('Đã đeo cho '+n+' bé (không trừ kho)',1);return}
+  if(k===2){let n=0;homeCats(cur).forEach((c,i)=>{accStrip(c);c.acc={};ACC_SLOTS.forEach((sl,j)=>{const L=ACCS.filter(a=>a.sl===sl);c.acc[sl]=L[(i*(3+j*2)+c.uid)%L.length].id});n++});save();admDone('Đã đeo cho '+n+' bé (không trừ kho)',1);return}
   let n=0;S.cats.forEach(c=>{n+=accStrip(c)});save();admDone('Đã tháo '+n+' món về kho',1)}
