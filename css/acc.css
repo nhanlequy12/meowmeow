@@ -55,9 +55,9 @@
 @media(max-height:520px){.eq-slot{width:78px;min-height:64px}.eq-slot small{display:none}}
 
 /* ảnh món đồ (không có mèo) */
-.acc-ico{image-rendering:pixelated;width:auto;height:auto;max-width:92px;max-height:56px;object-fit:contain}
-.eq-slot .eq-ic .acc-ico{max-width:46px;max-height:30px}
-.acc-pv{min-height:48px;align-items:center}
+.acc-ico{image-rendering:pixelated;width:auto;height:auto;max-width:76px;max-height:76px;object-fit:contain;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.eq-slot .eq-ic .acc-ico{max-width:40px;max-height:40px}
+.acc-pv{min-height:80px;align-items:center}
 /* gọn dọc: hộp Trang phục với 1-2 món vừa khung 404x760 không hiện thanh cuộn */
 .eq-stage{gap:2px;margin:0 0 4px}
 .eq-slot{min-height:70px;padding:4px}
