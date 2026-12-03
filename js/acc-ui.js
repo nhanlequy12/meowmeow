@@ -17,7 +17,7 @@ const accSolo=(m,a)=>accBase(m)+'~@'+ACC_SLOTS.map(sl=>sl===a.sl?a.id:'').join('
 const ACC_ICO={};
 function accIco(id){
   if(id in ACC_ICO)return ACC_ICO[id];
-  const a=ACC[id],pose='sit',ghost=a.sl==='b'||a.sl==='f';
+  const a=ACC[id],pose='sit',ghost=false;
   try{
     const c0=catCv('muop',pose,6),c1=catCv('muop~@'+ACC_SLOTS.map(s=>s===a.sl?id:'').join('.'),pose,6),w=c0.width,h=c0.height;
     const d0=c0.getContext('2d').getImageData(0,0,w,h).data,d1=c1.getContext('2d').getImageData(0,0,w,h).data;
