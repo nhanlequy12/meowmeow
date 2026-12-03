@@ -1,6 +1,12 @@
-## Mèo Xu cho Windows, bản 1.2.1 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.2 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của chủ dự án, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.2
+
+- **Giấy phép & Ghi công** trong Cài đặt: nguồn gốc phông chữ, nhạc, thư viện, kèm toàn văn giấy phép.
+- **Chính sách quyền riêng tư bản 2**, viết theo Luật Bảo vệ dữ liệu cá nhân 2025: ghi rõ ai giữ dữ liệu, giữ bao lâu, bạn có quyền gì. App hỏi bạn đồng ý lại một lần.
+- Chế độ chơi cùng bạn bè: lần đầu vào máy chủ phải đánh dấu đồng ý chính sách quyền riêng tư.
 
 ### Có gì mới ở 1.2.1
 
@@ -27,7 +33,7 @@ Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành ch
 - **Chắc hơn:** tắt đột ngột (mất điện, Task Manager) chỉ mất vài giây tiến độ thay vì gần một phút.
 - **Vui hơn:** âm bấm nhỏ (tắt được, chỉnh âm lượng trong Cài đặt › Âm thanh giao diện), chuyển tab và hộp thoại mượt hơn, linh vật Mèo Xu và thẻ "Chào mừng trở lại" tóm tắt những gì xảy ra lúc bạn vắng.
 
-Cài bản 1.2.1 đè lên bản cũ hơn giữ nguyên tiến độ.
+Cài bản 1.2.2 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 ### Yêu cầu
 
@@ -40,8 +46,8 @@ Cài bản 1.2.1 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.1.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps | `<SIZE_SETUP>` |
-| `MeoXu-1.2.1-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | `<SIZE_PORTABLE>` |
+| `MeoXu-Setup-1.2.2.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps | `<SIZE_SETUP>` |
+| `MeoXu-1.2.2-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | `<SIZE_PORTABLE>` |
 
 Không chắc thì chọn bộ cài.
 
@@ -51,14 +57,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.1.exe` | `<SHA256_SETUP>` |
-| `MeoXu-1.2.1-portable.exe` | `<SHA256_PORTABLE>` |
+| `MeoXu-Setup-1.2.2.exe` | `<SHA256_SETUP>` |
+| `MeoXu-1.2.2-portable.exe` | `<SHA256_PORTABLE>` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.1.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.1-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.2.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.2-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.
