@@ -1,6 +1,13 @@
-## Mèo Xu cho Windows, bản 1.2.2 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.3 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của chủ dự án, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.3
+
+- **Thêm 50 món phụ kiện** (14 mũ, 10 đồ cổ, 14 áo, 12 tất): mũ chóp cao, Viking, hiệp sĩ, áo dài, áo bóng đá, patin, bốt cao bồi...
+- **Cửa hàng đồ riêng:** Shop đồ chỉ để mua; mặc đồ ở nút 👗 Trang phục trong chi tiết mèo, màn trang bị kiểu MMORPG có mèo ở giữa và các ô đầu, cổ, áo, tất.
+- Hình món đồ trong shop chỉ còn món (không kèm mèo), thanh cuộn thừa ở màn Trang phục đã bỏ.
+- Phụ kiện bám thân mèo chắc hơn khi chạy, nhảy (hoa văn áo ít bị trượt).
 
 ### Có gì mới ở 1.2.2
 
@@ -33,7 +40,7 @@ Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành ch
 - **Chắc hơn:** tắt đột ngột (mất điện, Task Manager) chỉ mất vài giây tiến độ thay vì gần một phút.
 - **Vui hơn:** âm bấm nhỏ (tắt được, chỉnh âm lượng trong Cài đặt › Âm thanh giao diện), chuyển tab và hộp thoại mượt hơn, linh vật Mèo Xu và thẻ "Chào mừng trở lại" tóm tắt những gì xảy ra lúc bạn vắng.
 
-Cài bản 1.2.2 đè lên bản cũ hơn giữ nguyên tiến độ.
+Cài bản 1.2.3 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 ### Yêu cầu
 
@@ -46,8 +53,8 @@ Cài bản 1.2.2 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.2.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps | `<SIZE_SETUP>` |
-| `MeoXu-1.2.2-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | `<SIZE_PORTABLE>` |
+| `MeoXu-Setup-1.2.3.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps | 6,6 MB |
+| `MeoXu-1.2.3-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 8,3 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -57,14 +64,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.2.exe` | `<SHA256_SETUP>` |
-| `MeoXu-1.2.2-portable.exe` | `<SHA256_PORTABLE>` |
+| `MeoXu-Setup-1.2.3.exe` | `bee4af5f8353788dac7807d0a050b5fb73488896b02d02fbb21eb060122b8185` |
+| `MeoXu-1.2.3-portable.exe` | `4dd601e5f36aded72f2df5735fa5742084dcb95530bca10ae3dfad09fc95c011` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.2.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.2-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.3.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.3-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.
