@@ -38,3 +38,18 @@
 .acc-cats .fc{flex:0 0 auto}
 .fdbtns .acgo{white-space:nowrap}
 @media(max-width:800px){.fdbtns>button.acgo{flex:0 0 auto;min-width:52px;padding-left:8px;padding-right:8px}.acgo .ac-l{display:none}}
+
+/* màn Trang phục (kiểu ô trang bị) và nút nhỏ trong chi tiết mèo */
+.eq-open{display:flex;justify-content:flex-end;margin:-2px 0 6px}
+.eq-stage{display:grid;grid-template-columns:1fr minmax(120px,1.4fr) 1fr;grid-template-areas:". h ." "n cat b" ". f .";gap:8px;align-items:center;justify-items:center;margin:6px 0 10px}
+.eq-h{grid-area:h}.eq-n{grid-area:n}.eq-b{grid-area:b}.eq-f{grid-area:f}.eq-cat{grid-area:cat;display:flex;justify-content:center}
+.eq-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:92px;min-height:84px;padding:6px 4px;border:2px dashed var(--line);border-radius:12px;background:var(--panel2);cursor:pointer;text-align:center}
+.eq-slot.has{border-style:solid}
+.eq-slot.on{outline:3px solid var(--acc,#e07a5f);outline-offset:1px}
+.eq-slot .eq-ic{font-size:24px;line-height:1.1}
+.eq-slot small{opacity:.7;font-size:10px}
+.eq-slot b{font-size:11px;line-height:1.2;word-break:break-word}
+.acc-pick-h{margin:2px 0 6px}
+.acc-ft{justify-content:center;margin-top:8px;gap:8px}
+.eq-empty{padding:10px 0;text-align:center}
+@media(max-height:520px){.eq-slot{width:78px;min-height:64px}.eq-slot small{display:none}}
