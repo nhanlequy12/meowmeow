@@ -206,32 +206,65 @@ BODY.kimono=(T,F)=>wear(T,F,{
   }
 });
 
-const corset=hx('ca5689'),tulle=hx('f6a9c9'),tulleLight=hx('ffdee9');
-const skirtDepth=(u,v,{profile,sway})=>profile
-  ? (.65-u-.21*(v-.48-sway*.055)**2+(.5-v)*.05)/.64
-  : (v-.46-.20*(u-.5)**2)/.65;
-BODY.tutu=(T,F)=>wear(T,F,{
-  length:2,
-  sleeves:3,
-  flutter:true,
-  hemColor:corset,
-  cut:(u,v,g)=>{
-    const depth=skirtDepth(u,v,g);
-    if(g.profile){
-      const edge=(v-.53-g.sway*.055)**2;
-      return depth>=0?u>.025+edge*.8:Math.abs(u-g.center)<.30;
+BODY.tutu=(T,F)=>{
+  const {W,cat}=T,{A,part,feat}=F;
+  const side=F.view==='side',sleep=F.anim==='sleep';
+  const corset=hx('c34e82'),tulle=hx('ee99be'),ivory=hx('fff5f8');
+  wear(T,F,{
+    sleeves:3,
+    hemColor:corset,
+    cut:(u,v)=>side?u>.51:sleep?v<.61:v<.62,
+    fabric:(x,y,u,v,{center})=>Math.abs((side?v:u)-(side?.47:center))<.07?tulle:corset
+  });
+
+  let point;
+  if(side){
+    const waist=A.back[0]+.34*(A.chest[0]-A.back[0]);
+    const middle=(A.back[1]+A.belly[1])/2;
+    const radius=(A.belly[1]-A.back[1])/2+(F.anim==='jump'?2:4);
+    const back=A.hip[0]-(F.anim==='jump'?3:5);
+    const moving=F.anim==='walk'||F.anim==='run';
+    const lift=moving?1+Math.max(-1,Math.min(1,A.hip[1]-lag(F,1).hip[1])):0;
+    point=(u,v)=>[waist+(back-waist)*v,middle+(A.hip[1]-A.back[1]-lift)*v+u*radius];
+  }else{
+    const waist=A.body[1]+(sleep?0:-4);
+    let left=W,right=-1;
+    for(let y=waist;y<=waist+2;y++){
+      for(let x=0;x<W;x++){
+        const i=y*W+x;
+        if(!cat[i]||part[i]!==P.BODY||feat[i]===PAW)continue;
+        left=Math.min(left,x);right=Math.max(right,x);
+      }
     }
-    return Math.abs(u-.5)<(depth<0 ? .33 : .49-Math.max(0,depth-.68)*.28);
-  },
-  fabric:(x,y,u,v,g)=>{
-    const depth=skirtDepth(u,v,g);
-    if(depth<-.055)return (g.profile?v<.42:Math.abs(u-g.center)<.12)?C.pink:corset;
-    if(depth<.06)return corset;
-    const pleat=Math.cos((g.profile?y-g.sway*(1-u):x)*.65);
-    const layer=depth+pleat*.045;
-    if(layer<.31)return C.pinkL;
-    if(layer<.38||layer>.69&&layer<.76)return tulleLight;
-    return layer<.69?tulle:C.pinkL;
+    if(left>right)return;
+    const flare=sleep?1:F.anim==='groom'?2:3;
+    const depth=sleep?8:Math.min(A.pawL[1],A.pawR[1])-waist-4;
+    point=(u,v)=>[(left+right)/2+u*((right-left)/2+flare),waist+depth*v];
   }
-});
+
+  const skirt=new L(W);
+  const tier=(color,scale,depth,edge)=>{
+    const rim=edge.map(([u,v])=>point(u*scale,v*depth));
+    skirt.poly([point(-.54*scale,0),...rim,point(.54*scale,0)],color);
+    rim.slice(1).forEach(([x,y],i)=>skirt.line(...rim[i],x,y,color));
+  };
+  tier(tulle,1,1,[[-.9,.25],[-1,.55],[-.92,.8],[-.75,.92],[-.56,.86],[-.37,1],[-.18,.96],
+    [0,.89],[.22,.99],[.4,1],[.56,.86],[.76,.91],[.94,.78],[1,.55],[.9,.25]]);
+  tier(ivory,.94,.81,[[-.97,.39],[-.88,.68],[-.69,.87],[-.5,.75],[-.31,1],[-.13,.89],
+    [.05,.76],[.25,.95],[.41,1],[.58,.74],[.77,.86],[.95,.61],[.97,.39]]);
+  tier(C.pinkL,.86,.59,[[-.91,.5],[-.7,.88],[-.53,.78],[-.32,1],[-.12,.83],
+    [.08,.92],[.29,1],[.49,.78],[.67,.89],[.91,.5]]);
+  for(const u of [-1,1])skirt.line(...point(u*.23,.14),...point(u*.49,.42),tulle);
+
+  for(const i of skirt.m.keys()){
+    const x=i%W,y=(i-x)/W;
+    if(!T.own[i]&&(!skirt.has(x-1,y)||!skirt.has(x+1,y)||!skirt.has(x,y-1)||!skirt.has(x,y+1)))skirt.set(x,y,ACC_OC);
+  }
+
+  stamp(T,skirt,{outline:false,clip:(x,y)=>{
+    const i=y*W+x,p=part[i];
+    if(p===P.HEAD||p===P.EAR||p===P.LEG||feat[i]===PAW)return false;
+    return !side||p<P.NH||y<=A.belly[1]+1;
+  }});
+};
 })();
