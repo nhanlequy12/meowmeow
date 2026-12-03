@@ -147,6 +147,8 @@ const bgmGz=()=>{const g=document.getElementById('gz');return !!(g&&g.classList.
 const bgmBgPlay=()=>!!(window.MXAPP&&MXAPP.cfg&&MXAPP.cfg.bgPlay);
 const bgmHidden=()=>!!(document.hidden||window.__mxHidden===true);
 const bgmWant=()=>!!(S&&S.set&&S.set.bgm)&&!(bgmHidden()&&!bgmBgPlay())&&!bgmGz()&&!(typeof needLandscape==='function'&&needLandscape());
+// đang thật sự phát ra tiếng chưa (nhạc bật mà trình duyệt chưa cho phát thì chưa)
+const bgmAudible=()=>!!(BGM.ac&&BGM.ac.state==='running'&&BGM.run&&!BGM.off);
 // tạo AudioContext (chỉ gọi trong một cú chạm, bấm phím của người chơi)
 function bgmEnsure(){
   if(!BGM.ac){try{BGM.ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return false}BGM.out=bgmChain(BGM.ac,BGM.ac.destination,0)}
@@ -183,11 +185,13 @@ function bgmTimers(){
   if(need&&!BGM_IV.ck){BGM_IV.tk=setInterval(bgmTick,60);BGM_IV.ck=setInterval(bgmCheck,250)}
   else if(!need&&BGM_IV.ck){clearInterval(BGM_IV.tk);clearInterval(BGM_IV.ck);BGM_IV.tk=BGM_IV.ck=0}
 }
-{const C0=bgmCheck;bgmCheck=function(){C0();bgmSongSync();bgmTimers()}}
+{const C0=bgmCheck;bgmCheck=function(){C0();bgmSongSync();bgmTimers();const k=(S.set&&S.set.bgm?1:0)+(bgmAudible()?2:0);if(k!==BGM.qk){BGM.qk=k;bgmQuickDraw()}}}
 bgmTimers();
 document.addEventListener('visibilitychange',bgmCheck);
 // cú chạm, bấm phím đầu tiên sau khi nhạc đã bật: mở âm thanh (chính sách tự phát của trình duyệt)
-['pointerdown','keydown','touchend'].forEach(n=>addEventListener(n,()=>{if(S&&S.set&&S.set.bgm&&(!BGM.ac||BGM.ac.state!=='running')&&bgmWant()){bgmEnsure();bgmCheck()}},true));
+['pointerdown','keydown','touchend'].forEach(n=>addEventListener(n,()=>{BGM.mute0={t:performance.now(),v:!!(S&&S.set&&S.set.bgm)&&!bgmAudible()};if(S&&S.set&&S.set.bgm&&(!BGM.ac||BGM.ac.state!=='running')&&bgmWant()){bgmEnsure();bgmCheck()}},true));
+// mở game: thử phát luôn (app Windows cho tự phát; trình duyệt từng cho phép trang này cũng vậy), không được thì chờ cú chạm đầu
+if(S&&S.set&&S.set.bgm&&bgmWant()){bgmEnsure();bgmCheck()}
 
 /* ---------- Cài đặt ---------- */
 const bgmReSettings=()=>{const mb=$('mbox');if(!mb||!mb.querySelector('.bgm-card'))return;const y=mb.scrollTop;openSettings();$('mbox').scrollTop=y};
@@ -203,14 +207,17 @@ function bgmUse(s){
   bgmEnsure();bgmCheck();bgmGainNow();bgmQuickDraw();bgmReSettings();
 }
 // nút 🎵 bật tắt nhanh (cạnh nút Cài đặt, mọi tab)
-function bgmQuick(){bgmSet(!(S.set&&S.set.bgm));toast(S.set.bgm?'Đang phát: '+bgmSrcName():'Đã tắt nhạc nền',{icon:S.set.bgm?'🎵':'🔇',title:'Nhạc nền',key:'bgmq',ms:2500})}
+function bgmQuick(){
+  const m=BGM.mute0,silent=m&&performance.now()-m.t<1500?m.v:!!(S.set&&S.set.bgm)&&!bgmAudible();
+  if(silent&&S.set.bgm){bgmEnsure();BGM.cur=null;bgmCheck();bgmQuickDraw();toast('Đang phát: '+bgmSrcName(),{icon:'🎵',title:'Nhạc nền',key:'bgmq',ms:2500});return}
+  bgmSet(!(S.set&&S.set.bgm));toast(S.set.bgm?'Đang phát: '+bgmSrcName():'Đã tắt nhạc nền',{icon:S.set.bgm?'🎵':'🔇',title:'Nhạc nền',key:'bgmq',ms:2500})}
 function bgmQuickDraw(){
   const h=document.querySelector('.hdr');if(!h)return;let b=$('bgmq');
   if(!b){b=document.createElement('button');b.id='bgmq';b.className='sm bgmq';b.setAttribute('onclick','bgmQuick()');const st=h.querySelector('button');h.insertBefore(b,st||null)}
-  const on=!!(S.set&&S.set.bgm);
-  b.innerHTML='<span class="bq" aria-hidden="true">'+(on?'🎵':'🔇')+'</span><span class="bt">Nhạc</span>';
-  b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
-  b.setAttribute('aria-label',on?'Tắt nhạc nền':'Bật nhạc nền');b.dataset.tip=on?'Nhạc đang bật · bấm để tắt':'Nhạc đang tắt · bấm để bật';
+  const on=!!(S.set&&S.set.bgm),wait=on&&!bgmAudible();
+  b.innerHTML='<span class="bq" aria-hidden="true">'+(on?'🎵':'🔇')+'</span><span class="bt">'+(wait?'Nghe nhạc':'Nhạc')+'</span>';
+  b.classList.toggle('on',on&&!wait);b.classList.toggle('wait',wait);b.setAttribute('aria-pressed',on?'true':'false');
+  b.setAttribute('aria-label',wait?'Phát nhạc nền':on?'Tắt nhạc nền':'Bật nhạc nền');b.dataset.tip=wait?'Bấm để nghe nhạc':on?'Nhạc đang phát · bấm để tắt':'Nhạc đang tắt · bấm để bật';
 }
 // nhạc của người chơi: lưu file trong IndexedDB (chỉ ở máy này), tối đa 30 MB
 const BGM_MAXF=30*1024*1024;
@@ -247,7 +254,7 @@ function bgmCard(){
 }
 // CSS của nút nhanh và bảng chọn nhạc
 (()=>{const st=document.createElement('style');st.textContent=
-  '.hdr .bgmq{margin-left:auto;min-width:44px;justify-content:center;gap:4px}.hdr .bgmq .bq{font-size:18px;line-height:1}'+
+  '.hdr .bgmq{margin-left:auto;min-width:44px;justify-content:center;gap:4px}.hdr .bgmq .bq{font-size:18px;line-height:1}.hdr .bgmq.wait{animation:bgmqW 1.6s ease-in-out infinite}@keyframes bgmqW{50%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){.hdr .bgmq.wait{animation:none}}'+
   '.bgm-ol{display:flex;flex-direction:column;gap:6px}.bgm-o{display:flex;align-items:center;gap:10px;text-align:left;justify-content:flex-start;min-height:48px}'+
   '.bgm-oi{font-size:22px;flex:none}.bgm-on{display:flex;flex-direction:column;line-height:1.25}.bgm-on small{font-weight:400;opacity:.85}'+
   '.bgm-up{display:inline-flex;align-items:center;gap:4px;cursor:pointer}'+

@@ -316,6 +316,9 @@ async function main() {
     const vis = await app.page.evaluate(() => document.visibilityState);
     const b0 = await app.page.evaluate(() => ({ has: !!document.getElementById('bgmq'), pr: ($('bgmq') || { getAttribute() {} }).getAttribute('aria-pressed'), on: !!S.set.bgm }));
     check('#bgmq có, nhạc bật sẵn (aria-pressed=true)', b0.has && b0.pr === 'true' && b0.on, JSON.stringify(b0) + ', trang ' + vis);
+    // app cho tự phát (--autoplay-policy): chưa chạm gì nhạc đã chạy, nút không ở trạng thái chờ "Nghe nhạc"
+    const auto = await waitFor(() => app.page.evaluate(() => BGM.ac && BGM.ac.state === 'running' && BGM.el && !BGM.el.paused && !$('bgmq').classList.contains('wait') && { txt: $('bgmq').textContent }), 12000);
+    check('mở app: nhạc tự phát, không cần chạm; nút 🎵 không hiện "Nghe nhạc"', auto, JSON.stringify(auto));
     await app.page.click('.hdr h1');   // một cú bấm trên trang (chính sách tự phát)
     const play = await waitFor(() => app.page.evaluate(() => {
       const el = BGM.el; return BGM.ac && BGM.ac.state === 'running' && el && !el.paused && el.currentTime > 0.5 && { src: el.currentSrc.replace(/^.*\//, ''), t: +el.currentTime.toFixed(2), gain: +BGM.out.gain.value.toFixed(3) };
@@ -336,12 +339,12 @@ async function main() {
   /* 4. Gacha */
   await step('4. Gacha', async () => {
     const t0 = Date.now();
-    await app.page.evaluate(() => { S.coins += 3000; save(); setTab('gacha'); render(); });
+    await app.page.evaluate(() => { S.coins += GACHA_COST * 11 + 1000; save(); setTab('gacha'); render(); });
     const n0 = await app.page.evaluate(() => S.cats.length);
     await tap(app.page, '#panel button[onclick="doGacha(false)"]');
     const g1 = await runGacha(app.page);
     const n1 = await app.page.evaluate(() => S.cats.length);
-    check('quay 1 lượt (nút Mở · 100 xu, Bỏ qua, Đón về): +1 mèo', n1 === n0 + 1, n0 + ' → ' + n1 + ' (bấm Đón về ' + g1 + ' lần)');
+    check('quay 1 lượt (nút Mở, Bỏ qua, Đón về): +1 mèo', n1 === n0 + 1, n0 + ' → ' + n1 + ' (bấm Đón về ' + g1 + ' lần)');
     await app.page.evaluate(() => render());
     await tap(app.page, '#panel button[onclick="doGacha10(false)"]');
     const g10 = await runGacha(app.page);

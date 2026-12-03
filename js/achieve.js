@@ -26,13 +26,13 @@ achSer('care','hpall',()=>S.cats.length>=10&&S.cats.reduce((a,c)=>a+c.hp,0)/S.ca
 achSer('care','kit',()=>S.cats.some(c=>ageStage(c)===0)?1:0,()=>'Nuôi một bé mèo con.',[[1,0,'Mèo con nhà mình']]);
 achSer('care','old',()=>S.cats.some(c=>ageStage(c)===2)?1:0,()=>'Có một bé mèo già trong nhà.',[[1,1,'Bạn già']]);
 // --- Gacha và sưu tập ---
-const allSp=()=>BREEDS.concat(VARIANTS);
+const allSp=()=>BREEDS;   // mèo nhân vật (VARIANTS) đang khóa, gacha không ra: không tính vào thành tựu, không hiện ở tab Thành tựu
 achSer('coll','gacha',stv('gacha'),n=>'Quay gacha '+fN(n)+' lượt.',[[1,0,'Quả trứng đầu tiên'],[10,0,'Ghiền quay'],[50,1,'Tay quay cứng'],[200,2,'Nghiện gacha'],[500,2,'Máy quay trứng'],[1000,3,'Vua gacha']]);
 achSer('coll','cats',()=>S.cats.length,n=>'Nuôi cùng lúc '+n+' bé.',[[5,0,'Năm bé một nhà'],[20,1,'Nhà đông vui'],[50,2,'Trại mèo'],[100,3,'Vương quốc mèo'],[150,3,'Đế chế lông xù']]);
 achSer('coll','breed',()=>BREEDS.filter(b=>S.seen[b.id]).length,n=>n>=BREEDS.length?'Gặp đủ mọi giống mèo thật.':'Gặp '+n+' giống mèo thật.',[[10,0,'Nhà sưu tầm'],[30,1,'Bách khoa giống mèo'],[60,2,'Chuyên gia giống'],[BREEDS.length,3,'Đủ mọi giống thật']]);
-achSer('coll','cos',()=>VARIANTS.filter(v=>S.seen[v.id]).length,n=>n>=VARIANTS.length?'Gặp đủ mọi mèo trang phục.':'Gặp '+n+' mèo trang phục.',[[5,1,'Mèo cosplay'],[20,2,'Hội cosplay'],[VARIANTS.length,3,'Đủ dàn cosplay']]);
+// thành tựu 'cos' (gặp mèo trang phục) tạm bỏ cùng lúc khóa mèo nhân vật; người đã đạt vẫn giữ trong S.ach
 achSer('coll','rare',()=>Object.keys(S.seenRare||{}).length,n=>n>=RARES.length?'Gặp đủ mọi màu lông hiếm.':'Gặp '+n+' màu lông hiếm.',[[1,1,'Màu hiếm đầu tiên'],[5,2,'Bảng màu quý'],[RARES.length,3,'Cầu vồng trọn vẹn']]);
-achSer('coll','five',()=>allSp().filter(s=>s.r===5&&S.seen[s.id]).length,n=>n>=allSp().filter(s=>s.r===5).length?'Gặp đủ mọi bé 5★.':'Gặp '+n+' bé 5★ khác nhau.',[[1,1,'Huyền thoại đầu tiên'],[5,2,'Ngũ huyền thoại'],[allSp().filter(s=>s.r===5).length,3,'Đại sảnh huyền thoại']]);
+achSer('coll','five',()=>allSp().filter(s=>s.r===5&&S.seen[s.id]).length,n=>n>=allSp().filter(s=>s.r===5).length?'Gặp đủ mọi bé 5★.':'Gặp '+n+' bé 5★ khác nhau.',[[1,1,'Huyền thoại đầu tiên'],[3,2,'Bộ ba huyền thoại'],[allSp().filter(s=>s.r===5).length,3,'Đại sảnh huyền thoại']]);
 achSer('coll','form',()=>Object.keys(S.seenCoat||{}).filter(k=>(ALLCOAT[k.split('~')[1]]||{}).form).length,n=>'Gặp '+n+' trang phục hiếm của bé 5★.',[[1,2,'Trang phục hiếm'],[5,3,'Tủ đồ huyền thoại']]);
 achSer('coll','rel',()=>S.released||0,n=>'Phóng sinh '+fN(n)+' bé về mái ấm mới.',[[1,0,'Lời tạm biệt'],[10,1,'Mái ấm mới'],[50,2,'Trạm cứu hộ'],[200,3,'Sứ giả nhân ái']]);
 // --- Nhà cửa ---

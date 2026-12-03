@@ -54,7 +54,7 @@ const RESTORE_JS: &str = include_str!("restore.js");
 const MAX_SAVE: usize = 8 << 20;
 /// Mặc định của wry + tắt dồn timer khi trang ẩn quá 5 phút (game cần timer 1 giây để tính giờ, gửi thông báo).
 const BROWSER_ARGS: &str =
-    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,IntensiveWakeUpThrottling";
+    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,IntensiveWakeUpThrottling --autoplay-policy=no-user-gesture-required";
 
 /* ---------------- cấu hình ---------------- */
 

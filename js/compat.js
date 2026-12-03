@@ -132,7 +132,7 @@ const CP=(()=>{
   }
   function fitSpecies(rid){
     const own={};S.cats.forEach(c=>own[c.sp]=1);
-    return Object.keys(SP).filter(id=>!own[id]).map(id=>Object.assign(spRoom(id,rid,{live:1}),{seen:!!(S.seen&&S.seen[id])})).filter(r=>r.lv>=1)
+    return BREEDS.map(b=>b.id).filter(id=>!own[id])   /* mèo nhân vật đang khóa: không gợi ý */.map(id=>Object.assign(spRoom(id,rid,{live:1}),{seen:!!(S.seen&&S.seen[id])})).filter(r=>r.lv>=1)
       .sort((a,b)=>(a.maybe?1:0)-(b.maybe?1:0)||(b.seen?1:0)-(a.seen?1:0)||b.score-a.score||SP[b.id].r-SP[a.id].r);
   }
 

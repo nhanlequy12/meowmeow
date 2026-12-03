@@ -80,7 +80,7 @@ function cpaAlbum(list0){
   const tags={};let list=null,sum='';
   if(A.k){
     const fn=A.k==='room'?CP.spRoom:A.k==='food'?CP.spFood:CP.spDrink,nm=cpaName(A.k,A.id),L=[];
-    (A.all?BREEDS.concat(VARIANTS):list0).forEach((s,i)=>{const r=fn(s.id,A.id);if(r.lv>=1)L.push({s,r,i})});
+    (A.all?BREEDS:list0.filter(s=>!VARIANTS.includes(s))).forEach((s,i)=>{const r=fn(s.id,A.id);if(r.lv>=1)L.push({s,r,i})});
     L.sort((a,b)=>b.r.lv-a.r.lv||(a.r.maybe?1:0)-(b.r.maybe?1:0)||b.r.score-a.r.score||b.s.r-a.s.r||a.i-b.i);
     // nhãn xuống dòng riêng dưới hàng sao (ô loài hẹp). Loài chưa gặp: chỉ ghi mức, không ghi lý do (tên thuộc tính riêng sẽ lộ ra bé là ai)
     L.forEach(x=>{const r=x.r,seen=S.seen[x.s.id],mb=!!r.maybe;

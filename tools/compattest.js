@@ -141,7 +141,7 @@ ok('Bốn mức có tên và biểu tượng riêng',[2,1,0,-1].every(l=>T.CP_LV
   const st=[['muop','s_muop'],['vang','s_vang'],['trang','s_trang']].map(x=>CP.spInfo(x[0],{traits:[x[1]],exact:1}));
   ok('Ba mèo khởi đầu: mỗi bé đúng một món Rất hợp; Mèo trắng hợp Tầng hầm (thưởng xu đêm)',st.every(x=>x.foods.filter(f=>f.lv===2).length===1)&&st[2].rooms.some(r=>r.rid==='basement'&&r.lv===1)&&st[0].rooms.length===0,st.map(x=>x.rooms.map(r=>r.rid).join('/')||'-').join(' | '));
   item('box','living');cat('muop',[],'living');
-  const F=CP.fitSpecies('living');ok('fitSpecies: không gồm loài đang có, có Mèo Nezuko (chắc chắn thích hộp) đứng trước các loài "hay có"',!F.some(x=>x.id==='muop')&&F[0].id==='v_nezuko'&&F[0].lv===2,F.slice(0,3).map(x=>x.id).join(','));
+  const F=CP.fitSpecies('living');ok('fitSpecies: không gồm loài đang có, không gợi ý mèo nhân vật đang khóa',F.length&&!F.some(x=>x.id==='muop')&&!F.some(x=>/^v_/.test(x.id)),F.slice(0,3).map(x=>x.id).join(','));
   const P=CP.fitSpecies('pool');ok('fitSpecies(Hồ bơi): loài chắc chắn đứng trước loài "hay có"',P.length>=3&&P.findIndex(x=>x.maybe)>P.findIndex(x=>!x.maybe)&&P.every((x,i)=>!i||!(P[i-1].maybe&&!x.maybe)),P.length);
 }
 // 13. fitCats
