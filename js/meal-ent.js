@@ -86,7 +86,7 @@ function meStep(e,c,dt){
   }
   e.mst=m.st;e.mpr=mealProg(m);
   if(e.state==='bed'||e.state==='jump'||e.state==='sig'||e.state==='bye'||e.state==='hide')return 0;  // chờ xong việc đang làm
-  if(e.state==='use'&&e.goal&&e.goal.at>=0){if(!e.goal.down&&e.t>.25)e.t=.25;return 0}              // đang ở trên đồ leo trèo: nhảy xuống sớm
+  if(e.state==='use'&&e.goal&&(e.goal.at>=0||(e.goal.iid&&(()=>{const i=S.items.find(i=>i.iid===e.goal.iid),u=i&&FURN[i.fid].use;return u&&!u.floor&&u.dy<=-4})()))){if(!e.goal.down&&e.t>.25)e.t=.25;return 0}              // đang ở trên đồ leo trèo: nhảy xuống sớm
   const b=meBowl(m);
   if(!b){if(e.state==='meal'){e.goal=null;e.state='idle';e.t=.6}return 0}                           // bát vừa bị cất: lõi sẽ hủy
   const sp=meSpot(e,c,m,b),d=Math.hypot(sp.x-e.x,sp.y-e.y);

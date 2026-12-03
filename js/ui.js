@@ -659,15 +659,18 @@ function stepEnt(e,dt){
   }
 }
 // vị trí vẽ, thứ tự trước sau và tư thế của một bé
+// độ lơ lửng giảm/tăng mượt về đích t (để nhảy hoặc trèo không bị giật xuống sàn)
+function hvSm(e,t){const n=performance.now(),dt=Math.min(.1,(n-(e.hvT||n))/1000);e.hvT=n;return e.hv=e.hv==null?t:e.hv+(t-e.hv)*(1-Math.exp(-dt*14))}
 function entPos(e){
+  if(e.state==='use'||e.state==='bed')e.hv=0;
   if(e.state==='bed'){const cc=entCat(e),sh=cc&&Art.sheetOf(look((e.fm&&e.fm.key)||lk(cc)));return {x:e.bx,y:e.by,sy:e.bsy,pose:sh?'sleep'+Math.floor(e.wt*1.6)%4+'s':'sleep'+(Math.floor(e.wt*.8)%2)}}
   if(e.state==='jump'){
-    const j=e.j,t=e.jt;
-    if(t<JP)return {x:j.fx,y:j.fy,sy:j.sy,pose:'crouch'+Math.floor(t*11)%4};   // chuẩn bị: hạ người, ngoáy mông
-    if(t>=JP+e.jd)return {x:j.tx,y:j.ty,sy:j.sy,pose:t-JP-e.jd<JL*.5?'land0':'land1'};                  // tiếp đất: chân trước chạm trước
+    const j=e.j,t=e.jt,hv=e.hv>.05?hvSm(e,0):0;
+    if(t<JP)return {x:j.fx,y:j.fy-hv,sy:j.sy,pose:'crouch'+Math.floor(t*11)%4};   // chuẩn bị: hạ người, ngoáy mông
+    if(t>=JP+e.jd)return {x:j.tx,y:j.ty-hv,sy:j.sy,pose:t-JP-e.jd<JL*.5?'land0':'land1'};                  // tiếp đất: chân trước chạm trước
     const k0=(t-JP)/e.jd,k=k0*k0*(3-2*k0)*.35+k0*.65;                                                       // bật lên theo đường parabol
     const jc=entCat(e),gy=j.fy+(j.ty-j.fy)*k,hgt=(12+Math.abs(j.ty-j.fy)*.25)*(jc&&SP[jc.sp].short?.55:1); // chân ngắn nhảy thấp hơn
-    return {x:j.fx+(j.tx-j.fx)*k,y:gy-Math.sin(Math.PI*k)*hgt,gy,sy:j.sy,pose:'leap'+Math.min(3,Math.floor(k0*4))};
+    return {x:j.fx+(j.tx-j.fx)*k,y:gy-Math.sin(Math.PI*k)*hgt-hv,gy,sy:j.sy,pose:'leap'+Math.min(3,Math.floor(k0*4))};
   }
   if(e.state==='use'&&e.goal&&e.goal.iid){
     const it=S.items.find(i=>i.iid===e.goal.iid);
@@ -687,7 +690,7 @@ function entPos(e){
   const md=e.fm&&e.fm.md;
   if(md){
     if(md.ride&&moving&&!(e.pre>0))return {x:e.x,y:e.y-md.ride.lift+Math.sin(e.wt*5)*.8,gy:e.y,sy:e.y,pose:'stand',ride:md.ride};
-    if(md.hover&&e.state!=='use')return {x:e.x,y:e.y-md.hover(e),gy:e.y,sy:e.y,pose};
+    if(md.hover&&e.state!=='use')return {x:e.x,y:e.y-hvSm(e,md.hover(e)),gy:e.y,sy:e.y,pose};
   }
   return {x:e.x,y:e.y,sy:e.y,pose};
 }

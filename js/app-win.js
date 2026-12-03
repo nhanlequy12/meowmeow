@@ -247,6 +247,7 @@ function awCard(){
       '<small>Báo khi bạn không nhìn game: viễn chinh xong, bát hết mà các bé đói, bé lạ ghé chơi, bé xuất viện, bé đi lạc về, kết quả cuộc thi, quà sự kiện. Tối đa khoảng một thông báo mỗi 10 phút (trừ việc quan trọng).</small>'+
       '<label class="aw-chk"><input type="checkbox"'+(awQuietOn()?' checked':'')+' onchange="awQuietSet(this.checked)"><span>Giờ yên tĩnh <b>23 giờ – 7 giờ</b>: việc xảy ra ban đêm báo gộp lúc 7 giờ sáng.</span></label></div>'+
     '<div class="aw-sec"><span class="aw-lb">Nhạc khi ẩn vào khay</span><div class="row">'+B(!c.bgPlay,'awSet({bgPlay:false})','⏸ Dừng')+B(c.bgPlay,'awSet({bgPlay:true})','🎵 Vẫn phát')+'</div></div>'+
+    (typeof auSec==='function'&&awHas('openExternal')?auSec():'')+
     '<div class="row wrap aw-acts"><button style="flex:1" onclick="awReset()">🔄 Đặt lại cửa sổ</button><button style="flex:1" onclick="awHide()">📥 Ẩn vào khay</button><button style="flex:1" class="bad" onclick="awAskQuit()">🚪 Thoát Mèo Xu</button></div>'+
     '<div class="app-msg'+(AW.bad?' bad':AW.msg?' ok':'')+'" id="awmsg">'+AW.msg+'</div>'+
     '<small class="aw-hint">Phím: <kbd>F11</kbd> toàn màn hình · <kbd>Ctrl</kbd>+<kbd>Q</kbd> thoát'+(hk?' · '+awKeyTxt(hk)+' gọi/ẩn game':'')+'</small></div>';

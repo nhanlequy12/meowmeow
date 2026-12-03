@@ -19,7 +19,8 @@ Mèo Xu là game nuôi mèo chạy trên trình duyệt, kiểu idle. Vòng chơ
 - "Animation chạy đã đẹp, KHÔNG sửa": dáng phi (4 khung chính trong `RUNK`) phải giữ nguyên. Các khung xen giữa chỉ được nội suy từ 4 khung này.
 - Style: hạt cườm (perler bead), pastel, viền nâu đậm. Khi sửa tỉ lệ thì chỉ sửa tỉ lệ, không đổi cách vẽ, bảng màu hay nét viền.
 - Admin chỉ để thử, không hiện với người chơi thường.
-- Việc nào tự làm được thì tự làm, không giao cho Codex. Chỉ dùng Codex khi việc thật sự cần chạy song song quy mô lớn mà một mình không kịp, hoặc khi người dùng bảo dùng Codex.
+- QUY TẮC ẢNH VÀ VIDEO (người dùng dặn 2026-12-03): mọi việc liên quan hình ảnh hoặc video đều giao cho Codex, không tự vẽ: sprite mèo, trang phục, nội thất, icon, ảnh, hoạt ảnh, intro, hiệu ứng hình. Cách chạy ở mục 17 (`tools/run_codex.sh`, `tools/run_codex_wx.sh`, `tools/run_codex_gd.sh`), chia nhiều phiên song song, mỗi phiên một worktree. Claude chỉ làm lõi dữ liệu, nối mã, soát và gộp kết quả.
+- Việc không liên quan ảnh hoặc video thì tự làm, không giao cho Codex, trừ khi cần chạy song song quy mô lớn mà một mình không kịp hoặc người dùng bảo dùng Codex.
 - Người dùng muốn việc xong nhanh: phần nào làm song song được (không phụ thuộc kết quả của nhau, không sửa chung file) thì cứ chia cho nhiều agent Claude chạy cùng lúc (subagent, hoặc phiên riêng trong worktree riêng), không cần hỏi trước. Claude giữ phần lõi, rồi soát, gộp và chơi thử lại toàn bộ. Việc nhỏ vài bước thì tự làm luôn, không chia.
 - Tính năng lớn (nhiều phần dựa trên một lõi chung, ví dụ hệ thống điện, thời tiết) thì đừng làm tuần tự một mình. Làm theo ba bước:
   1. Tự làm phần lõi trước, càng gọn càng tốt: dữ liệu cấu hình, trạng thái trong bản lưu kèm migration, và API chung, đặt trong file riêng.
