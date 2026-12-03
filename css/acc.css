@@ -37,6 +37,4 @@
 .acc-cats{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px;-webkit-overflow-scrolling:touch}
 .acc-cats .fc{flex:0 0 auto}
 .fdbtns .acgo{white-space:nowrap}
-.acgo .ac-sh{display:none}
-@media(max-width:1180px){.acgo .ac-l{display:none}.acgo .ac-sh{display:inline}}
-@media(max-width:800px){.fdbtns>button.acgo{flex:0 0 auto;min-width:52px;padding-left:8px;padding-right:8px}.acgo .ac-sh{display:none}}
+@media(max-width:800px){.fdbtns>button.acgo{flex:0 0 auto;min-width:52px;padding-left:8px;padding-right:8px}.acgo .ac-l{display:none}}
