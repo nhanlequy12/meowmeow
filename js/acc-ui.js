@@ -12,6 +12,24 @@ const accCnt=n=>n.toLocaleString('vi-VN');
 function accTry(c,id){const a=ACC[id];return accBase(c)+'~@'+ACC_SLOTS.map(sl=>sl===a.sl?id:accOf(c,sl)).join('.')}
 // ảnh xem thử trong cửa hàng: chỉ món đó, không đồ khác
 const accSolo=(m,a)=>accBase(m)+'~@'+ACC_SLOTS.map(sl=>sl===a.sl?a.id:'').join('.');
+/* ảnh MÓN ĐỒ không có mèo: vẽ bé mẫu (mướp) có và không có món, giữ lại đúng các điểm ảnh khác nhau rồi cắt sát.
+   Mũ, khăn vẽ ở dáng ngồi (nhìn thẳng); áo, tất ở dáng đứng nhìn ngang (thấy cả bốn chân và cả thân). Có đệm theo id. */
+const ACC_ICO={};
+function accIco(id){
+  if(id in ACC_ICO)return ACC_ICO[id];
+  const a=ACC[id],pose=(a.sl==='b'||a.sl==='f')?'stand':'sit';
+  try{
+    const c0=catCv('muop',pose,6),c1=catCv('muop~@'+ACC_SLOTS.map(s=>s===a.sl?id:'').join('.'),pose,6),w=c0.width,h=c0.height;
+    const d0=c0.getContext('2d').getImageData(0,0,w,h).data,d1=c1.getContext('2d').getImageData(0,0,w,h).data;
+    const o=document.createElement('canvas');o.width=w;o.height=h;const cx=o.getContext('2d'),im=cx.createImageData(w,h);let L=w,T=h,R=-1,B=-1;
+    for(let i=0;i<w*h;i++){const j=i*4;
+      if(d1[j+3]&&(!d0[j+3]||d0[j]!==d1[j]||d0[j+1]!==d1[j+1]||d0[j+2]!==d1[j+2])){im.data.set(d1.subarray(j,j+4),j);const x=i%w,y=(i/w)|0;L=Math.min(L,x);R=Math.max(R,x);T=Math.min(T,y);B=Math.max(B,y)}}
+    if(R<L)return ACC_ICO[id]=null;
+    cx.putImageData(im,0,0);const pad=3,cw=R-L+1,ch=B-T+1,out=document.createElement('canvas');out.width=cw+pad*2;out.height=ch+pad*2;
+    out.getContext('2d').drawImage(o,L,T,cw,ch,pad,pad,cw,ch);return ACC_ICO[id]=out.toDataURL()
+  }catch(e){return ACC_ICO[id]=null}}
+// hình món đồ cho thẻ: ảnh cắt sát món; lỗi thì dùng biểu tượng chữ
+function accPv(a){const u=accIco(a.id);return u?'<img class="acc-ico" alt="" draggable="false" src="'+u+'">':a.ic}
 const accHideTxt=(c,sl)=>accHidden(look(accBase(c)),sl)?'<div class="dim acc-hid">👀 Trang phục của bé đã có đồ ở '+({h:'đầu',n:'cổ',b:'thân',f:'chân'}[sl])+': món ở ô này vẫn đeo, vẫn cộng vui, chỉ không hiện trên hình.</div>':'';
 
 /* ---------- trong phòng ---------- */
@@ -54,12 +72,12 @@ function openAccShop(sl,uid){
   const tabs='<div class="row wrap acc-tabs">'+ACC_SLOTS.map(s=>'<button class="sm '+(s===sl?'on':'')+'" onclick="openAccShop(\''+s+'\')">'+ACC_SL_IC[s]+' '+ACC_SL[s]+'</button>').join('')+'</div>';
   const card=a=>{const n=accTotal(a.id),lock=S.level<a.ul;
     const btn=lock?'<button class="sm" disabled>🔒 Cấp '+a.ul+'</button>':'<button class="sm on" '+(S.coins<a.price?'disabled':'')+' onclick="doAccBuy(\''+a.id+'\')">Mua · 🪙 '+accCnt(a.price)+'</button>';
-    return '<div class="acc-c'+(lock?' lk':'')+'"><div class="acc-pv">'+catTag(accTry(c,a.id),1.5)+'</div><b>'+a.ic+' '+a.n+'</b><small>'+esc(a.d)+'</small><small>'+(n?'Đang có: '+n+' · ':'')+(a.hp?'+'+a.hp+' vui':'')+'</small>'+btn+'</div>'};
+    return '<div class="acc-c'+(lock?' lk':'')+'"><div class="acc-pv">'+accPv(a)+'</div><b>'+a.ic+' '+a.n+'</b><small>'+esc(a.d)+'</small><small>'+(n?'Đang có: '+n+' · ':'')+(a.hp?'+'+a.hp+' vui':'')+'</small>'+btn+'</div>'};
   modal('<div class="acc-box"><div class="row acc-hd"><b class="g">🛍 Shop đồ</b><span class="dim">🪙 '+accCnt(S.coins)+'</span></div>'+
-    accCats(c,'openAccShop',sl)+tabs+accHideTxt(c,sl)+
+    tabs+
     '<div class="acc-g">'+ACCS.filter(a=>a.sl===sl).sort((x,y)=>(S.level<x.ul)-(S.level<y.ul)||x.ul-y.ul||x.price-y.price).map(card).join('')+'</div>'+
     '<div class="row acc-ft"><button class="sm on" onclick="openAcc('+c.uid+',\''+sl+'\')">👗 Mặc đồ cho '+esc(c.name)+'</button></div>'+
-    '<div class="dim" style="margin-top:6px">Mua xong món nằm trong kho. Mặc đồ ở Chi tiết mèo › 👗 Trang phục (hoặc nút trên). Ảnh xem thử là bé đang chọn ở hàng mặt mèo.</div></div>')}
+    '<div class="dim" style="margin-top:6px">Mua xong món nằm trong kho. Mặc đồ ở Chi tiết mèo › 👗 Trang phục (hoặc nút trên).</div></div>')}
 function doAccBuy(id){const r=accBuy(id,1);if(r.err){toast(r.err,{type:'warn'});return}
   toast('Đã mua '+ACC[id].n+' (−'+accCnt(r.cost)+' xu). Mở 👗 Trang phục để mặc.',{icon:ACC[id].ic,title:'Shop đồ',key:'acc'});render();openAccShop(ACC[id].sl)}
 
@@ -67,11 +85,11 @@ function doAccBuy(id){const r=accBuy(id,1);if(r.err){toast(r.err,{type:'warn'});
 function openAcc(uid,sl){const c=catBy(uid);if(!c)return;ACCV={uid,sl:sl||ACCV.sl||'h'};sl=ACCV.sl;
   if(!accOpen()){toast('Trang phục mở khóa ở cấp '+ACC_LV+'.',{type:'warn'});return}
   const slot=s=>{const id=accOf(c,s),a=ACC[id];
-    return '<button class="eq-slot'+(s===sl?' on':'')+(a?' has':'')+'" onclick="openAcc('+uid+',\''+s+'\')" aria-label="'+ACC_SL[s]+'"><span class="eq-ic">'+(a?a.ic:ACC_SL_IC[s])+'</span><small>'+ACC_SL[s]+'</small><b>'+(a?a.n:'Trống')+'</b></button>'};
+    return '<button class="eq-slot'+(s===sl?' on':'')+(a?' has':'')+'" onclick="openAcc('+uid+',\''+s+'\')" aria-label="'+ACC_SL[s]+'"><span class="eq-ic">'+(a?accPv(a):ACC_SL_IC[s])+'</span><small>'+ACC_SL[s]+'</small><b>'+(a?a.n:'Trống')+'</b></button>'};
   const stage='<div class="eq-stage"><div class="eq-h">'+slot('h')+'</div><div class="eq-n">'+slot('n')+'</div><div class="eq-cat">'+catTag(accKey(c),3)+'</div><div class="eq-b">'+slot('b')+'</div><div class="eq-f">'+slot('f')+'</div></div>';
   const worn=accOf(c,sl),L=ACCS.filter(a=>a.sl===sl&&(accOwn(a.id)>0||worn===a.id));
   const card=a=>{const on=worn===a.id,n=accOwn(a.id);
-    return '<div class="acc-c'+(on?' on':'')+'"><div class="acc-pv">'+catTag(accTry(c,a.id),1.5)+'</div><b>'+a.ic+' '+a.n+'</b><small>'+(on?'✓ Đang mặc':'Kho: '+n)+(a.hp?' · +'+a.hp+' vui':'')+'</small>'+
+    return '<div class="acc-c'+(on?' on':'')+'"><div class="acc-pv">'+accPv(a)+'</div><b>'+a.ic+' '+a.n+'</b><small>'+(on?'✓ Đang mặc':'Kho: '+n)+(a.hp?' · +'+a.hp+' vui':'')+'</small>'+
       (on?'<button class="sm" onclick="doAccOff('+uid+',\''+sl+'\')">Tháo</button>':'<button class="sm on" onclick="doAccWear('+uid+',\''+a.id+'\')">Mặc</button>')+'</div>'};
   const hp=accHp(c);
   modal('<div class="acc-box"><div class="row acc-hd"><button class="sm" onclick="openCat('+uid+')">‹ '+esc(c.name)+'</button><b class="g">👗 Trang phục</b><span class="dim">'+(hp?'Vui +'+hp:'')+'</span></div>'+
