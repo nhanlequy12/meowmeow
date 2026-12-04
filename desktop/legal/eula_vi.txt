@@ -1,4 +1,4 @@
-ĐIỀU KHOẢN SỬ DỤNG MÈO XU (bản 1, ngày 20/11/2026)
+ĐIỀU KHOẢN SỬ DỤNG MÈO XU (bản 2, ngày 04/12/2026)
 
 Vui lòng đọc kỹ trước khi cài đặt hoặc chạy Mèo Xu. Đây là ứng dụng Windows đang thử nghiệm, nên điều khoản được viết ngắn và nói thẳng.
 
@@ -36,7 +36,7 @@ Mèo Xu là bản thử và được cung cấp "nguyên trạng", không kèm b
 Trong phạm vi pháp luật cho phép, tác giả không chịu trách nhiệm cho thiệt hại gián tiếp hay ngẫu nhiên phát sinh từ việc dùng hoặc không dùng được game, kể cả mất bản lưu, mất thời gian, hoặc sự cố trên máy chủ do người host điều hành.
 
 9. Cập nhật và chấm dứt
-Chế độ một mình không tự cập nhật. Bản mới được đăng trên GitHub Releases để bạn tự tải. Chế độ bạn bè nhận bản game mới khi người host cập nhật máy chủ. Bạn có thể ngừng dùng bất cứ lúc nào bằng cách gỡ ứng dụng. Tác giả có thể ngừng phát hành game, và có thể sửa điều khoản này; bản mới sẽ ghi số bản và ngày ở dòng đầu.
+Bản cài đặt tự kiểm tra bản mới trên GitHub khi mở app (tắt được trong Cài đặt) và hỏi bạn trước khi cài; bản mới phải đúng chữ ký của tác giả mới được cài. Bản chạy luôn không cần cài thì không tự cập nhật: bản mới được đăng trên GitHub Releases để bạn tự tải. Chế độ bạn bè nhận bản game mới khi người host cập nhật máy chủ. Bạn có thể ngừng dùng bất cứ lúc nào bằng cách gỡ ứng dụng. Tác giả có thể ngừng phát hành game, và có thể sửa điều khoản này; bản mới sẽ ghi số bản và ngày ở dòng đầu.
 
 10. Liên hệ
 Báo lỗi, góp ý hoặc yêu cầu gỡ nội dung: mở một Issue tại

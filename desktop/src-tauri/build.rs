@@ -28,6 +28,8 @@ fn main() {
             "mx_quit_ready",
             "mx_quit_force",
             "mx_quit_cancel",
+            "mx_upd_check",
+            "mx_upd_install",
         ]),
     ))
     .expect("tauri-build lỗi");

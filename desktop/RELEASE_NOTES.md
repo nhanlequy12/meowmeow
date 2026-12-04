@@ -1,6 +1,11 @@
-## Mèo Xu cho Windows, bản 1.2.5 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.6 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.6
+
+- **Tự cập nhật:** bản cài đặt tự kiểm tra bản mới khi mở app và hỏi bạn trước khi cài. Bấm Cập nhật ngay là app lưu tiến độ, tải, kiểm chữ ký, cài rồi tự mở lại. Tắt tự kiểm tra trong Cài đặt › 🖥️ Ứng dụng.
+- Điều khoản sử dụng và Chính sách quyền riêng tư có bản mới nói về việc kiểm tra bản mới, nên app hỏi bạn đồng ý lại một lần.
 
 ### Có gì mới ở 1.2.5
 
@@ -56,7 +61,7 @@ Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành ch
 - **Chắc hơn:** tắt đột ngột (mất điện, Task Manager) chỉ mất vài giây tiến độ thay vì gần một phút.
 - **Vui hơn:** âm bấm nhỏ (tắt được, chỉnh âm lượng trong Cài đặt › Âm thanh giao diện), chuyển tab và hộp thoại mượt hơn, linh vật Mèo Xu và thẻ "Chào mừng trở lại" tóm tắt những gì xảy ra lúc bạn vắng.
 
-Cài bản 1.2.5 đè lên bản cũ hơn giữ nguyên tiến độ.
+Cài bản 1.2.6 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 ### Yêu cầu
 
@@ -69,8 +74,8 @@ Cài bản 1.2.5 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.5.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps | 6,6 MB |
-| `MeoXu-1.2.5-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 8,3 MB |
+| `MeoXu-Setup-1.2.6.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 6,9 MB |
+| `MeoXu-1.2.6-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,1 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -80,14 +85,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.5.exe` | `f744a5f73cbe7f8f91faf490636515b736bdd6186f0bf5be347782a5951f8928` |
-| `MeoXu-1.2.5-portable.exe` | `0f11cd29b7c96377dc6e27cc5678abd39523686c88350e48f8e848392d971870` |
+| `MeoXu-Setup-1.2.6.exe` | `fc0a329e30c777e748eb41c487f4392833491f6ebf0f615f94f60bdd89123b76` |
+| `MeoXu-1.2.6-portable.exe` | `5bb22e688fd5ed1f1e0bf01d2e74be001e4016fd91fd2203c7b1d4790c2c7968` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.5.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.5-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.6.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.6-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.
@@ -131,7 +136,8 @@ Hai chế độ có hai bản lưu riêng. Tiến độ chơi một mình không
 - Bản lưu, ảnh chụp trong game và bài nhạc tự chọn nằm ở `%APPDATA%\Mèo Xu`. Cấu hình chế độ ở `%APPDATA%\Mèo Xu\config.json`.
 - Cài bản mới đè lên bản cũ giữ nguyên tiến độ.
 - Gỡ app không xóa bản lưu. Muốn xóa hẳn, xóa thư mục `%APPDATA%\Mèo Xu`.
-- Chế độ một mình không tự cập nhật, bản mới tải từ trang Releases. Chế độ bạn bè nhận game mới khi quản trị viên cập nhật máy chủ.
+- Từ bản 1.2.6, bản cài đặt tự cập nhật: khi có bản mới, app hỏi rồi tự tải, cài và mở lại. Bản 1.2.5 trở về trước cần tải tay bản 1.2.6 một lần. Bản portable không tự cập nhật, chỉ báo có bản mới để bạn tải.
+- Chế độ bạn bè nhận game mới khi quản trị viên cập nhật máy chủ (tải lại trang là có).
 
 ### Phím tắt
 
@@ -143,7 +149,7 @@ Hai chế độ có hai bản lưu riêng. Tiến độ chơi một mình không
 ### Hạn chế đã biết
 
 - Chưa có chữ ký số, nên SmartScreen và trình duyệt cảnh báo.
-- Chế độ một mình không tự cập nhật.
+- Bản portable không tự cập nhật.
 - Thông báo chỉ có khi app đang chạy (cửa sổ hoặc khay). Thoát hẳn thì không có thông báo; muốn nhận cả khi đã thoát thì bật Khởi động cùng Windows và để game ở khay. Chế độ Tập trung (Focus Assist) của Windows có thể giấu thông báo.
 - Chế độ bạn bè qua http trong mạng nhà không mã hóa. Dùng https nếu đi qua Internet.
 - Mới thử trên ít máy. Nếu gặp lỗi, hãy báo.

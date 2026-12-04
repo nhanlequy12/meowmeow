@@ -26,7 +26,7 @@ function netInit(){
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')netSync()});
   }).catch(()=>{});
 }
-const PRIV_VER=2; // số bản của desktop/legal/privacy_vi.txt; máy chủ lưu lại bản người chơi đã đồng ý
+const PRIV_VER=3; // số bản của desktop/legal/privacy_vi.txt; máy chủ lưu lại bản người chơi đã đồng ý
 function netAskName(){
   if($('modal').style.display==='flex'||$('gz').className||(typeof TUT!=='undefined'&&TUT.active())){setTimeout(netAskName,3000);return} // đang bận hộp thoại khác, đang quay gacha hoặc đang hướng dẫn tân thủ: hỏi sau
   modal('<h3>👋 Chào mừng tới Mèo Xu</h3><div class="dim">Game đang chạy trên máy chủ chung. Đặt một cái tên để quản trị viên nhận ra bạn (đổi sau được, nhờ quản trị viên).</div>'+

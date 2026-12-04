@@ -122,6 +122,10 @@
       if (!/^https?:\/\//i.test(s)) return;
       inv('mx_open_external', { url: s }).catch(function () {});
     },
+    /* Tự cập nhật: updCheck() → {ok, err?, avail, version?, notes?, cur, installed}; updInstall() tải, kiểm chữ ký, chạy bộ cài
+       rồi thoát (trang phải lưu xong trước khi gọi). Tiến độ tải: window.__mxUpd({n, t}). */
+    updCheck: function () { return inv('mx_upd_check'); },
+    updInstall: function () { return inv('mx_upd_install'); },
 
     /* ---- hành vi như app thật ---- */
     cfg: cfg,

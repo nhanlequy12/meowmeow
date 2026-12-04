@@ -1,12 +1,12 @@
 {
   "name": "meoxu-desktop",
   "private": true,
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "Bản app Windows của Mèo Xu (Tauri v2)",
   "scripts": {
     "stage": "node scripts/stage.js",
     "start": "tauri dev",
-    "build": "tauri build && node scripts/post.js",
+    "build": "node scripts/build.js",
     "smoke": "node scripts/smoke.js"
   },
   "devDependencies": {

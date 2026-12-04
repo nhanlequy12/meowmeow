@@ -21,6 +21,7 @@
 
 mod closeq;
 mod desk;
+mod upd;
 mod winx;
 
 use serde::{Deserialize, Serialize};
@@ -42,7 +43,7 @@ use tauri::{
 };
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const TERMS_VER: u32 = 2;
+const TERMS_VER: u32 = 3;
 const LABEL: &str = "main";
 const PING_TIMEOUT: Duration = Duration::from_secs(5);
 const INIT_JS: &str = include_str!("init.js");
@@ -94,6 +95,9 @@ struct Config {
     /// Đã báo "Mèo Xu vẫn chạy ở khay" lần đầu thu vào khay.
     #[serde(rename = "trayTip")]
     tray_tip: bool,
+    /// Tự kiểm tra bản mới lúc mở app (trang đọc, lõi chỉ lưu).
+    #[serde(rename = "updAuto")]
+    upd_auto: bool,
 }
 
 impl Default for Config {
@@ -111,6 +115,7 @@ impl Default for Config {
             bg_play: false,
             theme: "light".into(),
             tray_tip: false,
+            upd_auto: true,
         }
     }
 }
@@ -1074,6 +1079,8 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| desk::second_instance(app, &args)))
         .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
         .plugin(desk::hotkey_plugin())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(upd::UpdState(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![
             mx_ping,
             mx_set_mode,
@@ -1100,7 +1107,9 @@ pub fn run() {
             mx_quit_ready,
             mx_quit_force,
             mx_quit_cancel,
-            mx_reset_window
+            mx_reset_window,
+            upd::mx_upd_check,
+            upd::mx_upd_install
         ])
         .setup(move |app| {
             let handle = app.handle().clone();

@@ -1,4 +1,4 @@
-CHÍNH SÁCH QUYỀN RIÊNG TƯ MÈO XU (bản 2, ngày 03/12/2026)
+CHÍNH SÁCH QUYỀN RIÊNG TƯ MÈO XU (bản 3, ngày 04/12/2026)
 
 Mèo Xu không có quảng cáo, không phân tích, không theo dõi. Bản này nói rõ dữ liệu nào nằm ở đâu, ai giữ, giữ bao lâu và bạn có quyền gì, theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.
 
@@ -34,6 +34,7 @@ Rút lại sự đồng ý nghĩa là hồ sơ của bạn trên máy chủ bị
 
 7. Điều ứng dụng không làm
 Ứng dụng không gửi dữ liệu tới tác giả hay bất kỳ bên thứ ba nào khác ngoài máy chủ bạn chọn. Không quảng cáo, không công cụ phân tích, không theo dõi hành vi. Ứng dụng Windows không dùng thông báo đẩy qua mạng; thông báo của nó được tạo ngay trên máy bạn.
+Ngoại lệ duy nhất là kiểm tra bản mới: khi mở app (và 6 giờ một lần trong lúc chạy), ứng dụng tải một tệp nhỏ từ GitHub (raw.githubusercontent.com) cho biết số bản mới nhất, và khi bạn đồng ý cập nhật thì tải bộ cài từ GitHub Releases. Yêu cầu này không chứa bản lưu, tên hay thông tin nào của bạn; như mọi trang web, GitHub thấy địa chỉ IP của máy bạn. Bạn tắt được việc tự kiểm tra trong Cài đặt › 🖥️ Ứng dụng.
 
 8. Trẻ em
 Mèo Xu không nhắm vào việc thu thập thông tin của trẻ em. Trẻ dưới 16 tuổi cần cha mẹ hoặc người giám hộ đồng ý trước khi chơi chế độ bạn bè; với trẻ từ đủ 7 tuổi, cần cả trẻ và cha mẹ cùng đồng ý. Cha mẹ có thể thay trẻ yêu cầu xóa hồ sơ.

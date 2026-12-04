@@ -30,6 +30,8 @@
     "allow-mx-quit-ack",
     "allow-mx-quit-ready",
     "allow-mx-quit-force",
-    "allow-mx-quit-cancel"
+    "allow-mx-quit-cancel",
+    "allow-mx-upd-check",
+    "allow-mx-upd-install"
   ]
 }

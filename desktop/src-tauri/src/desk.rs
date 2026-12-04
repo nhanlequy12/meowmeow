@@ -124,6 +124,8 @@ pub struct AppCfg {
     notify: bool,
     #[serde(rename = "bgPlay")]
     bg_play: bool,
+    #[serde(rename = "updAuto")]
+    upd_auto: bool,
     /// Có khi phím tắt đã lưu không đăng ký được lúc mở app (bị chương trình khác giữ). Ngoài hợp đồng, chỉ để hiện.
     #[serde(rename = "hotkeyErr", skip_serializing_if = "Option::is_none")]
     hotkey_err: Option<String>,
@@ -138,6 +140,7 @@ pub fn app_cfg(ctx: &Ctx) -> AppCfg {
         on_top: c.on_top,
         notify: c.notify,
         bg_play: c.bg_play,
+        upd_auto: c.upd_auto,
         hotkey_err: ctx.desk.hotkey_err.lock().unwrap().clone(),
     }
 }
@@ -782,6 +785,10 @@ pub fn app_set(app: &AppHandle, patch: &serde_json::Value) -> SetRes {
         (Ok(a), Ok(b), Ok(c), Ok(d)) => (a, b, c, d),
         (Err(e), ..) | (_, Err(e), ..) | (_, _, Err(e), _) | (_, _, _, Err(e)) => return fail(e),
     };
+    let upd_auto = match bool_of("updAuto") {
+        Ok(v) => v,
+        Err(e) => return fail(e),
+    };
     let hotkey = match p.get("hotkey") {
         None | Some(serde_json::Value::Null) => None,
         Some(serde_json::Value::String(s)) => Some(s.clone()),
@@ -823,6 +830,9 @@ pub fn app_set(app: &AppHandle, patch: &serde_json::Value) -> SetRes {
         }
         if let Some(v) = bg_play {
             c.bg_play = v;
+        }
+        if let Some(v) = upd_auto {
+            c.upd_auto = v;
         }
         if let Some(v) = &hk_new {
             c.hotkey = v.clone();

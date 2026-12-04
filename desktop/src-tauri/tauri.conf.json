@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Mèo Xu",
   "mainBinaryName": "MeoXu",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "identifier": "vn.meoxu.app",
   "build": {
     "frontendDist": "../web",
@@ -20,6 +20,7 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
+    "createUpdaterArtifacts": true,
     "publisher": "Mèo Xu",
     "copyright": "Mèo Xu - game phi thương mại",
     "category": "Game",
@@ -40,6 +41,13 @@
         "installerIcon": "icons/icon.ico",
         "installerHooks": "nsis-hooks.nsh"
       }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDU3MDdFMDc5RTU1NTlENjAKUldSZ25WWGxlZUFIVit5MDJ4UVJCd0o4THZCendXSXVveWlpYy8yN2cvUkY5MWxkdS9nTDViY2wK",
+      "endpoints": ["https://raw.githubusercontent.com/nhanlequy12/meowmeow/main/desktop/update/latest.json"],
+      "windows": { "installMode": "passive" }
     }
   }
 }
