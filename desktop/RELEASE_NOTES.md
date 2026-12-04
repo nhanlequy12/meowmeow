@@ -1,6 +1,13 @@
-## Mèo Xu cho Windows, bản 1.2.6 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.7 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.7
+
+- **🎮 Minigame:** ô mới trên thanh trên cùng, gồm tám trò chơi kiếm xu: Ghép đôi mặt mèo, Hứng đồ ăn, Đoán bóng mèo, Theo dấu viễn chinh, Trốn tìm, Câu cá, Nhịp meo, Xếp hạt cườm. Mỗi trò có vài ván có thưởng mỗi ngày, mở dần theo cấp.
+- Hứng đồ ăn rơi nhanh hơn; Theo dấu viễn chinh tăng tốc dần, có thêm vật cao và vật bay; Câu cá có vùng xanh nhỏ dần theo độ hiếm của cá và bé giữ dây khi kéo; Nhịp meo nhanh hơn.
+- **Giá mới:** mọi món mua trong game đắt hơn khoảng 1,7 lần (phòng, nội thất, thức ăn, nước, thuốc, phụ kiện…). Gacha 850 xu một lượt, vé cũng 850 xu.
+- Nút quay lại ở mọi màn ghi "‹ Quay về".
 
 ### Có gì mới ở 1.2.6
 

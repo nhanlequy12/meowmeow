@@ -1,11 +1,11 @@
 {
-  "version": "1.2.6",
-  "notes": "- Tự cập nhật: bản cài đặt tự kiểm tra bản mới khi mở app và hỏi bạn trước khi cài. Bấm Cập nhật ngay là app lưu tiến độ, tải, kiểm chữ ký, cài rồi tự mở lại. Tắt tự kiểm tra trong Cài đặt › 🖥️ Ứng dụng.\n- Điều khoản sử dụng và Chính sách quyền riêng tư có bản mới nói về việc kiểm tra bản mới, nên app hỏi bạn đồng ý lại một lần.",
-  "pub_date": "2026-12-04T03:57:13Z",
+  "version": "1.2.7",
+  "notes": "- 🎮 Minigame: ô mới trên thanh trên cùng, gồm tám trò chơi kiếm xu: Ghép đôi mặt mèo, Hứng đồ ăn, Đoán bóng mèo, Theo dấu viễn chinh, Trốn tìm, Câu cá, Nhịp meo, Xếp hạt cườm. Mỗi trò có vài ván có thưởng mỗi ngày, mở dần theo cấp.\n- Hứng đồ ăn rơi nhanh hơn; Theo dấu viễn chinh tăng tốc dần, có thêm vật cao và vật bay; Câu cá có vùng xanh nhỏ dần theo độ hiếm của cá và bé giữ dây khi kéo; Nhịp meo nhanh hơn.\n- Giá mới: mọi món mua trong game đắt hơn khoảng 1,7 lần (phòng, nội thất, thức ăn, nước, thuốc, phụ kiện…). Gacha 850 xu một lượt, vé cũng 850 xu.\n- Nút quay lại ở mọi màn ghi \"‹ Quay về\".",
+  "pub_date": "2026-12-04T09:09:52Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjB5ZGdLVzJDZjVlMFZUd0g4SUxkc2h3UlZaUVhpYjgvUWhscGo2eVNHSnFkMzIxbGQwZUpEYmtyVkNtbFF5b1dzbkVBU3hISHk0cnJMVGExZHB1NFF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzU2NjMyCWZpbGU6TcOobyBYdV8xLjIuNl94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4yLjYKZE8yaGxaZmpnM2ljd3lGelYzSkx6ZjJibWMrTG9RSEgzY09sSkR2QmxjYS9iRkx5S0RlMVphSGs3ZUtXNnI4VEJKbVhNMkx0RjBqWm4yZ3JyYnNwQ3c9PQo=",
-      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.6/MeoXu-Setup-1.2.6.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVnl5cVB2Ym1IZlBJQ003Z09OUFdUVk9hSXJ3NnNHODJ0UFlnbytUYThRNm4vTFdtQWhER0E5VWFMcGRMbVRuM3I0TDdMczhlRFAvaVVFa2ZjM1pYeUF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzc1Mzg4CWZpbGU6TcOobyBYdV8xLjIuN194NjQtc2V0dXAuZXhlCXZlcnNpb246MS4yLjcKTGVMWlIyMmpVRWNzMkhrVXB4YW1Id0NBamxWbjk2NXNPa29DMUVZQkpRTHRJNzk0VEhxay9HZmhVV0h4M3kvYnB4cExPWHoyNlZlbkVMVC82WG9NRGc9PQo=",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.7/MeoXu-Setup-1.2.7.exe"
     }
   }
 }
