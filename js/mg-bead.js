@@ -248,7 +248,7 @@ function bqEnd(){
     '<p>'+o.n+' '+N+'×'+N+' · ⏱ '+bqFmt(ms)+(r.best?' · <b>Kỷ lục mới!</b>':'')+'</p>'+
     (G.rew?'<div class="bq-win">+🪙 '+fN(r.coins)+'</div>':'<p class="dim">Ván chơi vui, không có xu.</p>')+
     '<small class="bq-note">Còn '+mgLeft('bead')+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap bq-btns"><button class="on" onclick="bqGo(\''+G.m+'\')">🔁 Chơi lại '+o.n+'</button><button onclick="openBead()">Chọn mức khác</button></div></div></div>');
+    '<div class="row wrap bq-btns"><button class="on" onclick="bqGo(\''+G.m+'\')">🔁 Chơi lại '+o.n+'</button><button onclick="openBead()">‹ Quay về</button></div></div></div>');
   BQ.G=null;
   if(r.coins&&typeof renderTop==='function')renderTop();
 }

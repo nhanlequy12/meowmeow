@@ -97,7 +97,7 @@ function openAcc(uid,sl){const c=catBy(uid);if(!c)return;ACCV={uid,sl:sl||ACCV.s
     return '<div class="acc-c'+(on?' on':'')+'"><div class="acc-pv">'+accPv(a)+'</div><b>'+a.ic+' '+a.n+'</b><small>'+(on?'✓ Đang đeo':'Kho: '+n)+(a.hp?' · +'+a.hp+' độ vui':'')+'</small>'+
       (on?'<button class="sm" onclick="doAccOff('+uid+',\''+sl+'\')">Tháo</button>':'<button class="sm on" onclick="doAccWear('+uid+',\''+a.id+'\')">Đeo</button>')+'</div>'};
   const hp=accHp(c);
-  modal('<div class="acc-box"><div class="row acc-hd"><button class="sm" onclick="openCat('+uid+')">‹ '+esc(c.name)+'</button><b class="g">👗 Tủ đồ</b><span class="dim">'+(hp?'Độ vui +'+hp:'')+'</span></div>'+
+  modal('<div class="acc-box"><div class="row acc-hd"><button class="sm" onclick="openCat('+uid+')">‹ Quay về</button><b class="g">👗 Tủ đồ</b><span class="dim">'+(hp?'Độ vui +'+hp:'')+'</span></div>'+
     accCats(c,'openAcc')+stage+
     '<div class="acc-pick-h"><b>'+ACC_SL_IC[sl]+' '+ACC_SL[sl]+'</b> <span class="dim">'+(L.length?'Chọn món trong kho':'Kho phụ kiện chưa có món nào ở ô này')+'</span></div>'+accHideTxt(c,sl)+
     (L.length?'<div class="acc-g">'+L.map(card).join('')+'</div>':'<div class="dim eq-empty">Chưa có món nào. Mua ở 🛍 Shop đồ rồi quay lại đeo.</div>')+

@@ -70,7 +70,7 @@ const DIS={
   fracF:{n:'Gãy chân trước',ic:'🦴',sev:3,inj:1,hosp:1,noTrip:1,cause:'Tai nạn hiếm khi viễn chinh',sym:'Không đi viễn chinh được',fx:{hp:.3,he:.1},cost:1200,self:0},
 };
 Object.keys(DIS).forEach(k=>{DIS[k].id=k});
-const MED_COMPLEX=1800;  // viện phí gộp cho "Chấn thương phức tạp": từ hai chấn thương trở lên mà có gãy chân
+let MED_COMPLEX=1800;    // viện phí gộp cho "Chấn thương phức tạp": từ hai chấn thương trở lên mà có gãy chân
 const SEV=[null,{n:'Bệnh nhẹ',ic:'🟡',c:'y'},{n:'Bệnh vừa',ic:'🟠',c:'o'},{n:'Nghiêm trọng',ic:'🔴',c:'r'}];
 const MEDST={ok:{n:'Khỏe mạnh',ic:'🟢',c:'g'},ill:{n:'Đang ốm',ic:'🟡',c:'y'},inj:{n:'Bị thương',ic:'🟠',c:'o'},sev:{n:'Nghiêm trọng',ic:'🔴',c:'r'},hosp:{n:'Đang nằm viện',ic:'🔵',c:'b'}};
 const GRP_N={resp:'đường hô hấp',fever:'sốt',ors:'mất nước, kiệt sức vì nóng',itch:'da và dị ứng',digest:'tiêu hóa',eye:'mắt',calm:'căng thẳng'};

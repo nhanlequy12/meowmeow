@@ -157,7 +157,7 @@ function phView(){
   const tmp=PA.v==='tmp',L=phShown(),i=L.findIndex(x=>x.id===r.id),u=tmp?r._u:phUrl(r);
   const stk=(r.stk||[]).filter(k=>PH_STK_BY[k]).map(k=>'<span class="ph-chip'+((r.nw||[]).includes(k)?' nw':'')+'" data-tip="'+esc(PH_STK_BY[k].h)+'">'+PH_STK_BY[k].ic+' '+esc(PH_STK_BY[k].n)+((r.nw||[]).includes(k)?' <b>mới</b>':'')+'</span>').join('');
   return '<div class="ph-view">'+
-    '<div class="ph-vbar"><button class="sm" onclick="PA.v=null;PA.del=0;phDraw()">‹ Album</button>'+(tmp?'<span class="ph-warn">Chưa lưu vào album</span>':L.length>1?'<span class="ph-nav"><button class="sm" aria-label="Ảnh trước" onclick="phNav(-1)">◀</button><small>'+(i+1)+'/'+L.length+'</small><button class="sm" aria-label="Ảnh sau" onclick="phNav(1)">▶</button></span>':'')+'</div>'+
+    '<div class="ph-vbar"><button class="sm" onclick="PA.v=null;PA.del=0;phDraw()">‹ Quay về</button>'+(tmp?'<span class="ph-warn">Chưa lưu vào album</span>':L.length>1?'<span class="ph-nav"><button class="sm" aria-label="Ảnh trước" onclick="phNav(-1)">◀</button><small>'+(i+1)+'/'+L.length+'</small><button class="sm" aria-label="Ảnh sau" onclick="phNav(1)">▶</button></span>':'')+'</div>'+
     '<figure class="ph-big"><img alt="Ảnh phòng '+esc(r.rn)+'" src="'+u+'" style="aspect-ratio:'+r.w+'/'+r.h+'"><figcaption><b>📷 '+esc(r.rn)+'</b><span>'+phDate(r.t)+'</span><span class="ph-nm">🐾 '+esc(phNames(r.names,6))+'</span></figcaption></figure>'+
     (stk?'<div class="ph-chips">'+stk+'</div>':'')+
     '<div class="ph-act">'+(tmp?'':'<button onclick="phFav()">'+(r.fav?'⭐ Bỏ yêu thích':'☆ Yêu thích')+'</button>')+

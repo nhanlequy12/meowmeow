@@ -203,7 +203,7 @@ const TUT_TEXT={
     replayQ:'Xem lại toàn bộ hướng dẫn? Chế độ xem lại không tốn xu, vé và không phát quà lần nữa.',
     hintsReset:'Bật lại các mẹo',
     hintsDone:'Các mẹo sẽ hiện lại khi bạn chạm tới.',
-    back:'‹ Mục lục',
+    back:'‹ Quay về',
     close:'Đóng',
     pages:[
       {id:'start',ic:'🐾',t:'Bắt đầu',p:[
@@ -301,7 +301,7 @@ const TUT_TEXT={
         'Mọi thiết bị điện (quạt, máy sưởi, đèn sưởi, điều hòa, máy lọc không khí, máy hút ẩm, máy tạo độ ẩm, máy nước nóng, máy sấy lông, máy cho ăn tự động, máy lọc nước, cảm biến, trạm dự báo…) đều có pin tích hợp. Pin tụt khi máy chạy; máy tự động (điều hòa, máy sưởi cao cấp) chỉ tốn pin lúc đang thật sự sưởi hoặc làm mát; chăn điện, giường sưởi chỉ tốn pin khi có bé nằm. Hết pin thì máy ngừng chạy và mất tác dụng. Chăn, rèm, giường gỗ, mái che không dùng điện.',
         'Pin yếu (dưới 20%): game báo, ô 🔌 trên cùng hiện số 🪫, trên đầu máy hiện vạch đỏ.',
         'Cách sạc: chạm vào thiết bị trong phòng (hoặc chọn nó trong ✏ Sắp xếp đồ, hoặc trong Sách điện) → 🔌 Sạc thiết bị → chọn một ổ còn cổng trống trong cùng phòng → xem phí → Xác nhận. Xu bị trừ một lần lúc xác nhận. Dây cắm nối ổ với máy; đầy thì tự rút. Rút sạc giữa chừng được hoàn phần xu của lượng pin chưa nạp.',
-        'Phí tính theo lượng pin nạp (làm tròn lên): pin còn một nửa thì trả khoảng nửa phí sạc đầy. Phí sạc đầy: quạt mini 10 xu, quạt đứng 20, đèn sưởi 25, máy lọc không khí 30, máy hút ẩm 35, máy sưởi 45, máy nước nóng 50, điều hòa 70, điều hòa hai chiều 90, thiết bị cao cấp 120. Đang cắm sạc và có điện thì máy chạy bằng điện của ổ, không tốn pin.',
+        'Phí tính theo lượng pin nạp (làm tròn lên): pin còn một nửa thì trả khoảng nửa phí sạc đầy. Phí sạc đầy: '+(()=>{const v=[10,20,25,30,35,45,50,70,90,120].map(upPrice);return 'quạt mini '+v[0]+' xu, quạt đứng '+v[1]+', đèn sưởi '+v[2]+', máy lọc không khí '+v[3]+', máy hút ẩm '+v[4]+', máy sưởi '+v[5]+', máy nước nóng '+v[6]+', điều hòa '+v[7]+', điều hòa hai chiều '+v[8]+', thiết bị cao cấp '+v[9]})()+'. Đang cắm sạc và có điện thì máy chạy bằng điện của ổ, không tốn pin.',
         'Ổ điện gắn tường (mục 🔌 Điện năng trong Cửa hàng): đơn 1 cổng, đôi 2 cổng, 4 cổng, thông minh (hiện % và thời gian sạc ngay trên tường, báo khi xong), chống nước (bắt buộc ở phòng tắm và phòng ngoài trời), cao cấp (sạc nhanh gấp 2). Đèn cây, đèn ngủ, dây đèn… nối điện lưới của nhà nên không cần sạc.']},
       {id:'solar',ic:'☀️',t:'Điện mặt trời',p:[
         'Mở ở cấp '+SOLAR_LV+'. Tấm pin chỉ lắp ở Ban công (tối đa 2 tấm có tác dụng) hoặc Sân thượng (tối đa 4 tấm).',

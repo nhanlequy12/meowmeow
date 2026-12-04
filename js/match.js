@@ -137,7 +137,7 @@ function mtEnd(){
     '<p>'+o.n+' · '+miss+' lần lật sai · '+mtFmt(ms)+(r.best?' · <b>Kỷ lục mới!</b>':'')+'</p>'+
     (G.rew?'<div class="mt-win">+🪙 '+fN(r.coins)+'</div>':'<p class="dim">Ván chơi vui, không có xu.</p>')+
     '<small class="mt-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mtGo(\''+G.m+'\')">🔁 Chơi lại '+o.n+'</button><button onclick="openMatch()">Chọn mức khác</button></div>');
+    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mtGo(\''+G.m+'\')">🔁 Chơi lại '+o.n+'</button><button onclick="openMatch()">‹ Quay về</button></div>');
   MG.G=null;
   if(r.coins&&typeof renderTop==='function')renderTop();
 }

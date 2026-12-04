@@ -1542,7 +1542,7 @@ function openCat(uid,back){
   catBack=back&&MULTI?1:0;
   const row=(k,v)=>'<div class="k">'+k+'</div><div>'+v+'</div>';
   const st=(ic,n,v,col)=>'<div class="k">'+ic+' '+n+'</div><div class="bar"><i style="width:'+Math.round(v)+'%;background:'+col+'"></i></div><div class="n">'+Math.round(v)+'%</div>';
-  modal((catBack?'<div class="cd-back"><button class="sm" onclick="showMulti()">‹ Kết quả '+MULTI.L.length+' lượt</button></div>':'')+
+  modal((catBack?'<div class="cd-back"><button class="sm" onclick="showMulti()">‹ Quay về</button></div>':'')+
     // đầu trang: ảnh, tên, sao, bậc hiếm
     '<div class="cd-head r'+c.star+(rb?' rb':'')+'">'+catTag(big(c),3)+'<h2>'+esc(c.name)+' '+sexIc(c)+'</h2>'+
       '<div class="cd-star">'+starsC(c)+'</div><div class="cd-rank" style="color:'+scol(c.star)+'">'+STAR[c.star].n+(rb?' · '+(isRare(c)?'✨ Màu hiếm':formOf(c)?'✨ Trang phục hiếm':'💎 Mắt quý hiếm'):'')+'</div></div>'+

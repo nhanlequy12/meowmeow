@@ -23,12 +23,12 @@ const play=(G,taps,rid)=>T.bEnd(G,T.bScore(G.notes,taps||perfect(G)),rid==null?'
 }
 // 2. bản nhạc và nốt
 {reset();
-  const L=T.bLen();ok('Bài dài khoảng 35 giây',L>=33&&L<=37,L);
+  const L=T.bLen();ok('Bài dài khoảng 30 giây',L>=28&&L<=32,L);
   const N={slow:T.bNotes('slow'),mid:T.bNotes('mid'),fast:T.bNotes('fast')};
   ok('Mật độ: Chậm < Vừa < Nhanh',N.slow.length<N.mid.length&&N.mid.length<N.fast.length,N.slow.length+'/'+N.mid.length+'/'+N.fast.length);
   ok('Nốt Chậm là tập con của Vừa, Vừa là tập con của Nhanh',N.slow.every(a=>N.mid.some(b=>b.t===a.t&&b.lane===a.lane))&&N.mid.every(a=>N.fast.some(b=>b.t===a.t&&b.lane===a.lane)));
   const all=Object.values(N);
-  ok('Nốt theo thời gian tăng dần, trong bài, ba làn',all.every(L2=>L2.every((n,i)=>(i===0||n.t>L2[i-1].t)&&n.t>=2&&n.t<L&&[0,1,2].includes(n.lane))));
+  ok('Nốt theo thời gian tăng dần, trong bài, ba làn',all.every(L2=>L2.every((n,i)=>(i===0||n.t>L2[i-1].t)&&n.t>=T.MGBT.modes.slow.fall&&n.t<L&&[0,1,2].includes(n.lane))));
   ok('Đủ ba làn ở mọi mức',all.every(L2=>[0,1,2].every(l=>L2.some(n=>n.lane===l))));
   ok('Tần số trong khoảng giọng meo',N.fast.every(n=>n.f>500&&n.f<1100));
 }

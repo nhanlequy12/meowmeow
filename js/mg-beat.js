@@ -3,7 +3,7 @@
    Trò nhịp điệu ba làn: bàn chân (mặt các bé trong phòng đang xem) rơi xuống vạch, bấm đúng làn đúng lúc. Mỗi lần trúng có tiếng "meo".
    Nạp sau js/mini.js và js/match.js (index.html có sẵn thẻ). CSS: css/mg-beat.css. Kiểm thử: node tools/mg-beattest.js.
    - Mở từ cấp MGBT.lv (dòng FEATS 'mg_beat'), sau hướng dẫn tân thủ. Vào từ sảnh 🎮 Minigame (js/mini.js).
-   - Một bài khoảng 35 giây (MGBT_SONG: 8 nhịp đếm rồi 8 câu nhạc × 16 bước móc đơn, 120 nhịp/phút). Ba mức dùng cùng bài, chỉ khác mật độ
+   - Một bài khoảng 30 giây (MGBT_SONG: 8 nhịp đếm rồi 8 câu nhạc × 16 bước móc đơn, 140 nhịp/phút). Ba mức dùng cùng bài, chỉ khác mật độ
      nốt và tốc độ rơi: Chậm giữ nốt ở mỗi nhịp phách mạnh (bước chia hết cho 4), Vừa mỗi phách, Nhanh mọi nốt giai điệu. Làn theo cao độ.
    - Chấm (MGBT.win): lệch ≤ 80 ms Hoàn hảo, ≤ 160 ms Tốt; bấm sớm quá 160 ms nhưng chưa quá 250 ms, hoặc để nốt trôi qua, là Trượt.
      Bấm sớm hơn nữa thì bỏ qua. Trượt làm mất combo.
@@ -15,9 +15,9 @@
    Phần luật (bNotes, bjNew/bjTap/bjTime, bScore, bStart, bEnd) không đụng DOM. */
 const MGBT={lv:4,base:15,per:3,hpA:2,hpB:4,
   win:{p:.08,g:.16,bad:.25},
-  modes:{slow:{n:'Chậm',fall:2,step:4,k:.7},mid:{n:'Vừa',fall:1.6,step:2,k:1},fast:{n:'Nhanh',fall:1.25,step:1,k:1.4}}};
+  modes:{slow:{n:'Chậm',fall:1.6,step:4,k:.7},mid:{n:'Vừa',fall:1.25,step:2,k:1},fast:{n:'Nhanh',fall:1,step:1,k:1.4}}};
 // bài "Meo meo dạo phố": mỗi câu 16 bước móc đơn; '-' ngân, '.' nghỉ. bass: 4 nốt mỗi câu (mỗi nốt 4 bước)
-const MGBT_SONG={bpm:120,lead:8,tail:4,form:'ABACBECD',
+const MGBT_SONG={bpm:140,lead:8,tail:4,form:'ABACBECD',
   ph:{A:'E5 - G5 - A5 - G5 E5 D5 - E5 - C5 - - -',
       B:'E5 - G5 - A5 - C6 - A5 G5 E5 - G5 - - -',
       C:'A5 - G5 A5 C6 - A5 - G5 - E5 G5 D5 - - -',
@@ -230,7 +230,7 @@ function btFinish(){
     '<div class="bt-pts">'+fN(r.pts)+' điểm'+(r.best?' · <b>Kỷ lục mới!</b>':'')+'</div>'+
     (G.rew?'<div class="bt-win">+🪙 '+fN(r.coins)+'</div>'+(r.cats?'<p>😊 '+r.cats+' bé trong phòng +'+r.hp+' độ vui</p>':''):'<p class="dim">Ván chơi vui, không có thưởng.</p>')+
     '<small class="bt-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="btGo(\''+G.m+'\')">🔁 Chơi lại '+o.n+'</button><button onclick="openBeat()">‹ Nhịp meo</button></div>');
+    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="btGo(\''+G.m+'\')">🔁 Chơi lại '+o.n+'</button><button onclick="openBeat()">‹ Quay về</button></div>');
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
 function btQuit(){

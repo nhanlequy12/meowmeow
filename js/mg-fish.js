@@ -6,7 +6,10 @@
    - Mỗi ván MGF.casts lần thả câu. Một lần: Thả câu → chờ MGF.wait ms ngẫu nhiên (phao nhấp nhô) → cá cắn (phao giật, dấu "!"),
      có MGF.bite ms để bấm; bấm trước khi cá cắn thì cá sợ bỏ đi, chậm quá thì cá chạy mất (đều mất lần đó).
      Giật kịp thì bốc loài cá (mgfRoll theo MGF.fish[].p) và chuyển sang thanh căn giờ: kim chạy qua lại MGF.fish[].v bề rộng thanh mỗi giây,
-     vùng xanh rộng MGF.fish[].z (bé thích nước, tức tE(c,'water')>0, nhân MGF.waterK). Bấm khi kim trong vùng xanh là câu được.
+     vùng xanh rộng MGF.fish[].z (bé thích nước, tức tE(c,'water')>0, nhân MGF.waterK). Bấm khi kim chạm vùng xanh là câu được (mgfHit:
+     nới MGF.grace mỗi bên, bằng nửa bề rộng kim). Cá càng hiếm vùng xanh càng nhỏ (13% → 5,5%) và kim càng nhanh (0,55 → 0,85),
+     nhưng mỗi lần kim đi qua vẫn nằm trong vùng ít nhất khoảng 79 ms ở Cá thần (mgfDwell; tools/mg-fishtest.js chặn dưới MGF.minMs).
+     Lúc kéo, cần câu cong xuống, dây căng rung, bóng cá giãy qua lại dưới nước kéo dây theo (mgfPose, chỉ là hình; không giới hạn thời gian).
    - Thưởng (chỉ ván có thưởng, trao một lần khi hết lượt thả, mgfEnd): xu = mgCoin(MGF.coin[0], MGF.coin[1], số cá / số lần thả)
      cộng xu thêm của từng con (c), suất thức ăn của từng con (f) cộng vào kho thức ăn S.fdinv (js/meal.js). Mọi xu đi qua mgPay.
      Trang ẩn giữa lúc chờ cá thì lần thả bị hủy (không tính); giữa lúc cá cắn hoặc đang kéo thì cá chạy mất (tính là trượt).
@@ -18,14 +21,16 @@ const MGF={
   wait:[1000,4000],    // ms chờ cá cắn (ngẫu nhiên trong khoảng)
   bite:1200,           // ms để giật cần sau khi cá cắn
   waterK:1.2,          // bé thích nước: vùng xanh rộng hơn 20%
+  grace:.006,          // nới mỗi bên vùng xanh: nửa bề rộng kim (4px trên thanh 300–420px), kim chạm mép là trúng
+  minMs:75,            // thời gian kim nằm trong vùng (kể cả phần nới) mỗi lần đi qua, không dưới mức này ở mọi loài
   coin:[8,2],          // mgCoin(base, per, số cá / số lần thả)
   // p xác suất, z bề rộng vùng xanh (phần của thanh), v tốc độ kim (bề rộng thanh mỗi giây), c xu thêm, f suất thức ăn thêm
   fish:[
-    {id:'small', n:'Cá nhỏ', p:.50,z:.30,v:.55,c:2},
-    {id:'tuna',  n:'Cá ngừ', p:.25,z:.22,v:.70,f:{tuna:1}},
-    {id:'salmon',n:'Cá hồi', p:.15,z:.16,v:.85,f:{salmon:1}},
-    {id:'gold',  n:'Cá vàng',p:.08,z:.10,v:1.0,c:10,f:{salmon:2}},
-    {id:'god',   n:'Cá thần',p:.02,z:.07,v:1.1,f:{premium:1}},
+    {id:'small', n:'Cá nhỏ', p:.50,z:.13, v:.55,c:2},
+    {id:'tuna',  n:'Cá ngừ', p:.25,z:.105,v:.62,f:{tuna:1}},
+    {id:'salmon',n:'Cá hồi', p:.15,z:.085,v:.70,f:{salmon:1}},
+    {id:'gold',  n:'Cá vàng',p:.08,z:.07, v:.78,c:10,f:{salmon:2}},
+    {id:'god',   n:'Cá thần',p:.02,z:.055,v:.85,f:{premium:1}},
   ],
 };
 FEATS.push({lv:MGF.lv,id:'mg_fish',ic:'🎣',n:'Câu cá',d:'Nút 🎮 Minigame trên cùng › Câu cá: cùng một bé ngồi bờ hồ câu cá, đổi lấy xu và thức ăn. Mỗi ngày '+MGC.daily+' ván có thưởng.'});
@@ -37,6 +42,10 @@ const mgfPick=()=>{const L=mgfCats();return L.find(mgfWet)||L[0]||null};
 // loài cá theo số ngẫu nhiên r trong [0, 1)
 function mgfRoll(r){let a=0;for(let i=0;i<MGF.fish.length;i++){a+=MGF.fish[i].p;if(r<a)return i}return 0}
 const mgfZone=(G,i)=>Math.min(.9,MGF.fish[i].z*(G&&G.wet?MGF.waterK:1));
+// kim ở x có trúng vùng xanh [z0, z0+zw] không (nới MGF.grace mỗi bên)
+const mgfHit=(z0,zw,x)=>x>=z0-MGF.grace&&x<=z0+zw+MGF.grace;
+// ms kim nằm trong vùng (kể cả phần nới) mỗi lần đi qua
+const mgfDwell=(G,i)=>(mgfZone(G,i)+2*MGF.grace)/MGF.fish[i].v*1000;
 // bắt đầu ván với bé uid (bé vắng nhà hoặc không có thì chọn bé mặc định); trả G của lõi kèm {uid, wet, k: số lần đã thả, got: chỉ số cá}
 function mgfStart(uid){
   const c=S.cats.find(x=>x.uid===uid&&!onTrip(x.uid))||mgfPick();
@@ -72,6 +81,19 @@ const mgfGain=i=>{const f=MGF.fish[i],a=[];if(f.c)a.push('+'+f.c+' xu');for(cons
 if(typeof document!=='undefined'){
 const MF={G:null,st:'',raf:0,tm:[],fish:-1,x:0,dir:1,t:0,z0:0,zw:0,res:[],last:-1,sel:null};
 const mgfIc=i=>'<span class="mgf-fi f'+i+'">'+icoTag('fish')+'</span>';
+// cần và dây lúc nghỉ (toạ độ của khung SVG 100×100 kéo giãn theo cảnh)
+const MGF_ROD='M16 58 L42 16',MGF_STR='M42 16 L66 58';
+const mgfCalm=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+// tư thế lúc kéo cá: fx là vị trí ngang của cá (% cảnh), p lực kéo -1..1, t giây; đặt cần cong, dây căng rung, bóng cá và gợn nước
+function mgfPose(fx,p,t,calm){
+  const rod=$('mgfrod'),str=$('mgfstr'),fx_=$('mgffx'),sc=$('mgfsc');if(!rod||!str||!fx_||!sc)return;const W=sc.clientWidth;
+  const a=Math.abs(p),j=calm?0:Math.sin(t*31)*.6,tx=45+p*3,ty=24+a*5+j,sy=56;
+  rod.setAttribute('d','M16 58 Q'+(24-a*2).toFixed(1)+' '+(26-a*3).toFixed(1)+' '+tx.toFixed(1)+' '+ty.toFixed(1));
+  const v=calm?0:Math.sin(t*47)*(.5+a*.7),mx=(tx+fx)/2+v,my=(ty+sy)/2-v*.4;
+  str.setAttribute('d','M'+tx.toFixed(1)+' '+ty.toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+fx.toFixed(1)+' '+sy);
+  fx_.style.transform='translateX('+(fx/100*W).toFixed(1)+'px)';
+  fx_.classList.toggle('l',p<0);
+}
 const mgfSfx=k=>{if(typeof sfx==='function')sfx(k)};
 function mgfClr(){MF.tm.forEach(clearTimeout);MF.tm=[];cancelAnimationFrame(MF.raf);MF.raf=0}
 // hẹn giờ gắn với ván đang chơi: ván đã đổi thì bỏ, màn chơi đã đóng thì dừng
@@ -95,7 +117,7 @@ function openFish(){
   const L=mgfCats().sort((a,b)=>mgfWet(b)-mgfWet(a)),c=L.find(x=>String(x.uid)===String(MF.sel))||L[0]||null;
   const s=mgSt('fish'),left=mgLeft('fish'),b=s.b,F=MGF.fish;
   const opts=L.map(x=>'<option value="'+x.uid+'"'+(x===c?' selected':'')+'>'+esc(x.name)+(mgfWet(x)?' 💧':'')+'</option>').join('');
-  mgModal(mgBackBtn()+'<h3>🎣 Câu cá</h3><p class="mgf-how">Thả câu, chờ phao giật mạnh rồi mới bấm. Sau đó bấm đúng lúc kim chạy vào vùng xanh để kéo cá lên; cá càng to vùng xanh càng hẹp.</p>'+
+  mgModal(mgBackBtn()+'<h3>🎣 Câu cá</h3><p class="mgf-how">Thả câu, chờ phao giật mạnh rồi mới bấm. Sau đó bé giữ chặt dây, bạn bấm đúng lúc kim chạy vào vùng xanh để kéo cá lên; cá càng hiếm vùng xanh càng nhỏ, kim càng nhanh.</p>'+
     '<div class="mgf-left'+(left?'':' none')+'">Ván có thưởng hôm nay: còn <b>'+left+' / '+mgDaily('fish')+'</b></div>'+
     '<div class="mgf-pick"><span id="mgfpv">'+faceTag(c?lk0(c):'muop',{sz:'m'})+'</span>'+
       (L.length?'<label>Bé đi câu <select id="mgfsel" onchange="mgfSel(this.value)">'+opts+'</select></label>':'<span>Các bé đều vắng nhà, bé mèo hàng xóm đi câu cùng bạn.</span>')+
@@ -119,7 +141,8 @@ function mgfGo(){
       '<button class="sm" onclick="mgfQuit()">Bỏ ván</button></div>'+
     '<div class="mgf-sc" id="mgfsc" data-st="idle" onpointerdown="mgfTap(event)">'+
       '<div class="mgf-water"></div><div class="mgf-bank"></div>'+
-      '<svg class="mgf-ln" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="mgf-rod" x1="16" y1="58" x2="42" y2="16"/><line class="mgf-str" x1="42" y1="16" x2="66" y2="58"/></svg>'+
+      '<span class="mgf-fx" id="mgffx" aria-hidden="true"><span class="mgf-sh" id="mgfsh"></span><span class="mgf-rp"></span><span class="mgf-rp"></span><i></i><i></i><i></i></span>'+
+      '<svg class="mgf-ln" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="mgf-rod" id="mgfrod" d="'+MGF_ROD+'"/><path class="mgf-str" id="mgfstr" d="'+MGF_STR+'"/></svg>'+
       '<span class="mgf-cat">'+catTag(cat?lk(cat):'muop',2)+'</span>'+
       '<span class="mgf-bob"><i></i><b>!</b></span><span class="mgf-got" id="mgfgot"></span>'+
     '</div>'+
@@ -138,6 +161,7 @@ function mgfUI(msg){
   $('mgfslots').innerHTML=h;
   $('mgfgot').innerHTML=MF.st==='show'&&MF.last>=0?mgfIc(MF.last):'';
   $('mgfbar').classList.toggle('on',MF.st==='reel');
+  if(MF.st!=='reel'){$('mgfrod').setAttribute('d',MGF_ROD);$('mgfstr').setAttribute('d',MGF_STR)}
 }
 function mgfTap(e){if(e&&e.button>0)return;if(e)e.preventDefault();mgfAct()}
 function mgfAct(){
@@ -150,7 +174,7 @@ function mgfAct(){
   }else if(MF.st==='wait')mgfRes(-1,'Giật sớm quá, cá sợ bỏ đi mất.');
   else if(MF.st==='bite'){mgfClr();MF.fish=mgfRoll(Math.random());mgfReel()}
   else if(MF.st==='reel'){
-    const i=MF.fish,inZ=MF.x>=MF.z0&&MF.x<=MF.z0+MF.zw;
+    const i=MF.fish,inZ=mgfHit(MF.z0,MF.zw,MF.x);
     mgfRes(inZ?i:-1,inZ?'Câu được '+MGF.fish[i].n+'!':'Hụt rồi, cá giãy tuột mất.');
   }
 }
@@ -158,10 +182,15 @@ function mgfReel(){
   const G=MF.G,i=MF.fish,f=MGF.fish[i],zn=$('mgfzone');
   MF.zw=mgfZone(G,i);MF.z0=.06+Math.random()*(.88-MF.zw);MF.x=0;MF.dir=1;MF.t=0;
   zn.style.left=MF.z0*100+'%';zn.style.width=MF.zw*100+'%';
-  MF.st='reel';mgfUI((i>=3?'Cá rất to! ':i===2?'Cá khá to! ':'')+'Bấm khi kim vào vùng xanh.');
+  $('mgfsh').innerHTML=mgfIc(i);
+  MF.st='reel';mgfUI((i>=3?'Cá rất to! ':i===2?'Cá khá to! ':'')+'Giữ chặt dây, bấm khi kim vào vùng xanh.');
+  // cá giãy: cá càng hiếm càng vùng vẫy rộng và nhanh; giảm chuyển động thì nhẹ hẳn
+  const calm=mgfCalm(),A=(6+2.5*i)*(calm?.4:1),w=1.6+.5*i,ph=Math.random()*6;let t0=0;
   const step=t=>{
     if(MF.G!==G||MF.st!=='reel')return;const nd=$('mgfndl');if(!nd){mgfStop();return}
     if(MF.t){MF.x+=MF.dir*f.v*Math.min(.05,(t-MF.t)/1000);if(MF.x>=1){MF.x=2-MF.x;MF.dir=-1}else if(MF.x<=0){MF.x=-MF.x;MF.dir=1}}
+    if(!t0)t0=t;const s=(t-t0)/1000,p=.7*Math.sin(w*s+ph)+.3*Math.sin(2.7*w*s+1+ph);
+    mgfPose(Math.max(40,Math.min(92,66+A*p)),p,s,calm);
     MF.t=t;nd.style.left=MF.x*100+'%';MF.raf=requestAnimationFrame(step)};
   MF.raf=requestAnimationFrame(step);
 }
@@ -179,7 +208,7 @@ function mgfFin(){
     '<p>Câu được <b>'+r.n+' / '+MGF.casts+'</b> con'+(r.top>=0?' · hiếm nhất: '+F[r.top].n:'')+(r.bestN||r.bestR?' · <b>Kỷ lục mới!</b>':'')+'</p>'+
     (G.rew?'<div class="mgf-win">+🪙 '+fN(r.coins)+(food?'<br>'+food:'')+'</div>'+(food?'<small class="mgf-note">Thức ăn đã vào kho, dùng khi cho ăn.</small>':''):'<p class="dim">Ván chơi vui, không có thưởng.</p>')+
     '<small class="mgf-note">Còn '+mgLeft('fish')+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mgfGo()">🔁 Chơi lại</button><button onclick="openFish()">‹ Câu cá</button></div>');
+    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mgfGo()">🔁 Chơi lại</button><button onclick="openFish()">‹ Quay về</button></div>');
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
 function mgfQuit(){
@@ -196,5 +225,5 @@ document.addEventListener('keydown',e=>{
 });
 window.openFish=openFish;window.mgfSel=mgfSel;window.mgfGo=mgfGo;window.mgfTap=mgfTap;window.mgfQuit=mgfQuit;
 
-MINI_BOOK.push('🎣 Câu cá (từ cấp '+MGF.lv+'): mỗi ván '+MGF.casts+' lần thả. Chờ phao giật mạnh mới bấm giật cần, rồi bấm khi kim chạy vào vùng xanh; cá càng hiếm vùng xanh càng hẹp, bé thích nước có vùng xanh rộng hơn 20%. Ván có thưởng cho xu theo số cá câu được, cá ngừ, cá hồi, cá vàng và cá thần còn cho thêm thức ăn vào kho.');
+MINI_BOOK.push('🎣 Câu cá (từ cấp '+MGF.lv+'): mỗi ván '+MGF.casts+' lần thả. Chờ phao giật mạnh mới bấm giật cần, rồi bấm khi kim chạy vào vùng xanh nhỏ; cá càng hiếm vùng xanh càng nhỏ và kim càng nhanh, bé thích nước có vùng xanh rộng hơn 20%. Ván có thưởng cho xu theo số cá câu được, cá ngừ, cá hồi, cá vàng và cá thần còn cho thêm thức ăn vào kho.');
 }

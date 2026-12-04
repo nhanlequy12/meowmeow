@@ -68,7 +68,7 @@ function evClaim(key,i){
 const evGiftReady=key=>!!evActive(key)&&evSt(key).g!==evDay();
 function evGift(key){if(!evGiftReady(key))return {err:'Hôm nay đã nhận quà rồi.'};const st=evSt(key);st.g=evDay();st.c+=EVC.gift;st.tot+=EVC.gift;save();return {n:EVC.gift}}
 // cửa hàng sự kiện: [{sid, k: 'x' độc quyền | 'f' món bộ mùa, món thường | 'tk' vé | 'food' hộp ăn, fid, p giá, lim số lần đổi tối đa mỗi đợt}]
-const evPrice=f=>Math.max(10,Math.round(f.price*EVC.disc/EVC.xu/5)*5);
+const evPrice=f=>Math.max(10,Math.round((f.p0||f.price)*EVC.disc/EVC.xu/5)*5);
 function evShop(id){
   const E=EVENT[id];if(!E)return [];const L=[];
   (E.x||[]).forEach(fid=>L.push({sid:'x:'+fid,k:'x',fid,p:EV_XP[fid]||300,lim:2}));

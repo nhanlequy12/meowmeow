@@ -28,7 +28,7 @@ function openCredits(f){
   CR.f=f||null;
   const it=f&&CR_ITEMS.find(x=>x.f===f);
   if(it){
-    modal('<h3>📜 '+crEsc(it.n)+'</h3><button class="sm" onclick="openCredits()">‹ Giấy phép & Ghi công</button><div class="app-legal" tabindex="0" id="crtxt" style="margin-top:8px;max-height:60vh">Đang tải…</div>');
+    modal('<h3>📜 '+crEsc(it.n)+'</h3><button class="sm" onclick="openCredits()">‹ Quay về</button><div class="app-legal" tabindex="0" id="crtxt" style="margin-top:8px;max-height:60vh">Đang tải…</div>');
     fetch(f).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const b=document.getElementById('crtxt');if(b&&CR.f===f)b.textContent=t})
       .catch(()=>{const b=document.getElementById('crtxt');if(b)b.textContent='Không tải được văn bản. File gốc nằm ở '+f+' trong thư mục game.'});
     return;
@@ -36,5 +36,5 @@ function openCredits(f){
   modal('<h3>📜 Giấy phép & Ghi công</h3>'+CR_ITEMS.map(x=>x.h?'<h4 style="margin:12px 0 4px">'+x.h+'</h4>':
     '<div class="card" style="flex-direction:column;align-items:stretch"><b>'+crEsc(x.n)+'</b><small>'+crEsc(x.d)+'</small>'+
     (x.f?'<button class="sm" style="align-self:flex-start;margin-top:6px" onclick="openCredits(\''+x.f+'\')">📄 Toàn văn giấy phép</button>':'')+'</div>').join('')+
-    '<button class="sm" style="margin-top:8px" onclick="openSettings()">‹ Cài đặt</button>');
+    '<button class="sm" style="margin-top:8px" onclick="openSettings()">‹ Quay về</button>');
 }

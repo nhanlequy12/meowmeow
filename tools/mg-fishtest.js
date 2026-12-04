@@ -1,11 +1,11 @@
 "use strict";
 /* Kiểm thử luật minigame Câu cá (chạy: node tools/mg-fishtest.js). Dùng đúng mã game: data.js, game.js, mini.js, mg-fish.js.
-   Kiểm: mở khóa, lượt có thưởng, sang ngày, bốc cá, vùng xanh, thưởng xu và thức ăn, không trả hai lần, kỷ lục, lưu, trọng tài máy chủ. */
+   Kiểm: mở khóa, lượt có thưởng, sang ngày, bốc cá, vùng xanh nhỏ dần và kim nhanh dần theo độ hiếm, kim đủ lâu trong vùng, thưởng xu và thức ăn, không trả hai lần, kỷ lục, lưu, trọng tài máy chủ. */
 const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
 let STORE=null;globalThis.localStorage={getItem(k){return k==='meoxu_v2'?STORE:null},setItem(k,v){if(k==='meoxu_v2')STORE=v},removeItem(){}};
 (0,eval)(['js/data.js','js/game.js','js/mini.js','js/mg-fish.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
   `\n;globalThis.T={get S(){return S},fresh,load,save,newCat,SP,FEATS,FOOD,unlocksAt,MGC,MGF,MINI,mgOpen,mgSt,mgLeft,mgCoin,
-    mgfStart,mgfCast,mgfEnd,mgfPrize,mgfRoll,mgfZone,mgfWet,mgfPick,setToff:v=>{TOFF=v},setAct:f=>{onAct=f},setNotify:f=>{notify=f}};`);
+    mgfStart,mgfCast,mgfEnd,mgfPrize,mgfRoll,mgfZone,mgfHit,mgfDwell,mgfWet,mgfPick,setToff:v=>{TOFF=v},setAct:f=>{onAct=f},setNotify:f=>{notify=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 const DAY=86400000,ACT=[];T.setAct((k,v)=>ACT.push(k+':'+v));T.setNotify(()=>{});
 const F=T.MGF.fish,ix=id=>F.findIndex(f=>f.id===id);
@@ -28,12 +28,23 @@ const play=(L,uid)=>{const G=T.mgfStart(uid);L.forEach(i=>T.mgfCast(G,i));return
   ok('Bốc cá theo ngưỡng',T.mgfRoll(0)===0&&T.mgfRoll(.49)===0&&T.mgfRoll(.5)===1&&T.mgfRoll(.76)===2&&T.mgfRoll(.91)===3&&T.mgfRoll(.985)===4&&T.mgfRoll(.9999)===4);
   const n=200000,cnt=F.map(()=>0);for(let i=0;i<n;i++)cnt[T.mgfRoll(Math.random())]++;
   ok('Tỉ lệ ra cá khớp bảng (±1%)',cnt.every((c,i)=>Math.abs(c/n-F[i].p)<.01),cnt.map(c=>(c/n*100).toFixed(1)+'%').join(' '));
-  ok('Cá to: vùng xanh hẹp hơn, kim nhanh hơn',F.every((f,i)=>!i||(f.z<F[i-1].z&&f.v>F[i-1].v)));
+  ok('Cá hiếm: vùng xanh nhỏ hơn, kim nhanh hơn',F.every((f,i)=>!i||(f.z<F[i-1].z&&f.v>F[i-1].v)),F.map(f=>Math.round(f.z*1000)/10+'%@'+f.v).join(' '));
+  ok('Vùng xanh nhỏ: cá nhỏ 12–14%, cá thần 5–6%, không dưới 4%',F[0].z>=.12&&F[0].z<=.14&&F[4].z>=.05&&F[4].z<=.06&&F.every(f=>f.z>=.04));
+  const ms=F.map((f,i)=>T.mgfDwell(null,i));
+  ok('Kim nằm trong vùng mỗi lần đi qua ≥ '+T.MGF.minMs+' ms ở mọi loài',ms.every(m=>m>=T.MGF.minMs),ms.map(m=>Math.round(m)+'ms').join(' '));
+  {// mô phỏng 60 khung/giây như vòng rAF: cá thần, vùng ở mọi vị trí, mỗi lần kim đi qua có ít nhất 4 khung trúng
+    const i=4,f=F[i],zw=T.mgfZone(null,i);let minF=1e9;
+    for(let z0=.06;z0<=.94-zw;z0+=.013)for(let off=0;off<1;off+=.1){let x=off*f.v/60,dir=1,run=0;
+      for(let k=0;k<1200;k++){x+=dir*f.v/60;if(x>=1){x=2-x;dir=-1}else if(x<=0){x=-x;dir=1}
+        if(T.mgfHit(z0,zw,x))run++;else if(run){minF=Math.min(minF,run);run=0}}}
+    ok('Cá thần ở 60 khung/giây: mỗi lần đi qua ít nhất 4 khung trúng',minF>=4,minF+' khung');
+  }
+  ok('Kim chạm mép (trong phần nới) là trúng, xa hơn là trượt',T.mgfHit(.5,.05,.5-T.MGF.grace)&&T.mgfHit(.5,.05,.55+T.MGF.grace)&&!T.mgfHit(.5,.05,.5-T.MGF.grace-.001)&&!T.mgfHit(.5,.05,.551+T.MGF.grace));
   const dry=S.cats[0],wet=T.newCat(T.SP.muop,1);wet.room='living';wet.traits=['swimmer'];S.cats.push(wet);
   ok('Bé có Thích nước được nhận ra',T.mgfWet(wet)&&!T.mgfWet(dry));
   ok('Mặc định chọn bé thích nước',T.mgfPick()===wet);
-  const G=T.mgfStart(dry.uid);ok('Chọn bé thường: vùng xanh đúng bảng',!G.wet&&Math.abs(T.mgfZone(G,4)-.07)<1e-9);
-  const W=T.mgfStart(wet.uid);ok('Bé thích nước: vùng xanh rộng thêm 20%',W.wet&&Math.abs(T.mgfZone(W,0)-.36)<1e-9&&Math.abs(T.mgfZone(W,4)-.084)<1e-9);
+  const G=T.mgfStart(dry.uid);ok('Chọn bé thường: vùng xanh đúng bảng',!G.wet&&Math.abs(T.mgfZone(G,4)-F[4].z)<1e-9);
+  const W=T.mgfStart(wet.uid);ok('Bé thích nước: vùng xanh rộng thêm 20%',W.wet&&F.every((f,i)=>Math.abs(T.mgfZone(W,i)-f.z*1.2)<1e-9)&&T.mgfDwell(W,4)>T.mgfDwell(G,4));
   S.trips.push({uid:wet.uid,end:Date.now()+1e6});
   ok('Bé đang viễn chinh không đi câu: dùng bé khác',T.mgfPick()===dry&&T.mgfStart(wet.uid).uid===dry.uid);
 }

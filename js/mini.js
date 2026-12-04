@@ -12,7 +12,7 @@
      miniAdd({id, ic, n, lv, d, daily, open, left})  đăng ký trò; open là hàm mở sảnh của trò; left (tùy chọn) trả số lượt còn.
      mgOpen(id) · mgSt(id) · mgLeft(id) · mgDaily(id) · mgBegin(id) → G={id, rew, t0, done} hoặc null · mgPay(G,{coins,xp}) → số xu thật nhận
      mgLv() cấp tính thưởng (tối đa MGC.lvCap) · mgCoin(base, per, k) = round((base + per × mgLv()) × k) · mgBest(id, khóa, điểm, nhỏ hơn là tốt?) → có phải kỷ lục
-   Giao diện: mgModal(html) (hộp rộng, lớp mgw) · mgOnStop(fn) (dừng vòng lặp, hẹn giờ khi hộp đóng hoặc hộp khác mở) · mgBackBtn() nút "‹ Minigame"
+   Giao diện: mgModal(html) (hộp rộng, lớp mgw) · mgOnStop(fn) (dừng vòng lặp, hẹn giờ khi hộp đóng hoặc hộp khác mở) · mgBackBtn() nút "‹ Quay về"
      · MINI_BOOK (mảng đoạn của chương Sổ tay "Minigame"; mỗi trò push một đoạn) · TUT_TEXT.hints.mini. */
 const MGC={daily:5,lvCap:18};
 const MINI=[];
@@ -67,7 +67,7 @@ function mgModal(h){MGS.own=1;try{modal(h)}finally{MGS.own=0}$('modal').classLis
 {const M0=modal;modal=function(){if(!MGS.own){$('modal').classList.remove('mgw');mgStopAll()}return M0.apply(this,arguments)}}
 {const C0=closeModal;closeModal=function(){$('modal').classList.remove('mgw');mgStopAll();return C0.apply(this,arguments)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)MGS.stop.forEach(f=>{try{f(1)}catch(e){}})});
-const mgBackBtn=()=>'<button class="sm mg-back" onclick="openMini()">‹ Minigame</button>';
+const mgBackBtn=()=>'<button class="sm mg-back" onclick="openMini()">‹ Quay về</button>';
 
 function openMini(){
   if(!mgAny()){toast('🎮 Minigame mở từ cấp '+Math.min(...MINI.map(o=>o.lv||1))+'.',{icon:'🔒'});return}

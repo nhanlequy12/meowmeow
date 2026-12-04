@@ -6,7 +6,7 @@
      cpCatSec(c)   HTML của khung <div class="cd-sec cp-sec"> (tên hàm và lớp cp-sec là hợp đồng với hướng dẫn tân thủ, bước dlike).
                    Các dòng: cảnh báo phòng không hợp (kèm nút Chuyển sang), Phòng, Đồ ăn, Nước uống, Đồ bé thích, Bạn thân.
    openCat được bọc ở cuối file: khung được chèn ngay SAU khung Thuộc tính, để thứ tự Hồ sơ → Chỉ số → Thuộc tính mà hướng dẫn dựa vào không đổi.
-   Mọi nút trong khung gọi các hàm cpd* bên dưới; nút mở lại màn chi tiết luôn truyền catBack để giữ nút "‹ Kết quả 10 lượt" của gacha. */
+   Mọi nút trong khung gọi các hàm cpd* bên dưới; nút mở lại màn chi tiết luôn truyền catBack để giữ nút "‹ Quay về" (về bảng 10 lượt) của gacha. */
 // chữ của file này (hằng CPD_TX) nằm ở js/compat-data.js
 
 // bấm một phòng: phòng đang có thì tới xem phòng đó, phòng chưa mua thì tới Cửa hàng mục Phòng

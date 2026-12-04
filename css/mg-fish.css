@@ -30,7 +30,7 @@
 .mgf-bank{position:absolute;left:-4%;bottom:0;width:30%;height:40%;background:linear-gradient(#8fc06a 0 16%,#a7774f 16%);border:3px solid #5b3a28;border-left:0;border-bottom:0;border-radius:0 36px 0 0}
 .mgf-cat{position:absolute;left:5%;bottom:calc(40% - 6px);line-height:0}
 .mgf-ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.mgf-ln line{vector-effect:non-scaling-stroke;stroke-linecap:round}
+.mgf-ln path{vector-effect:non-scaling-stroke;stroke-linecap:round;fill:none}
 .mgf-rod{stroke:#6b4430;stroke-width:4}
 .mgf-str{stroke:#4e3026;stroke-width:1.5;opacity:0}
 .mgf-bob{position:absolute;left:66%;top:58%;width:16px;height:16px;transform:translate(-50%,-50%);opacity:0}
@@ -44,6 +44,23 @@
 .mgf-sc[data-st=reel] .mgf-bob i{transform:translateY(6px);opacity:.6}
 @keyframes mgfBob{50%{transform:translateY(3px)}}
 @keyframes mgfJerk{from{transform:translateY(-3px)}to{transform:translateY(8px)}}
+/* lúc kéo: phao chìm, bé ngả người giữ dây, bóng cá giãy dưới nước, gợn sóng và bọt nước (mgfPose đặt vị trí ngang) */
+.mgf-sc[data-st=reel] .mgf-bob{opacity:0}
+.mgf-sc[data-st=reel] .mgf-cat{transform-origin:50% 100%;animation:mgfHold .16s ease-in-out infinite alternate}
+@keyframes mgfHold{from{transform:rotate(-4deg)}to{transform:rotate(-7deg) translateX(-1px)}}
+.mgf-fx{position:absolute;left:0;top:56%;width:0;height:0;opacity:0;pointer-events:none}
+.mgf-sc[data-st=reel] .mgf-fx{opacity:1}
+.mgf-sh{position:absolute;left:0;top:12px;transform:translate(-50%,-50%);line-height:0}
+.mgf-sh .mgf-fi img{width:34px;height:34px;filter:brightness(0)!important;opacity:.32;animation:mgfWig .2s ease-in-out infinite alternate}
+.mgf-fx.l .mgf-sh{transform:translate(-50%,-50%) scaleX(-1)}
+@keyframes mgfWig{from{transform:rotate(-9deg)}to{transform:rotate(9deg) translateY(2px)}}
+.mgf-rp{position:absolute;left:-16px;top:-4px;width:32px;height:8px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-sizing:border-box;animation:mgfRip .9s ease-out infinite}
+.mgf-rp+.mgf-rp{animation-delay:.45s}
+@keyframes mgfRip{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+.mgf-fx i{position:absolute;left:-2px;top:-2px;width:5px;height:5px;border-radius:50%;background:#e8f6ff;animation:mgfDrop .55s ease-out infinite}
+.mgf-fx i:nth-of-type(2){animation-delay:.18s;--dx:-9px}
+.mgf-fx i:nth-of-type(3){animation-delay:.36s;--dx:8px}
+@keyframes mgfDrop{0%{transform:translate(0,0);opacity:1}60%{transform:translate(calc(var(--dx,2px)*.7),-14px)}100%{transform:translate(var(--dx,2px),-4px);opacity:0}}
 .mgf-got{position:absolute;left:66%;top:22%;transform:translate(-50%,-50%)}
 .mgf-got .mgf-fi img{width:48px;height:48px}
 .mgf-got .mgf-fi.f0 img{width:36px;height:36px}
@@ -51,7 +68,7 @@
 @keyframes mgfUp{from{transform:translate(-50%,40%);opacity:0}}
 .mgf-bar{position:relative;height:22px;max-width:420px;margin:8px auto 0;border-radius:11px;border:3px solid var(--line);background:var(--panel2);overflow:hidden;visibility:hidden}
 .mgf-bar.on{visibility:visible}
-.mgf-zone{position:absolute;top:0;bottom:0;background:#5fbf72}
+.mgf-zone{position:absolute;top:0;bottom:0;background:#5fbf72;box-shadow:inset 0 0 0 2px #2f8a45}
 .mgf-ndl{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#4e3026;border-radius:2px}
 .mgf-msg{min-height:20px;font-size:13px;margin:6px 0}
 .mgf-btn{min-width:160px;min-height:44px;font-size:15px;touch-action:manipulation}
@@ -60,7 +77,10 @@
 .mgf-catch .mgf-fi img{width:36px;height:36px}
 .mgf-win{font-size:20px;font-weight:700;color:var(--gold);margin:6px 0;line-height:1.5}
 @media(prefers-reduced-motion:reduce){
-  .mgf-sc .mgf-bob i,.mgf-got:not(:empty){animation:none!important}
+  .mgf-sc .mgf-bob i,.mgf-got:not(:empty),.mgf-sh .mgf-fi img,.mgf-fx i{animation:none!important}
+  .mgf-sc[data-st=reel] .mgf-cat{animation:none;transform:rotate(-5deg)}
+  .mgf-rp{animation:none;transform:scale(1);opacity:.6}.mgf-rp+.mgf-rp{display:none}
+  .mgf-fx i{display:none}
   .mgf-fi.f4 img{animation:none;filter:hue-rotate(80deg) drop-shadow(0 0 3px #fff6a0)}
 }
 @media(orientation:landscape) and (max-height:520px){

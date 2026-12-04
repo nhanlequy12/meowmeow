@@ -214,3 +214,4 @@ Không có lỗi chạy nào đã biết. Các hạn chế đã biết nằm ở
 - 2026-12-04: minigame Ghép đôi mặt mèo (CLAUDE.md mục 56): nút 🎴 trên cùng, 3 mức, 10 ván có thưởng mỗi ngày. matchtest đạt; thử trong trình duyệt của Claude ở 1280×800 và 844×390. App chưa build lại.
 
 - 2026-12-04: bảy minigame mới trong sảnh 🎮 Minigame (CLAUDE.md mục 57): Hứng đồ ăn, Đoán bóng mèo, Theo dấu viễn chinh, Trốn tìm, Câu cá, Nhịp meo, Xếp hạt cườm; Ghép đôi chuyển vào sảnh. Mỗi trò 5 ván có thưởng mỗi ngày. 9 bộ test minigame và các bộ cũ đạt; chơi thử trong trình duyệt của Claude ở 1280×800, 844×390, 667×375. Chưa nghe âm thanh, chưa thử điện thoại thật, app chưa build lại.
+- 2026-12-04: chỉnh minigame theo phản hồi (CLAUDE.md mục 57b) và nhân mọi giá ×1,7 (`js/price.js`, mục 58). Mọi bộ `tools/*test.js` đạt; mở game trong trình duyệt của Claude không lỗi.

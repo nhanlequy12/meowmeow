@@ -279,7 +279,7 @@ function dlgQuitErr(r){
       if(x.id==='force'){
         mxDialog({app:1,kind:'warn',mascot:'warn',title:'Thoát mà không lưu?',
           body:'<p>Những gì bạn chơi từ lần lưu gần nhất sẽ <b>mất</b> và không lấy lại được.</p><p class="mxd-dim">'+dlgLastOk()+'</p>',
-          buttons:[{id:'force',label:'Thoát không lưu',kind:'danger'},{id:'back',label:'Quay lại'}],cancelId:'back',defaultId:'back'})
+          buttons:[{id:'force',label:'Thoát không lưu',kind:'danger'},{id:'back',label:'Quay về'}],cancelId:'back',defaultId:'back'})
           .then(y=>{if(y.id==='force'){DLG.quit=null;dlgCall('quitForce')}else dlgQuitErr(r)});
         return;
       }

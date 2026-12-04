@@ -18,7 +18,7 @@ const RUP={
   lv:10,                 // mở từ cấp 10
   max:3,                 // số cấp nâng tối đa mỗi phòng
   k:[.2,.4,.8],          // giá cấp n = giá phòng × k[n-1] (cấp số nhân ×2): trọn 3 cấp = 1,4 lần giá phòng
-  base0:2000,            // giá tính cho phòng miễn phí (Phòng khách) hoặc rẻ hơn mức này
+  base0:3500,            // giá tính cho phòng miễn phí (Phòng khách) hoặc rẻ hơn mức này
   xp:15,                 // kinh nghiệm mỗi lần nâng
   // phần cộng thêm MỖI cấp theo loại bonus
   fx:{cap:1,happy:2,regen:.05,hunger:.04,coin:.02,night:.03,thank:1,ticket:.01},

@@ -111,7 +111,7 @@ function bookLeft(){
 }
 function bookRight(){
   const rooms=ownedRooms();
-  if(WB.rid&&S.rooms[WB.rid])return '<div class="wb-sheet"><div class="wb-bar"><button class="sm wb-back" onclick="bookRoom(null)">‹ Danh sách phòng</button><button class="sm on wb-go" onclick="bookGo(\''+WB.rid+'\')">'+(WB.rid===cur&&tab==='home'?'🏠 Xem phòng này':'🚪 Đến '+ROOM[WB.rid].n)+' ▸</button></div><div class="wb-det">'+climHtml(WB.rid)+'</div></div>';
+  if(WB.rid&&S.rooms[WB.rid])return '<div class="wb-sheet"><div class="wb-bar"><button class="sm wb-back" onclick="bookRoom(null)">‹ Quay về</button><button class="sm on wb-go" onclick="bookGo(\''+WB.rid+'\')">'+(WB.rid===cur&&tab==='home'?'🏠 Xem phòng này':'🚪 Đến '+ROOM[WB.rid].n)+' ▸</button></div><div class="wb-det">'+climHtml(WB.rid)+'</div></div>';
   WB.rid=null;
   const n=Math.max(1,Math.ceil(rooms.length/WB.per));WB.pg=clamp(WB.pg,0,n-1);
   const row=r=>{const rc=roomClimate(r.id),W=roomWarn(rc),on=rc.D.on,cls=rc.T<WXC.ideal[0]?'cold':rc.T>WXC.ideal[1]?'hot':rc.comfort>=60?'ok':'meh';

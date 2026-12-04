@@ -256,7 +256,7 @@ async function main() {
       eula ? 'điều khoản ' + eula.length + ' ký tự ("' + eula.trim().slice(0, 40) + '…"), quyền riêng tư ' + (priv ? priv.length : 0) : 'không có chữ');
     await tap(app.page, '#appwel [data-act=back]');
     const backOk = await waitFor(() => app.page.evaluate(() => !!document.getElementById('appok')), 5000);
-    check('"‹ Quay lại" về bước 1', backOk);
+    check('"‹ Quay về" về bước 1', backOk);
     // đánh dấu → Tiếp tục
     await tap(app.page, '#appok');
     const en = await app.page.evaluate(() => !document.querySelector('#appwel [data-act=agree]').disabled);
@@ -302,9 +302,9 @@ async function main() {
     await tap(app.page, '#appcard a:has-text("Điều khoản")');
     const lg = await waitFor(() => app.page.evaluate(() => { const b = document.querySelector('#mbox .app-legal'); return b && b.textContent.length > 300 && !/Đang tải/.test(b.textContent) && b.textContent.length; }), 8000);
     check('liên kết "Điều khoản và quyền riêng tư" mở được toàn văn', lg, lg + ' ký tự');
-    await tap(app.page, '#mbox button:has-text("Cài đặt")');
+    await tap(app.page, '#mbox button:has-text("Quay về")');
     const back = await waitFor(() => app.page.evaluate(() => !!document.querySelector('#mbox #appcard')), 5000);
-    check('"‹ Cài đặt" quay lại hộp Cài đặt', back);
+    check('"‹ Quay về" về hộp Cài đặt', back);
     await app.page.evaluate(() => closeModal());
     const e = errsSince(t0);
     check('không có pageerror trong bước 2', e.length === 0, e.map(x => x.m).slice(0, 3).join(' | '));

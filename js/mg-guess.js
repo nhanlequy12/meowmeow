@@ -126,7 +126,7 @@ function gsFinish(){
     (r.best?'<p><b>Kỷ lục mới!</b></p>':'')+
     (G.rew?'<div class="gs-win">+🪙 '+fN(r.coins)+'</div>':'<p class="dim">Ván chơi vui, không có xu.</p>')+
     '<small class="gs-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="gsGo()">🔁 Chơi lại</button><button onclick="openGuess()">‹ Đoán bóng mèo</button></div>');
+    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="gsGo()">🔁 Chơi lại</button><button onclick="openGuess()">‹ Quay về</button></div>');
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
 function gsQuit(){

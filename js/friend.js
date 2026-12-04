@@ -96,7 +96,7 @@ function frVisit(hid){
     FR.rid=rs.slice().sort((a,b)=>cnt(b)-cnt(a))[0]||null;   // vào phòng đông mèo nhất trước
     frShow();renderTop();
     if(j.rew){S.st=S.st||{};S.st.frv=(S.st.frv||0)+1;if(typeof netSync==='function')setTimeout(netSync,300)}   // quà nằm trong hàng lệnh chờ: đồng bộ ngay để nhận
-  }).catch(e=>frModal('<h3>🚪 Thăm nhà bạn</h3><div class="fr-err">'+frErr(e)+'</div><div class="row" style="justify-content:center"><button class="sm" onclick="openFriends(\'home\')">‹ Danh sách</button></div>'));
+  }).catch(e=>frModal('<h3>🚪 Thăm nhà bạn</h3><div class="fr-err">'+frErr(e)+'</div><div class="row" style="justify-content:center"><button class="sm" onclick="openFriends(\'home\')">‹ Quay về</button></div>'));
 }
 function frShow(){
   const H=FR.home,rs=H.rooms.filter(r=>ROOM[r]),cats=H.cats.filter(c=>SP[c.sp]),here=cats.filter(c=>c.room===FR.rid&&!c.away);
@@ -104,7 +104,7 @@ function frShow(){
   const best=cats.slice().sort((a,b)=>b.star-a.star||frRb(b)-frRb(a)||a.uid-b.uid).slice(0,8);
   const chip=c=>'<span class="fr-cat" data-tip="'+esc(SP[c.sp].n+(c.away?' · đang vắng nhà':' · '+(ROOM[c.room]?ROOM[c.room].n:'')))+'" tabindex="0">'+catTag(frKey(c.sp,c.coat),1)+'<span><b>'+esc(c.name)+'</b><br>'+starsOf(c.star,frRb(c))+'</span></span>';
   const R=FR.rew;
-  frModal('<div class="fr-vh"><button class="sm" onclick="openFriends(\'home\')">‹ Danh sách</button><h3>🏠 Nhà của '+esc(H.name)+' <small class="dim">· Cấp '+H.lv+(H.online?' · 🟢 đang chơi':'')+'</small></h3></div>'+
+  frModal('<div class="fr-vh"><button class="sm" onclick="openFriends(\'home\')">‹ Quay về</button><h3>🏠 Nhà của '+esc(H.name)+' <small class="dim">· Cấp '+H.lv+(H.online?' · 🟢 đang chơi':'')+'</small></h3></div>'+
     (R?'<div class="fr-rew">📮 Bạn nhận <b>1 tem nhà '+esc(H.name)+'</b> (đang có '+R.stamp+') và <b>+'+R.xu+' xu</b>. Chủ nhà cũng được ít xu vì có khách.</div>':
       '<div class="fr-note">Hôm nay bạn đã ghé nhà này rồi. Mai quay lại để nhận tem mới nhé.</div>')+
     (rs.length>1?'<div class="fr-rooms">'+rs.map(rb).join('')+'</div>':'')+

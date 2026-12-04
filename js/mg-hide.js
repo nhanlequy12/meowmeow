@@ -214,7 +214,7 @@ function mhFinish(){
     (found.length?'<div class="mh-cats">'+found.map(c=>faceTag(lk(c),{sz:'s'})).join('')+'</div>':'')+
     (G.rew?'<div class="mh-win">+🪙 '+fN(r.coins)+'</div>'+(found.length?'<small class="mh-note">Mỗi bé được tìm thấy: +'+MGHD.hp+' độ vui, thêm điểm thân thiết.</small>':''):'<p class="dim">Ván chơi vui, không có thưởng.</p>')+
     '<small class="mh-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mghGo()">🔁 Chơi lại</button><button onclick="openHide()">‹ Trốn tìm</button></div>');
+    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mghGo()">🔁 Chơi lại</button><button onclick="openHide()">‹ Quay về</button></div>');
   if(typeof renderTop==='function')renderTop();
 }
 function mghQuit(){

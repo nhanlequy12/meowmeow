@@ -234,7 +234,7 @@ function xferEnter(){
   if(!NET.on){toast('Chỉ dùng được khi chơi cùng bạn bè qua máy chủ',{type:'warn',title:'Chuyển máy'});return}
   XF.mv=1;
   modal('<h3>📥 Nhận tiến độ từ máy khác</h3><div class="dim">Trên máy cũ, chọn <b>Cài đặt › Chuyển sang máy khác</b> để lấy mã 8 ký tự rồi nhập vào đây.</div>'+xfForm()+
-    (NET.moved||!NET.pl?'<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="'+(NET.moved?'netMoved()':'netAskName()')+'">‹ Quay lại</button></div>':''),!!NET.moved||!NET.pl);
+    (NET.moved||!NET.pl?'<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="'+(NET.moved?'netMoved()':'netAskName()')+'">‹ Quay về</button></div>':''),!!NET.moved||!NET.pl);
   XF.mv=0;
   setTimeout(()=>{const i=$('xfcode');if(i)i.focus()},50);
 }
@@ -283,7 +283,7 @@ function xfWelcome(form){
   let w=$('xfwel');
   if(!w){w=document.createElement('div');w.id='xfwel';w.style.cssText='position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(60,36,20,.5)';document.body.appendChild(w)}
   w.innerHTML='<div style="background:var(--bg);color:var(--ink);border:4px solid var(--line);border-radius:18px;padding:14px 16px;max-width:420px;width:100%;box-shadow:0 6px 0 rgba(60,36,20,.25)">'+
-    (form?'<h3 style="margin:0 0 4px">📥 Nhận tiến độ từ máy khác</h3><div class="dim">Trên máy cũ, chọn <b>Cài đặt › Chuyển sang máy khác</b> để lấy mã rồi nhập vào đây.</div>'+xfForm()+'<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="xfWelcome()">‹ Quay lại</button></div>'
+    (form?'<h3 style="margin:0 0 4px">📥 Nhận tiến độ từ máy khác</h3><div class="dim">Trên máy cũ, chọn <b>Cài đặt › Chuyển sang máy khác</b> để lấy mã rồi nhập vào đây.</div>'+xfForm()+'<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="xfWelcome()">‹ Quay về</button></div>'
       :'<h3 style="margin:0 0 6px">👋 Chào mừng tới Mèo Xu</h3><div>Bạn đã chơi Mèo Xu trên máy khác (điện thoại, máy tính) chưa?</div>'+
        '<div class="row wrap" style="margin-top:10px"><button style="flex:1" class="on" onclick="xfWelcome(1)">🔑 Rồi, tôi có mã chuyển máy</button><button style="flex:1" onclick="xfWelClose()">Chưa, tôi mới chơi</button></div>')+'</div>';
   if(form)setTimeout(()=>{const i=$('xfcode');if(i)i.focus()},50);

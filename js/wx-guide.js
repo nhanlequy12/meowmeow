@@ -153,7 +153,7 @@ function wgTab(t,rid){
 }
 function guideSheet(){
   const g=WB.g,rid=g.rid&&S.rooms[g.rid]?g.rid:null;
-  return '<div class="wb-sheet"><div class="wb-bar"><button class="sm wb-back" onclick="bookGuideBack()">‹ '+(rid?ROOM[rid].n:'Danh sách phòng')+'</button>'+
+  return '<div class="wb-sheet"><div class="wb-bar"><button class="sm wb-back" onclick="bookGuideBack()">‹ Quay về</button>'+
     (typeof openHandbook==='function'?'<button class="sm" onclick="openHandbook(\''+(g.t==='fix'?'climfix':'climstat')+'\')" data-tip="Sổ tay: công thức và số liệu đầy đủ">📖 Sổ tay</button>':'')+'</div>'+
     '<h3>Giải thích nhanh'+(rid?' · '+ROOM[rid].n:'')+'</h3>'+
     '<div class="wg-tabs" role="tablist">'+WG_TABS.map(x=>'<button class="sm'+(x[0]===g.t?' on':'')+'" role="tab" aria-selected="'+(x[0]===g.t)+'" onclick="bookGuideTab(\''+x[0]+'\')"><span>'+x[1]+'</span> <span>'+x[2]+'</span></button>').join('')+'</div>'+

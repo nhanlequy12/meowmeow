@@ -65,8 +65,8 @@ function bsrc(){
   ct=rep(ct,"const ctClosed=()=>{const c=ctS();return now()>=ctCloseAt(c.d)||!!(c.ov&&c.ov.d===c.d&&c.ov.cl)};","const ctClosed=()=>BOT.min%(BOT.dayH*60)>=BOT.dayH*60-10;");
   return [rd('garden.js'),rd('bond.js'),ev,rd('roomup.js'),ct,rd('compat.js'),rd('visit.js'),rd('play.js'),rd('acc.js'),rd('photo.js')];
 }
-let src=FULL?[data,rd('wx-data.js'),rd('pw-data.js'),rd('med-data.js'),...(B?[rd('garden-data.js'),rd('event-data.js'),rd('compat-data.js'),rd('visit-data.js'),rd('acc-data.js'),rd('photo-data.js')]:[]),rd('game.js'),rd('wx.js'),rd('pw.js'),rd('med.js'),rd('meal.js'),rd('stray.js'),...(B?bsrc():[])].join('\n;')+'\n;save=()=>{};\n'
-  :data+'\n'+rd('game.js')+'\n;'+rd('meal.js')+'\n;save=()=>{};\n';
+let src=FULL?[data,rd('wx-data.js'),rd('pw-data.js'),rd('med-data.js'),...(B?[rd('garden-data.js'),rd('event-data.js'),rd('compat-data.js'),rd('visit-data.js'),rd('acc-data.js'),rd('photo-data.js')]:[]),rd('price.js'),rd('game.js'),rd('wx.js'),rd('pw.js'),rd('med.js'),rd('meal.js'),rd('stray.js'),...(B?bsrc():[])].join('\n;')+'\n;save=()=>{};\n'
+  :data+'\n'+rd('price.js')+'\n'+rd('game.js')+'\n;'+rd('meal.js')+'\n;save=()=>{};\n';
 // đếm từng loại bệnh, chấn thương phát sinh (bọc medAdd của js/med.js)
 if(FULL)src+=`;{const _ma=medAdd;medAdd=function(c,k,q){const e=_ma(c,k,q);if(e)BOT.dis[k]=(BOT.dis[k]||0)+1;return e}}
 `;

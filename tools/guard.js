@@ -15,7 +15,7 @@
 const fs=require('fs'),path=require('path'),readline=require('readline');
 const ROOT=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
-const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/game.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
+const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/price.js','js/game.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
   '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null};';
 (0,eval)(src);
 const {SP,FURN,ROOM,TRAITS,ALLCOAT,GACHA_COST,TICKET_COST,MAX_LV,PITY}=G;
@@ -34,7 +34,7 @@ function value(sv){
   let v=sv.coins+TICKET_COST*sv.tickets+GACHA_COST*sv.cats.length;
   sv.items.forEach(i=>{v+=FURN[i.fid].price});
   for(const r in sv.rooms)v+=ROOM[r].price||0;
-  for(const r in sv.rup||{})if(sv.rooms[r])for(let n=1;n<=Math.min(3,sv.rup[r]|0);n++)v+=G.nicePrice(Math.max(2000,ROOM[r].price||0)*[.2,.4,.8][n-1]); // nâng cấp phòng (js/roomup.js: RUP.k, RUP.base0, RUP.max)
+  for(const r in sv.rup||{})if(sv.rooms[r])for(let n=1;n<=Math.min(3,sv.rup[r]|0);n++)v+=G.nicePrice(Math.max(3500,ROOM[r].price||0)*[.2,.4,.8][n-1]); // nâng cấp phòng (js/roomup.js: RUP.k, RUP.base0, RUP.max)
   const sup=(id,q)=>{const s=G.SUP[id];if(s&&q>0)v+=s.price*q};               // vật phẩm sinh tồn trong túi đồ và đang mang theo trong chuyến đi
   Object.entries(sv.inv||{}).forEach(([id,q])=>sup(id,+q||0));
   sv.trips.forEach(p=>{if(p&&p.kit)Object.entries(p.kit).forEach(([id,q])=>sup(id,+q||0))});

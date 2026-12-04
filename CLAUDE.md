@@ -57,6 +57,8 @@ Mèo Xu là game nuôi mèo chạy trên trình duyệt, kiểu idle. Vòng chơ
 
 ## 3. Luật chơi và số liệu hiện tại
 
+Lưu ý: từ 2026-12-04 mọi giá mua trong game nhân 1,7 lúc tải (`js/price.js`, mục 58). Giá trong các bảng của mục này và các mục cũ là giá TRƯỚC hệ số đó.
+
 ### Mèo
 - Mỗi mèo có: tên, giới tính, giống hoặc trang phục (`sp`), màu lông (`coat`), số sao, danh sách trait, độ no `full`, năng lượng `en`, độ vui `hp` (đều 0–100), phòng đang ở, thời điểm sinh `born`.
 - Tuổi tính theo ngày thật kể từ `born`: Mèo con (dưới 3 ngày), Trưởng thành (3–30 ngày), Mèo già (từ 30 ngày). Mèo mới về có tuổi ngẫu nhiên: 50% mèo con, 42% trưởng thành, 8% mèo già. Mèo trong bản lưu cũ được coi là trưởng thành 5–24 ngày. Tuổi chỉ đổi cách sinh hoạt trong phòng, không đổi xu hay chỉ số: mèo con chạy nhiều hơn, trèo nhiều hơn 30%, đi nhanh hơn 10%; mèo già ngủ nhiều hơn, đi chậm hơn 15%, trèo chỉ bằng 30% và không lên quá tầng giữa (đa số chỉ lên tầng thấp nhất).
@@ -86,7 +88,7 @@ Mèo Xu là game nuôi mèo chạy trên trình duyệt, kiểu idle. Vòng chơ
 Xu phóng sinh giảm một nửa ngày 2026-11-13 (trước là 20, 40, 100, 300, 1.000), xem mục 41.
 
 ### Gacha
-- 500 xu hoặc 1 vé một lượt (`GACHA_COST`; trước 2026-12-03 là 100, có lúc 1.000). Bảo hiểm 10 lượt (`PITY=10`, đổi từ 30 ngày 2026-11-10 theo yêu cầu người dùng): sau 9 lượt liên tiếp không ra 4★ trở lên thì lượt thứ 10 chắc chắn từ 4★. Bản lưu cũ đang đếm quá 10 thì lượt kế tiếp được bảo đảm.
+- 850 xu hoặc 1 vé một lượt (`GACHA_COST`; trước 2026-12-03 là 100, có lúc 1.000; 500 tới 2026-12-04, xem mục 58). Bảo hiểm 10 lượt (`PITY=10`, đổi từ 30 ngày 2026-11-10 theo yêu cầu người dùng): sau 9 lượt liên tiếp không ra 4★ trở lên thì lượt thứ 10 chắc chắn từ 4★. Bản lưu cũ đang đếm quá 10 thì lượt kế tiếp được bảo đảm.
 - Khi đã chọn được sao, 45% là mèo trang phục của bậc đó (nếu có), còn lại là giống thật.
 - Mỗi bậc sao có hoạt ảnh mở hộp riêng, bỏ qua được. Mọi 5★ có intro riêng 2,7–5,2 giây (bảng `INTRO`), thẻ câu thoại (`QUOTE`) và xem lại được trong Bộ sưu tập.
 - Mèo mới vào phòng còn chỗ đầu tiên; hết chỗ thì vào Phòng chờ (không giới hạn, bị trừ 10 độ vui).
@@ -1166,3 +1168,21 @@ Người dùng bảo "Thêm các minigame khác" (danh sách gợi ý ở mục 
 - Trùng tên hằng giữa các file (dùng chung phạm vi toàn cục) làm cả file không nạp: đã gặp `MGH` (hứng đồ ăn và trốn tìm) và `MGB` (hạt cườm và nhịp meo). Thêm trò mới thì chọn tên hằng riêng và kiểm bảng điều khiển trình duyệt.
 - Xu tối đa mỗi ngày ở cấp 18 khoảng 3.000 xu cho bảy trò (mỗi trò 5 ván ở mức khó nhất), nằm trong quỹ xu theo giờ của trọng tài nên không sửa `tools/guard.js` (mỗi bộ test kiểm trọng tài nhận ván hợp lệ và vẫn bắt tự cộng xu ở cấp 6).
 - Đã thử: 9 bộ test minigame và các bộ cũ đều đạt; trong trình duyệt của Claude ở 1280×800 chơi hết một ván mỗi trò (câu cá 4/5 con, nhịp meo hết bài, hạt cườm giải xong hiện mặt bé), ở 844×390 và 667×375 mở sảnh, sảnh từng trò và màn chơi: không tràn ngang, không lỗi JS. Chưa thử: nghe âm thanh, điện thoại thật và chạm thật, chủ đề tối, build lại app (bản gộp script của `desktop/scripts/bundle.js` cần kiểm khi build).
+
+### 57b. Chỉnh minigame theo phản hồi (2026-12-04)
+- Hứng đồ ăn rơi nhanh hơn (`MGH.fall0` .5, `fall1` 1,2).
+- Theo dấu viễn chinh: tốc độ 78 ô/giây tăng 2,2 mỗi giây, tối đa 150; thêm chướng ngại cao (`t`, hình đèn và trụ cào) và vật bay ở hai độ cao (`lo`, `mid`, hình bướm); vật lý chia bước 1/120 giây, `mrGap` giữ khoảng cách nhảy qua được.
+- Câu cá: vùng xanh nhỏ dần theo độ hiếm (13% tới 5,5%), kim nhanh dần; lúc kéo có hoạt ảnh cần cong, dây căng tới bóng cá, bé ngả người giữ dây.
+- Nhịp meo nhanh hơn: 140 nhịp/phút, nốt rơi 1,6 / 1,25 / 1 giây; xu nhân 0,7 / 1 / 1,4 theo mức Chậm, Vừa, Nhanh.
+- Nút quay lại trong toàn game ghi "‹ Quay về" (trừ nút chuyển chương trong Sổ tay).
+
+## 58. Mọi giá ×1,7 (2026-12-04)
+Người dùng: "có mấy minigame này rồi thì giá của mọi thứ ×1,7". 
+- `js/price.js` (nạp ngay sau `js/photo-data.js`, trước mọi file luật; `tools/guard.js`, `tools/ecobot.js` cũng nạp, `server.py` theo dõi): `PRICE_K=1.7`, `upPrice(p)` (dưới 20 làm tròn đơn vị, dưới 100 làm tròn 5, còn lại `nicePrice`). Nhân giá phòng, món ăn, nội thất (kể cả thiết bị thời tiết, điện, vườn; giá gốc giữ ở `f.p0`), phí sạc đầy `pw.chargingCost`, phí máy phát `gen.fee`, vật phẩm sinh tồn, nước uống, thuốc, đồ bảo hộ, phụ kiện, viện phí `DIS.cost` và `MED_COMPLEX` (nay là `let`), hạt giống, thức ăn và giá mua cá.
+- Sửa thẳng: `GACHA_COST` và `TICKET_COST` 850 (data.js), `RUP.base0` 3.500 (roomup.js) và số 3.500 tương ứng trong `tools/guard.js`.
+- Không nhân: món độc quyền của sự kiện và giá trong cửa hàng sự kiện (`evPrice` đọc `f.p0`), tiền bán, phóng sinh, mọi thưởng. Cấp mở khóa vẫn tính từ giá gốc.
+- Ví dụ: Phòng ngủ 1.550, Phòng hoàng gia 918.000, Hạt khô 17 (lãi mỗi suất còn khoảng 1,9 xu), Bát nhựa 150, Nước lọc 9, máy phát mini 140 xu mỗi lần.
+- Tên hàm `pk` ban đầu trùng `let pk` trong ui.js làm cả ui.js không nạp; đã đổi thành `upPrice`. Thêm tên toàn cục mới thì grep cả repo trước.
+- Chữ có giá cứng: phí sạc trong Sổ tay (tut-text.js) nay tính bằng `upPrice`. Bộ test lõi không nạp price.js nên vẫn dùng giá gốc.
+- Chưa chạy lại bot kinh tế với giá mới.
+

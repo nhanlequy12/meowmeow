@@ -63,7 +63,7 @@ function appWelDraw(focus){
       '<div class="aw-foot"><small class="dim">Phiên bản '+appEsc(X.version||'')+'</small><button class="on aw-go" data-act="agree"'+(APP.ok&&!APP.busy?'':' disabled')+'>'+(APP.busy?'Đang lưu…':'Tiếp tục ›')+'</button></div>';
   }else if(APP.st==='legal'){
     h='<h3>📜 Toàn văn</h3>'+appLegalHtml(APP.lgk,APP.lg?APP.lg[APP.lgk]:null)+
-      '<div class="aw-foot"><button class="sm" data-act="back">‹ Quay lại</button></div>';
+      '<div class="aw-foot"><button class="sm" data-act="back">‹ Quay về</button></div>';
     if(!APP.lg)appLegal().then(()=>{if(APP.st==='legal')appWelDraw()});
   }else if(APP.st==='mode'){
     h=appStepTag(2)+'<h3>🎮 Chọn chế độ chơi</h3>'+
@@ -80,7 +80,7 @@ function appWelDraw(focus){
       '<div class="app-norm" id="appnorm">'+appNormTxt(APP.url,n)+'</div>'+
       '<div class="app-msg'+(APP.bad?' bad':APP.good?' ok':'')+'" id="appmsg">'+(APP.msg||'')+'</div>'+
       '<div class="aw-note" style="margin-top:6px">'+APP_SAVES+' Đã chơi ở trình duyệt với máy chủ này? Dùng <b>Cài đặt › Chuyển sang máy khác</b> để mang tiến độ vào app.</div>'+
-      '<div class="aw-foot"><button class="sm" data-act="back"'+(APP.busy?' disabled':'')+'>‹ Quay lại</button><span class="row"><button data-act="ping"'+(APP.busy?' disabled':'')+'>🔍 Kiểm tra</button><button class="on aw-go" data-act="connect"'+(APP.busy||!n?' disabled':'')+'>'+(APP.busy?'Đang kết nối…':'Kết nối ›')+'</button></span></div>';
+      '<div class="aw-foot"><button class="sm" data-act="back"'+(APP.busy?' disabled':'')+'>‹ Quay về</button><span class="row"><button data-act="ping"'+(APP.busy?' disabled':'')+'>🔍 Kiểm tra</button><button class="on aw-go" data-act="connect"'+(APP.busy||!n?' disabled':'')+'>'+(APP.busy?'Đang kết nối…':'Kết nối ›')+'</button></span></div>';
   }
   w.innerHTML='<div class="aw-box">'+appEmo(h)+'</div>';
   const f=focus||(APP.st==='friend'?'#appurl':null);
@@ -226,7 +226,7 @@ function appConfirm(btn){
 function appOpenLegal(k){
   if(k)APP.lgk=k;else appKeepY();
   modal('<h3>📜 Điều khoản và quyền riêng tư</h3>'+appLegalHtml(APP.lgk,APP.lg?APP.lg[APP.lgk]:null).replace(/data-lg="(\w+)"/g,'onclick="appOpenLegal(\'$1\')"')+
-    '<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="appBackSet()">‹ Cài đặt</button></div>');
+    '<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="appBackSet()">‹ Quay về</button></div>');
   if(!APP.lg)appLegal().then(()=>{const b=document.querySelector('#mbox .app-legal');if(b)appOpenLegal(APP.lgk)});
 }
 

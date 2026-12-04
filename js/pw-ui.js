@@ -85,7 +85,7 @@ function pwPick(iid){
     (!powerOn()?'<div class="pw-warn">⛈ Đang mất điện và không có máy phát chạy dự phòng: chưa sạc được. Có điện lại sau '+mmss(pwOut().e-now())+'.</div>':'')+
     '<div class="dim" style="margin:6px 0">Nạp '+Math.round(q.need/f.pw.batteryCapacity*100)+'% pin · phí '+(q.solar?'<s>'+q.fee+'</s> <b>'+q.cost+' xu</b> (☀️ điện mặt trời giảm 50%)':'<b>'+q.fee+' xu</b>')+'. Chọn một ổ còn cổng trống trong '+ROOM[i.room].n+':</div>'+
     (L.length?L.map(row).join(''):'<div class="pw-warn">Phòng này chưa có ổ điện. Mua ổ ở Cửa hàng, mục 🔌 Điện năng, rồi gắn lên tường phòng này.'+(pwWet(i.room)?' Đây là chỗ ẩm hoặc ngoài trời: cần Ổ điện chống nước.':'')+'</div>')+
-    '<div class="row wrap" style="justify-content:center;margin-top:8px">'+(L.length?'':'<button class="sm" onclick="pwShop()">🛒 Mua ổ điện</button>')+'<button class="sm" onclick="openPw('+iid+')">‹ Quay lại</button></div>');
+    '<div class="row wrap" style="justify-content:center;margin-top:8px">'+(L.length?'':'<button class="sm" onclick="pwShop()">🛒 Mua ổ điện</button>')+'<button class="sm" onclick="openPw('+iid+')">‹ Quay về</button></div>');
 }
 function pwConfirm(iid,oid){
   const i=S.items.find(x=>x.iid===iid),o=S.items.find(x=>x.iid===oid);if(!i||!o)return pwPick(iid);
@@ -99,7 +99,7 @@ function pwConfirm(iid,oid){
     '<div class="k">Phải trả</div><div><b style="font-size:17px">'+q.cost+' xu</b> <small class="dim">(bạn có '+S.coins.toLocaleString('vi-VN')+')</small></div>'+
     '<div class="k">Thời gian</div><div>khoảng '+fmtL(q.min/pwSpeed(o)*MIN)+(F.outlet.speed?' (ổ sạc nhanh)':'')+'</div></div></div>'+
     '<div class="dim" style="margin-top:6px">Xu trừ một lần khi xác nhận. Mất điện thì sạc tạm dừng và chạy tiếp khi có điện. Rút sạc giữa chừng được hoàn phần xu của lượng pin chưa nạp.</div>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:8px"><button class="go pw-ok" '+(S.coins<q.cost?'disabled':'')+' onclick="doPwCharge('+iid+','+oid+','+q.cost+')">✓ Xác nhận sạc · −'+q.cost+' xu</button><button class="sm" onclick="pwPick('+iid+')">‹ Chọn ổ khác</button></div>');
+    '<div class="row wrap" style="justify-content:center;margin-top:8px"><button class="go pw-ok" '+(S.coins<q.cost?'disabled':'')+' onclick="doPwCharge('+iid+','+oid+','+q.cost+')">✓ Xác nhận sạc · −'+q.cost+' xu</button><button class="sm" onclick="pwPick('+iid+')">‹ Quay về</button></div>');
 }
 function doPwCharge(iid,oid,shown){
   const it0=S.items.find(x=>x.iid===iid);if(shown!=null&&it0&&pwQuote(it0).cost!==shown){toast('Pin vừa tụt thêm nên phí đổi thành '+pwQuote(it0).cost+' xu. Xem lại rồi xác nhận.',{type:'warn'});return pwConfirm(iid,oid)}  // không trừ khác số đã hiện

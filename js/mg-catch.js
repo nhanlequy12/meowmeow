@@ -22,7 +22,7 @@ const MGH={
   favP:.25,             // tỉ lệ đồ ăn tốt là món khoái khẩu (nếu bé có)
   bad0:.22,bad1:.36,    // tỉ lệ đồ xấu đầu ván → cuối ván
   spawn0:.95,spawn1:.4, // giây giữa hai món rơi đầu ván → cuối ván
-  fall0:.36,fall1:.95,  // tốc độ rơi (phần chiều cao khung mỗi giây) đầu ván → cuối ván
+  fall0:.5,fall1:1.2,   // tốc độ rơi (phần chiều cao khung mỗi giây) đầu ván → cuối ván
   wind:.14,             // gió mạnh nhất đẩy đồ ngang (phần bề ngang khung mỗi giây)
 };
 const HC_GOOD=['kibble','fish','salmon','can','churu'],HC_BAD=['leaf','trash'];
@@ -208,7 +208,7 @@ function hcFinish(){
     '<p>'+fN(score)+' điểm · bắt được '+fN(good)+' món'+(r.best?' · <b>Kỷ lục mới!</b>':'')+'</p>'+
     (G.rew?'<div class="hc-win">+🪙 '+fN(r.coins)+'</div>'+(r.fed||r.hp?'<p>'+esc(c.name)+': '+[r.fed?'+'+r.fed+' độ no':'',r.hp?'+'+r.hp+' độ vui':''].filter(Boolean).join(', ')+'</p>':''):'<p class="dim">Ván chơi vui, không có thưởng.</p>')+
     '<small class="hc-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="hcGo()">🔁 Chơi lại</button><button onclick="openCatch()">‹ Hứng đồ ăn</button></div>');
+    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="hcGo()">🔁 Chơi lại</button><button onclick="openCatch()">‹ Quay về</button></div>');
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
 function hcQuit(){

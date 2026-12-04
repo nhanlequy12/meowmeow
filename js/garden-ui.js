@@ -75,7 +75,7 @@ function openBasket(back){
     GRECIPES.map(r=>{const okk=gdHas(r.need),F=FOOD[r.food];
       return '<div class="gd-r"><div><b>'+F.ic+' '+r.n+'</b><small>'+Object.entries(r.need).map(([k,q])=>'<span class="'+((B[k]||0)>=q?'ok':'no')+'">'+GCROP[k].ic+' '+(B[k]||0)+'/'+q+'</span>').join(' ')+' → '+F.ic+' '+r.q+' suất '+F.n.toLowerCase()+'</small></div><button class="sm'+(okk?' on':'')+'" '+(okk?'':'disabled ')+'onclick="gdDoCook(\''+r.id+'\','+(back==null?'null':back)+')">Nấu · '+r.q+' suất</button></div>'}).join('')+
     '</div></div><div class="dim gd-eta">🗺 Bé đi lạc: rau trong giỏ đặt làm bát mồi miễn phí (cỏ mèo '+GLURE.grass+' phút, bí đỏ '+GLURE.pump+' phút, cà rốt '+GLURE.carrot+' phút), mở ở màn chi tiết của bé.</div>'+
-    (back!=null?'<div class="gd-foot"><button class="sm" onclick="openGarden('+back+')">‹ Quay lại</button></div>':'')+'</div>';
+    (back!=null?'<div class="gd-foot"><button class="sm" onclick="openGarden('+back+')">‹ Quay về</button></div>':'')+'</div>';
   modal(h);
 }
 function gdDoCook(id,back){const r=gdCook(id);if(r.err)toast(r.err,{type:'warn',title:'Giỏ vườn'});else toast('Đã nấu '+r.n+' suất '+FOOD[r.food].n.toLowerCase()+' vào kho thức ăn.',{icon:FOOD[r.food].ic,title:'Giỏ vườn',key:'gdcook'});render();openBasket(back)}
