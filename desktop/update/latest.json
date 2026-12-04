@@ -1,0 +1,11 @@
+{
+  "version": "1.2.6",
+  "notes": "- Tự cập nhật: bản cài đặt tự kiểm tra bản mới khi mở app và hỏi bạn trước khi cài. Bấm Cập nhật ngay là app lưu tiến độ, tải, kiểm chữ ký, cài rồi tự mở lại. Tắt tự kiểm tra trong Cài đặt › 🖥️ Ứng dụng.\n- Điều khoản sử dụng và Chính sách quyền riêng tư có bản mới nói về việc kiểm tra bản mới, nên app hỏi bạn đồng ý lại một lần.",
+  "pub_date": "2026-12-04T03:57:13Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjB5ZGdLVzJDZjVlMFZUd0g4SUxkc2h3UlZaUVhpYjgvUWhscGo2eVNHSnFkMzIxbGQwZUpEYmtyVkNtbFF5b1dzbkVBU3hISHk0cnJMVGExZHB1NFF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MzU2NjMyCWZpbGU6TcOobyBYdV8xLjIuNl94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4yLjYKZE8yaGxaZmpnM2ljd3lGelYzSkx6ZjJibWMrTG9RSEgzY09sSkR2QmxjYS9iRkx5S0RlMVphSGs3ZUtXNnI4VEJKbVhNMkx0RjBqWm4yZ3JyYnNwQ3c9PQo=",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.6/MeoXu-Setup-1.2.6.exe"
+    }
+  }
+}
