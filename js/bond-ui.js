@@ -8,17 +8,17 @@
 const bondHearts=(h,big)=>'<span class="bd-hearts'+(big?' big':'')+'" aria-label="'+h+' trên 5 tim">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=h?'on':'')+'">'+(i<=h?'♥':'♡')+'</i>').join('')+'</span>';
 function bondTip(c){
   const h=bondLv(c),pr=bondProg(c);
-  return 'Thân thiết: '+BOND.names[h]+' ('+h+'/5 tim). '+(pr.max?'Đã đầy tim.':'Còn '+(pr.need-pr.cur)+' điểm nữa lên tim kế tiếp.')+(h?' Lợi ích: +'+Math.round(BOND.coin*h*100)+'% xu viễn chinh, +'+BOND.happy*h+' vui'+(BOND.pet[h]?', vuốt ve +'+BOND.pet[h]+' xu':'')+'.':'');
+  return 'Thân thiết: '+BOND.names[h]+' ('+h+'/5 tim). '+(pr.max?'Đã đầy tim.':'Còn '+(pr.need-pr.cur)+' điểm nữa lên tim kế tiếp.')+(h?' Lợi ích: +'+Math.round(BOND.coin*h*100)+'% xu viễn chinh, +'+BOND.happy*h+' độ vui'+(BOND.pet[h]?', vuốt ve +'+BOND.pet[h]+' xu':'')+'.':'');
 }
 if(typeof wxBadges==='function'){const W0=wxBadges;wxBadges=function(c){const h=bondLv(c);
   return (h?'<span class="bd-tag" tabindex="0" data-tip="'+esc(bondTip(c))+'">💗'+h+'</span>':'')+W0.apply(this,arguments)}}
 
 function bondSec(c){
   const h=bondLv(c),pr=bondProg(c),d=bondDay(),today=c.bd&&c.bd.d===d?c.bd.n:0;
-  const ben=h?'<div class="bd-ben">Đang có: <b>+'+Math.round(BOND.coin*h*100)+'%</b> xu viễn chinh · <b>+'+BOND.happy*h+'</b> vui'+(BOND.pet[h]?' · vuốt ve <b>+'+BOND.pet[h]+'</b> xu':'')+'</div>'
+  const ben=h?'<div class="bd-ben">Đang có: <b>+'+Math.round(BOND.coin*h*100)+'%</b> xu viễn chinh · <b>+'+BOND.happy*h+'</b> độ vui'+(BOND.pet[h]?' · vuốt ve <b>+'+BOND.pet[h]+'</b> xu':'')+'</div>'
     :'<div class="bd-ben dim">Lên 1 tim để bé được thêm xu viễn chinh và độ vui.</div>';
   const dups=bondDups(c);
-  const dl=dups.length?'<div class="bd-dup"><div class="bd-h">🤝 Kết thân với bé trùng loài</div><div class="dim">Bé kia rời nhà (không nhận xu), '+esc(c.name)+' nhận điểm thân thiết.</div>'+
+  const dl=dups.length?'<div class="bd-dup"><div class="bd-h">🤝 Kết thân với bé trùng loài</div><div class="dim">Bé kia rời nhà (bạn không nhận xu phóng sinh), '+esc(c.name)+' nhận điểm thân thiết.</div>'+
     dups.slice(0,8).map(o=>'<div class="bd-row">'+catTag(lk(o),1)+'<span class="g">'+esc(o.name)+' '+starsC(o)+(bondLv(o)?' '+bondHearts(bondLv(o)):'')+'</span><button class="sm go" onclick="askBond('+c.uid+','+o.uid+')">+'+(BOND.dup[o.star]||0)+' điểm</button></div>').join('')+
     (dups.length>8?'<div class="dim">… và '+(dups.length-8)+' bé khác</div>':'')+'</div>':'';
   return '<div class="cd-sec bd-sec"><h4>💗 Thân thiết</h4>'+
@@ -39,7 +39,7 @@ function askBond(uid,uid2){
   const pts=BOND.dup[o.star]||0,h0=bondLv(c);let h1=h0;{const p=bondPts(c)+pts;for(let i=1;i<6;i++)if(p>=BOND.lv[i])h1=i}
   modal('<h3>Kết thân?</h3><div class="bd-ask"><span>'+catTag(lk(o),2)+'<br>'+esc(o.name)+' '+starsC(o)+'</span><b>→</b><span>'+catTag(lk(c),2)+'<br>'+esc(c.name)+' '+starsC(c)+'</span></div>'+
     '<div>'+esc(c.name)+' nhận <b>+'+pts+'</b> điểm thân thiết'+(h1>h0?' và lên <b>'+h1+' tim</b>':'')+'.</div>'+
-    '<div class="dim">'+esc(o.name)+' sẽ rời nhà như phóng sinh nhưng không nhận xu. Bộ sưu tập vẫn ghi là đã từng sở hữu.'+(o.star>=4?' <b style="color:var(--bad)">Đây là bé hiếm '+o.star+'★.</b>':'')+'</div>'+
+    '<div class="dim">'+esc(o.name)+' sẽ rời nhà như phóng sinh nhưng bạn không nhận xu. Sưu tập vẫn ghi là đã từng có bé.'+(o.star>=4?' <b style="color:var(--bad)">Đây là bé hiếm '+o.star+'★.</b>':'')+'</div>'+
     '<div class="row" style="justify-content:center;margin-top:10px"><button class="go" onclick="doBond('+uid+','+uid2+')">🤝 Kết thân</button><button onclick="openCat('+uid+')">Thôi</button></div>');
 }
 function doBond(uid,uid2){
@@ -48,7 +48,7 @@ function doBond(uid,uid2){
   const c=catBy(uid);syncEnts();render();openCat(uid);
   toast(c.name+' +'+r.pts+' điểm thân thiết'+(r.h1>r.h0?' · lên '+r.h1+' tim':''),{icon:'💗',title:'Kết thân'});
 }
-onBondUp=(c,h)=>{if(TOFF)return;if(typeof toast==='function')toast(c.name+' đã lên '+h+' tim: '+BOND.names[h]+'. +'+Math.round(BOND.coin*h*100)+'% xu viễn chinh, +'+BOND.happy*h+' vui.',{icon:'💗',title:'Thân thiết hơn',key:'bondup'})};
+onBondUp=(c,h)=>{if(TOFF)return;if(typeof toast==='function')toast(c.name+' đã lên '+h+' tim: '+BOND.names[h]+'. +'+Math.round(BOND.coin*h*100)+'% xu viễn chinh, +'+BOND.happy*h+' độ vui.',{icon:'💗',title:'Thân thiết hơn',key:'bondup'})};
 if(typeof wishDone==='function'){const W0=wishDone;wishDone=function(){const c=typeof wishCat==='function'?wishCat():null;W0.apply(this,arguments);if(c)bondAdd(c,BOND.gain.wish)}}
 // hộp phóng sinh: nhắc kết thân khi có bạn trùng loài
 {const R0=askRelease;askRelease=function(uids,step){R0.apply(this,arguments);
@@ -62,8 +62,8 @@ if(typeof wishDone==='function'){const W0=wishDone;wishDone=function(){const c=t
   const i=P.findIndex(p=>p.id==='cats');P.splice(i<0?P.length:i+1,0,{id:'bond',ic:'💗',t:'Độ thân thiết và mèo trùng',p:[
     'Mỗi bé có độ thân thiết từ 0 tới 5 tim: '+BOND.names.map((n,h)=>h+' '+n).join(', ')+'. Cần '+BOND.lv.slice(1).join(', ')+' điểm cho tim 1 tới 5.',
     'Điểm tăng khi bạn chăm bé: vuốt ve +'+BOND.gain.pet+' (khi bé cho xu, 10 phút một lần), ăn món khoái khẩu +'+BOND.gain.fav+', uống nước khoái khẩu +'+BOND.gain.favw+', đi viễn chinh về +'+BOND.gain.trip+', ước muốn thành sự thật +'+BOND.gain.wish+'. Mỗi bé nhận tối đa '+BOND.day+' điểm mỗi ngày theo cách này.',
-    'Mỗi tim cho bé thêm '+Math.round(BOND.coin*100)+'% xu viễn chinh và +'+BOND.happy+' độ vui; từ 2 tim vuốt ve cho thêm xu ('+BOND.pet.slice(1).map((v,h)=>(h+1)+' tim +'+v).join(', ')+').',
-    'Mèo trùng: khi có hai bé cùng loài, mở màn thông tin của bé muốn giữ, mục Thân thiết › Kết thân với bé trùng loài. Bé kia rời nhà (không nhận xu), bé được giữ nhận điểm ngay, không tính giới hạn ngày: 1★ +'+BOND.dup[1]+', 2★ +'+BOND.dup[2]+', 3★ +'+BOND.dup[3]+', 4★ +'+BOND.dup[4]+', 5★ +'+BOND.dup[5]+' điểm.',
+    'Mỗi tim cho bé thêm '+Math.round(BOND.coin*100)+'% xu viễn chinh và +'+BOND.happy+' độ vui; từ 2 tim vuốt ve cho thêm xu ('+BOND.pet.slice(2).map((v,h)=>(h+2)+' tim +'+v).join(', ')+').',
+    'Mèo trùng: khi có hai bé cùng loài, mở màn chi tiết của bé muốn giữ, mục Thân thiết › Kết thân với bé trùng loài. Bé kia rời nhà (bạn không nhận xu phóng sinh), bé được giữ nhận điểm ngay, không tính giới hạn ngày: 1★ +'+BOND.dup[1]+', 2★ +'+BOND.dup[2]+', 3★ +'+BOND.dup[3]+', 4★ +'+BOND.dup[4]+', 5★ +'+BOND.dup[5]+' điểm.',
     'Hộp Phóng sinh cũng nhắc khi bé có bạn trùng loài. Phóng sinh cho xu ngay; kết thân cho bé còn lại mạnh hơn lâu dài.'
   ]});
 })();

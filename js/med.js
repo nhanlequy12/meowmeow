@@ -38,7 +38,7 @@ function buyDrink(id,n){
 fillWater=function(rid,did){
   S.inv=S.inv||{};const bs=wbowls(rid).filter(b=>!b.broken);if(!bs.length)return {err:'Phòng này chưa có bát nước.'};
   if(!waterNeed(rid))return {err:'Các bát nước đều đang đầy.',full:1};
-  did=did&&DRINK[did]?did:drinkDefault();if(!did||invN(did)<1)return {err:'Hết nước trong kho. Mua ở Cửa hàng, mục 🥤 Nước uống.',empty:1};
+  did=did&&DRINK[did]?did:drinkDefault();if(!did||invN(did)<1)return {err:'Hết nước trong Túi đồ. Mua ở Cửa hàng, mục 🥤 Nước uống.',empty:1};
   let n=0;bs.forEach(b=>{n+=pourBowl(b,did)});if(n){medS().wd=did;save()}return {n,id:did};
 };
 wxDrink=function(rid){
@@ -130,7 +130,7 @@ function medCan(c,e,m){
 }
 // dùng một món cho bé; trừ đúng một món và lưu ngay. Trả {ok, cured, fail, left} hoặc {err}
 function medUse(uid,eid,id){
-  const c=catBy(uid),m=MED[id];if(!c||!m)return {err:'Không dùng được.'};if(invN(id)<1)return {err:'Hết '+m.n+'. Mua ở quầy thuốc.'};
+  const c=catBy(uid),m=MED[id];if(!c||!m)return {err:'Không dùng được.'};if(invN(id)<1)return {err:'Hết '+m.n+'. Mua ở Nhà thuốc, mục 💊 Mua thuốc.'};
   const e=eid!=null?illBy(c,eid):null,why=medCan(c,e,m);if(why)return {err:why};
   S.inv[id]--;const r={ok:1,m,c};
   if(m.tonic){c.en=clamp(c.en+MEDC.tonic.en,0,100);c.he=clamp(c.he+MEDC.tonic.he,0,100);c.ton=now()+MEDC.tonic.cd*MIN;medLog(c,'med',{item:id});save();return r}
@@ -201,7 +201,7 @@ function medTripClaim(p,c,res,d){
   if(lv>0&&o.soft&&Math.random()<o.soft){lv--;L.push('🛡️ Bộ đệm chống va đập đỡ cho bé: chấn thương nhẹ đi một bậc.')}
   const bag=o.bag&&lv>=1&&lv<=2&&invN('medbag')>0;if(bag)S.inv.medbag--;
   if(c.he==null)c.he=100;
-  if(lv===0){c.en=clamp(c.en-INJ.stumbleEn,0,100);L.push('💫 Bé vấp ngã trên đường (-'+INJ.stumbleEn+'⚡).')}
+  if(lv===0){c.en=clamp(c.en-INJ.stumbleEn,0,100);L.push('💫 Bé vấp ngã trên đường (-'+INJ.stumbleEn+' năng lượng).')}
   else if(lv===1){if(bag)L.push('👜 Bé bị trầy xước, Túi y tế viễn chinh đã xử lý tại chỗ.');else{c.he=Math.max(10,c.he-INJ.scratchHe);medAdd(c,'scratch',1);L.push('🩹 Bé bị trầy xước (-'+INJ.scratchHe+' sức khỏe).')}}
   else if(lv===2){const e=medAdd(c,'sprain',1);if(bag){if(e)e.sp=1;L.push('👜 Bé bị bong gân, Túi y tế viễn chinh đã nẹp sẵn cho bé.')}else{c.he=Math.max(10,c.he-INJ.sprainHe);L.push('🦶 Bé bị bong gân (-'+INJ.sprainHe+' sức khỏe).')}}
   else{const k=Math.random()<.5?'fracF':'fracH';medAdd(c,k,1);c.he=Math.max(10,c.he-INJ.fracHe);L.push('🦴 Bé bị '+DIS[k].n.toLowerCase()+' (-'+INJ.fracHe+' sức khỏe). Cần đưa bé đến bệnh viện.')}

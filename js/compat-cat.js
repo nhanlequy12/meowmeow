@@ -96,7 +96,7 @@ function cpCatSec(c){
   const P=CP.pals(c),PT=c.traits.filter(id=>TRAITS[id]&&TRAITS[id].e.pal),mates=ROOM[c.room]?homeCats(c.room):[];
   const rowPal=P.length?row(T.bestPal,P.map((p,i)=>{
     const t=TRAITS[PT[i]]||{},why=p.tn+(t.d?': '+t.d:'');
-    if(p.grp){const g=(GROUPS.find(x=>x[0]===p.grp)||[])[1]||p.grp;return wrap(cpLabel(p.n?2:0,ft(X.palGrp,{g,v:p.n})),{tip:why})}
+    if(p.grp){const g=(GROUPS.find(x=>x[0]===p.grp)||[])[1]||'này';return wrap(cpLabel(p.n?2:0,ft(X.palGrp,{g,v:p.n})),{tip:why})}
     return p.ids.map(id=>{
       const sp=SP[id];if(!sp)return '';
       const o=mates.find(x=>x.sp===id&&x!==c)||S.cats.find(x=>x.sp===id&&x!==c);

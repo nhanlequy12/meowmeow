@@ -1,7 +1,7 @@
 "use strict";
 /* ============ ĐIỆN NĂNG: GIAO DIỆN ============
    Nạp sau js/wx-ui.js. Luật ở js/pw.js (không trừ xu, không trừ pin ở file này: mọi việc đi qua pwStartCharge, pwStopCharge, pwGenCharge, pwUseTorch).
-   - Ô ⚡ trên cùng: trạng thái điện, số thiết bị pin yếu, đếm ngược khi mất điện; bấm mở Sách điện (openPower).
+   - Ô 🔌 trên cùng: trạng thái điện, số thiết bị pin yếu, đếm ngược khi mất điện; bấm mở Sách điện (openPower).
    - Chạm thiết bị điện trong phòng (hoặc chọn trong chế độ Sắp xếp, hoặc trong sách): bảng pin và nút "🔌 Sạc thiết bị" → chọn ổ còn trống → xem phí → xác nhận.
    - Trong phòng: dây cắm từ ổ tới thiết bị đang sạc, tia sét nhỏ nhấp nháy, vạch pin trên máy pin yếu, nhãn % và thời gian của ổ thông minh,
      phòng tối khi mất điện (đèn khẩn cấp, đèn pin, máy phát làm sáng lại), tia sét lớn, chớp, rung và tiếng sấm lúc sét đánh.
@@ -42,11 +42,11 @@ function pwVar(i){
   return '';
 }
 
-/* ---------- ô ⚡ trên cùng ---------- */
+/* ---------- ô 🔌 trên cùng ---------- */
 {const R0=renderTop;renderTop=function(){R0.apply(this,arguments);if(!pwOpen())return;
   const o=pwOut(),low=pwLow().length,el=document.createElement('div');el.className='chip tap pwchip'+(o?' out':'');el.setAttribute('onclick','openPower()');
   el.setAttribute('data-tip',o?'Mất điện vì sét đánh. Bấm để xem nguồn dự phòng.':'Sách điện: pin thiết bị, ổ điện, điện mặt trời, máy phát.');
-  el.innerHTML=o?'⚡ <b class="lbl">Mất điện</b> <b>'+mmss(o.e-now())+'</b>'+(genOn()?' <span class="dim">· 🔋</span>':''):'⚡ <b>Điện</b>'+(low?' <span style="color:var(--bad)">🔋'+low+'</span>':'');
+  el.innerHTML=o?'🔌 <b class="lbl">Mất điện</b> <b>'+mmss(o.e-now())+'</b>'+(genOn()?' <span class="dim">· 🔋</span>':''):'🔌 <b>Điện</b>'+(low?' <span style="color:var(--bad)">🔋'+low+'</span>':'');
   emoEl(el);const top=$('top'),ref=top.querySelector('.wxchip');top.insertBefore(el,ref?ref.nextSibling:top.querySelector('.xp'));
 }}
 
@@ -60,7 +60,7 @@ function openPw(iid){
   modal('<h3>'+f.n+'</h3><div style="text-align:center">'+furnTag(f.id,pwRunning().includes(i)&&f.anim?'a1':'',96,72)+'</div>'+
     '<div class="cd-sec"><div class="cd-grid"><div class="k">Trạng thái</div><div><b style="color:'+st[1]+'">'+st[0]+'</b></div>'+
     '<div class="k">🔋 Pin</div><div>'+pwBatTxt(i)+pwBar(pwPct(i))+'</div>'+
-    '<div class="k">Tiêu thụ</div><div>'+P.powerConsumption+' W · đầy pin '+P.batteryCapacity+' Wh chạy được '+fmtL(P.batteryCapacity/P.powerConsumption*3600000)+'</div>'+
+    '<div class="k">Đầy pin</div><div>chạy được khoảng '+fmtL(P.batteryCapacity/P.powerConsumption*3600000)+'</div>'+
     '<div class="k">Sạc đầy</div><div>'+P.chargingCost+' xu · '+P.chargingDuration+' phút ở ổ thường</div>'+
     (ol?'<div class="k">🔌 Đang cắm</div><div>'+FURN[ol.fid].n+(FURN[ol.fid].outlet.smart?' · còn '+fmtL(pwChargeLeft(i)):'')+'</div>':'')+
     '<div class="k">Phòng</div><div>'+ROOM[i.room].n+'</div></div></div>'+
@@ -69,7 +69,7 @@ function openPw(iid){
       (i.charge?'<button class="sm" onclick="doPwUnplug('+iid+')">⏏ Rút sạc</button>':'<button class="go pw-chg" '+(q.need?'':'disabled')+' onclick="pwPick('+iid+')">🔌 Sạc thiết bị'+(q.need?' · '+q.cost+' xu':' (đầy)')+'</button>')+
       (man&&!i.broken&&!pwDead(i)?'<button class="sm '+(i.off?'on':'')+'" onclick="wxToggle('+iid+',1)">'+(i.off?'▶ Bật':'⏸ Tắt')+'</button>':'')+
       (f.wx&&Object.keys(f.wx).length?'<button class="sm" onclick="openClimate(\''+i.room+'\')">🌡 Khí hậu</button>':'')+
-      '<button class="sm" onclick="openPower()">⚡ Sách điện</button></div>'+
+      '<button class="sm" onclick="openPower()">🔌 Sách điện</button></div>'+
     '<div class="dim" style="margin-top:6px">'+furnDesc(f)+'</div>');
 }
 {const d0=openDev;openDev=function(iid){const i=S.items.find(x=>x.iid===iid);if(i&&FURN[i.fid].pw)return openPw(iid);return d0.apply(this,arguments)}}
@@ -79,12 +79,12 @@ function pwPick(iid){
   const f=FURN[i.fid],q=pwQuote(i),L=pwOutlets(i.room);
   if(!q.need){toast('Pin đang đầy, chưa cần sạc.',{icon:'🔋',title:f.n});return}
   const row=o=>{const F=FURN[o.fid],why=pwOutletWhy(o,i),fr=pwFree(o);
-    return '<div class="card pw-ol'+(why?' off':'')+'">'+furnTag(o.fid,'',36,30)+'<div class="g"><b>'+F.n+'</b><br><small>'+fr+'/'+F.outlet.ports+' cổng trống'+(F.outlet.speed?' · sạc nhanh ×'+F.outlet.speed:'')+(F.outlet.wet?' · chống nước':'')+(why?' · <b style="color:var(--bad)">'+why+'</b>':'')+'</small></div>'+
+    return '<div class="card pw-ol'+(why?' off':'')+'">'+furnTag(o.fid,'',36,30)+'<div class="g"><b>'+F.n+'</b><br><small>'+fr+'/'+F.outlet.ports+' cổng trống'+(F.outlet.speed?' · sạc nhanh gấp '+F.outlet.speed:'')+(F.outlet.wet?' · chống nước':'')+(why?' · <b style="color:var(--bad)">'+why+'</b>':'')+'</small></div>'+
       (why?'':'<button class="go sm" onclick="pwConfirm('+iid+','+o.iid+')">Chọn</button>')+'</div>'};
   modal('<h3>🔌 Sạc '+f.n+'</h3><div class="card">'+furnTag(f.id,'',40,32)+'<div class="g">'+ROOM[i.room].n+'<br><small>'+pwBatTxt(i)+'</small>'+pwBar(pwPct(i))+'</div></div>'+
     (!powerOn()?'<div class="pw-warn">⛈ Đang mất điện và không có máy phát chạy dự phòng: chưa sạc được. Có điện lại sau '+mmss(pwOut().e-now())+'.</div>':'')+
     '<div class="dim" style="margin:6px 0">Nạp '+Math.round(q.need/f.pw.batteryCapacity*100)+'% pin · phí '+(q.solar?'<s>'+q.fee+'</s> <b>'+q.cost+' xu</b> (☀️ điện mặt trời giảm 50%)':'<b>'+q.fee+' xu</b>')+'. Chọn một ổ còn cổng trống trong '+ROOM[i.room].n+':</div>'+
-    (L.length?L.map(row).join(''):'<div class="pw-warn">Phòng này chưa có ổ điện. Mua ổ ở Cửa hàng, mục ⚡ Điện năng, rồi gắn lên tường phòng này.'+(pwWet(i.room)?' Đây là chỗ ẩm hoặc ngoài trời: cần Ổ điện chống nước.':'')+'</div>')+
+    (L.length?L.map(row).join(''):'<div class="pw-warn">Phòng này chưa có ổ điện. Mua ổ ở Cửa hàng, mục 🔌 Điện năng, rồi gắn lên tường phòng này.'+(pwWet(i.room)?' Đây là chỗ ẩm hoặc ngoài trời: cần Ổ điện chống nước.':'')+'</div>')+
     '<div class="row wrap" style="justify-content:center;margin-top:8px">'+(L.length?'':'<button class="sm" onclick="pwShop()">🛒 Mua ổ điện</button>')+'<button class="sm" onclick="openPw('+iid+')">‹ Quay lại</button></div>');
 }
 function pwConfirm(iid,oid){
@@ -93,7 +93,7 @@ function pwConfirm(iid,oid){
   const a=Math.round(pwPct(i)*100);
   modal('<h3>Xác nhận sạc</h3><div class="card">'+furnTag(f.id,'',40,32)+'<div class="g"><b>'+f.n+'</b><br><small>'+a+'% → 100% · cắm vào '+F.n+'</small></div></div>'+
     '<div class="cd-sec"><div class="cd-grid">'+
-    '<div class="k">Lượng pin nạp</div><div>'+Math.round(q.need)+' Wh ('+(100-a)+'%)</div>'+
+    '<div class="k">Lượng pin nạp</div><div>'+(100-a)+'%</div>'+
     '<div class="k">Phí theo lượng nạp</div><div>'+q.fee+' xu <small class="dim">(sạc đầy '+f.pw.chargingCost+' xu)</small></div>'+
     '<div class="k">☀️ Điện mặt trời</div><div>'+(q.solar?'gánh '+q.disc+' đơn vị → giảm 50%':pwSolarCap()?'không đủ: cần '+q.solarNeed+', đang có '+Math.floor(pwSol()):'chưa lắp tấm pin')+'</div>'+
     '<div class="k">Phải trả</div><div><b style="font-size:17px">'+q.cost+' xu</b> <small class="dim">(bạn có '+S.coins.toLocaleString('vi-VN')+')</small></div>'+
@@ -115,7 +115,7 @@ function pwOutletBox(o){
     '<div class="cd-sec"><div class="cd-grid"><div class="k">Cổng</div><div>'+L.length+'/'+F.outlet.ports+' đang dùng</div>'+
     '<div class="k">Nguồn</div><div><b style="color:'+(why?'var(--bad)':'var(--good)')+'">'+(why?'Không dùng được: '+why:'Có điện')+'</b></div></div></div>'+
     (L.length?'<h4 style="text-align:left;margin:10px 0 4px">Đang sạc</h4>'+L.map(i=>'<div class="card tap" onclick="openPw('+i.iid+')">'+furnTag(i.fid,'',36,28)+'<div class="g"><b>'+FURN[i.fid].n+'</b><br><small>'+(F.outlet.smart?pwBatTxt(i):Math.round(pwPct(i)*100)+'% · đang sạc')+'</small>'+pwBar(pwPct(i))+'</div></div>').join(''):'<div class="dim" style="margin-top:6px">Chưa cắm thiết bị nào. Chạm vào một thiết bị điện trong phòng rồi chọn 🔌 Sạc thiết bị.</div>')+
-    '<div class="dim" style="margin-top:6px">'+furnDesc(F)+'</div><div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="openPower()">⚡ Sách điện</button></div>');
+    '<div class="dim" style="margin-top:6px">'+furnDesc(F)+'</div><div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="openPower()">🔌 Sách điện</button></div>');
 }
 function pwSolarBox(s){
   const F=FURN[s.fid],eff=pwSolarItems().includes(s),cap=pwSolarCap(),o=wxNow();
@@ -125,16 +125,16 @@ function pwSolarBox(s){
     '<div class="k">Lưu trữ</div><div>'+Math.floor(pwSol())+' / '+cap+' đơn vị'+pwBar(cap?pwSol()/cap:0,'#f2c230')+'</div>'+
     '<div class="k">Đã tiết kiệm</div><div>'+((S.pw&&S.pw.saved)||0).toLocaleString('vi-VN')+' xu</div></div></div>'+
     '<div class="fdesc"><div class="fd-main">'+F.d+'</div><div class="fd-ln"><b>☀️ Số tấm</b><span>ban công '+PWC.room.balcony+', sân thượng '+PWC.room.rooftop+'</span></div><div class="fd-ln"><b>🪙 Phí sạc</b><span>giảm 50%, thêm tấm chỉ tích điện nhanh hơn</span></div></div>'+
-    '<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="openPower()">⚡ Sách điện</button></div>');
+    '<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="openPower()">🔌 Sách điện</button></div>');
 }
 function pwGenBox(g){
   const F=FURN[g.fid],e=g.ge||0,run=genOn()&&e>0,st=g.room!=='basement'?'Chỉ chạy khi đặt ở Tầng hầm':run?'Đang chạy dự phòng':e>=1?'Sẵn sàng (đầy)':e>0?'Còn '+Math.round(e*100)+'%':'Cần sạc';
   modal('<h3>'+F.n+'</h3><div style="text-align:center">'+furnTag(F.id,pwVar(g),96,72)+'</div>'+
     '<div class="cd-sec"><div class="cd-grid"><div class="k">Trạng thái</div><div><b style="color:'+(run||e>=1?'var(--good)':'var(--bad)')+'">'+st+'</b></div>'+
-    '<div class="k">Năng lượng</div><div>'+Math.round(e*100)+'% · chạy được '+fmtL(e*F.gen.run*MIN)+pwBar(e,'#7ad08a')+'</div>'+
+    '<div class="k">Điện dự trữ</div><div>'+Math.round(e*100)+'% · chạy được '+fmtL(e*F.gen.run*MIN)+pwBar(e,'#7ad08a')+'</div>'+
     '<div class="k">Sạc đầy</div><div>'+F.gen.fee+' xu · chạy '+F.gen.run+' phút</div></div></div>'+
-    '<div class="fdesc"><div class="fd-main">'+F.d+'</div><div class="fd-ln"><b>⚡ Mất điện</b><span>máy tự cấp điện: đèn sáng, ổ sạc tiếp, các bé đỡ sợ</span></div><div class="fd-ln"><b>🔁 Có điện lại</b><span>máy về 0%, nhớ sạc lại</span></div></div>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:8px"><button class="go" '+(e>=1||!gridOn()||g.room!=='basement'?'disabled':'')+' onclick="doPwGen('+g.iid+')">🔋 Sạc máy phát · '+F.gen.fee+' xu</button><button class="sm" onclick="openPower()">⚡ Sách điện</button></div>');
+    '<div class="fdesc"><div class="fd-main">'+F.d+'</div><div class="fd-ln"><b>⛈ Mất điện</b><span>máy tự cấp điện: đèn sáng, ổ sạc tiếp, các bé đỡ sợ</span></div><div class="fd-ln"><b>🔁 Có điện lại</b><span>máy về 0%, nhớ sạc lại</span></div></div>'+
+    '<div class="row wrap" style="justify-content:center;margin-top:8px"><button class="go" '+(e>=1||!gridOn()||g.room!=='basement'?'disabled':'')+' onclick="doPwGen('+g.iid+')">🔋 Sạc máy phát · '+F.gen.fee+' xu</button><button class="sm" onclick="openPower()">🔌 Sách điện</button></div>');
 }
 function doPwGen(iid){const r=pwGenCharge(iid);if(r.err){toast(r.err,{type:'warn'});return}const g=S.items.find(x=>x.iid===iid);toast('Máy phát đã đầy · −'+r.cost+' xu. Sẵn sàng khi mất điện.',{icon:'🔋',title:FURN[g.fid].n});render();if(pwBookOn())pwBookDraw();if($('modal').style.display==='flex')openPw(iid)}
 function doPwTorch(){const r=pwUseTorch(cur);if(r.err){toast(r.err,{type:'warn'});return}toast('Đã soi đèn pin ở '+ROOM[cur].n+' trong '+PWC.fear.torch+' phút: các bé đỡ sợ hơn.',{icon:'🔦',title:'Đèn pin'});render();if(pwBookOn())pwBookDraw()}
@@ -143,20 +143,20 @@ function pwShop(){closeModal();if(pwBookOn())closePower();shopT='power';shopSel=
 /* ---------- ổ ngủ chạy điện, chế độ Sắp xếp, cửa hàng, đặt đồ ---------- */
 {const b0=openBed;openBed=function(iid){b0.apply(this,arguments);const it=S.items.find(i=>i.iid===iid);if(!it||!FURN[it.fid].pw||$('modal').style.display!=='flex')return;
   const q=pwQuote(it),d=document.createElement('div');d.className='cd-sec';d.style.marginTop='8px';
-  d.innerHTML=emo('<h4>🔋 Pin</h4><div>'+pwBatTxt(it)+pwBar(pwPct(it))+'</div><div class="row wrap" style="justify-content:center;margin-top:6px">'+(it.charge?'<button class="sm" onclick="doPwUnplug('+iid+')">⏏ Rút sạc</button>':'<button class="go sm" '+(q.need?'':'disabled')+' onclick="pwPick('+iid+')">🔌 Sạc thiết bị'+(q.need?' · '+q.cost+' xu':'')+'</button>')+'</div>'+(pwDead(it)?'<div class="dim">Hết pin: vẫn là ổ ngủ nhưng không còn sưởi.</div>':''));
+  d.innerHTML=emo('<h4>🔋 Pin</h4><div>'+pwBatTxt(it)+pwBar(pwPct(it))+'</div><div class="row wrap" style="justify-content:center;margin-top:6px">'+(it.charge?'<button class="sm" onclick="doPwUnplug('+iid+')">⏏ Rút sạc</button>':'<button class="go sm" '+(q.need?'':'disabled')+' onclick="pwPick('+iid+')">🔌 Sạc thiết bị'+(q.need?' · '+q.cost+' xu':'')+'</button>')+'</div>'+(pwDead(it)?'<div class="dim">Hết pin: vẫn là ổ ngủ nhưng không còn sưởi hay làm mát.</div>':''));
   $('mbox').appendChild(d)}}
 {const H0=PANEL.home;PANEL.home=function(){let h=H0.apply(this,arguments);
   if(edit){const it=S.items.find(i=>i.iid===sel),k='<button style="flex:1" onclick="doFlip()">↔ Xoay</button>';
-    if(it&&it.room!=null&&h.includes(k)){const f=FURN[it.fid];const b=f.pw?'<button style="flex:1" class="go" onclick="pwPick('+it.iid+')">🔌 Sạc thiết bị</button>':f.gen||f.outlet||f.solar?'<button style="flex:1" onclick="openPw('+it.iid+')">⚡ Xem</button>':'';h=h.replace(k,b+k)}
+    if(it&&it.room!=null&&h.includes(k)){const f=FURN[it.fid];const b=f.pw?'<button style="flex:1" class="go" onclick="pwPick('+it.iid+')">🔌 Sạc thiết bị</button>':f.gen||f.outlet||f.solar?'<button style="flex:1" onclick="openPw('+it.iid+')">🔌 Xem</button>':'';h=h.replace(k,b+k)}
     return h}
   if(!pwOpen())return h;
   const L=pwElecIn(cur),low=L.filter(i=>pwPct(i)<PWC.low&&!i.charge),ch=L.filter(i=>i.charge),o=pwOut();
   if(!L.length&&!o)return h;
-  const line='<div class="wxline pwline"><div class="g tap" onclick="openPower()">'+(o?'⛈ <b style="color:var(--bad)">Mất điện · '+mmss(o.e-now())+'</b>'+(genOn()?' · 🔋 máy phát':pwDark(cur)?' · phòng tối':'')+' · ':'')+'🔌 '+L.length+' thiết bị điện'+(ch.length?' · ⚡ '+ch.length+' đang sạc':'')+(low.length?' · <b style="color:var(--bad)">🔋 '+low.length+' pin yếu</b>':'')+'</div>'+
+  const line='<div class="wxline pwline"><div class="g tap" onclick="openPower()">'+(o?'⛈ <b style="color:var(--bad)">Mất điện · '+mmss(o.e-now())+'</b>'+(genOn()?' · 🔋 máy phát':pwDark(cur)?' · phòng tối':'')+' · ':'')+'🔌 '+L.length+' thiết bị điện'+(ch.length?' · 🔌 '+ch.length+' đang sạc':'')+(low.length?' · <b style="color:var(--bad)">🔋 '+low.length+' pin yếu</b>':'')+'</div>'+
     (low.length?'<button class="sm" onclick="pwPick('+low[0].iid+')">🔌 Sạc '+FURN[low[0].fid].n+'</button>':'')+(o&&invN('flashlight')&&!pwTorch(cur)&&!genOn()?'<button class="sm" onclick="doPwTorch()">🔦 Đèn pin</button>':'')+'</div>';
   const wl=typeof wxLine==='function'?wxLine(cur):'',i=wl?h.indexOf(wl):-1;return i<0?line+h:h.slice(0,i+wl.length)+line+h.slice(i+wl.length)}}
 {const P0=PANEL.shop;PANEL.shop=function(){let h=P0.apply(this,arguments);
-  if(!pwOpen())h=h.replace('>⚡ Điện năng</button>','>🔒 ⚡ Điện năng</button>');
+  if(!pwOpen())h=h.replace('>🔌 Điện năng</button>','>🔒 🔌 Điện năng</button>');
   if(shopT==='power')h+='<div class="fdesc" style="margin-top:8px"><div class="fd-ln"><b>🔌 Ổ điện</b><span>phòng tắm, ngoài trời cần ổ chống nước</span></div><div class="fd-ln"><b>☀️ Tấm pin</b><span>chỉ ở Ban công, Sân thượng</span></div><div class="fd-ln"><b>🔋 Máy phát</b><span>chỉ ở Tầng hầm'+(S.rooms.basement?'':' (chưa mở)')+'</span></div></div>';
   return h}}
 {const d0=doBuy;doBuy=function(fid){const f=FURN[fid];if(!f||!f.pwx)return d0.apply(this,arguments);
@@ -166,7 +166,7 @@ function pwShop(){closeModal();if(pwBookOn())closePower();shopT='power';shopSel=
   if(f.rooms&&!f.rooms.some(r=>S.rooms[r])){toast(pwRoomWhy(fid)+' Bạn chưa có phòng nào như vậy.',{type:'warn',title:f.n});return}
   const it=buyItem(fid,cur,camX+VW/2);if(!it){toast('Không đủ xu.',{type:'warn'});return}
   if(it.room==null)toast('Đã cất vào Kho đồ. '+pwRoomWhy(fid)+' Sang phòng đó, bấm Sắp xếp đồ rồi Đặt vào phòng.',{type:'shop',title:f.n,ms:6000});
-  else toast('Đã đặt vào '+ROOM[cur].n+(f.outlet?', gắn sát chân tường':'')+'. Bấm Sắp xếp ở tab Nhà để di chuyển.',{type:'shop',title:f.n});
+  else toast('Đã đặt vào '+ROOM[cur].n+(f.outlet?', gắn sát chân tường':'')+'. Bấm Sắp xếp đồ ở tab Phòng để di chuyển.',{type:'shop',title:f.n});
   render()}}
 {const p0=doPlace;doPlace=function(iid){const it=S.items.find(i=>i.iid===iid);if(it&&!pwRoomOk(it.fid,cur)){toast(pwRoomWhy(it.fid),{type:'warn',title:FURN[it.fid].n});return}return p0.apply(this,arguments)}}
 // vuốt ve bé đang sợ: vỗ về
@@ -268,21 +268,21 @@ function pwLeft(){
     (o?'<div class="pw-out"><div class="t">⛈ MẤT ĐIỆN</div><div>Có điện lại sau <b>'+mmss(o.e-now())+'</b></div>'+pwBar((now()-o.s)/(o.e-o.s),'#ffd83a')+
       '<small>'+(genOn()?'🔋 Máy phát đang cấp điện dự phòng: đèn sáng, ổ điện sạc được.':'Không sạc được bằng điện lưới. Đồ chạy pin vẫn chạy tới khi hết pin; đồ không dùng điện vẫn bình thường.')+'</small>'+
       (!genOn()?'<div class="row wrap" style="margin-top:4px">'+(invN('flashlight')?'<button class="sm" '+(pwTorch(cur)?'disabled':'')+' onclick="doPwTorch()">🔦 Soi đèn pin ở '+ROOM[cur].n+' ('+invN('flashlight')+')</button>':'<small>🔦 Mua Đèn pin ở mục Sinh tồn để soi sáng phòng tối.</small>')+'</div>':'')+'</div>'
-     :'<div class="wb-now"><div class="pw-big">⚡</div><div><div class="n">Điện lưới: có điện</div><small>'+(p.last?'Lần mất điện gần nhất: '+hhmm(p.last.s)+' ngày '+new Date(p.last.s).getDate()+'/'+(new Date(p.last.s).getMonth()+1):'Chưa từng bị mất điện')+'</small></div></div>')+
+     :'<div class="wb-now"><div class="pw-big">🔌</div><div><div class="n">Điện lưới: có điện</div><small>'+(p.last?'Lần mất điện gần nhất: '+hhmm(p.last.s)+' ngày '+new Date(p.last.s).getDate()+'/'+(new Date(p.last.s).getMonth()+1):'Chưa từng bị mất điện')+'</small></div></div>')+
     '<h4>☀️ Điện mặt trời</h4>'+(cap?'<div class="pw-fr">'+wxIcon(w.type,26)+'<div class="g">Đang tạo <b>'+Math.round(pwSolarRate()*10)/10+'</b> đơn vị/giờ'+(pwDayK()?'':' (ban đêm)')+' · lưu <b>'+Math.floor(pwSol())+'/'+cap+'</b>'+pwBar(pwSol()/cap,'#f2c230')+'</div></div>'+
         '<div class="dim">Đã tiết kiệm <b>'+(p.saved||0).toLocaleString('vi-VN')+' xu</b>. Mỗi lần sạc giảm 50% (làm tròn lên) nếu bộ lưu trữ đủ điện.</div>'+
-        (smart?'<div class="dim">Dự báo sản lượng: '+wxForecast(3).map(x=>x.w.ic+' ×'+String(PWC.solar.wx[x.type]!=null?PWC.solar.wx[x.type]:.5).replace('.',',')).join(' · ')+'</div>':'')
-       :'<div class="dim">'+(S.level>=SOLAR_LV?'Chưa lắp tấm pin. Lắp ở Ban công hoặc Sân thượng (Cửa hàng › ⚡ Điện năng).':'🔒 Mở ở cấp '+SOLAR_LV+': tấm pin ở Ban công, Sân thượng giảm 50% phí sạc.')+'</div>')+
+        (smart?'<div class="dim">Dự báo sản lượng: '+wxForecast(3).map(x=>x.w.ic+' '+Math.round((PWC.solar.wx[x.type]!=null?PWC.solar.wx[x.type]:.5)*100)+'%').join(' · ')+'</div>':'')
+       :'<div class="dim">'+(S.level>=SOLAR_LV?'Chưa lắp tấm pin. Lắp ở Ban công hoặc Sân thượng (Cửa hàng › 🔌 Điện năng).':'🔒 Mở ở cấp '+SOLAR_LV+': tấm pin ở Ban công, Sân thượng giảm 50% phí sạc.')+'</div>')+
     '<h4>🔋 Máy phát dự phòng</h4>'+(gens.length?'<div class="pw-gl">'+gens.map(gRow).join('')+'</div>':'<div class="dim">'+(S.level<GEN_LV?'🔒 Mở ở cấp '+GEN_LV+' cùng Tầng hầm.':bas?'Chưa có máy phát ở Tầng hầm.':'Cần mở Tầng hầm trước, máy phát chỉ đặt ở đó.')+'</div>')+
     (low.length?'<div class="wb-warn">🔋 '+low.length+' thiết bị sắp hết pin: '+low.slice(0,3).map(i=>FURN[i.fid].n+' ('+Math.round(pwPct(i)*100)+'%)').join(', ')+(low.length>3?'…':'')+'</div>':'')+
-    '<div class="row wrap pw-bk"><button class="sm" onclick="closePower();openClimate()">🌡 Sách khí hậu</button><button class="sm" onclick="pwShop()">🛒 Mua đồ điện</button>'+(typeof openHandbook==='function'?'<button class="sm" onclick="openHandbook(\'power\')">📖 Hướng dẫn</button>':'')+'</div>';
+    '<div class="row wrap pw-bk"><button class="sm" onclick="closePower();openClimate()">🌡 Sách khí hậu</button><button class="sm" onclick="pwShop()">🛒 Mua đồ điện</button>'+(typeof openHandbook==='function'?'<button class="sm" onclick="openHandbook(\'power\')">📖 Sổ tay</button>':'')+'</div>';
 }
 function pwRight(){
   const L=pwAllDev().sort((a,b)=>(a.charge?1:0)-(b.charge?1:0)||pwPct(a)-pwPct(b)),n=Math.max(1,Math.ceil(L.length/PWU.per));PWU.pg=clamp(PWU.pg,0,n-1);
   const outs=S.items.filter(i=>i.room!=null&&FURN[i.fid].outlet),used=outs.reduce((a,o)=>a+pwPlugged(o.iid).length,0),ports=outs.reduce((a,o)=>a+FURN[o.fid].outlet.ports,0);
   const row=i=>{const f=FURN[i.fid],p=pwPct(i),q=pwQuote(i),ol=i.charge&&S.items.find(o=>o.iid===i.charge.o);
     return '<div class="wb-room pw-row '+(p<PWC.low?'hot':p<.5?'meh':'ok')+'" onclick="openPw('+i.iid+')" role="button" tabindex="0"><div class="pw-ic">'+furnTag(f.id,'',30,26)+'</div><div class="g"><div class="nm">'+f.n+' <small>· '+ROOM[i.room].n+'</small></div>'+
-      '<div class="ln">🔋 <b style="color:'+(p<PWC.low?'#c0503a':'inherit')+'">'+Math.round(p*100)+'%</b> · '+(i.charge?(powerOn()?'⚡ sạc, còn '+fmtL(pwChargeLeft(i)):'⏸ tạm dừng')+' · '+FURN[ol.fid].n:pwDead(i)?'hết pin':'còn '+fmtL(pwRunLeft(i)))+'</div>'+pwBar(p)+'</div>'+
+      '<div class="ln">🔋 <b style="color:'+(p<PWC.low?'#c0503a':'inherit')+'">'+Math.round(p*100)+'%</b> · '+(i.charge?(powerOn()?'🔌 sạc, còn '+fmtL(pwChargeLeft(i)):'⏸ tạm dừng')+' · '+FURN[ol.fid].n:pwDead(i)?'hết pin':'còn '+fmtL(pwRunLeft(i)))+'</div>'+pwBar(p)+'</div>'+
       (i.charge?'<span class="pw-plug">🔌</span>':'<button class="sm" '+(q.need?'':'disabled')+' onclick="event.stopPropagation();pwPick('+i.iid+')">'+(q.need?'Sạc '+q.cost+' xu':'Đầy')+'</button>')+'</div>'};
   return '<div class="wb-sheet"><h3>Thiết bị điện</h3><div class="dim pw-sum">🔌 '+outs.length+' ổ điện · '+used+'/'+ports+' cổng đang sạc · '+L.length+' thiết bị</div>'+
     '<div class="wb-list">'+(L.length?L.slice(PWU.pg*PWU.per,(PWU.pg+1)*PWU.per).map(row).join(''):'<div class="dim" style="padding:10px">Chưa đặt thiết bị điện nào. Quạt, máy sưởi, điều hòa, máy lọc không khí… đều chạy pin và phải sạc tay ở ổ điện.</div>')+'</div>'+
@@ -314,22 +314,22 @@ addEventListener('resize',()=>{if(pwBookOn()){PWU.fit=0;pwBookDraw('r')}});
 setInterval(()=>{if(pwBookOn()&&$('modal').style.display!=='flex')pwBookDraw()},2000);
 // sách khí hậu có nút sang sách điện (sách quản lý nhà)
 {const B0=openBook;openBook=function(){B0.apply(this,arguments);const e=$('wxbook');if(!e||!pwOpen()||e.querySelector('.pw-tab'))return;const b=e.querySelector('.wb-book');if(!b)return;
-  const t=document.createElement('button');t.className='sm pw-tab';t.textContent='⚡ Sách điện';t.setAttribute('aria-label','Mở sách điện');t.onclick=()=>{closeBook();openPower()};b.appendChild(t)}}
+  const t=document.createElement('button');t.className='sm pw-tab';t.textContent='🔌 Sách điện';t.setAttribute('aria-label','Mở sách điện');t.onclick=()=>{closeBook();openPower()};b.appendChild(t)}}
 {const C0=closeBook;closeBook=function(){C0.apply(this,arguments);const t=document.querySelector('#wxbook .pw-tab');if(t)t.remove()}}
 
 /* ---------- lúc vắng mặt ---------- */
 setTimeout(()=>{if(!S||!pwOpen())return;const L=[];
-  if(PWAWAY.strike)L.push('⚡ Sét đánh làm mất điện 15 phút'+(pwOut()?' (còn '+mmss(pwOut().e-now())+')':', nay đã có điện lại'));
+  if(PWAWAY.strike)L.push('⛈ Sét đánh làm mất điện 15 phút'+(pwOut()?' (còn '+mmss(pwOut().e-now())+')':', nay đã có điện lại'));
   if(PWAWAY.dead.length)L.push('🔋 Hết pin: '+[...new Set(PWAWAY.dead)].slice(0,4).join(', '));
   const low=pwLow().filter(i=>!pwDead(i));if(low.length)L.push('🔋 '+low.length+' thiết bị pin dưới '+Math.round(PWC.low*100)+'%');
-  if(L.length)toast(L.join(' · '),{icon:'⚡',title:'Điện năng lúc bạn vắng',ms:9000,key:'pwaway'});PWAWAY.dead=[];PWAWAY.strike=0},2500);
+  if(L.length)toast(L.join(' · '),{icon:'🔌',title:'Điện năng lúc bạn vắng',ms:9000,key:'pwaway'});PWAWAY.dead=[];PWAWAY.strike=0},2500);
 
 /* ---------- Admin: thử mất điện, pin, điện mặt trời, máy phát ---------- */
 {const A0=openAdmin;openAdmin=function(){A0.apply(this,arguments);const mb=$('mbox');if(!mb||!$('axu'))return;const rb=mb.querySelector('button.bad'),row=rb&&rb.parentElement;
   const d=document.createElement('div');d.innerHTML=pwAdmBox();const el=d.firstElementChild;if(row&&row.parentElement)row.parentElement.insertBefore(el,row);else mb.appendChild(el)}}
 function pwAdmBox(){
   const B=(f,n)=>'<button class="sm" onclick="'+f+'">'+n+'</button>',o=pwOut(),p=pwS();
-  return '<div class="card" style="flex-direction:column;align-items:stretch;gap:6px"><b>⚡ Điện năng</b>'+
+  return '<div class="card" style="flex-direction:column;align-items:stretch;gap:6px"><b>🔌 Điện năng</b>'+
     '<div class="dim">'+(o?'Đang mất điện, còn '+mmss(o.e-now()):'Có điện')+' · điện mặt trời '+Math.floor(pwSol())+'/'+pwSolarCap()+' · tiết kiệm '+(p.saved||0)+' xu'+(p.sch?' · sét định giờ lúc '+hhmm(p.sch.t):'')+'</div>'+
     '<div class="row wrap">'+B('admPwOut()','⛈ Gây mất điện (sét đánh)')+B('admPwEnd()','💡 Có điện lại ngay')+'</div>'+
     '<div class="row wrap">'+B('admPwBat(1)','🔋 Sạc đầy mọi thiết bị')+B('admPwBat(0)','🔋 Xả pin về 0%')+B('admPwBat(.15)','Pin 15% (thử cảnh báo)')+'</div>'+

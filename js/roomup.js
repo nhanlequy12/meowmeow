@@ -32,10 +32,10 @@ const RUP_TX={
   hunger:{ic:'🍗',n:'Đói chậm hơn',f:v=>Math.round((1-v)*100)+'%'},
   coin:{ic:'🪙',n:'Xu viễn chinh',f:v=>'+'+Math.round(v*100)+'%'},
   night:{ic:'🌙',n:'Xu khi đi ban đêm',f:v=>'+'+Math.round(v*100)+'%'},
-  thank:{ic:'🍚',n:'Xu cảm ơn mỗi bữa',f:v=>'+'+v+' xu'},
+  thank:{ic:'🍖',n:'Xu cảm ơn mỗi bữa',f:v=>'+'+v+' xu'},
   ticket:{ic:'🎟',n:'Cơ hội nhặt vé',f:v=>'+'+Math.round(v*100)+'%'},
 };
-FEATS.push({lv:RUP.lv,id:'roomup',ic:'⬆️',n:'Nâng cấp phòng',d:'Mỗi phòng đã mua nâng được '+RUP.max+' cấp: thêm chỗ chứa và tăng bonus riêng của phòng (vui, hồi năng lượng, đói chậm, xu viễn chinh…). Nâng ở Cửa hàng › Phòng.'});
+FEATS.push({lv:RUP.lv,id:'roomup',ic:'⬆️',n:'Nâng cấp phòng',d:'Mỗi phòng đã mua nâng được '+RUP.max+' cấp phòng: thêm chỗ chứa và tăng lợi ích riêng của phòng (độ vui, hồi năng lượng, đói chậm, xu viễn chinh…). Nâng ở Cửa hàng › Phòng.'});
 
 const RUP_BASE={};  // giá trị gốc từng phòng: RUP_BASE[rid][trường]
 const rupOpen=()=>!!S&&S.level>=RUP.lv;
@@ -68,7 +68,7 @@ function rupWhy(rid){
   if(!ROOM[rid]||ROOM[rid].wait)return 'Không nâng được phòng này.';
   if(!rupOpen())return 'Nâng cấp phòng mở ở cấp '+RUP.lv+'.';
   if(!S.rooms[rid])return 'Bạn chưa có '+ROOM[rid].n+'.';
-  const n=rupLv(rid)+1;if(n>RUP.max)return ROOM[rid].n+' đã ở cấp tối đa.';
+  const n=rupLv(rid)+1;if(n>RUP.max)return ROOM[rid].n+' đã ở cấp phòng tối đa.';
   if(!(S.adm&&S.adm.inf)&&S.coins<rupPrice(rid,n))return 'Chưa đủ xu (cần '+rupPrice(rid,n).toLocaleString('vi-VN')+').';
   return '';
 }

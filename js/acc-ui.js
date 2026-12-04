@@ -35,7 +35,7 @@ function accIco(id){
   }catch(e){return ACC_ICO[id]=null}}
 // hình món đồ cho thẻ: ảnh cắt sát món; lỗi thì dùng biểu tượng chữ
 function accPv(a){const u=accIco(a.id);return u?'<img class="acc-ico" alt="" draggable="false" src="'+u+'">':a.ic}
-const accHideTxt=(c,sl)=>accHidden(look(accBase(c)),sl)?'<div class="dim acc-hid">👀 Trang phục của bé đã có đồ ở '+({h:'đầu',n:'cổ',b:'thân',f:'chân'}[sl])+': món ở ô này vẫn đeo, vẫn cộng vui, chỉ không hiện trên hình.</div>':'';
+const accHideTxt=(c,sl)=>accHidden(look(accBase(c)),sl)?'<div class="dim acc-hid">👀 Trang phục của bé đã có đồ ở '+({h:'đầu',n:'cổ',b:'thân',f:'chân'}[sl])+': món ở ô này vẫn đeo, vẫn cộng độ vui, chỉ không hiện trên hình.</div>':'';
 
 /* ---------- trong phòng ---------- */
 {const D0=drawEnt;drawEnt=function(e,p){
@@ -51,7 +51,7 @@ const accHideTxt=(c,sl)=>accHidden(look(accBase(c)),sl)?'<div class="dim acc-hid
 /* ---------- màn chi tiết mèo ---------- */
 {const O0=openCat;openCat=function(uid){O0.apply(this,arguments);const c=catBy(uid),mb=$('mbox');if(!c||!mb)return;
   if(!accHooked()&&c.acc){const im=mb.querySelector('.cd-head img');if(im){const k=c.sp==='v_gojo'?accBase(c)+'!open'+accSfx(c):accKey(c);im.src=catSrc(k,3)}}
-  const hd=mb.querySelector('.cd-head');if(hd&&accOpen()&&!c.ghost&&!onTrip(uid))hd.insertAdjacentHTML('afterend','<div class="eq-open"><button class="sm" onclick="openAcc('+uid+')" aria-label="Trang phục">👗 Trang phục</button></div>')}}
+  const hd=mb.querySelector('.cd-head');if(hd&&accOpen()&&!c.ghost&&!onTrip(uid))hd.insertAdjacentHTML('afterend','<div class="eq-open"><button class="sm" onclick="openAcc('+uid+')" aria-label="Tủ đồ">👗 Tủ đồ</button></div>')}}
 
 /* ---------- Shop đồ (chỉ mua) và màn Trang phục (mặc đồ) ---------- */
 let ACCV={uid:0,sl:'h'};      // màn Trang phục: bé và ô đang chọn
@@ -64,7 +64,7 @@ function accCats(c,fn,sl){
 const accPrev=()=>(ACCP.uid&&catBy(ACCP.uid))||(fol&&catBy(fol.uid))||S.cats.find(k=>k.room===cur&&!onTrip(k.uid))||S.cats.find(k=>!onTrip(k.uid))||S.cats[0];
 // nút Shop đồ ở hàng nút dưới phòng
 function accBtn(){if(!accOpen())return '';
-  return '<button class="acgo" onclick="openAccShop()" aria-label="Shop đồ" data-tip="Shop đồ: mua mũ, khăn, áo, tất cho mèo. Mặc đồ ở Chi tiết mèo, nút Trang phục.">🛍 <span class="ac-l">Shop đồ</span></button>'}
+  return '<button class="acgo" onclick="openAccShop()" aria-label="Shop đồ" data-tip="Shop đồ: mua mũ, khăn, áo, giày tất cho mèo. Đeo đồ ở màn chi tiết mèo, nút 👗 Tủ đồ.">🛍 <span class="ac-l">Shop đồ</span></button>'}
 {const H0=PANEL.home;PANEL.home=function(){
   const h=H0.apply(this,arguments);if(edit)return h;const b=accBtn();if(!b)return h;
   const k='<button onclick="toggleEdit()">',i=h.indexOf(k);return i<0?h:h.slice(0,i)+b+h.slice(i)}}
@@ -77,34 +77,34 @@ function openAccShop(sl,uid){
   const tabs='<div class="row wrap acc-tabs">'+ACC_SLOTS.map(s=>'<button class="sm '+(s===sl?'on':'')+'" onclick="openAccShop(\''+s+'\')">'+ACC_SL_IC[s]+' '+ACC_SL[s]+'</button>').join('')+'</div>';
   const card=a=>{const n=accTotal(a.id),lock=S.level<a.ul;
     const btn=lock?'<button class="sm" disabled>🔒 Cấp '+a.ul+'</button>':'<button class="sm on" '+(S.coins<a.price?'disabled':'')+' onclick="doAccBuy(\''+a.id+'\')">Mua · 🪙 '+accCnt(a.price)+'</button>';
-    return '<div class="acc-c'+(lock?' lk':'')+'"><div class="acc-pv">'+accPv(a)+'</div><b>'+a.ic+' '+a.n+'</b><small>'+esc(a.d)+'</small><small>'+(n?'Đang có: '+n+' · ':'')+(a.hp?'+'+a.hp+' vui':'')+'</small>'+btn+'</div>'};
+    return '<div class="acc-c'+(lock?' lk':'')+'"><div class="acc-pv">'+accPv(a)+'</div><b>'+a.ic+' '+a.n+'</b><small>'+esc(a.d)+'</small><small>'+(n?'Đang có: '+n+' · ':'')+(a.hp?'+'+a.hp+' độ vui':'')+'</small>'+btn+'</div>'};
   modal('<div class="acc-box"><div class="row acc-hd"><b class="g">🛍 Shop đồ</b><span class="dim">🪙 '+accCnt(S.coins)+'</span></div>'+
     tabs+
     '<div class="acc-g">'+ACCS.filter(a=>a.sl===sl).sort((x,y)=>(S.level<x.ul)-(S.level<y.ul)||x.ul-y.ul||x.price-y.price).map(card).join('')+'</div>'+
-    '<div class="row acc-ft"><button class="sm on" onclick="openAcc('+c.uid+',\''+sl+'\')">👗 Mặc đồ cho '+esc(c.name)+'</button></div>'+
-    '<div class="dim" style="margin-top:6px">Mua xong món nằm trong kho. Mặc đồ ở Chi tiết mèo › 👗 Trang phục (hoặc nút trên).</div></div>')}
+    '<div class="row acc-ft"><button class="sm on" onclick="openAcc('+c.uid+',\''+sl+'\')">👗 Đeo đồ cho '+esc(c.name)+'</button></div>'+
+    '<div class="dim" style="margin-top:6px">Mua xong, món nằm trong kho phụ kiện. Đeo đồ ở màn chi tiết mèo › 👗 Tủ đồ (hoặc nút trên).</div></div>')}
 function doAccBuy(id){const r=accBuy(id,1);if(r.err){toast(r.err,{type:'warn'});return}
-  toast('Đã mua '+ACC[id].n+' (−'+accCnt(r.cost)+' xu). Mở 👗 Trang phục để mặc.',{icon:ACC[id].ic,title:'Shop đồ',key:'acc'});render();openAccShop(ACC[id].sl)}
+  toast('Đã mua '+ACC[id].n+' (−'+accCnt(r.cost)+' xu). Mở 👗 Tủ đồ để đeo.',{icon:ACC[id].ic,title:'Shop đồ',key:'acc'});render();openAccShop(ACC[id].sl)}
 
 /* ---- Trang phục: bé ở giữa, bốn ô đồ xung quanh (đầu, cổ, áo, tất) như màn trang bị trong game nhập vai ---- */
 function openAcc(uid,sl){const c=catBy(uid);if(!c)return;ACCV={uid,sl:sl||ACCV.sl||'h'};sl=ACCV.sl;
-  if(!accOpen()){toast('Trang phục mở khóa ở cấp '+ACC_LV+'.',{type:'warn'});return}
+  if(!accOpen()){toast('Tủ đồ mở khóa ở cấp '+ACC_LV+'.',{type:'warn'});return}
   const slot=s=>{const id=accOf(c,s),a=ACC[id];
     return '<button class="eq-slot'+(s===sl?' on':'')+(a?' has':'')+'" onclick="openAcc('+uid+',\''+s+'\')" aria-label="'+ACC_SL[s]+'"><span class="eq-ic">'+(a?accPv(a):ACC_SL_IC[s])+'</span><small>'+ACC_SL[s]+'</small><b>'+(a?a.n:'Trống')+'</b></button>'};
   const stage='<div class="eq-stage"><div class="eq-h">'+slot('h')+'</div><div class="eq-n">'+slot('n')+'</div><div class="eq-cat">'+catTag(accKey(c),3)+'</div><div class="eq-b">'+slot('b')+'</div><div class="eq-f">'+slot('f')+'</div></div>';
   const worn=accOf(c,sl),L=ACCS.filter(a=>a.sl===sl&&(accOwn(a.id)>0||worn===a.id));
   const card=a=>{const on=worn===a.id,n=accOwn(a.id);
-    return '<div class="acc-c'+(on?' on':'')+'"><div class="acc-pv">'+accPv(a)+'</div><b>'+a.ic+' '+a.n+'</b><small>'+(on?'✓ Đang mặc':'Kho: '+n)+(a.hp?' · +'+a.hp+' vui':'')+'</small>'+
-      (on?'<button class="sm" onclick="doAccOff('+uid+',\''+sl+'\')">Tháo</button>':'<button class="sm on" onclick="doAccWear('+uid+',\''+a.id+'\')">Mặc</button>')+'</div>'};
+    return '<div class="acc-c'+(on?' on':'')+'"><div class="acc-pv">'+accPv(a)+'</div><b>'+a.ic+' '+a.n+'</b><small>'+(on?'✓ Đang đeo':'Kho: '+n)+(a.hp?' · +'+a.hp+' độ vui':'')+'</small>'+
+      (on?'<button class="sm" onclick="doAccOff('+uid+',\''+sl+'\')">Tháo</button>':'<button class="sm on" onclick="doAccWear('+uid+',\''+a.id+'\')">Đeo</button>')+'</div>'};
   const hp=accHp(c);
-  modal('<div class="acc-box"><div class="row acc-hd"><button class="sm" onclick="openCat('+uid+')">‹ '+esc(c.name)+'</button><b class="g">👗 Trang phục</b><span class="dim">'+(hp?'Vui +'+hp:'')+'</span></div>'+
+  modal('<div class="acc-box"><div class="row acc-hd"><button class="sm" onclick="openCat('+uid+')">‹ '+esc(c.name)+'</button><b class="g">👗 Tủ đồ</b><span class="dim">'+(hp?'Độ vui +'+hp:'')+'</span></div>'+
     accCats(c,'openAcc')+stage+
-    '<div class="acc-pick-h"><b>'+ACC_SL_IC[sl]+' '+ACC_SL[sl]+'</b> <span class="dim">'+(L.length?'Chọn món trong kho':'Kho chưa có món nào ở ô này')+'</span></div>'+accHideTxt(c,sl)+
-    (L.length?'<div class="acc-g">'+L.map(card).join('')+'</div>':'<div class="dim eq-empty">Chưa có món nào. Mua ở Shop đồ rồi quay lại mặc.</div>')+
+    '<div class="acc-pick-h"><b>'+ACC_SL_IC[sl]+' '+ACC_SL[sl]+'</b> <span class="dim">'+(L.length?'Chọn món trong kho':'Kho phụ kiện chưa có món nào ở ô này')+'</span></div>'+accHideTxt(c,sl)+
+    (L.length?'<div class="acc-g">'+L.map(card).join('')+'</div>':'<div class="dim eq-empty">Chưa có món nào. Mua ở 🛍 Shop đồ rồi quay lại đeo.</div>')+
     '<div class="row acc-ft"><button class="sm on" onclick="openAccShop(\''+sl+'\','+uid+')">🛍 Shop đồ</button></div></div>')}
 function accDone(uid,msg,o){if(msg)toast(msg,o||{});if(typeof render==='function')render();if(uid)openAcc(uid,ACCV.sl)}
-function doAccWear(uid,id){const r=accWear(uid,id);if(r.err){toast(r.err,{type:'warn'});return}const c=catBy(uid);accDone(uid,c.name+' đã mặc '+ACC[id].n+'.',{icon:ACC[id].ic,title:'Trang phục',key:'acc'})}
-function doAccOff(uid,sl){const c=catBy(uid),id=accOf(c,sl);if(!accOff(uid,sl))return;toast('Đã tháo '+ACC[id].n+' về kho.',{icon:ACC[id].ic,title:'Trang phục',key:'acc'});render();openAcc(uid,sl)}
+function doAccWear(uid,id){const r=accWear(uid,id);if(r.err){toast(r.err,{type:'warn'});return}const c=catBy(uid);accDone(uid,c.name+' đã đeo '+ACC[id].n+'.',{icon:ACC[id].ic,title:'Tủ đồ',key:'acc'})}
+function doAccOff(uid,sl){const c=catBy(uid),id=accOf(c,sl);if(!accOff(uid,sl))return;toast('Đã tháo '+ACC[id].n+' về kho.',{icon:ACC[id].ic,title:'Tủ đồ',key:'acc'});render();openAcc(uid,sl)}
 
 /* ---------- Cửa hàng › Phụ kiện ---------- */
 {const P0=PANEL.shop;PANEL.shop=function(){
@@ -115,17 +115,17 @@ function doAccOff(uid,sl){const c=catBy(uid),id=accOf(c,sl);if(!accOff(uid,sl))r
   head=head.replace('class="sm on" onclick="shopT=\'rooms\'','class="sm" onclick="shopT=\'rooms\'').replace('class="sm " onclick="shopT=\'acc\'','class="sm on" onclick="shopT=\'acc\'');
   if(!accOpen())head=head.replace('>🎀 Phụ kiện</button>','>🔒 🎀 Phụ kiện</button>');
   if(!accOpen())return head+'<div class="card"><div style="font-size:28px">🔒</div><div class="g"><b>Shop đồ mở khóa ở cấp '+ACC_LV+'</b><br><small>Bạn đang ở cấp '+S.level+'. Kinh nghiệm đến từ viễn chinh, cho ăn, vuốt ve, gacha và mua sắm.</small></div></div>';
-  return head+'<div class="card"><div style="font-size:28px">🛍</div><div class="g"><b>Shop đồ cho mèo</b><br><small>Mũ, khăn, áo, tất. Mua ở đây, mặc đồ ở Chi tiết mèo › 👗 Trang phục.</small></div><button class="sm on" onclick="openAccShop()">Mở shop</button></div>'}}
+  return head+'<div class="card"><div style="font-size:28px">🛍</div><div class="g"><b>Shop đồ cho mèo</b><br><small>Mũ, khăn, áo, giày tất. Mua ở đây, đeo đồ ở màn chi tiết mèo › 👗 Tủ đồ.</small></div><button class="sm on" onclick="openAccShop()">Mở shop</button></div>'}}
 
 /* ---------- Sổ tay ---------- */
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const P=TUT_TEXT.book.pages;if(P.some(p=>p.id==='acc'))return;
   const i=P.findIndex(p=>p.id==='garden');P.splice(i<0?P.length:i+1,0,{id:'acc',ic:'🎀',t:'Phụ kiện cho mèo',p:[
-    'Từ cấp '+ACC_LV+', Cửa hàng có mục 🎀 Phụ kiện: mũ, nơ, kính, vòng hoa (ô đầu), vòng cổ, khăn, nơ cổ (ô cổ), áo thun, hoodie, yếm, váy (ô áo) và tất, ủng (ô tất). Món xịn hơn mở dần tới cấp '+Math.max(...ACCS.map(a=>a.ul))+'.',
-    'Mỗi bé đeo được một món ở mỗi ô: đầu, cổ, áo, tất. Mua đồ ở 🛍 Shop đồ (nút dưới phòng). Mặc đồ: mở Chi tiết mèo, bấm nút nhỏ 👗 Trang phục. Bé đứng giữa, bốn ô Đầu, Cổ, Áo, Tất xung quanh: bấm một ô rồi chọn món trong kho để Mặc, hoặc Tháo.',
-    'Phụ kiện thuần trang trí: không đổi thuộc tính, không đổi xu. Bé đeo đồ vui hơn một chút (+1 hoặc +2 mỗi món, tối đa +'+ACC_HP_CAP+' mỗi bé).',
-    'Món mua về nằm trong kho chung. Tháo ra, đổi món khác hay phóng sinh bé thì món về lại kho, đeo cho bé khác được. Phụ kiện không bán lại lấy xu.',
-    'Mèo trang phục đã có mũ, băng trán, mặt nạ hay vòng cổ riêng (Naruto, Gojo, Darth Vader…) thì món ở ô đó không hiện trên hình (mèo trang phục cũng không mặc thêm áo), nhưng vẫn đeo và vẫn cộng vui.']})})();
-if(typeof TUT_TEXT!=='undefined'&&TUT_TEXT.hints&&!TUT_TEXT.hints.acc)TUT_TEXT.hints.acc=['🛍 Shop đồ đã mở: mua mũ, khăn, áo, tất cho mèo.','Mua xong, mở Chi tiết mèo rồi bấm nút 👗 Trang phục để mặc cho bé.'];
+    'Từ cấp '+ACC_LV+' mở 🛍 Shop đồ (nút dưới phòng): mũ, nơ, kính, vòng hoa (ô đầu), vòng cổ, khăn, nơ cổ (ô cổ), áo thun, hoodie, yếm, váy (ô áo) và tất, giày, ủng (ô chân). Món xịn hơn mở dần tới cấp '+Math.max(...ACCS.map(a=>a.ul))+'.',
+    'Mỗi bé đeo được một món ở mỗi ô: đầu, cổ, áo, chân. Đeo đồ: mở màn chi tiết mèo, bấm nút nhỏ 👗 Tủ đồ. Bé đứng giữa, bốn ô Đầu, Cổ, Áo, Chân xung quanh: bấm một ô rồi chọn món trong kho để Đeo, hoặc Tháo.',
+    'Phụ kiện thuần trang trí: không đổi thuộc tính, không đổi xu. Bé đeo đồ vui hơn một chút (+1 hoặc +2 độ vui mỗi món, tối đa +'+ACC_HP_CAP+' mỗi bé).',
+    'Món mua về nằm trong kho phụ kiện chung. Tháo ra, đổi món khác hay phóng sinh bé thì món về lại kho, đeo cho bé khác được. Phụ kiện không bán lại lấy xu.',
+    'Mèo trang phục đã có mũ, băng trán, mặt nạ hay vòng cổ riêng (Naruto, Gojo, Darth Vader…) thì món ở ô đó không hiện trên hình (áo cũng không hiện trên mèo trang phục), nhưng vẫn đeo và vẫn cộng độ vui.']})})();
+if(typeof TUT_TEXT!=='undefined'&&TUT_TEXT.hints&&!TUT_TEXT.hints.acc)TUT_TEXT.hints.acc=['🛍 Shop đồ đã mở: mua mũ, khăn, áo, giày tất cho mèo.','Mua xong, mở màn chi tiết mèo rồi bấm nút 👗 Tủ đồ để đeo cho bé.'];
 
 /* ---------- mẹo lần đầu: khoanh nút Shop đồ ở tab Phòng từ cấp ACC_LV ---------- */
 setInterval(()=>{try{

@@ -8,7 +8,7 @@ function careLifeRisk(c){
   const issues=[];
   const need=(n,label,low,bad)=>{if(n<=low)issues.push([label,n<=bad?2:1])};
   need(c.full,'Đói',15,5);
-  need(c.wa??100,'Thiếu nước',20,5);
+  need(c.wa??100,'Khát',20,5);
   need(c.en,'Kiệt sức',18,5);
   need(c.he??100,'Sức khỏe thấp',40,20);
   let illness;
@@ -21,9 +21,9 @@ function careLifeRisk(c){
   }
   const climate=c.wxs;
   if(climate){
-    if(climate.cx>=WXC.coldSt)issues.push(['Nhiễm lạnh',climate.cx>=2*WXC.coldSt?2:1]);
-    if(climate.hx>=WXC.hotSt)issues.push(['Quá nóng',climate.hx>=2*WXC.hotSt?2:1]);
-    if(climate.wet>=WXC.wetSt)issues.push(['Dầm mưa hoặc ẩm ướt',1]);
+    if(climate.cx>=WXC.coldSt)issues.push(['Lạnh',climate.cx>=2*WXC.coldSt?2:1]);
+    if(climate.hx>=WXC.hotSt)issues.push(['Nóng quá',climate.hx>=2*WXC.hotSt?2:1]);
+    if(climate.wet>=WXC.wetSt)issues.push(['Ướt',1]);
   }
   if(issues.length){
     const stage=ageStage(c);
@@ -130,7 +130,7 @@ function careLifeTick(dt,sim){
     const records=S.crisis||(S.crisis={});
     records[c.uid]={since:now(),deadline:0,causes};
     changed=true;
-    if(!sim)notify('đang nguy kịch. Mở mục Chăm sóc để đọc cảnh báo và cứu bé.',{title:c.name,icon:'⚠️',key:'care'+c.uid});
+    if(!sim)notify('đang nguy kịch. Xem ⚠️ Cảnh báo chăm sóc ở tab Phòng để cứu bé.',{title:c.name,icon:'⚠️',key:'care'+c.uid});
   }
   if(changed)careLifeChanged(sim);
 }

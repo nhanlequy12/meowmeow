@@ -64,8 +64,8 @@
   TUT.on('toggleEdit',()=>{if(home()&&edit)request('edit',editTarget,()=>home()&&edit)});
   TUT.on('setTab',()=>{
     if(tab==='cats')request('cats',target('#panel > .rchips',()=>tab==='cats'),()=>tab==='cats');
-    if(tab==='gacha'&&(S.coins>=1000||S.tickets>=10)){
-      const same=()=>tab==='gacha'&&(S.coins>=1000||S.tickets>=10);
+    if(tab==='gacha'&&(S.coins>=GACHA_COST*10||S.tickets>=10)){
+      const same=()=>tab==='gacha'&&(S.coins>=GACHA_COST*10||S.tickets>=10);
       request('x10',()=>same()?visible(q('#panel button[onclick="doGacha10(false)"]')?.parentElement):null,same);
     }
   });

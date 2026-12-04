@@ -26,7 +26,7 @@ FEATS.push({lv:CT.lv,id:'contest',ic:'🏅',n:'Cuộc thi mèo hằng ngày',d:'
    tip: mẹo chọn bé (hiện trong bảng). Điểm đội = trung bình điểm từng bé + bonus, tối đa 100. */
 const ctHe=c=>c.he!=null?c.he:100,ctWa=c=>c.wa!=null?c.wa:100,ctCf=c=>c.cf!=null?c.cf:70;
 const ctCoat=c=>c.coat||(SP[c.sp]&&SP[c.sp].coats?SP[c.sp].coats[0]:'sp:'+c.sp);
-const ctCoatN=k=>/^sp:/.test(k)?(SP[k.slice(3)]||{}).n||'Trang phục':(ALLCOAT[k]&&ALLCOAT[k].n)||k;
+const ctCoatN=k=>/^sp:/.test(k)?(SP[k.slice(3)]||{}).n||'Trang phục':(ALLCOAT[k]&&ALLCOAT[k].n)||'Màu lông khác';
 const ctAgeK=(c,a)=>a[ageStage(c)];
 const CT_TH=[
   {id:'happy',ic:'😊',n:'Bé vui nhất',team:1,d:'Bé nào đang vui nhất nhà?',tip:'Độ vui là chính, sao cao được cộng thêm chút.',
@@ -35,15 +35,15 @@ const CT_TH=[
     sc:c=>{const r=typeof CP!=='undefined'&&!(ROOM[c.room]||{}).wait?CP.room(c,c.room):{lv:0,why:[]};const n=r.why.filter(w=>w.s>0&&!w.amb).length;return 34+r.lv*12+n*9+c.hp*.15},rv:[36,74]},
   {id:'coat',ic:'🎨',n:'Đội ba bé cùng màu lông',team:3,d:'Ba bé cùng một màu lông là đẹp đội nhất.',tip:'Cả ba cùng màu lông +25 điểm, hai bé cùng màu +10. Bé vui, no được thêm điểm.',
     sc:c=>c.hp*.45+c.full*.25+c.star*4,bonus:L=>{const m={};L.forEach(c=>{const k=ctCoat(c);m[k]=(m[k]||0)+1});const x=Math.max(0,...Object.values(m));return x>=3?25:x===2?10:0},rv:[44,84]},
-  {id:'elder',ic:'👴',n:'Cụ mèo khỏe nhất',team:1,d:'Mèo già mà vẫn khỏe mạnh, đầy năng lượng.',tip:'Mèo già được tính đủ điểm, trưởng thành ×0,85, mèo con ×0,65. Sức khỏe, năng lượng và tuổi (tới 60 ngày) đều được tính.',
+  {id:'elder',ic:'👴',n:'Cụ mèo khỏe nhất',team:1,d:'Mèo già mà vẫn khỏe mạnh, đầy năng lượng.',tip:'Mèo già được tính đủ điểm, mèo trưởng thành được ít điểm hơn, mèo con ít nhất. Sức khỏe, năng lượng và tuổi (tới 60 ngày) đều được tính.',
     sc:c=>(ctHe(c)*.45+c.en*.3+Math.min(ageDays(c),60)*.4)*ctAgeK(c,[.65,.85,1]),rv:[40,81]},
-  {id:'kitten',ic:'🍼',n:'Mèo con lanh lợi',team:1,d:'Mèo con nhanh nhẹn, vui vẻ, nhiều năng lượng.',tip:'Mèo con được tính đủ điểm, trưởng thành ×0,8, mèo già ×0,6. Bé có thuộc tính đi nhanh +8.',
+  {id:'kitten',ic:'🍼',n:'Mèo con lanh lợi',team:1,d:'Mèo con nhanh nhẹn, vui vẻ, nhiều năng lượng.',tip:'Mèo con được tính đủ điểm, mèo trưởng thành được ít điểm hơn, mèo già ít nhất. Bé có thuộc tính đi nhanh +8.',
     sc:c=>(c.en*.45+c.hp*.35+(tE(c,'speed')>0?8:0)+c.star*2)*ctAgeK(c,[1,.8,.6]),rv:[40,77]},
   {id:'talent',ic:'🎖',n:'Bé nhiều tài nhất',team:1,d:'Bé có nhiều thuộc tính tốt nhất.',tip:'Mỗi thuộc tính tốt hoặc độc quyền +11, thuộc tính xấu −6, mỗi sao +4.',
     sc:c=>{let g=0,b=0;c.traits.forEach(t=>{const k=(TRAITS[t]||{}).k;if(k==='b')b++;else if(k)g++});return 14+g*11-b*6+c.star*4+c.hp*.1},rv:[44,90]},
   {id:'room',ic:'🛋',n:'Đội ba bé cùng phòng',team:3,d:'Ba bạn cùng phòng vui vẻ, thoải mái nhất.',tip:'Cả ba ở cùng một phòng (không tính Phòng chờ) +20 điểm. Độ vui và độ thoải mái được tính.',
     sc:c=>c.hp*.55+ctCf(c)*.2+c.star*3,bonus:L=>L.length===3&&L.every(c=>c.room===L[0].room&&c.room!=='wait')?20:0,rv:[52,96]},
-  {id:'care',ic:'🧡',n:'Bé được chăm kỹ nhất',team:1,d:'No, đủ nước, khỏe mạnh và thoải mái.',tip:'Độ no, nước, sức khỏe, độ thoải mái đều được tính. Cho ăn, cho uống trước khi gửi bài.',
+  {id:'care',ic:'🧡',n:'Bé được chăm kỹ nhất',team:1,d:'Đủ no, đủ nước, khỏe mạnh và thoải mái.',tip:'Độ no, nước, sức khỏe, độ thoải mái đều được tính. Cho ăn, cho uống trước khi gửi bài.',
     sc:c=>c.full*.3+ctWa(c)*.25+ctHe(c)*.3+ctCf(c)*.15,rv:[56,94]},
 ];
 const CT_T=Object.fromEntries(CT_TH.map(t=>[t.id,t]));

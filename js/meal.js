@@ -96,7 +96,7 @@ function mealBuy(k,id,n){
 function mealPour(k,rid,id,plan){
   const M=MK[k],I=M.inv();if(!M.item(id))return {err:'Không có loại này.'};
   let left=mInvN(k,id),n=0;const done=[];
-  if(left<1)return {err:k==='f'?'Kho hết '+FOOD[id].n+'. Mua thêm trước khi đổ.':'Hết '+DRINK[id].n+' trong kho.',empty:1};
+  if(left<1)return {err:k==='f'?'Kho thức ăn hết '+FOOD[id].n+'. Mua thêm trước khi đổ.':'Hết '+DRINK[id].n+' trong Túi đồ.',empty:1};
   (plan||[]).forEach(p=>{const b=S.items.find(i=>i.iid===p.iid&&i.room===rid&&M.ok(i)&&!i.broken);if(!b)return;
     const a=Math.min(p.add|0,mFree(k,b),left);if(a<=0)return;const l=M.list(b);for(let i=0;i<a;i++)l.push(id);M.sync(b);left-=a;n+=a;done.push({iid:b.iid,add:a})});
   if(!n)return {err:'Các bát đều đang đầy.',full:1};

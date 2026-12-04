@@ -44,7 +44,7 @@ function evSync(){
   if(!S)return [];const t=evNow(),b=evBox();b.i=b.i||{};
   for(const key in b.i){const st=b.i[key];if(st.cv!=null)continue;const L=evParse(key);if(L&&t<L.e)continue;
     evAutoClaim(st);const coins=Math.max(0,Math.round(st.c*EVC.conv));S.coins+=coins;st.cv=coins;st.left=st.c;st.c=0;delete st.q;
-    EV_CONV.push({key,coins,left:st.left,n:L?L.E.n:key})}
+    EV_CONV.push({key,coins,left:st.left,n:L?L.E.n:'Sự kiện'})}
   if(!evOpen())return [];
   const L=evList(t).filter(x=>!(b.i[x.key]&&b.i[x.key].cv!=null)),d=evDay(t); // lần đã quy đổi (lùi đồng hồ, Admin ép ngày) không mở lại
   L.forEach(x=>{const st=evSt(x.key);if(st.d!==d){if(st.d)evAutoClaim(st);st.d=d;st.e=0;st.q=evRoll();st.qa=0}});

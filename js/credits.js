@@ -5,7 +5,7 @@ const CR_ITEMS=[
   {h:'🎨 Hình ảnh, mã nguồn, âm thanh'},
   {n:'Mã nguồn, hình mèo, nội thất, biểu tượng',d:'Viết riêng cho Mèo Xu. Mọi hình được vẽ bằng mã (hạt cườm dựng từng ô), không dùng ảnh hay sprite lấy từ nơi khác.'},
   {n:'Nhạc chiptune, giọng meo, âm bấm',d:'Tổng hợp trực tiếp bằng Web Audio trong game, không dùng file âm thanh của bên khác.'},
-  {n:'Bài hát «Nắng trên đệm mèo»',d:'Nhạc nền mặc định (audio/nang-tren-dem-meo.mp3), do chủ dự án cung cấp.'},
+  {n:'Bài hát «Nắng trên đệm mèo»',d:'Nhạc nền mặc định, do tác giả Mèo Xu cung cấp.'},
   {h:'✏️ Phông chữ'},
   {n:'MeoXu Pixel',d:'Bản cắt và đổi tên của Galmuri11 v2.40.4 © 2019–2025 Lee Minseo (github.com/quiple/galmuri). Giấy phép SIL Open Font License 1.1.',f:'css/fonts/OFL-Galmuri.txt'},
   {n:'Nunito',d:'© 2014 The Nunito Project Authors (github.com/googlefonts/nunito). Giấy phép SIL Open Font License 1.1.',f:'css/fonts/OFL-Nunito.txt'},
@@ -13,9 +13,9 @@ const CR_ITEMS=[
   {n:'Tauri và các thư viện Rust',d:'Khung ứng dụng Tauri 2 (MIT hoặc Apache-2.0) cùng khoảng 230 thư viện Rust theo các giấy phép MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0, MPL-2.0 (không sửa đổi), CDLA-Permissive-2.0. Không có thư viện GPL hay AGPL.',f:'legal/third-party-rust.txt'},
   {n:'Microsoft Edge WebView2 Runtime',d:'Của Microsoft, theo điều khoản phần mềm của Microsoft. App dùng WebView2 có sẵn trên máy; bộ cài kèm trình cài WebView2 của Microsoft để cài khi máy thiếu.'},
   {n:'NSIS',d:'Trình tạo bộ cài Nullsoft Scriptable Install System, giấy phép zlib/libpng.'},
-  {n:'Máy chủ server.py',d:'Chỉ dùng thư viện chuẩn của Python (Python Software Foundation License).'},
+  {n:'Máy chủ Mèo Xu',d:'Máy chủ để chơi cùng bạn bè chỉ dùng thư viện chuẩn của Python (Python Software Foundation License).'},
   {h:'🐾 Nhân vật và tên riêng'},
-  {n:'Mèo hóa trang theo nhân vật',d:'Mèo Xu là game fan-made, phi thương mại. Tên và hình tượng nhân vật anime, phim, game, meme, cùng tên người thật mà các bé mèo hóa trang theo, thuộc về chủ sở hữu tương ứng. Mèo Xu không liên kết, không được tài trợ hay bảo trợ bởi họ. Các bé này không còn ra từ gacha.'}
+  {n:'Mèo hóa trang theo nhân vật',d:'Mèo Xu là game fan-made, phi thương mại. Tên và hình tượng nhân vật anime, phim, game, meme, cùng tên người thật mà các bé mèo hóa trang theo, thuộc về chủ sở hữu tương ứng. Mèo Xu không liên kết, không được tài trợ hay bảo trợ bởi họ. Các bé này không ra từ gacha.'}
 ];
 const CR={f:null};
 function crEsc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}

@@ -14,8 +14,8 @@
   const has=()=>typeof openMed==='function',on=()=>typeof medOn==='function'&&medOn();
   const vn=n=>Number(n).toLocaleString('vi-VN'),pct=x=>vn(Math.round(x*1000)/10)+'%';
   TX.med={
-    offerTitle:'🏥 Tính năng mới: Nhà thuốc & Bệnh viện thú y',
-    offer:'Các bé giờ có thể ốm, và nhà mình có Nhà thuốc rồi. Xem hướng dẫn ngắn để nhận thuốc và nước nhé?',
+    offerTitle:'🏥 Nhà thuốc & Bệnh viện thú y',
+    offer:'Các bé có thể ốm hoặc bị thương. Xem hướng dẫn ngắn để nhận thuốc và nước nhé?',
     offerYes:'Xem ngay',offerNo:'Để sau',
     giftTitle:'🎁 Túi thuốc đầu tiên',giftBtn:'Nhận quà',giftGot:'Đã nhận quà này',
     skip:'Bạn vẫn nhận đủ quà. Xem lại trong Sổ tay ở ⚙ Cài đặt.',
@@ -24,7 +24,7 @@
     note:'Đây là luật chơi của game, không phải hướng dẫn thú y ngoài đời.'
   };
   Object.assign(TX.steps,{
-    med_offer:['Chào bạn! Nhà mình vừa có Nhà thuốc đó.'],
+    med_offer:['Chào bạn! Tớ chỉ bạn cách chăm bé ốm nhé.'],
     med_hi:['Nhà thuốc & Bệnh viện thú y đã mở cửa! Từ giờ các bé có thể ốm hoặc bị thương.','Đừng lo, tớ chỉ nhanh cách chăm các bé nhé.'],
     med_chip:['Nút 🏥 hiện số bé đang cần chăm.'],
     med_open:['Bấm 🏥 để vào Nhà thuốc.'],
@@ -41,7 +41,7 @@
   function give(){
     return TUT.once('medgift',()=>{
       S.inv=S.inv||{};GIFT.forEach(([id,n])=>{S.inv[id]=invN(id)+n});
-      toast(GIFT.map(([id,n])=>n+' '+item(id).n).join(', ')+' đã vào kho.',{icon:'🎁',title:TX.guide.name,ms:4200});
+      toast(GIFT.map(([id,n])=>n+' '+item(id).n).join(', ')+' đã vào Túi đồ.',{icon:'🎁',title:TX.guide.name,ms:4200});
     });
   }
 
@@ -124,13 +124,13 @@
   }
   function waterPage(){
     const wf=FURN.waterfilter,wb=FURN.waterbowl;
-    return P('Nước uống phải mua ở Cửa hàng, mục 🥤 Nước uống. Nước cất trong kho, dùng chung cho mọi phòng. Lúc bắt đầu bạn được tặng '+MEDC.starter+' chai '+DRINK.w_plain.n+'.')+
+    return P('Nước uống phải mua ở Cửa hàng, mục 🥤 Nước uống. Nước cất trong Túi đồ, dùng chung cho mọi phòng. Lúc bắt đầu bạn được tặng '+MEDC.starter+' chai '+DRINK.w_plain.n+'.')+
       L(DRINKS.map(w=>row(w.ic,w.n,'<b>'+vn(w.price)+' xu</b>',w.d)))+
-      P('<b>Bát nước.</b> Bát nước là đồ riêng, không dùng chung với bát ăn. Nước mua vào kho rồi mới rót vào bát. Ở tab Phòng bấm 💧 Cho uống (cạnh nút Cho ăn) và chọn loại nước: game gợi ý số chai vừa đủ, bấm ✎ Tùy chỉnh số lượng để đổi. Chai trong kho rót trước, thiếu thì mua thêm đúng số còn thiếu. Mỗi chai là một lượt uống'+(wb&&wb.water?', '+wb.n+' chứa '+wb.water.cap+' lượt':'')+'.')+
+      P('<b>Bát nước.</b> Bát nước là đồ riêng, không dùng chung với bát ăn. Nước mua vào Túi đồ rồi mới rót vào bát. Ở tab Phòng bấm 💧 Cho uống (cạnh nút Cho ăn) và chọn loại nước: game gợi ý số chai vừa đủ, bấm ✎ Tùy chỉnh số lượng để đổi. Chai trong Túi đồ rót trước, thiếu thì mua thêm đúng số còn thiếu. Mỗi chai là một lượt uống'+(wb&&wb.water?', '+wb.n+' chứa '+wb.water.cap+' lượt':'')+'.')+
       P('<b>Chia vào bát.</b> Phòng có nhiều bát nước thì chọn Chia đều, Ưu tiên bát 1 hoặc Tự chọn. Chạm vào một bát nước trong phòng để rót riêng cho bát đó.')+
       P('<b>Bé uống thế nào.</b> Khi nước dưới '+WXC.water.drinkAt+', bé tự đi tới bát. Uống hết một lượt thì bát mới vơi và bé mới đỡ khát.')+
-      (wf&&wf.water?P('<b>'+wf.n+'.</b> Cứ 10 phút máy tự rót nước đang có trong kho cho đầy '+wf.water.cap+' lượt, loại rẻ trước, kể cả lúc bạn vắng. Máy không tự tạo ra nước: kho hết thì bát cũng cạn.'):'')+
-      P('<b>Cảnh báo.</b> Game báo khi kho còn dưới '+MEDC.lowStock+' chai, hoặc khi bát cạn mà có bé đang khát.')+
+      (wf&&wf.water?P('<b>'+wf.n+'.</b> Cứ 10 phút máy tự rót nước đang có trong Túi đồ cho đầy '+wf.water.cap+' lượt, loại rẻ trước, kể cả lúc bạn vắng. Máy không tự tạo ra nước: Túi đồ hết nước thì bát cũng cạn.'):'')+
+      P('<b>Cảnh báo.</b> Game báo khi Túi đồ còn dưới '+MEDC.lowStock+' chai nước, hoặc khi bát cạn mà có bé đang khát.')+
       P('<b>Lúc bạn vắng mặt.</b> Các bé không bị nguy hiểm vì khát: nước của bé không tụt dưới '+WXC.away.water+' và không phát bệnh mới.');
   }
   function disPage(){
@@ -147,7 +147,7 @@
     const hi=dest.reduce((a,k)=>dg(k)>dg(a)?k:a,dest[0]),lo=dest.reduce((a,k)=>dg(k)<dg(a)?k:a,dest[0]);
     const od=k=>{const o=injOdds(k,[],40,{});return 'tai nạn nhẹ '+pct(o.minor)+', bong gân '+pct(o.sprain)+', gãy chân '+pct(o.frac)};
     const maxBad=Math.max(0,...Object.values(WX).map(w=>w.bad||0));
-    return P('Mở bằng nút 🏥 Nhà thuốc ở thanh bên trái, từ cấp '+MED_LV+'. Thuốc mua xong nằm trong kho, dùng ở mục Điều trị.')+
+    return P('Mở bằng nút 🏥 Nhà thuốc ở thanh bên trái, từ cấp '+MED_LV+'. Thuốc mua xong nằm trong Túi đồ, dùng ở mục Điều trị.')+
       Hd('Thuốc giảm triệu chứng')+P('Trong '+MEDC.relief+' phút, triệu chứng chỉ còn '+pct(MEDC.reliefK)+'. Không chữa khỏi và không cộng dồn.')+
       L(of('sym').map(m=>row(m.ic,m.n,'<b>'+vn(m.price)+' xu</b>','Cho bệnh về '+m.grp.map(g=>GRP_N[g]).join('; ')+'.')))+
       Hd('Thuốc điều trị')+P('Có tỉ lệ chữa khỏi. Mỗi đợt bệnh thử tối đa '+MEDC.tries+' lần; hết lượt mà chưa khỏi thì phải đến bệnh viện. Không dùng cho chấn thương và ca nghiêm trọng chỉ bệnh viện chữa được.')+

@@ -151,8 +151,8 @@ function mdEpisode(c,e){
   return '<div class="md-ep sv'+D.sev+'"><div class="md-eph"><span class="md-ic">'+D.ic+'</span><div class="g"><b class="md-dn">'+D.n+'</b> '+mdSevTag(D)+'</div></div>'+
     '<div class="md-kv"><span>Triệu chứng</span><span>'+D.sym+'</span><span>Nguyên nhân</span><span>'+D.cause+'</span>'+
       (!D.hosp&&!D.inj?'<span>Đã dùng thuốc</span><span>'+e.tries+'/'+MEDC.tries+' lần</span>':'')+'</div>'+
-    '<div class="md-flags">'+(rel?'<span class="md-fl b">💧 Đang giảm triệu chứng, còn '+fmtL(e.rel-now())+'</span>':'')+(e.sp?'<span class="md-fl b">🦯 Đã nẹp cố định</span>':'')+
-      (D.self>0?'<span class="md-fl g">🌿 Tự khỏi sau khoảng '+fmtL(D.self*MIN)+' khi nghỉ ở chỗ tốt</span>':'<span class="md-fl">Không tự khỏi</span>')+'</div>'+
+    '<div class="md-flags">'+(rel?'<span class="md-fl b">💊 Đang giảm triệu chứng, còn '+fmtL(e.rel-now())+'</span>':'')+(e.sp?'<span class="md-fl b">🦯 Đã nẹp cố định</span>':'')+
+      (D.self>0?'<span class="md-fl g">🌿 Tự khỏi sau khoảng '+fmtL(D.self*MIN)+(e.k==='dehyd'?' khi uống đủ nước':D.inj?' khi nghỉ ở nhà':' khi nghỉ ở chỗ tốt')+'</span>':'<span class="md-fl">Không tự khỏi</span>')+'</div>'+
     (need?'<div class="md-need"><div>🚑 Cần đưa đến bệnh viện<small>'+(D.hosp?'Bệnh này phải chữa ở bệnh viện.':'Đã dùng thuốc '+MEDC.tries+' lần mà chưa khỏi.')+'</small></div><button class="sm bad" onclick="medTab(\'hosp\','+c.uid+')">Bệnh viện ›</button></div>':'')+
     (L.length?'<div class="md-uses">'+L.map(m=>mdUseRow(c,e,m)).join('')+'</div>':need?'':'<div class="dim" style="margin-top:6px">Không có thuốc nào hợp. Hãy cho bé nghỉ hoặc đưa đến bệnh viện.</div>')+'</div>';
 }
@@ -198,7 +198,7 @@ function doMedUse(uid,eid,id,btn){
 function mdBed(c){
   const h=S.hosp[c.uid],left=hospLeft(c.uid),p=clamp(1-left/Math.max(1,h.until-h.t0),0,1);
   return '<div class="md-ward"><div class="md-bed" aria-hidden="true"><i class="md-iv"><i></i></i><i class="md-hd"></i><span class="md-pat">'+mdCatImg(c,'sleep0',2)+'</span><i class="md-blk"></i><i class="md-ft"></i><span class="md-hrt">💗</span><span class="md-z">z</span></div>'+
-    '<div class="g"><div>'+mdName(c)+' <span class="md-st">'+mdDot('hosp')+'Đang điều trị</span></div><div class="md-ills">'+h.ks.map(k=>mdIllTag({k})).join('')+'</div>'+
+    '<div class="g"><div>'+mdName(c)+' <span class="md-st">'+mdDot('hosp')+'Đang nằm viện</span></div><div class="md-ills">'+h.ks.map(k=>mdIllTag({k})).join('')+'</div>'+
     '<div class="md-time">Ra viện sau <b class="md-cd" data-hl="'+c.uid+'">'+mmss(left)+'</b>'+(h.ch?' <span class="dim">· quỹ cứu trợ</span>':'')+'</div>'+
     '<div class="bar md-bar" data-hl="'+c.uid+'"><i style="width:'+Math.round(p*100)+'%"></i></div></div></div>';
 }
@@ -257,7 +257,7 @@ function mdLogTxt(l){
     case 'hosp':return ['🏥','nhập viện (phí <b>'+mdXu(l.cost||0)+'</b>'+(l.ch?', quỹ cứu trợ':'')+'): '+(l.ks||[]).map(k=>'<b>'+(DIS[k]||D).n+'</b>').join(', ')];
     case 'out':return ['🏡','ra viện, khỏi '+dn];
   }
-  return ['📋',esc(l.ev)];
+  return ['📋','có cập nhật hồ sơ'];
 }
 function mdLog(){
   const A=medS().log||[],who=[];A.forEach(l=>{if(!who.some(w=>w.uid===l.uid))who.push({uid:l.uid,name:l.name})});

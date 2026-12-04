@@ -8,7 +8,7 @@ Mèo Xu là game nuôi mèo chạy trên trình duyệt, kiểu idle. Vòng chơ
 
 - Chủ dự án host local để chơi với bạn bè, không phát hành. Vì vậy được phép dùng tên và hình tượng nhân vật anime, phim thật cho mèo trang phục (Naruto, Gojo, Harry Potter, Darth Vader…).
 - Chủ dự án chơi chủ yếu trên PC, nhưng game phải chạy tốt trên tablet và điện thoại (dọc và ngang).
-- Trả lời người dùng bằng tiếng Việt. Chữ trong game cũng là tiếng Việt.
+- Trả lời người dùng bằng tiếng Việt. Chữ trong game cũng là tiếng Việt, viết cho người chơi: theo bảng thuật ngữ ở `docs/RA-SOAT-CHU.md` mục 2 (một khái niệm một tên, một biểu tượng), không nhắc tên nội bộ hay chuyện phiên bản.
 
 ## 2. Quy ước làm việc với người dùng
 
@@ -695,7 +695,7 @@ Người dùng gửi "PROMPT CẬP NHẬT GAME" 5 mục. Không tạo hệ thố
 - Năm giai đoạn: kết ấn (tay chắp, vòng ấn, sóng đỏ, đất rung nhẹ) 1,75–2,65 giây; đền trồi lên (SVG: ba tầng mái cong có sừng, cột đỏ, bậc thềm, ngà xương, miệng quỷ; cao 55–62% màn hình) tới 3,75; mở lãnh địa (nền đỏ đen, mắt đền sáng, sàn máu loang, vài nhát chém thưa) tới 4,65; khoảng 16 nhát chém từ mọi hướng tới 6,4 (mỗi nhát: đầu sáng chạy dọc đường chém, đường cắt lưu lại rồi tách đôi, hai dải méo trượt ngược chiều, mảnh vụn; cứ 4 nhát rung một lần 170 ms biên độ 3px); lưới 14 nhát chéo, chớp, một nhát xẻ đôi đền, đền và lãnh địa tan, bé ngồi lại.
 - Chỉ dùng `transform`, `opacity`, `translate` và canvas hạt; mọi hẹn giờ qua `T` nên Bỏ qua dọn sạch (0 phần tử `sk-`). Nút Bỏ qua luôn nằm trên. `prefers-reduced-motion` thì bỏ rung.
 - Trong phòng: `S5.v_itadori.form` (5,6 giây, `sigOf` chọn `form` khi bé mang trang phục hiếm) gọi `shrineRoom`: đền nhỏ sau lưng bé, vũng máu, tay kết ấn, nhát chém có đầu sáng và đường cắt tách đôi, loạt chém lớn, đền vỡ đôi. Vẽ trong canvas phòng nên không che nút nào. Trang phục thường giữ Hắc Thiểm 2 giây.
-- Sưu tập: `replayIntro(id, coat)`; `openBreed` có thêm nút "▶ Intro: ✨ <tên trang phục hiếm>" cho mỗi trang phục hiếm đã gặp của bé 5★ (trước đây xem lại luôn là trang phục thường).
+- Sưu tập: `replayIntro(id, coat)`; `openBreed` có thêm nút "▶ Màn xuất hiện: ✨ <tên trang phục hiếm>" cho mỗi trang phục hiếm đã gặp của bé 5★ (trước đây xem lại luôn là trang phục thường).
 - Số đo trong Chrome không giao diện, không GPU (dựng hình bằng phần mềm): PC 26–35 khung/giây lúc chém, điện thoại dọc 45–59, ngang 57–60; tối đa khoảng 60 phần tử trong `#gfx` trong 0,3 giây lúc lưới chém cuối; bản phòng 60 khung/giây. Chưa đo trên máy có GPU thật, chưa nghe âm thanh.
 - Dạng Sukuna của Fushiguro (`js/pack18.js`): cảnh giữ nguyên, nhưng thức thần đổi sang bản hung dữ và to gấp rưỡi (`PROP.nueX`, `dogX`, `rabbitX`: đen đỏ, mắt xếch đỏ, sừng, nanh, gai, viền đỏ sẫm qua `ol`), cả trong intro lẫn hành động trong phòng. Trang phục thường vẫn dùng Nue, Ngọc Khuyển, thỏ cũ. Trong phòng, bé đứng sát tường thì nóc đền đè lên cửa sổ và khung tên che tầng giữa đền.
 
@@ -1099,7 +1099,7 @@ Người dùng yêu cầu app dùng như ứng dụng PC thật; đã nghiên c�
 
 ### 52c. Đóng app an toàn và hộp thoại kiểu pixel (2026-11-20, commit `5056a11`)
 - `js/dialog.js` + `css/dialog.css` (nạp ngay sau `js/welcome.js`, trước `js/tutorial.js`): `mxDialog(o)` → Promise `{id, checked}` (tiêu đề, thân HTML, linh vật theo loại `ask/warn/err/ok`, nút `primary/danger/normal`, ô kiểm `{label, checked}`, `cancelId` cho Esc, `defaultId`, `app` để nằm trên mọi lớp); `mxConfirm(text, {...})` → Promise<boolean> thay cho `confirm()`. Phím mũi tên, Enter, Esc, Tab vòng trong hộp; âm `open`, `tap` của `js/sfx.js`. KHÔNG thay các hộp `modal()` sẵn có.
-- Hợp đồng với lõi (`desktop/src-tauri/src/closeq.rs`, chú thích đầu file là đặc tả): `close-ask` → trang gọi `MXAPP.closeAck()` trong 1,5 giây rồi `closeChoice(id, checked)` (Thu vào khay / Thoát / Không đóng, ô Ghi nhớ lựa chọn); `quit-soon` (reason `close`, `ctrlq`, `tray`, `api`, `shutdown`) → `quitAck()`, `save()`, chơi cùng bạn bè thì `netSync()` tối đa 2 giây, `persistNow(bản lưu)`, rồi `quitReady({ok})`. Lưu lỗi thì lõi không thoát, trang hiện "Chưa lưu được dữ liệu": Thử lại / Thoát không lưu (`quitForce`) / Ở lại (`quitCancel`). Không ack trong 1,5 giây hoặc 10 giây chưa `quitReady` thì lõi hiện hộp dự phòng của Windows. Tắt máy: lõi chờ tối đa 2 giây. Lõi báo thêm `quit-cancel` khi tự hủy.
+- Hợp đồng với lõi (`desktop/src-tauri/src/closeq.rs`, chú thích đầu file là đặc tả): `close-ask` → trang gọi `MXAPP.closeAck()` trong 1,5 giây rồi `closeChoice(id, checked)` (Thu vào khay / Thoát / Không đóng, ô Ghi nhớ lựa chọn); `quit-soon` (reason `close`, `ctrlq`, `tray`, `api`, `shutdown`) → `quitAck()`, `save()`, chơi cùng bạn bè thì `netSync()` tối đa 2 giây, `persistNow(bản lưu)`, rồi `quitReady({ok})`. Lưu lỗi thì lõi không thoát, trang hiện "Chưa lưu được tiến độ": Thử lại / Thoát không lưu (`quitForce`) / Ở lại (`quitCancel`). Không ack trong 1,5 giây hoặc 10 giây chưa `quitReady` thì lõi hiện hộp dự phòng của Windows. Tắt máy: lõi chờ tối đa 2 giây. Lõi báo thêm `quit-cancel` khi tự hủy.
 - Chưa thử bằng chuột, bàn phím thật: ✕, Alt+F4, tắt máy, menu khay.
 
 ## 53. Chữ pixel tiếng Việt (2026-11-20)

@@ -152,7 +152,7 @@ const TUT=(()=>{
       toast('+'+GIFT.tickets+' vé 🎟 · '+FURN[GIFT.item].n+' (trong Kho đồ)',{type:'coin',title:TX.gift.got,coins:GIFT.coins,ms:4200});return true}
     return false;
   }
-  const giftRows=()=>['🪙 <b>'+GIFT.coins+'</b> xu','🎟 <b>'+GIFT.tickets+'</b> vé gacha',furnTag(GIFT.item,'',40,28)+' <b>'+FURN[GIFT.item].n+'</b> <span class="dim">(+'+FURN[GIFT.item].happy+' vui)</span>'];
+  const giftRows=()=>['🪙 <b>'+GIFT.coins+'</b> xu','🎟 <b>'+GIFT.tickets+'</b> vé',furnTag(GIFT.item,'',40,28)+' <b>'+FURN[GIFT.item].n+'</b> <span class="dim">(+'+FURN[GIFT.item].happy+' độ vui)</span>'];
 
   /* ---------- tạo mèo khởi đầu ---------- */
   function makeStarter(i,name){

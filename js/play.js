@@ -25,7 +25,7 @@ const PLAY_KIND={
   feather:{ic:'🪶',n:'Cần câu lông vũ',d:'Lông vũ bay theo chuột hoặc ngón tay của bạn. Các bé ở gần đuổi theo và nhảy vồ.'},
   laser:{ic:'🔴',n:'Đèn laser',d:'Chấm đỏ tự chạy khắp phòng, chạm vào phòng để chỉ chỗ cho chấm đỏ. Các bé lao theo rất hăng.'},
 };
-FEATS.push({lv:PLAYC.lv,id:'play',ic:'🪶',n:'Chơi với bé',d:'Tab Phòng có nút 🪶 Chơi: cần câu lông vũ và đèn laser. Bé vồ trúng thì vui hơn, mỗi bé 10 phút được thưởng một lần.'});
+FEATS.push({lv:PLAYC.lv,id:'play',ic:'🧶',n:'Chơi với bé',d:'Tab Phòng có nút 🧶 Chơi: cần câu lông vũ và đèn laser. Bé vồ trúng thì thêm độ vui, mỗi bé 10 phút được thưởng một lần.'});
 
 const playOpen=()=>!!(S&&S.level>=PLAYC.lv);
 const playSt=()=>{const p=S.play||(S.play={});if(!p.at||typeof p.at!=='object')p.at={};p.n=p.n|0;p.s=p.s|0;return p};

@@ -15,7 +15,7 @@ const appEmo=h=>typeof emo==='function'?emo(h):h;
 const appNorm=u=>{try{return appX().norm(String(u||'').trim())||''}catch(e){return ''}};
 const appNeedTerms=()=>(+appX().terms||0)<(+appX().termsVer||1);
 const appModeTxt=m=>m==='friend'?'👥 Chơi cùng bạn bè':m==='solo'?'🐾 Chơi một mình':'chưa chọn';
-const APP_SAVES='Hai chế độ dùng <b>hai bản lưu riêng</b>: tiến độ chơi một mình không mang lên máy chủ được (máy chủ bắt hồ sơ mới đã có tiến độ phải chơi lại từ đầu). Đổi chế độ không xóa bản lưu nào, quay lại thì chơi tiếp.';
+const APP_SAVES='Hai chế độ có <b>tiến độ riêng</b>: tiến độ chơi một mình không mang lên máy chủ được. Đổi chế độ không xóa tiến độ nào, quay lại thì chơi tiếp.';
 
 /* ---------- văn bản điều khoản (dùng chung cho màn chào và Cài đặt) ---------- */
 function appLegal(){
@@ -56,11 +56,11 @@ function appWelDraw(focus){
       '<li><b>Mèo Xu là game phi thương mại</b>, làm để chơi cho vui giữa bạn bè. Không bán, không quảng cáo, không nạp tiền thật.</li>'+
       '<li>Tên và hình các nhân vật anime, phim, game xuất hiện trong game <b>thuộc về chủ sở hữu của chúng</b>; game chỉ dùng để giải trí.</li>'+
       '<li><b>Chơi một mình:</b> bản lưu nằm trên máy này, không gửi đi đâu.</li>'+
-      '<li><b>Chơi cùng bạn bè:</b> tên người chơi, bản lưu và địa chỉ IP của bạn được gửi tới máy chủ của người host (bạn của bạn) để đồng bộ, chống gian lận và thăm nhà nhau.</li>'+
+      '<li><b>Chơi cùng bạn bè:</b> tên người chơi, bản lưu và địa chỉ IP của bạn được gửi tới máy chủ của quản trị viên (bạn của bạn) để lưu tiến độ, chống gian lận và thăm nhà nhau.</li>'+
       '<li>Game <b>không thu thập dữ liệu</b> gửi tới bất kỳ nơi nào khác.</li></ul>'+
       '<div class="row wrap"><button class="sm" style="flex:1" data-act="lg:eula">📄 Đọc Điều khoản sử dụng</button><button class="sm" style="flex:1" data-act="lg:privacy">🔒 Đọc Chính sách quyền riêng tư</button></div>'+
       '<label class="aw-chk"><input type="checkbox" id="appok"'+(APP.ok?' checked':'')+'><span>Tôi đã đọc và đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư của Mèo Xu.</span></label>'+
-      '<div class="aw-foot"><small class="dim">Bản app '+appEsc(X.version||'')+'</small><button class="on aw-go" data-act="agree"'+(APP.ok&&!APP.busy?'':' disabled')+'>'+(APP.busy?'Đang lưu…':'Tiếp tục ›')+'</button></div>';
+      '<div class="aw-foot"><small class="dim">Phiên bản '+appEsc(X.version||'')+'</small><button class="on aw-go" data-act="agree"'+(APP.ok&&!APP.busy?'':' disabled')+'>'+(APP.busy?'Đang lưu…':'Tiếp tục ›')+'</button></div>';
   }else if(APP.st==='legal'){
     h='<h3>📜 Toàn văn</h3>'+appLegalHtml(APP.lgk,APP.lg?APP.lg[APP.lgk]:null)+
       '<div class="aw-foot"><button class="sm" data-act="back">‹ Quay lại</button></div>';
@@ -68,14 +68,14 @@ function appWelDraw(focus){
   }else if(APP.st==='mode'){
     h=appStepTag(2)+'<h3>🎮 Chọn chế độ chơi</h3>'+
       '<div class="aw-modes">'+
-      '<button class="aw-mode" data-act="solo"'+(APP.busy?' disabled':'')+'><b>🐾 Chơi một mình</b><small>Chơi ngay trên máy này, không cần mạng. Bản lưu nằm trên máy.</small></button>'+
-      '<button class="aw-mode" data-act="friend"'+(APP.busy?' disabled':'')+'><b>👥 Chơi cùng bạn bè</b><small>Kết nối tới máy chủ của người host. Có đồng bộ, thăm nhà bạn, bảng xếp hạng, chuyển máy. Cần địa chỉ máy chủ.</small></button></div>'+
+      '<button class="aw-mode" data-act="solo"'+(APP.busy?' disabled':'')+'><b>🐾 Chơi một mình</b><small>Chơi ngay trên máy này, không cần mạng. Tiến độ nằm trên máy.</small></button>'+
+      '<button class="aw-mode" data-act="friend"'+(APP.busy?' disabled':'')+'><b>👥 Chơi cùng bạn bè</b><small>Kết nối tới máy chủ của quản trị viên. Có thăm nhà bạn, bảng xếp hạng, chuyển máy. Cần địa chỉ máy chủ.</small></button></div>'+
       '<div class="aw-note">'+APP_SAVES+' Muốn đổi thì vào <b>Cài đặt › Chế độ chơi</b>.</div>'+
       '<div class="app-msg'+(APP.bad?' bad':'')+'" id="appmsg">'+(APP.msg||'')+'</div>';
   }else if(APP.st==='friend'){
     const n=appNorm(APP.url);
     h=appStepTag(2)+'<h3>👥 Chơi cùng bạn bè</h3>'+
-      '<div>Nhập địa chỉ máy chủ của người host (người đang chạy <b>server.py</b>; địa chỉ hiện trong cửa sổ lệnh của họ).</div>'+
+      '<div>Nhập địa chỉ máy chủ của quản trị viên (người mở máy chủ Mèo Xu; địa chỉ hiện trong cửa sổ máy chủ của họ).</div>'+
       '<input id="appurl" class="app-in" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Ví dụ: 192.168.1.5 hoặc https://abc.trycloudflare.com" value="'+appEsc(APP.url)+'">'+
       '<div class="app-norm" id="appnorm">'+appNormTxt(APP.url,n)+'</div>'+
       '<div class="app-msg'+(APP.bad?' bad':APP.good?' ok':'')+'" id="appmsg">'+(APP.msg||'')+'</div>'+
@@ -197,7 +197,7 @@ function appSvGo(){
 }
 function appAskSolo(){
   APP.cf={mode:'solo'};
-  appAsk('🐾 Chuyển sang chơi một mình?','<p>Game sẽ tải lại và mở bản lưu chơi một mình trên máy này.</p>'+
+  appAsk('🐾 Chuyển sang chơi một mình?','<p>Game sẽ tải lại và mở tiến độ chơi một mình trên máy này.</p>'+
     '<p class="mxd-dim">'+APP_SAVES+' Hồ sơ trên máy chủ vẫn giữ nguyên.</p>','🐾 Chơi một mình');
 }
 // hộp xác nhận đổi chế độ (hộp thoại pixel của js/dialog.js, nằm trên hộp Cài đặt): đồng ý thì đổi, lỗi thì báo trong thẻ Chế độ chơi và hộp lỗi
@@ -235,7 +235,7 @@ if(APP.on){
   {const O=openSettings;openSettings=function(){APP.inSet++;try{return O.apply(this,arguments)}finally{APP.inSet--}}}
   // trong app không có service worker: thẻ "Ứng dụng và thông báo" của pwa.js (nút cài, thông báo) không dùng được, thay bằng một dòng giải thích
   if(typeof pwaCard==='function'){pwaCard=function(){return (APP.inSet?appCard():'')+
-    '<div id="pwacard" class="card" style="flex-direction:column;align-items:stretch"><b>📱 Ứng dụng và thông báo</b><small>Bạn đang chơi bằng app Mèo Xu cho Windows nên không cần cài thêm. Bản app chưa có thông báo của game (viễn chinh xong, bát đổ lại được…); muốn nhận thông báo thì chơi bằng trình duyệt qua server.py.</small></div>'}}
+    '<div id="pwacard" class="card" style="flex-direction:column;align-items:stretch"><b>📱 Ứng dụng và thông báo</b><small>Bạn đang chơi bằng app Mèo Xu cho Windows nên không cần cài thêm. App có thông báo Windows khi bạn không nhìn game.</small></div>'}}
   document.documentElement.classList.add('mx-app');
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',appWelOpen);else appWelOpen();
 }

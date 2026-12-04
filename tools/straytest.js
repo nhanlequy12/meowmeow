@@ -64,7 +64,7 @@ const ng=c=>Math.round(c.ng||0);
 // 5. nhờ bạn đi tìm
 {const S=reset(),a=cat('living','A'),b=cat('living','B'),c=cat('living','C');T.strayLeave(a);
   b.full=10;ok('Bạn đói thì không đi tìm được',/đói/.test(T.strayHunt(a.uid,b.uid)));b.full=90;
-  b.en=5;ok('Bạn không đủ sức thì không đi tìm được',/sức/.test(T.strayHunt(a.uid,b.uid)));b.en=80;
+  b.en=5;ok('Bạn không đủ sức thì không đi tìm được',/năng lượng/.test(T.strayHunt(a.uid,b.uid)));b.en=80;
   ok('Bé đi lạc không tự tìm chính mình',!!T.strayHunt(a.uid,a.uid));
   ok('Nhờ bạn đi tìm: được',T.strayHunt(a.uid,b.uid)===''&&b.en===80-T.STRAY.hunt.en);
   ok('Bạn đang đi tìm cũng vắng nhà',T.onTrip(b.uid)&&!T.homeCats('living').includes(b));

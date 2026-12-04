@@ -121,7 +121,7 @@ function pwStrike(at,sim){
   S.cats.forEach(c=>{if(onTrip(c.uid))return;c.fr=100;c.frp=0;c.hp=clamp(c.hp-PWC.fear.hit,0,100);
     if(c.bed!=null){delete c.bed;delete c.bk;delete c.bm}});   // giật mình: mất vui, bé đang ngủ bị đánh thức
   if(typeof wxDirty==='function')wxDirty();
-  if(sim)PWAWAY.strike=1;else{notify('Sét đánh! Ngôi nhà bị mất điện trong 15 phút!',{icon:'⚡',title:'Mất điện',key:'pwout',ms:9000});if(typeof pwStrikeFx==='function')pwStrikeFx()}
+  if(sim)PWAWAY.strike=1;else{notify('Sét đánh! Ngôi nhà bị mất điện trong 15 phút!',{icon:'⛈',title:'Mất điện',key:'pwout',ms:9000});if(typeof pwStrikeFx==='function')pwStrikeFx()}
   save();return true;
 }
 function pwRestore(sim){
@@ -164,7 +164,7 @@ function pwTick(dt,sim){
   let genSec=0;
   if(cut>0){let rem=cut;pwGens().forEach(g=>{const R=FURN[g.fid].gen.run*60,av=(g.ge||0)*R;if(av<=0||rem<=0)return;const u=Math.min(av,rem);g.ge=Math.max(0,g.ge-u/R);rem-=u;genSec+=u;
     if(!g.gu){g.gu=1;if(!sim)notify(FURN[g.fid].n+' đã chuyển sang nguồn dự phòng.',{icon:'🔋',title:'Máy phát',key:'pwgen'})}
-    if(g.ge<=1e-6){g.ge=0;if(!sim)notify(FURN[g.fid].n+' đã hết năng lượng.',{icon:'🔋',title:'Máy phát',key:'pwgen'});if(typeof wxDirty==='function')wxDirty()}})}
+    if(g.ge<=1e-6){g.ge=0;if(!sim)notify(FURN[g.fid].n+' đã cạn điện, cần sạc lại.',{icon:'🔋',title:'Máy phát',key:'pwgen'});if(typeof wxDirty==='function')wxDirty()}})}
   const powSec=dt-cut+genSec;            // số giây có điện (lưới hoặc máy phát)
   if(p.out&&t1>=p.out.e)pwRestore(sim);  // hết 15 phút: có điện lại, máy phát đã chạy về 0%
   // điện mặt trời: tạo năng lượng theo nắng, kể cả lúc vắng (chỉ tích vào bộ lưu trữ, không tự sạc thiết bị nào)

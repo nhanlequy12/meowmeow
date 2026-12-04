@@ -51,7 +51,7 @@ function openContest(pick){
       '<div class="row wrap ct-act"><button class="sm" onclick="CTP.sel=[];openContest(true)">✎ Đổi bài</button><button class="sm" onclick="ctWithdraw();render();openContest(true)">Rút bài</button></div>';
   }else body=ctPicker(c.th);
   const tally=['g','s','b','k'].map(m=>CT_MEDAL[m].ic+' '+(c.n[m]||0)).join(' · ');
-  const hist=c.h.length?'<details class="ct-hist"><summary>📜 Các ngày trước · '+tally+'</summary>'+c.h.slice(0,7).map(h=>'<div class="ct-hr">'+CT_MEDAL[h.m].ic+' <b>'+esc(CT_T[h.th]?CT_T[h.th].n:h.th)+'</b> <small class="dim">'+h.d.split('-').reverse().slice(0,2).join('/')+' · '+h.nm.map(esc).join(', ')+' · '+String(h.sc).replace('.',',')+' điểm · +'+h.coins+' xu'+(h.tickets?' +'+h.tickets+' vé':'')+'</small></div>').join('')+'</details>':'';
+  const hist=c.h.length?'<details class="ct-hist"><summary>📜 Các ngày trước · '+tally+'</summary>'+c.h.slice(0,7).map(h=>'<div class="ct-hr">'+CT_MEDAL[h.m].ic+' <b>'+esc(CT_T[h.th]?CT_T[h.th].n:'Cuộc thi')+'</b> <small class="dim">'+h.d.split('-').reverse().slice(0,2).join('/')+' · '+h.nm.map(esc).join(', ')+' · '+String(h.sc).replace('.',',')+' điểm · +'+h.coins+' xu'+(h.tickets?' +'+h.tickets+' vé':'')+'</small></div>').join('')+'</details>':'';
   modal('<div class="ct">'+head+body+hist+'</div>');
 }
 // danh sách chọn bé
@@ -91,7 +91,7 @@ setInterval(()=>{if(!S||!ctOpen())return;const d=S.ct&&S.ct.d;ctSyncUI();if((S.c
   P.splice(i<0?P.length:i+1,0,{id:'contest',ic:'🏅',t:'Cuộc thi mèo hằng ngày',p:[
     'Từ cấp '+CT.lv+', mỗi ngày có một cuộc thi mèo với một chủ đề (mọi người chơi cùng chủ đề). Xem ở đầu tab 🏆 Thành tựu.',
     'Chủ đề: '+CT_TH.map(t=>t.ic+' '+t.n).join(', ')+'. Chủ đề đội cần gửi 3 bé, còn lại 1 bé. Bấm ✨ Chọn giúp để game chọn đội điểm cao nhất.',
-    'Gửi bài trước '+CT.close+' giờ. Điểm tính ngay lúc gửi từ chỉ số và thuộc tính của bé (độ vui, no, sức khỏe, tuổi, màu lông, phòng…), nên chăm bé thật tốt rồi hãy gửi. Gửi lại thì thay bài cũ.',
+    'Gửi bài trước '+CT.close+' giờ. Điểm tính ngay lúc gửi từ chỉ số và thuộc tính của bé (độ vui, độ no, sức khỏe, tuổi, màu lông, phòng…), nên chăm bé thật tốt rồi hãy gửi. Gửi lại thì thay bài cũ.',
     'Sau '+CT.close+' giờ: điểm cộng may rủi nhỏ (±'+Math.round(CT.luck*100)+'%) rồi so với '+CT.rivals+' nhà khác. Hạng 1 🥇 Vàng ('+R('g').c(18)+' xu + 1 vé ở cấp 18), hạng 2 🥈 Bạc, hạng 3 🥉 Đồng, còn lại 🎗 Khuyến khích. Quên nhận thì sang ngày game tự nhận giúp.',
     'Bé đoạt Vàng, Bạc, Đồng được ghi huy chương: nhãn 🥇🥈🥉 trên thẻ mèo và trong màn chi tiết.']})})();
 

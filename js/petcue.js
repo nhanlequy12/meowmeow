@@ -36,6 +36,6 @@ function pcueCv(){
 // Cài đặt: thẻ "Gợi ý vuốt ve" (bọc pwaCard như bgm.js; nạp trước bgm.js nên nằm sau thẻ Nhạc nền, trước thẻ Ứng dụng)
 function pcueSet(on){S.set.pcue=!!on;save();const mb=$('mbox');if(mb){const y=mb.scrollTop;openSettings();$('mbox').scrollTop=y}}
 if(typeof pwaCard==='function'){const P0=pwaCard;pwaCard=function(){const on=pcueOn();
-  return '<div class="card" style="flex-direction:column;align-items:stretch"><b>🐾 Gợi ý vuốt ve</b>'+
+  return '<div class="card" style="flex-direction:column;align-items:stretch"><b>🤚 Gợi ý vuốt ve</b>'+
     '<div class="row"><button style="flex:1" class="'+(on?'on':'')+'" onclick="pcueSet(1)">Hiện</button><button style="flex:1" class="'+(on?'':'on')+'" onclick="pcueSet(0)">Ẩn</button></div>'+
     '<small>Bé nào vuốt ve được (đã qua 10 phút chờ) sẽ có bong bóng hồng hình bàn chân trên đầu. Chạm vào bé để nhận xu.</small></div>'+P0.apply(this,arguments)}}

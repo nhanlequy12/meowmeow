@@ -10,14 +10,14 @@
   const TX=TUT_TEXT,st=()=>S.tut||(S.tut={done:1,hints:{}}),got=k=>!!(st().got&&st().got[k]);
   const RW={coins:200,tickets:1};
   TX.wx={
-    offerTitle:'🌦 Tính năng mới: Thời tiết',
-    offer:'Nhà mình có thời tiết rồi: nắng, mưa, nóng, lạnh, mỗi phòng một kiểu. Xem hướng dẫn ngắn để nhận một máy sưởi hoặc quạt và quà nhé?',
+    offerTitle:'🌦 Thời tiết và khí hậu phòng',
+    offer:'Trời có nắng, mưa, nóng, lạnh, mỗi phòng một kiểu. Xem hướng dẫn ngắn để nhận một máy sưởi hoặc quạt và quà nhé?',
     offerYes:'Xem ngay',offerNo:'Để sau',
     fxTitle:'Thời tiết ảnh hưởng tới mèo thế nào?',
-    fx:[['🔥','Nóng (trên 28°C)','Năng lượng hồi chậm, mau khát, độ Vui giảm.'],
-        ['❄️','Lạnh (dưới 16°C)','Mau đói hơn (tốn Thức ăn), độ Vui giảm, lâu ngày dễ ốm.'],
-        ['☔','Mưa, gió ở phòng ngoài trời','Mèo bị ướt và lạnh: Vui và Năng lượng đều tụt.'],
-        ['😌','Phòng 20–26°C, đủ nước','Mèo vui hơn, ngủ ngon, hồi Năng lượng nhanh.']],
+    fx:[['🔥','Nóng (trên 28°C)','Năng lượng hồi chậm, mau khát, độ vui giảm.'],
+        ['❄️','Lạnh (dưới 16°C)','Mau đói hơn (tốn thức ăn), độ vui giảm, lâu ngày dễ ốm.'],
+        ['☔','Mưa, gió ở phòng ngoài trời','Mèo bị ướt và lạnh: độ vui và năng lượng đều tụt.'],
+        ['😌','Phòng 20–26°C, đủ nước','Mèo vui hơn, ngủ ngon, hồi năng lượng nhanh.']],
     devTitle:'🎁 Thiết bị đầu tiên, miễn phí',
     devBtn:'Nhận và đặt vào phòng',devGot:'Đã nhận thiết bị này',
     rwTitle:'🎉 Hoàn thành hướng dẫn thời tiết',rwBtn:'Nhận thưởng',rwGot:'Đã nhận thưởng',
@@ -26,7 +26,7 @@
     locked:'🔒 Các chương về thời tiết mở ở cấp '
   };
   Object.assign(TX.steps,{
-    wx_offer:['Chào bạn! Nhà mình vừa có thêm thời tiết đó.'],
+    wx_offer:['Chào bạn! Tớ chỉ bạn chuyện thời tiết nhé.'],
     wx_hi:['Lên cấp '+WX_LV+' rồi! Từ giờ ngoài trời có nắng, mưa, gió, tuyết, và mỗi phòng có khí hậu riêng.','Tớ chỉ nhanh cách xem thời tiết và giữ cho các bé dễ chịu nhé.'],
     wx_chip:['Ô này là thời tiết ngoài trời. Trời sắp xấu thì có dấu ⚠.'],
     wx_open:['Bấm vào ô thời tiết để mở Sách khí hậu.'],
@@ -74,7 +74,7 @@
   const devCard=()=>{const f=FURN[pickDev()];
     return '<h3>'+TX.wx.devTitle+'</h3><div class="tut-gift"><div>'+furnTag(f.id,'',44,40)+'<span><b>'+f.n+'</b><br><small>'+f.d+'</small></span></div></div>'+
       (TUT.replaying()||got('wxdev')?'<div class="dim">'+TX.wx.devGot+'</div>':'<button class="go tut-giftbtn" onclick="TUT._fa()">🎁 '+TX.wx.devBtn+'</button>')};
-  const rwCard=()=>'<h3>'+TX.wx.rwTitle+'</h3><div class="tut-gift"><div>🪙 <b>'+RW.coins+'</b> xu</div><div>🎟 <b>'+RW.tickets+'</b> vé gacha</div></div>'+
+  const rwCard=()=>'<h3>'+TX.wx.rwTitle+'</h3><div class="tut-gift"><div>🪙 <b>'+RW.coins+'</b> xu</div><div>🎟 <b>'+RW.tickets+'</b> vé</div></div>'+
     (TUT.replaying()||got('wxrw')?'<div class="dim">'+TX.wx.rwGot+'</div>':'<button class="go tut-giftbtn" onclick="TUT._fa()">🎁 '+TX.wx.rwBtn+'</button>');
 
   const shut=()=>{if(TUT.modalOn())closeModal();if(typeof closeBook==='function')closeBook()};

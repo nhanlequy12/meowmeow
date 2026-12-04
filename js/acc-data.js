@@ -31,7 +31,7 @@ const ACCS=[
   {id:'sweater', sl:'b',n:'Áo len đan',        ic:'🧶',price:560, ul:8, hp:1,d:'Áo len đan hoa văn, cổ tròn viền gấu.'},
   {id:'overalls',sl:'b',n:'Yếm denim',         ic:'👖',price:640, ul:8, hp:1,d:'Yếm jean có hai quai, túi và hai cúc vàng.'},
   {id:'hawaii',  sl:'b',n:'Áo hoa Hawaii',     ic:'🌺',price:780, ul:9, hp:1,d:'Áo hoa nhiệt đới nền ngọc, hợp mùa hè.'},
-  {id:'raincoat',sl:'b',n:'Áo mưa vàng',       ic:'☔',price:860, ul:10,hp:1,d:'Áo mưa vàng bóng có hàng cúc, đi mưa không ướt lông.'},
+  {id:'raincoat',sl:'b',n:'Áo mưa vàng',       ic:'☔',price:860, ul:10,hp:1,d:'Áo mưa vàng bóng có hàng cúc, trông thật tươi tắn ngày mưa.'},
   {id:'dress',   sl:'b',n:'Váy xòe',           ic:'👗',price:1100,ul:11,hp:2,d:'Váy xòe hồng chấm bi, tà xòe theo bước chạy.'},
   {id:'sock_w',  sl:'f',n:'Tất trắng',         ic:'🧦',price:200, ul:5, hp:1,d:'Bốn chiếc tất trắng viền nâu ôm chân.'},
   {id:'sock_s',  sl:'f',n:'Tất sọc',           ic:'🧦',price:260, ul:6, hp:1,d:'Tất sọc đỏ trắng như kẹo mút.'},
@@ -117,7 +117,7 @@ const ACCS=[
   {id:'cleats',sl:'f',n:'Giày đá bóng',ic:'👟',price:1100,ul:11,hp:1,d:'Giày đá bóng đen cam có đinh dưới đế.'}
 ];
 const ACC=Object.fromEntries(ACCS.map(a=>[a.id,a]));
-const ACC_SL={h:'Đầu',n:'Cổ',b:'Áo',f:'Tất'};
+const ACC_SL={h:'Đầu',n:'Cổ',b:'Áo',f:'Chân'};
 const ACC_SLOTS=['h','n','b','f'];   // thứ tự ô; thứ tự vẽ: áo, tất, đầu, cổ (acc-art.js)
 const ACC_SL_IC={h:'🎩',n:'🧣',b:'👕',f:'🧦'};
 
@@ -134,7 +134,7 @@ const ACC_HIDE={h:['v_hellokitty','v_kuromi','v_marie','v_itadori','v_phineas','
 const ACC_HIDE_CT={h:['kmChada','lyHood','skForest','psUnicorn','hkStrawberry','krmDarkMoon','fkAhriHall','fkWhite2026','onLeeSin','krBard','fgSukuna','itSukuna','tjKagura','gkGod','gkSSJ'],
   n:['svEgypt','spMalai','skForest','lyHood','kmChada','ryPurple','vdWhite','asOrange','hpSeeker']};
 
-FEATS.push({lv:ACC_LV,id:'acc',ic:'🎀',n:'Phụ kiện cho mèo',d:'Mua mũ, nơ, kính, vòng cổ, khăn, áo, tất ở Cửa hàng › Phụ kiện rồi đeo cho bé ở màn chi tiết mèo. Mỗi bé một món ở đầu, cổ, áo và tất.'});
+FEATS.push({lv:ACC_LV,id:'acc',ic:'🎀',n:'Phụ kiện cho mèo',d:'Mua mũ, nơ, kính, vòng cổ, khăn, áo, giày tất ở 🛍 Shop đồ rồi đeo cho bé ở màn chi tiết mèo › 👗 Tủ đồ. Mỗi bé một món ở đầu, cổ, áo và chân.'});
 FCATS.push(['acc','🎀 Phụ kiện']);
 // garden-data.js đã xếp FCATS theo bảng chữ cái tiếng Việt; thêm mục ở file nạp sau thì xếp lại (cùng cách)
 {const key=c=>c[1].replace(/^[^\p{L}]+/u,''),col=new Intl.Collator('vi',{sensitivity:'base'});FCATS.sort((a,b)=>col.compare(key(a),key(b)))}

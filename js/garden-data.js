@@ -46,7 +46,7 @@ FCATS.push(['garden','🌱 Vườn nhỏ']);
   [
     G('gpot', 'Chậu cây nhỏ',  240, 16,20,GD_LV,{gd:{mult:1},happy:2,d:'Trồng một cây. Chỉ đặt ở phòng ngoài trời hoặc Nhà kính. Chạm vào chậu để gieo hạt, tưới, thu hoạch.'}),
     G('gbed', 'Luống rau gỗ',  1200,44,20,7,   {gd:{mult:3},happy:3,d:'Luống lớn, thu hoạch gấp 3 chậu nhỏ. Chỉ đặt ở phòng ngoài trời hoặc Nhà kính.'}),
-    G('gpond','Hồ cá cảnh',    2400,48,18,8,   {pond:1,happy:8,d:'Có sẵn 2 chú cá. Cho cá ăn thì cá đẻ thêm (tối đa 6), bán bớt được xu. Mèo thích ngồi ngắm: +8 vui. Rét dưới 0°C thì mặt hồ đóng băng.'}),
+    G('gpond','Hồ cá cảnh',    2400,48,18,8,   {pond:1,happy:8,d:'Có sẵn 2 chú cá. Cho cá ăn thì cá đẻ thêm (tối đa 6), bán bớt được xu. Mèo thích ngồi ngắm: +8 độ vui. Rét dưới 0°C thì mặt hồ đóng băng.'}),
   ].forEach(f=>{if(FURN[f.id])throw new Error('trùng id nội thất '+f.id);FURNS.push(f);FURN[f.id]=f});
 }
 // Mục cửa hàng xếp theo bảng chữ cái tiếng Việt (bỏ biểu tượng đầu tên); món bên trong mỗi mục giữ nguyên thứ tự.

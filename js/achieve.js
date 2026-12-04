@@ -6,7 +6,7 @@
    Chỉ xét sau khi xong hướng dẫn tân thủ. */
 const ACH_XU=30;
 const ACH_DIFF=[['Dễ','#5f9e6e'],['Vừa','#4f86c0'],['Khó','#8a64c8'],['Rất khó','#c98a10']];
-const ACH_CAT=[['trip','🎒 Viễn chinh và cột mốc'],['care','🍖 Chăm sóc'],['coll','🥚 Gacha và sưu tập'],['home','🏠 Nhà cửa'],['play','🦋 Khách lạ và nhiệm vụ']];
+const ACH_CAT=[['trip','🎒 Viễn chinh và cột mốc'],['care','🍖 Chăm sóc'],['coll','🎁 Gacha và sưu tập'],['home','🏠 Nhà cửa'],['play','🦋 Khách lạ và nhiệm vụ']];
 const stv=k=>()=>(S.st&&S.st[k])||0;
 const ACH=[];
 // một chuỗi thành tựu cùng thước đo: tiers = [[mốc, độ khó, tên], ...]; dsc(n) = mô tả
@@ -21,13 +21,13 @@ achSer('care','feed',stv('feed'),n=>'Cho mèo ăn '+fN(n)+' lần.',[[1,0,'Bữa
 achSer('care','fav',stv('fav'),n=>'Cho bé ăn đúng món khoái khẩu '+fN(n)+' lần.',[[1,0,'Trúng món khoái khẩu'],[25,1,'Hiểu khẩu vị'],[100,2,'Sành ăn'],[500,3,'Tri kỷ ẩm thực']]);
 achSer('care','pet',stv('pet'),n=>'Vuốt ve mèo '+fN(n)+' lần.',[[1,0,'Cái vuốt đầu tiên'],[100,0,'Bàn tay ấm'],[1000,1,'Chuyên gia gãi cằm'],[5000,2,'Bậc thầy vuốt ve'],[20000,3,'Bàn tay vàng'],[60000,3,'Thánh vuốt mèo']]);
 achSer('care','wish',stv('wish'),n=>'Làm đúng '+fN(n)+' ước muốn của mèo.',[[1,0,'Hiểu ý mèo'],[50,1,'Đọc vị mèo'],[300,2,'Thần giao cách mèo']]);
-achSer('care','hp100',()=>S.cats.some(c=>c.hp>=99.5)?1:0,()=>'Có một bé vui 100%.',[[1,0,'Bé vui hết cỡ']]);
-achSer('care','hpall',()=>S.cats.length>=10&&S.cats.reduce((a,c)=>a+c.hp,0)/S.cats.length>=90?1:0,()=>'Nhà có từ 10 bé, độ vui trung bình từ 90% trở lên.',[[1,2,'Cả nhà hạnh phúc']]);
+achSer('care','hp100',()=>S.cats.some(c=>c.hp>=99.5)?1:0,()=>'Có một bé đạt 100 độ vui.',[[1,0,'Bé vui hết cỡ']]);
+achSer('care','hpall',()=>S.cats.length>=10&&S.cats.reduce((a,c)=>a+c.hp,0)/S.cats.length>=90?1:0,()=>'Nhà có từ 10 bé, độ vui trung bình từ 90 trở lên.',[[1,2,'Cả nhà hạnh phúc']]);
 achSer('care','kit',()=>S.cats.some(c=>ageStage(c)===0)?1:0,()=>'Nuôi một bé mèo con.',[[1,0,'Mèo con nhà mình']]);
 achSer('care','old',()=>S.cats.some(c=>ageStage(c)===2)?1:0,()=>'Có một bé mèo già trong nhà.',[[1,1,'Bạn già']]);
 // --- Gacha và sưu tập ---
 const allSp=()=>BREEDS;   // mèo nhân vật (VARIANTS) đang khóa, gacha không ra: không tính vào thành tựu, không hiện ở tab Thành tựu
-achSer('coll','gacha',stv('gacha'),n=>'Quay gacha '+fN(n)+' lượt.',[[1,0,'Quả trứng đầu tiên'],[10,0,'Ghiền quay'],[50,1,'Tay quay cứng'],[200,2,'Nghiện gacha'],[500,2,'Máy quay trứng'],[1000,3,'Vua gacha']]);
+achSer('coll','gacha',stv('gacha'),n=>'Quay gacha '+fN(n)+' lượt.',[[1,0,'Hộp quà đầu tiên'],[10,0,'Ghiền quay'],[50,1,'Tay quay cứng'],[200,2,'Nghiện gacha'],[500,2,'Máy mở hộp quà'],[1000,3,'Vua gacha']]);
 achSer('coll','cats',()=>S.cats.length,n=>'Nuôi cùng lúc '+n+' bé.',[[5,0,'Năm bé một nhà'],[20,1,'Nhà đông vui'],[50,2,'Trại mèo'],[100,3,'Vương quốc mèo'],[150,3,'Đế chế lông xù']]);
 achSer('coll','breed',()=>BREEDS.filter(b=>S.seen[b.id]).length,n=>n>=BREEDS.length?'Gặp đủ mọi giống mèo thật.':'Gặp '+n+' giống mèo thật.',[[10,0,'Nhà sưu tầm'],[30,1,'Bách khoa giống mèo'],[60,2,'Chuyên gia giống'],[BREEDS.length,3,'Đủ mọi giống thật']]);
 // thành tựu 'cos' (gặp mèo trang phục) tạm bỏ cùng lúc khóa mèo nhân vật; người đã đạt vẫn giữ trong S.ach
@@ -44,7 +44,7 @@ achSer('home','buy',stv('buy'),n=>'Mua '+fN(n)+' món nội thất.',[[1,0,'Món
 achSer('home','furn',()=>furnOwned().size,n=>n>=FURNS.length?'Có đủ mọi món nội thất trong cửa hàng.':'Có '+n+' món nội thất khác nhau.',[[10,0,'Mười món khác nhau'],[40,1,'Bộ sưu tập nội thất'],[80,2,'Nhà đầy đồ'],[FURNS.length,3,'Đủ mọi món']]);
 achSer('home','set',setsDone,n=>n>=SETS.length?'Có trọn mọi bộ theo mùa và bộ chủ đề.':'Có trọn '+n+' bộ theo mùa hoặc bộ chủ đề.',[[1,1,'Trọn bộ'],[SETS.length,3,'Bậc thầy trang trí']]);
 achSer('home','coin',()=>S.coins,n=>'Có '+fN(n)+' xu cùng lúc.',[[10000,1,'Có của ăn của để'],[100000,2,'Két đầy xu'],[1000000,3,'Núi vàng']]);
-achSer('home','tk',()=>S.tickets,n=>'Để dành '+n+' vé gacha cùng lúc.',[[10,1,'Sưu tầm vé'],[50,2,'Kho vé']]);
+achSer('home','tk',()=>S.tickets,n=>'Để dành '+n+' vé cùng lúc.',[[10,1,'Sưu tầm vé'],[50,2,'Kho vé']]);
 // --- Khách lạ và nhiệm vụ ---
 achSer('play','catch',stv('catch'),n=>'Bắt '+fN(n)+' vị khách lạ trong phòng.',[[1,0,'Bắt được rồi!'],[10,0,'Thợ săn nhỏ'],[50,1,'Thợ săn lành nghề'],[200,2,'Mắt diều hâu'],[500,2,'Phản xạ mèo'],[1000,3,'Thần săn']]);
 achSer('play','gold',stv('gold'),n=>'Bắt '+n+' con bướm vàng.',[[1,2,'Bướm vàng'],[10,3,'Kẻ săn bướm vàng']]);

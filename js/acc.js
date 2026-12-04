@@ -33,7 +33,7 @@ function accBuy(id,n){n=Math.max(1,n|0||1);const a=ACC[id];
 function accWear(uid,id){const c=catBy(uid),a=ACC[id];
   if(!c||!a)return {err:'Không tìm thấy.'};
   if(accOf(c,a.sl)===id)return {ok:1,same:1};
-  if(!accOwn(id))return {err:'Kho không còn '+a.n+'. Mua thêm ở Cửa hàng › Phụ kiện.'};
+  if(!accOwn(id))return {err:'Kho phụ kiện không còn '+a.n+'. Mua thêm ở 🛍 Shop đồ.'};
   if(onTrip(uid))return {err:c.name+' đang vắng nhà, đợi bé về rồi đeo.'};
   const A=accS(),old=accOf(c,a.sl);c.acc=c.acc||{};
   if(old)A.own[old]=(A.own[old]|0)+1;

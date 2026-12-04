@@ -51,10 +51,10 @@ const PH_STK=[
   {id:'sig',   pg:'leg',ic:'✨',n:'Khoảnh khắc vàng',  h:'Chụp lúc một bé 5★ đang diễn hành động riêng.',      t:s=>s.cats.some(c=>c.sig)},
   {id:'aura',  pg:'leg',ic:'🌟',n:'Sức mạnh bùng nổ', h:'Chụp bé 5★ trong trạng thái đặc biệt 60 giây.',      t:s=>s.cats.some(c=>c.md&&phReal(c))},
   {id:'clone', pg:'leg',ic:'🍥',n:'Phân thân',        h:'Chụp lúc Mèo Naruto đang phân thân.',                t:s=>s.cats.some(c=>c.clone)},
-  {id:'rare',  pg:'leg',ic:'🌈',n:'Sao cầu vồng',     h:'Chụp một bé có sao cầu vồng (màu hiếm, mắt quý).',   t:s=>s.cats.some(c=>c.rare)},
+  {id:'rare',  pg:'leg',ic:'🌈',n:'Sao cầu vồng',     h:'Chụp một bé có sao cầu vồng (màu hiếm, mắt quý hiếm).',   t:s=>s.cats.some(c=>c.rare)},
   {id:'form',  pg:'leg',ic:'👑',n:'Trang phục hiếm',  h:'Chụp một bé 5★ mang trang phục hiếm.',               t:s=>s.cats.some(c=>c.form)},
   {id:'trio5', pg:'leg',ic:'🏆',n:'Hội tụ',           h:'Chụp 3 bé 5★ trong cùng một tấm.',                   t:s=>phN(s,c=>c.star===5&&phReal(c))>=3},
-  {id:'party', pg:'leg',ic:'🎭',n:'Dạ hội hóa trang', h:'Chụp 4 bé mặc trang phục trong cùng một tấm.',       t:s=>phN(s,c=>c.v&&phReal(c))>=4},
+  {id:'party', pg:'leg',ic:'🎭',n:'Dạ hội hóa trang', h:'Chụp 4 mèo trang phục trong cùng một tấm.',       t:s=>phN(s,c=>c.v&&phReal(c))>=4},
   // Thời tiết
   {id:'rain',  pg:'wx', ic:'🌧️',n:'Ngày mưa',        h:'Chụp lúc trời đang mưa.',                            t:s=>s.wx==='drizzle'||s.wx==='storm'},
   {id:'snow',  pg:'wx', ic:'❄️',n:'Tuyết trắng',      h:'Chụp lúc trời có tuyết.',                            t:s=>s.wx==='snow'||s.wx==='blizzard'},

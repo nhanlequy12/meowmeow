@@ -116,7 +116,7 @@ function wxCat(c,dt,sim){ // sim: đang bù thời gian vắng mặt (load() g�
   // ốm: phơi lạnh lâu, hoặc ướt mà lạnh; nghỉ chỗ ấm, khô, thoải mái thì khỏi dần
   if(!x.sk){
     let p=x.cx>W.sickAt?W.sickP*(x.cx-W.sickAt)/100:0;if(x.wet>=W.wetSt&&feel<16)p+=.002;
-    if(!away&&p&&Math.random()<1-Math.pow(1-p,m)){x.sk=W.sick.start;notify('bị cảm vì lạnh. Cho bé vào chỗ ấm, khô, hoặc dùng thuốc chống cảm.',{icon:'🤒',title:c.name,key:'wxsick'})}
+    if(!away&&p&&Math.random()<1-Math.pow(1-p,m)){x.sk=W.sick.start;notify('bị cảm vì lạnh. Cho bé nghỉ chỗ ấm, khô để bé mau khỏi.',{icon:'🤒',title:c.name,key:'wxsick'})}
   }else{
     const good=feel>=19&&feel<=28&&x.wet<W.wetSt&&rc.comfort>=60;
     if(good)x.sk-=W.sick.heal*(F.bi?2:1)*m;
@@ -266,7 +266,7 @@ function wxTripClaim(p,c,res,d){
   const rl=(d.rareLoot||0)+fx.luck;if(out!=='retreat'&&Math.random()<rl){const s=pick(SUPPLY.filter(s=>s.rare>=2));S.inv[s.id]=invN(s.id)+1;L.push('🎁 Nhặt được vật phẩm hiếm: '+s.ic+' '+s.n+'.')}
   c.wa=clamp(c.wa,10,100);c.en=clamp(c.en,0,100);
   if(c.en<25){const s=use('energybar');if(s){c.en+=s.en;L.push('🍫 Tự dùng Thanh năng lượng: +'+s.en+'⚡.')}}
-  if(c.full<30){const s=use('rations');if(s){c.full=Math.min(100,c.full+s.full);L.push('🥫 Tự dùng Hộp thức ăn dự phòng: +'+s.full+' no.')}}
+  if(c.full<30){const s=use('rations');if(s){c.full=Math.min(100,c.full+s.full);L.push('🥫 Tự dùng Hộp thức ăn dự phòng: +'+s.full+' độ no.')}}
   // trả lại túi đồ các vật phẩm tự kích hoạt mà chưa dùng; vật phẩm dùng lúc xuất phát thì đã hết
   Object.entries(kit).forEach(([id,q])=>{if(q>0&&SUP[id].on==='auto')S.inv[id]=invN(id)+q});
   Object.entries(p.kit||{}).forEach(([id,q])=>{if(SUP[id].on==='start')L.push(SUP[id].ic+' Đã dùng '+SUP[id].n+(q>1?' ×'+q:'')+'.')});

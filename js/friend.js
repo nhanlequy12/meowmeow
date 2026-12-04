@@ -75,7 +75,7 @@ function frHome(){
     '<div class="fr-face">'+frFace(p.sp,p.coat)+'</div>'+
     '<div class="g"><b>'+(p.online?'🟢 ':'')+esc(p.name)+'</b> <small class="dim">· Cấp '+p.lv+'</small><br>'+
       '<small>🐱 '+p.ncat+' mèo · 5★ '+p.n5+' · 🏠 '+p.nr+' phòng'+(p.st?' · 📮 '+p.st+' tem':'')+'</small><br>'+
-      '<small class="dim">'+(p.online?'Đang chơi':'Ghé máy chủ '+frAgo(p.last))+'</small></div>'+
+      '<small class="dim">'+(p.online?'Đang chơi':'Chơi lần cuối '+frAgo(p.last))+'</small></div>'+
     '<button class="sm'+(p.vis?'':' on')+'" onclick="frVisit(\''+p.id+'\')">'+(p.vis?'✓ Xem lại':'🚪 Ghé thăm')+'</button></div>';
   const left=L.filter(p=>!p.vis).length;
   return '<div class="fr-note">Mỗi ngày ghé mỗi nhà một lần: <b>+'+j.guest+' xu</b> và <b>1 tem</b> của chủ nhà. Chủ nhà cũng được ít xu. '+
@@ -169,8 +169,8 @@ function frRank(){
     '<b class="fr-v">'+(FR.bk==='lv'?'Cấp '+r.v:frN(r.v)+' <small>'+u[2]+'</small>')+'</b>'+
     (r.id===me?'':'<button class="sm" onclick="frVisit(\''+r.id+'\')" aria-label="Ghé thăm '+esc(r.name)+'">🚪</button>')+'</div>';
   return '<div class="fr-bk">'+bs.map(b=>'<button class="sm'+(FR.bk===b[0]?' on':'')+'" onclick="frBk(\''+b[0]+'\')">'+b[1]+'</button>').join('')+'</div>'+
-    '<div class="fr-note">'+(B.me?'Bạn đứng thứ <b>'+B.me+'</b> / '+B.n+' người chơi'+(FR.bk==='lv'?'.':' với <b>'+frN(B.mv)+'</b> '+u[2]+'.'):'Bạn chưa có tên trong bảng: đợi lần đồng bộ kế tiếp.')+
-      ' <small class="dim">Tính từ bản lưu trên máy chủ, cập nhật mỗi '+j.every+' giây.</small></div>'+
+    '<div class="fr-note">'+(B.me?'Bạn đứng thứ <b>'+B.me+'</b> / '+B.n+' người chơi'+(FR.bk==='lv'?'.':' với <b>'+frN(B.mv)+'</b> '+u[2]+'.'):'Bạn chưa có tên trong bảng, đợi vài giây rồi mở lại.')+
+      ' <small class="dim">Cập nhật mỗi '+j.every+' giây.</small></div>'+
     (B.top.length?B.top.map(row).join(''):'<div class="dim fr-empty">Chưa có ai.</div>');
 }
 
@@ -189,7 +189,7 @@ function frStamps(){
     '<small class="dim">Đổi 5 tem bất kỳ thì tem trùng nhiều nhất được dùng trước. Bộ 5 nhà khác nhau lấy mỗi nhà một tem.</small></div>';
 }
 function frSwap(kind){
-  frCall('swap',{kind}).then(j=>{FR.list.stamps=j.stamps;toast('Quà đổi tem sẽ tới sau ít giây: +'+j.rew.xu+' xu, +'+j.rew.ve+' vé gacha.',{icon:'📮',title:'Sổ tem'});
+  frCall('swap',{kind}).then(j=>{FR.list.stamps=j.stamps;toast('Quà đổi tem sẽ tới sau ít giây: +'+j.rew.xu+' xu, +'+j.rew.ve+' vé.',{icon:'📮',title:'Sổ tem'});
     if(typeof netSync==='function')setTimeout(netSync,300);frModal('<h3>👥 Bạn bè</h3>'+frTabs()+frStamps())})
    .catch(e=>toast(e.message||'Không đổi được',{type:'warn',title:'Sổ tem'}));
 }
@@ -198,10 +198,10 @@ function frSwap(kind){
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const P=TUT_TEXT.book.pages;if(P.some(p=>p.id==='friend'))return;
   const i=P.findIndex(p=>p.id==='xfer');P.splice(i<0?P.length:i+1,0,{id:'friend',ic:'👥',t:'Thăm nhà bạn và bảng xếp hạng',net:1,p:[
     'Khi chơi qua máy chủ chung, từ cấp '+FR.lv+' có ô 👥 Bạn bè trên cùng. Trong đó có danh sách người chơi khác, bảng xếp hạng và sổ tem.',
-    'Bấm Ghé thăm để xem nhà của bạn: các phòng, nội thất và đàn mèo, đúng như bản lưu trên máy chủ. Chỉ xem được, không chạm hay cho ăn được.',
-    'Mỗi ngày ghé mỗi nhà một lần thì bạn được ít xu và một tem in hình bé đại diện của nhà đó; chủ nhà cũng được ít xu (tối đa 8 lượt khách mỗi ngày). Xu tới ở lần đồng bộ kế tiếp, sau vài giây.',
-    'Gom 5 tem bất kỳ đổi được 1 vé gacha và 50 xu; bộ 5 tem của 5 nhà khác nhau đổi được 2 vé và 100 xu.',
-    'Bảng xếp hạng so cấp, số loài mèo đã gặp, số bé 5★, số thành tựu và điểm cuộc thi hôm nay của mọi người, tính từ bản lưu hợp lệ trên máy chủ.']})})();
+    'Bấm Ghé thăm để xem nhà của bạn: các phòng, nội thất và đàn mèo, đúng như nhà của họ. Chỉ xem được, không chạm hay cho ăn được.',
+    'Mỗi ngày ghé mỗi nhà một lần thì bạn được ít xu và một tem in hình bé đại diện của nhà đó; chủ nhà cũng được ít xu (tối đa 8 lượt khách mỗi ngày). Xu tới sau vài giây.',
+    'Gom 5 tem bất kỳ đổi được 1 vé và 50 xu; bộ 5 tem của 5 nhà khác nhau đổi được 2 vé và 100 xu.',
+    'Bảng xếp hạng so cấp, số loài mèo đã gặp, số bé 5★, số thành tựu và điểm cuộc thi hôm nay của mọi người.']})})();
 
 /* ---------- mẹo lần đầu ---------- */
 setInterval(()=>{
@@ -209,7 +209,7 @@ setInterval(()=>{
   if(TUT.seen&&TUT.seen('friend'))return;if(TUT.active()||($('modal').style.display==='flex')||document.hidden)return;
   const el=document.querySelector('#top .frchip');if(!el||!el.getClientRects().length)return;
   TUT.hint('friend',{target:()=>{const e=document.querySelector('#top .frchip');return frOpen()&&e&&e.getClientRects().length?e:null},
-    lines:['Nút 👥 Bạn bè đây: ghé xem nhà và đàn mèo của bạn bè trên máy chủ, mỗi nhà mỗi ngày được ít xu và một tem.','Gom đủ 5 tem thì đổi được vé gacha. Bảng xếp hạng cũng nằm trong đó.']});
+    lines:['Nút 👥 Bạn bè đây: ghé xem nhà và đàn mèo của bạn bè trên máy chủ, mỗi nhà mỗi ngày được ít xu và một tem.','Gom đủ 5 tem thì đổi được vé. Bảng xếp hạng cũng nằm trong đó.']});
 },4000);
 
 /* ---------- Admin: thử nhanh (chỉ khi chơi qua máy chủ, đã đăng nhập quản trị) ---------- */

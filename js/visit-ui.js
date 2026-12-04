@@ -3,7 +3,7 @@
    Luật ở js/visit.js, dữ liệu ở js/visit-data.js. CSS: css/visit.css.
    Nạp ngay sau js/garden-ui.js (sau js/tut-more-text.js, trước js/tutorial.js và js/tut-wx.js: chương Sổ tay phải chèn trước khi tut-wx.js bọc danh sách chương).
    - Bé lạ đang ghé phòng đang xem là một ent "ma" trong `ents` (e.ghost = bé dựng sẵn, e.guest = mã khách): đi lại như mèo thường,
-     vẽ mờ hơn, có nhãn "Khách" và thanh làm quen; không tính vào sức chứa, không bị chọn khi chạm mèo thường (ui.js bỏ qua e.ghost).
+     vẽ mờ hơn, có nhãn "Bé lạ" và thanh làm quen; không tính vào sức chứa, không bị chọn khi chạm mèo thường (ui.js bỏ qua e.ghost).
      Thêm, bớt ent trong critStep; chạm bé trong critHit (vuốt ve rồi mở thẻ bé); nhãn trong drawEnt.
    - Ô 🐾 trên cùng khi có bé đang ghé hoặc bé muốn ở lại (bấm mở danh sách mèo ghé chơi). Dòng nhắc trên tab Phòng khi bé ở phòng đang xem.
    - Thẻ bé lạ: làm quen, vuốt ve, mời ăn, nhận nuôi, để bé đi. Báo lúc tải game nếu có bé ghé lúc vắng. Sổ tay, mẹo lần đầu, thẻ Admin. */
@@ -34,7 +34,7 @@ function vsEntSync(){
   RX.save();RX.globalAlpha=.8;try{D0.apply(this,arguments)}finally{RX.restore()}
   if(e.state==='bye')return;
   const g=S.vis&&S.vis.g&&S.vis.g[e.guest];if(!g)return;
-  const tx='Khách',ready=g.st==='ready';RX.font='bold 5px system-ui,sans-serif';
+  const tx='Bé lạ',ready=g.st==='ready';RX.font='bold 5px system-ui,sans-serif';
   const tw=Math.max(18,Math.ceil(RX.measureText(tx).width)+4),nx=Math.round(p.x-tw/2),ny=Math.round(p.y-39)-8;
   RX.fillStyle=ready?'#d0607a':'#9c7a5c';RX.fillRect(nx-1,ny-1,tw+2,10);RX.fillStyle=ready?'#ffe6ee':'#fff6e8';RX.fillRect(nx,ny,tw,8);
   RX.fillStyle=ready?'#8a2440':'#5a3a20';RX.textBaseline='top';RX.fillText(tx,nx+Math.round((tw-RX.measureText(tx).width)/2),ny+.3);
@@ -45,7 +45,7 @@ function vsEntSync(){
   const hit=ents.filter(e=>e.guest&&!e.dead&&e.state!=='bye').map(e=>({e,p:entPos(e)})).find(o=>wx>=o.p.x-12&&wx<=o.p.x+12&&wy>=o.p.y-35&&wy<=o.p.y+1);
   if(!hit)return false;
   hit.e.emoT=1.5;const n=visPet();
-  if(n){const c=visCat(hit.e.guest);toast('rụt rè dụi đầu vào tay bạn ❤️ +'+n+' làm quen',{type:'pet',icon:'🐾',title:c.name+' (khách)',key:'vspet'})}
+  if(n){const c=visCat(hit.e.guest);toast('rụt rè dụi đầu vào tay bạn ❤️ +'+n+' làm quen',{type:'pet',icon:'🐾',title:c.name+' (bé lạ)',key:'vspet'})}
   openGuest(hit.e.guest);return true;
 }}
 
@@ -60,7 +60,7 @@ function vsEntSync(){
 {const H0=PANEL.home;PANEL.home=function(){const h=H0.apply(this,arguments);
   if(edit||!S.vis||!visOpen())return h;const cu=vsCur();if(!cu||cu.rid!==cur)return h;
   const c=visCat(cu.id),g=S.vis.g[cu.id];
-  return '<div class="vsline"><div class="g tap" onclick="openGuest(\''+cu.id+'\')">🐾 <b>'+esc(c.name)+'</b> (mèo lạ) đang ghé chơi · '+(g.st==='ready'?'<b class="vs-rd">muốn ở lại!</b>':'làm quen '+Math.round(g.pts)+'/'+VIS.need)+' · còn '+vsMin(cu.end-now())+'</div>'+
+  return '<div class="vsline"><div class="g tap" onclick="openGuest(\''+cu.id+'\')">🐾 <b>'+esc(c.name)+'</b> (bé lạ) đang ghé chơi · '+(g.st==='ready'?'<b class="vs-rd">muốn ở lại!</b>':'làm quen '+Math.round(g.pts)+'/'+VIS.need)+' · còn '+vsMin(cu.end-now())+'</div>'+
     '<button class="sm" onclick="openGuest(\''+cu.id+'\')">'+(g.st==='ready'?'🏠 Nhận nuôi':'Xem bé')+'</button></div>'+h;
 }}
 
@@ -81,11 +81,11 @@ function openGuest(id){
     const fv=favs(c),foods=FOODS.filter(f=>f.full>0&&(!locked(f)||(S.fdinv&&S.fdinv[f.id]>0))).sort((a,b)=>(fv.includes(b.id)?1:0)-(fv.includes(a.id)?1:0)||visFoodCost(a.id)-visFoodCost(b.id)).slice(0,5);
     act='<div class="vs-act"><div class="vs-row"><b>🤚 Vuốt ve</b> '+(cu.pet?'<span class="dim">✓ đã vuốt lần ghé này</span>':'<button class="sm" onclick="doVisPet()">Vuốt ve +'+VIS.pts.pet+'</button>')+'</div>'+
       '<div class="vs-row"><b>🍽️ Mời ăn</b> '+(cu.fed?'<span class="dim">✓ bé đã ăn lần ghé này</span>':'<span class="dim">món khoái khẩu ❤️ +'+VIS.pts.fav+', món khác +'+VIS.pts.feed+'</span><div class="vs-pick">'+
-        foods.map(f=>{const k=visFoodCost(f.id),n=(S.fdinv&&S.fdinv[f.id])||0;return '<button class="sm" '+(k&&S.coins<k?'disabled ':'')+'onclick="doVisFeed(\''+f.id+'\')">'+(fv.includes(f.id)?'❤️ ':'')+f.ic+' '+f.n+' <small>'+(k?k+' xu':'kho '+n)+'</small></button>'}).join('')+'</div>')+'</div>'+
+        foods.map(f=>{const k=visFoodCost(f.id),n=(S.fdinv&&S.fdinv[f.id])||0;return '<button class="sm" '+(k&&S.coins<k?'disabled ':'')+'onclick="doVisFeed(\''+f.id+'\')">'+(fv.includes(f.id)?'❤️ ':'')+f.ic+' '+f.n+' <small>'+(k?k+' xu':'còn '+n)+'</small></button>'}).join('')+'</div>')+'</div>'+
       '<div class="dim">Còn ở đây '+vsMin(cu.end-now())+' nữa.</div></div>';
-  }else act='<div class="dim vs-away">Bé không ở đây lúc này. Bé sẽ ghé lại trong '+(left>0?left+' ngày tới':'hôm nay')+' nếu nhà bạn có thứ bé thích.</div>';
+  }else act='<div class="dim vs-away">Bé không ở đây lúc này. Bé có thể ghé lại trước khi đi xa nếu nhà bạn có thứ bé thích.</div>';
   const lk=vsLikes(c);
-  modal('<div class="vs-card"><div class="vs-hd r'+c.star+'">'+catTag(lk0(c),3)+'<div><h3>'+esc(c.name)+' '+sexIc(c)+' <span class="vs-tag">Khách</span></h3>'+
+  modal('<div class="vs-card"><div class="vs-hd r'+c.star+'">'+catTag(lk0(c),3)+'<div><h3>'+esc(c.name)+' '+sexIc(c)+' <span class="vs-tag">Bé lạ</span></h3>'+
       '<div>'+starsOf(c.star)+' <span class="dim">'+esc(SP[c.sp].n)+' · '+STAR[c.star].n+'</span></div></div></div>'+
     '<div class="vs-fr"><div class="row"><b>💞 Làm quen</b><span>'+Math.round(g.pts)+' / '+VIS.need+'</span></div>'+vsBar(g.pts/VIS.need)+
       '<div class="dim">Đã ghé '+g.n+' lần'+(here?' · đang ở '+ROOM[cu.rid].n:'')+(left>=0&&!ready?' · nhớ nhà bạn thêm '+(left+1)+' ngày':'')+'</div></div>'+
@@ -94,9 +94,9 @@ function openGuest(id){
 }
 // lk0 (khóa ngoại hình gốc, không có hậu tố phụ kiện) nay khai báo trong js/game.js
 function vsGo(){const cu=vsCur();if(!cu)return;closeModal();if(tab!=='home')setTab('home');if(cur!==cu.rid)setRoom(cu.rid)}
-function doVisPet(){const n=visPet(),cu=vsCur();if(n){const e=ents.find(x=>x.guest===cu.id);if(e)e.emoT=1.5;toast('rụt rè dụi đầu vào tay bạn ❤️ +'+n+' làm quen',{type:'pet',icon:'🐾',title:visCat(cu.id).name+' (khách)',key:'vspet'})}render();if(cu)openGuest(cu.id)}
+function doVisPet(){const n=visPet(),cu=vsCur();if(n){const e=ents.find(x=>x.guest===cu.id);if(e)e.emoT=1.5;toast('rụt rè dụi đầu vào tay bạn ❤️ +'+n+' làm quen',{type:'pet',icon:'🐾',title:visCat(cu.id).name+' (bé lạ)',key:'vspet'})}render();if(cu)openGuest(cu.id)}
 function doVisFeed(fid){const cu=vsCur();const r=visFeed(fid);if(r.err){toast(r.err,{type:'warn'});return}
-  toast((r.fav?'ăn ngon lành món khoái khẩu ❤️':'ăn hết sạch')+' +'+r.n+' làm quen'+(r.cost?' (−'+r.cost+' xu)':''),{type:'feed',icon:'🍽️',title:visCat(cu.id).name+' (khách)',key:'vsfeed'});render();openGuest(cu.id)}
+  toast((r.fav?'ăn ngon lành món khoái khẩu ❤️':'ăn hết sạch')+' +'+r.n+' làm quen'+(r.cost?' (−'+r.cost+' xu)':''),{type:'feed',icon:'🍽️',title:visCat(cu.id).name+' (bé lạ)',key:'vsfeed'});render();openGuest(cu.id)}
 function doVisAdopt(id){
   const c0=visCat(id),r=visAdopt(id);if(r.err){toast(r.err,{type:'warn'});return}
   closeModal();ents=ents.filter(e=>e.guest!==id);if(typeof syncEnts==='function')syncEnts();
@@ -126,11 +126,11 @@ function openVisits(){
 /* ---------- báo lúc tải game: bé ghé trong lúc vắng ---------- */
 setTimeout(()=>{if(!S||!S.vis||!S.vis.aw)return;const a=S.vis.aw;delete S.vis.aw;if(!a.n)return;
   const it=a.items.map(f=>FURN[f]?FURN[f].n:'').filter(Boolean);
-  toast('Lúc bạn vắng, mèo lạ ghé chơi '+a.n+' lượt'+(a.coins||it.length?', để lại '+[a.coins?a.coins+' xu':'',...it].filter(Boolean).join(', ')+(it.length?' (trong Kho đồ)':''):'')+'.',{icon:'🐾',title:'Mèo ghé chơi',key:'vsaway',coins:a.coins||0,ms:10000});save()},3000);
+  toast('Lúc bạn vắng, bé lạ ghé chơi '+a.n+' lượt'+(a.coins||it.length?', để lại '+[a.coins?a.coins+' xu':'',...it].filter(Boolean).join(', ')+(it.length?' (trong Kho đồ)':''):'')+'.',{icon:'🐾',title:'Mèo ghé chơi',key:'vsaway',coins:a.coins||0,ms:10000});save()},3000);
 // bé vừa ghé lần đầu, có kỷ vật: báo khi đang mở game
 {const s0=visStart;visStart=function(id,rid,sim){const r=s0.apply(this,arguments);
   if(r&&!sim&&!TOFF){const c=visCat(r.id),gf=r.gift;
-    toast((gf?'ghé chơi lần đầu, để lại '+(gf.coins?gf.coins+' xu':FURN[gf.fid].n+' (trong Kho đồ)')+'. ':'quay lại chơi. ')+'Bé đang ở '+ROOM[r.rid].n+', chạm vào bé để làm quen.',{icon:'🐾',title:c.name+' (mèo lạ)',key:'vsvisit',coins:gf&&gf.coins||0});
+    toast((gf?'ghé chơi lần đầu, để lại '+(gf.coins?gf.coins+' xu':FURN[gf.fid].n+' (trong Kho đồ)')+'. ':'quay lại chơi. ')+'Bé đang ở '+ROOM[r.rid].n+', chạm vào bé để làm quen.',{icon:'🐾',title:c.name+' (bé lạ)',key:'vsvisit',coins:gf&&gf.coins||0});
     if(typeof render==='function')render()}
   return r}}
 
@@ -138,16 +138,16 @@ setTimeout(()=>{if(!S||!S.vis||!S.vis.aw)return;const a=S.vis.aw;delete S.vis.aw
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const P=TUT_TEXT.book.pages;if(P.some(p=>p.id==='visit'))return;
   let i=P.findIndex(p=>p.id==='garden');if(i<0)i=P.findIndex(p=>p.id==='stray');
   P.splice(i<0?P.length:i+1,0,{id:'visit',ic:'🐾',t:'Mèo ghé chơi và nhận nuôi',p:[
-    'Từ cấp '+VIS.lv+', thỉnh thoảng một bé mèo lạ ghé vào nhà bạn (mỗi ngày tối đa '+VIS.perDay+' lượt, kể cả lúc bạn vắng). Bé lạ là giống thật 1★ tới 3★, hiếm khi 4★.',
+    'Từ cấp '+VIS.lv+', thỉnh thoảng một bé lạ ghé vào nhà bạn (mỗi ngày tối đa '+VIS.perDay+' lượt, kể cả lúc bạn vắng). Bé lạ là giống thật 1★ tới 3★, hiếm khi 4★.',
     'Bé chọn phòng hút mình nhất: món khoái khẩu trong bát, bát có thức ăn, đồ chơi, nội thất bé thích, phòng vui. Bé ở lại khoảng '+VIS.stay[0]+'–'+VIS.stay[1]+' phút rồi về. Lần đầu ghé bé để lại kỷ vật nhỏ: ít xu hoặc một món đồ rẻ trong Kho đồ.',
-    'Bé lạ có nhãn "Khách", trông mờ hơn, không tính vào sức chứa phòng, không đi viễn chinh. Chạm vào bé để vuốt ve và mở thẻ của bé.',
+    'Bé lạ có nhãn "Bé lạ", trông mờ hơn, không tính vào sức chứa phòng, không đi viễn chinh. Chạm vào bé để vuốt ve và mở thẻ của bé.',
     'Điểm làm quen: mỗi lần ghé +'+VIS.pts.visit+' (phòng càng hút bé càng được thêm, tối đa +'+VIS.pts.attr+'), vuốt ve +'+VIS.pts.pet+', mời ăn +'+VIS.pts.feed+' (món khoái khẩu +'+VIS.pts.fav+'), mỗi thứ một lần mỗi lượt ghé.',
     'Đủ '+VIS.need+' điểm thì bé muốn ở lại: bạn chọn Nhận nuôi (bé thành mèo của bạn, vào phòng còn chỗ hoặc Phòng chờ) hoặc Để bé đi. Không bắt buộc nhận.',
     'Mỗi ngày có tối đa '+VIS.newPerDay+' bé lạ mới. Bé quen nhớ nhà bạn khoảng '+VIS.life+' ngày; quá hạn thì bé đi xa, không ghé nữa. Ô 🐾 trên cùng hiện khi có bé đang ghé hoặc muốn ở lại.']})})();
 
 /* ---------- mẹo lần đầu: khoanh bé lạ trong phòng ---------- */
 if(typeof TUT_TEXT!=='undefined'&&TUT_TEXT.hints&&!TUT_TEXT.hints.visit)TUT_TEXT.hints.visit=[
-  'Có một bé mèo lạ ghé chơi 🐾! Bé có nhãn "Khách" và trông mờ hơn mèo nhà.',
+  'Có một bé lạ ghé chơi 🐾! Bé có nhãn "Bé lạ" và trông mờ hơn mèo nhà.',
   'Chạm vào bé để vuốt ve và mời ăn. Làm quen đủ thì bạn được nhận nuôi bé.'];
 setInterval(()=>{
   if(typeof TUT==='undefined'||!S||!S.tut||!S.tut.done||S.tut.fl||(S.tut.hints&&S.tut.hints.all)||TUT.seen('visit'))return;

@@ -45,7 +45,7 @@ const ty=t=>{T.wxOverride('ty',t);T.wxDirty()};
  ty('heatwave');it.gd.wa=100;run(60);const hw=100-it.gd.wa;
  ok('Nắng như đổ lửa làm đất khô nhanh hơn nắng đẹp',hw>sw*1.4,Math.round(sw)+' / '+Math.round(hw));
  ty('sunny');it.gd.wa=0;it.gd.hp=100;it.gd.p=.5;run(10);ok('Đất khô kiệt: cây héo (biến thể có d), không lớn, mất sức',/d$/.test(T.gdVar(it))&&it.gd.p===.5&&it.gd.hp<100,T.gdVar(it));
- N.length=0;run(400,()=>{it.gd.wa=0});ok('Khát lâu thì cây chết khô, game báo',it.gd.dead===1&&T.gdVar(it)==='dead'&&N.some(m=>/chết khô/.test(m)));
+ N.length=0;run(400,()=>{it.gd.wa=0});ok('Khát lâu thì cây chết khô, game báo',it.gd.dead===1&&T.gdVar(it)==='dead'&&N.some(m=>/đã chết/.test(m)));
  ok('Cây chết không thu hoạch được; dọn chậu thì gieo lại được',!!T.gdHarvest(it.iid).err&&T.gdClear(it.iid)===''&&T.gdPlant(it.iid,'grass')==='');}
 // 5. rét đậm, giông bão, mái che, nhà kính, sưởi
 {const S=reset(9,'blizzard'),a=put('gpot','balcony'),g=put('gpot','greenhouse');T.wxOverride('se',3);T.wxDirty();

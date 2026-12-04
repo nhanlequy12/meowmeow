@@ -232,7 +232,7 @@ async function bgmPickFile(inp){
   if(f.size>BGM_MAXF){toast('File quá lớn (tối đa 30 MB)',{type:'bad',icon:'⚠️'});return}
   bgmSetMine(f,f.name.replace(/\.[^.]+$/,''));
   const ok=await bgmDbPut({blob:f,name:BGM.mineName});
-  if(!ok)toast('Trình duyệt không cho lưu: bài này chỉ phát tới khi tải lại trang',{icon:'⚠️'});
+  if(!ok)toast('Không lưu được bài này: bài chỉ phát tới khi tải lại game',{icon:'⚠️'});
   bgmUse('mine');
 }
 async function bgmDelMine(){await bgmDbPut(null);bgmSetMine(null,'');if(bgmSrc()==='mine')bgmUse('nang');else bgmReSettings()}

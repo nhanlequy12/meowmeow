@@ -68,7 +68,7 @@ function plCatch(e,T){
   if(PL.k==='feather'){PL.vx+=(e.flip?1:-1)*40;PL.vy-=60}   // lông vũ bị vồ trúng giật lên
   const r=playReward(c,PL.k);
   if(r&&r.hp>0){if(!PL.got.includes(c.name))PL.got.push(c.name);
-    toast('vồ trúng '+(PL.k==='laser'?'chấm đỏ':'lông vũ')+'! ❤️ +'+r.hp+' độ vui',{type:'pet',title:c.name,key:'play',mtitle:'Chơi với bé',icon:PL.k==='laser'?'🔴':'🧶'})}
+    toast('vồ trúng '+(PL.k==='laser'?'chấm đỏ':'lông vũ')+'! ❤️ +'+r.hp+' độ vui',{type:'pet',title:c.name,key:'play',mtitle:'Chơi với bé',icon:PLAY_KIND[PL.k].ic})}
 }
 
 /* ---------- đồ chơi chuyển động ---------- */
@@ -157,10 +157,10 @@ function plBtn(){
 
 /* ---------- bảng chọn trò ---------- */
 function openPlay(){
-  if(!playOpen()){toast('Mở khóa ở cấp '+PLAYC.lv+'.',{icon:'🔒'});return}
+  if(!playOpen()){toast('Chơi với bé mở khóa ở cấp '+PLAYC.lv+'.',{icon:'🔒'});return}
   const r=playRoster(cur),can=r.ok.length+r.wait.length,R=ROOM[cur]||{n:''};
   const nm=L=>L.map(o=>esc(o.c.name)).join(', ');
-  const card=k=>{const K=PLAY_KIND[k];return '<div class="card pl-card"><div class="pl-big">'+K.ic+'</div><div class="g"><b>'+K.n+'</b><br><small>'+K.d+' Vồ trúng: +'+PLAYC.hp[k]+' vui.</small></div>'+
+  const card=k=>{const K=PLAY_KIND[k];return '<div class="card pl-card"><div class="pl-big">'+K.ic+'</div><div class="g"><b>'+K.n+'</b><br><small>'+K.d+' Vồ trúng: +'+PLAYC.hp[k]+' độ vui.</small></div>'+
     '<button class="on" '+(can?'':'disabled ')+'onclick="closeModal();plStart(\''+k+'\')">▶ Chơi</button></div>'};
   modal('<div class="pl"><h3>🧶 Chơi với bé · '+esc(R.n)+'</h3>'+
     '<div class="dim pl-intro">Một lượt '+PLAYC.dur+' giây. Các bé ở gần đuổi theo và nhảy vồ. Mỗi bé được thưởng '+Math.round(PLAYC.cd/60000)+' phút một lần: thêm độ vui và '+PLAYC.xp+' kinh nghiệm, mất '+PLAYC.cost+' năng lượng.</div>'+
@@ -226,7 +226,7 @@ if(typeof Q_DEF!=='undefined'&&!Q_DEF.play){
   Q_DAY.push('play');
   const Q0=qRoll;qRoll=function(pool,n,kind){return Q0.call(this,playOpen()?pool:pool.filter(k=>k!=='play'),n,kind)};
 }
-if(typeof achSer==='function')achSer('care','play',stv('play'),n=>'Chơi với mèo '+fN(n)+' lần (bé vồ trúng đồ chơi và được thưởng).',[[1,0,'Bạn chơi của mèo'],[50,1,'Cần thủ lông vũ'],[300,2,'Vua đồ chơi']]);
+if(typeof achSer==='function')achSer('care','play',stv('play'),n=>'Chơi với bé '+fN(n)+' lần (bé vồ trúng đồ chơi và được thưởng).',[[1,0,'Bạn chơi của mèo'],[50,1,'Cần thủ lông vũ'],[300,2,'Vua đồ chơi']]);
 
 /* ---------- Sổ tay (file nạp trước tut-wx.js) ---------- */
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const P=TUT_TEXT.book.pages;if(P.some(p=>p.id==='play'))return;

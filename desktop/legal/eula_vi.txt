@@ -1,6 +1,6 @@
 ĐIỀU KHOẢN SỬ DỤNG MÈO XU (bản 1, ngày 20/11/2026)
 
-Vui lòng đọc kỹ trước khi cài đặt hoặc chạy Mèo Xu. Đây là bản thử đầu tiên của ứng dụng Windows, nên điều khoản được viết ngắn và nói thẳng.
+Vui lòng đọc kỹ trước khi cài đặt hoặc chạy Mèo Xu. Đây là ứng dụng Windows đang thử nghiệm, nên điều khoản được viết ngắn và nói thẳng.
 
 1. Chấp nhận điều khoản
 Khi cài đặt hoặc chạy Mèo Xu, bạn đồng ý với điều khoản này và với Chính sách quyền riêng tư đi kèm. Nếu không đồng ý, hãy bấm Hủy trong bộ cài, hoặc không chạy ứng dụng.

@@ -30,7 +30,7 @@ ok('Bốn mức có tên và biểu tượng riêng',[2,1,0,-1].every(l=>T.CP_LV
   ok('Tắm nắng: Rất hợp ở cả 5 phòng ngoài trời',OUT.length===5&&OUT.every(r=>lv(a,r)===2),OUT.map(r=>lv(a,r)).join(','));
   ok('Tắm nắng: Bình thường ở mọi phòng trong nhà',IN.every(r=>lv(a,r)===0));
   ok('Bé không có thuộc tính liên quan: Bình thường ở mọi phòng',ROOMS.every(r=>lv(b,r.id)===0));
-  ok('Lý do ghi tên thuộc tính và số điểm của game',/Tắm nắng: \+12 vui ở phòng ngoài trời/.test(CP.room(a,'balcony').tip),CP.room(a,'balcony').tip);
+  ok('Lý do ghi tên thuộc tính và số điểm của game',/Tắm nắng: \+12 độ vui ở phòng ngoài trời/.test(CP.room(a,'balcony').tip),CP.room(a,'balcony').tip);
   const L=CP.rooms(a);ok('rooms(): phòng ngoài trời đứng đầu, phòng đang ở có cờ cur',L.slice(0,5).every(r=>ROOM[r.id].outdoor)&&L.find(r=>r.cur).id==='living');
   const m=CP.misfit(a);ok('misfit: bé thích nắng ở Phòng khách được gợi ý phòng ngoài trời',m&&m.kind==='better'&&ROOM[m.best.id].outdoor&&m.gain>=12,m&&m.best.id);
   a.room='garden';ok('misfit: đã ở phòng hợp thì không gợi ý nữa',CP.misfit(a)===null);
@@ -122,7 +122,7 @@ ok('Bốn mức có tên và biểu tượng riêng',[2,1,0,-1].every(l=>T.CP_LV
 {const S=reset(2);S.wxU=1;const a=cat('muop',[],'living');const fd=T.favDrink(a),oth=DRINKS.filter(d=>d.id!==fd);
   ok('Mướp ta có nước khoái khẩu là Nước lọc',fd==='w_plain',fd);
   ok('Nước khoái khẩu: Rất hợp và đứng đầu; nước khác Bình thường',CP.drink(a,fd).lv===2&&CP.drinks(a)[0].id===fd&&oth.every(d=>CP.drink(a,d.id).lv===0),CP.drink(a,fd).tip);
-  ok('Lý do ghi đúng phần thưởng của game (+'+T.DRINK_FAV.hp+' vui, +'+T.DRINK_FAV.cf+' thoải mái)',new RegExp('\\+'+T.DRINK_FAV.hp+' vui').test(CP.drink(a,fd).tip));
+  ok('Lý do ghi đúng phần thưởng của game (+'+T.DRINK_FAV.hp+' vui, +'+T.DRINK_FAV.cf+' thoải mái)',new RegExp('\\+'+T.DRINK_FAV.hp+' độ vui').test(CP.drink(a,fd).tip));
   a.wxs={cx:0,hx:T.WXC.hotSt,wet:0,sk:0,ex:0};ok('Đang nóng × nước điện giải (hạ nhiệt): Rất hợp, đứng trên mọi nước không phải khoái khẩu',CP.drink(a,'w_electro').lv===2&&CP.drinks(a).filter(d=>d.id!==fd)[0].id==='w_electro',CP.drink(a,'w_electro').tip);a.wxs.hx=0;
   a.he=40;ok('Sức khỏe thấp × nước dinh dưỡng: Hợp',CP.drink(a,'w_nutri').lv===1&&CP.drink(a,'w_mineral').lv===0);a.he=100;
   a.cf=20;ok('Kém thoải mái × nước đặc biệt: Hợp',CP.drink(a,'w_special').lv===1);a.cf=80;

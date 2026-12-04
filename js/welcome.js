@@ -152,12 +152,12 @@ function welLines(r){
   try{const n=r.held.reduce((a,h)=>a+h.n,0)+r.ate,th=r.held.reduce((a,h)=>a+h.coins,0)+r.thx,cost=r.held.reduce((a,h)=>a+h.cost,0),dc=Math.round(S.coins-r.sn.coins);
     const okSig=r.sn.coins!=null&&(S.nid||0)>=r.sn.nid&&(S.level||1)>=r.sn.lv;
     const meal=n?'các bé tự ra ăn '+n+' suất, cảm ơn +'+welN(th)+' xu'+(cost?' (máy cho ăn tốn '+welN(cost)+')':''):'';
-    if(okSig&&dc>0)add('🪙','Ví tăng +'+welN(dc)+' xu'+(meal?' · '+meal:''),'home');
+    if(okSig&&dc>0)add('🪙','Có thêm +'+welN(dc)+' xu'+(meal?' · '+meal:''),'home');
     else if(meal)add('🍖',meal[0].toUpperCase()+meal.slice(1),'home')}catch(e){}
   try{r.held.filter(h=>h.vs).slice(-1).forEach(h=>add('🐾',h.vs.replace(/^Lúc bạn vắng, /,'').replace(/^./,c=>c.toUpperCase()).replace(/\.$/,''),'visit'))}catch(e){}
   try{ownedRooms().forEach(rm=>{if(L.length>=6)return;const hc=homeCats(rm.id);if(!hc.length)return;const bs=bowlsIn(rm.id);if(!bs.length)return;
     const av=bs.reduce((a,b)=>a+(typeof mAvail==='function'?Math.max(0,Math.floor(mAvail('f',b))):(b.left||0)),0);
-    if(av===0&&hc.some(c=>c.full<50)&&!L.some(x=>x.ic==='🥣'))add('🥣','Bát ăn ở '+rm.n+' đã cạn, các bé đang đói','room:'+rm.id)})}catch(e){}
+    if(av===0&&hc.some(c=>c.full<50)&&!L.some(x=>/^Bát ăn ở /.test(x.t)))add('🍖','Bát ăn ở '+rm.n+' đã cạn, các bé đang đói','room:'+rm.id)})}catch(e){}
   try{const st=S.stray?Object.keys(S.stray).filter(u=>S.stray[u]):[];if(st.length){const c=catBy(+st[0]);
     add('😿',st.length===1?(c?c.name:'Một bé')+' đang đi lạc, nhờ bạn đi tìm':st.length+' bé đang đi lạc','cat:'+st[0])}}catch(e){}
   try{if(typeof visOpen==='function'&&visOpen()&&S.vis){const ready=S.vis.g&&Object.values(S.vis.g).some(g=>g&&g.st==='ready');
@@ -273,12 +273,12 @@ setInterval(()=>{if(!document.hidden&&!WEL.snap&&S)welPersist()},30000);
 
 /* ---------- 3. Cài đặt: thẻ "🐱 Linh vật Mèo Xu" ---------- */
 function welTips(){
-  const T=['Chạm một lần vào bé để vuốt ve, chạm hai lần liền để quan sát bé.',
+  const T=['Chạm một lần vào bé để vuốt ve, chạm hai lần liền để theo dõi bé.',
     'Giữ Ctrl rồi lăn chuột trên phòng để phóng to, thu nhỏ.',
     'Mỗi bé vuốt ve được 10 phút một lần, nhận số xu bằng số sao của bé.',
-    'Quay gacha 10 lượt liền chắc chắn có bé từ 4★; 40 lượt chưa ra 5★ thì lượt sau chắc chắn 5★.',
-    'Mua thức ăn vào kho rồi đổ vào bát; bé ăn xong cảm ơn bạn vài xu.',
-    'Chợ cá cho nhiều xu mỗi phút hơn Bờ hồ và Bến cảng; chuyến dài thì đỡ tốn sức hơn.',
+    'Quay gacha 10 lượt liền chắc chắn có bé từ 4★; tới lượt thứ 40 mà chưa ra 5★ thì lượt đó chắc chắn 5★.',
+    'Thức ăn mua về nằm trong kho thức ăn, đổ vào bát là các bé ra ăn; bé ăn xong cảm ơn bạn vài xu.',
+    'Chợ cá cho nhiều xu mỗi phút hơn Bờ hồ và Bến cảng; viễn chinh dài thì đỡ tốn năng lượng hơn.',
     'Bấm ô Cấp trên cùng để xem mỗi cấp sẽ mở thêm gì.',
     'Chuột, bướm chạy qua phòng là khách lạ: chạm trúng để nhận xu.',
     'Bé ở Phòng chờ kém vui; mua phòng mới là các bé tự chuyển vào.',

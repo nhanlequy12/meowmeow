@@ -153,7 +153,7 @@ wrap('v_harry',{hpSeeker(T){
     wing('left','0 80% 80% 0')+wing('right','80% 0 0 80%')+'<div style="position:absolute;left:'+(-s/2)+'px;top:'+(-s/2)+'px;width:'+s+'px;height:'+s+'px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f2c230 55%,#b87a12);box-shadow:0 0 '+s*.8+'px #ffd24a"></div>');
   every(T,0,4000,60,()=>{const r=sn.getBoundingClientRect();part({x:r.left+rnd(-4,4),y:r.top+rnd(-4,4),vx:rnd(-.6,.6),vy:rnd(.2,1.2),life:rnd(16,30),col:pick(GD),sz:4})});
   T(3150,()=>{const r=sn.getBoundingClientRect();boom(r.left,r.top,24,GD,5);
-    sub('BẮT ĐƯỢC SNITCH!  +150',32,'#ffe9a0','#c0303a',1);seq([1568,1976,2349,3136],.08,.3,'sine',.05)});
+    sub('BẮT ĐƯỢC SNITCH!',32,'#ffe9a0','#c0303a',1);seq([1568,1976,2349,3136],.08,.3,'sine',.05)});
 }});
 
 /* ---------- Vader Trắng: nền xanh băng, viền sương giá, tuyết rơi; lúc lộ diện thì mảnh băng bắn ra ---------- */

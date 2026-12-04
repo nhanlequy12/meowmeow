@@ -149,7 +149,7 @@ function tutPickCSS() {
 tutPickCSS();
 
 /* Chữ riêng của file này; phần còn lại lấy từ TUT_TEXT.pick và CP_TEXT.ui. */
-const TSP_TEXT = {lv:'cấp {v}'};
+const TSP_TEXT = {lv:'Cấp {v}'};
 
 /* Một mục hợp với bé: nhãn có dấu của mức, lý do nằm trong data-tip (rê chuột, focus hoặc chạm). Còn khóa theo cấp thì ghi thêm "cấp N". */
 function tutPickChip(tspRes, tspDef, tspIcon) {

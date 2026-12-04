@@ -2,7 +2,7 @@
 /* ============ ỨNG DỤNG CÀI ĐƯỢC VÀ THÔNG BÁO (2026-11-11) ============
    - Đăng ký service worker (sw.js) để game cài được lên màn hình chính và chơi được khi mất mạng. Chỉ chạy khi trang được mở bằng
      localhost hoặc HTTPS (trình duyệt không cho service worker chạy ở địa chỉ http://192.168... hay file://).
-   - Thông báo (bật trong ⚙️ Cài đặt, lưu ở S.set.ntf): báo khi viễn chinh xong, bát ăn đổ lại được, mèo con chào đời.
+   - Thông báo (bật trong ⚙️ Cài đặt, lưu ở S.set.ntf): báo khi viễn chinh xong.
      + Game còn mở nhưng người chơi không nhìn (chuyển tab, thu nhỏ, sang cửa sổ khác): trang tự hiện thông báo theo kế hoạch ntfPlan().
      + Game đã tắt hẳn: cần chạy qua server.py. Mỗi lần đồng bộ (net.js) và lúc rời trang, game gửi kế hoạch lên máy chủ;
        tới giờ mà người chơi không còn đồng bộ thì máy chủ gửi thông báo đẩy (Web Push), sw.js nhận và hiện.
@@ -24,15 +24,12 @@ function ntfPlan(){
   if(!S||!S.tut||!S.tut.done)return [];
   const t0=now(),ev=[];
   S.trips.forEach(p=>{if(p&&p.end>t0)ev.push({t:p.end,k:'trip'})});
-  ownedRooms().forEach(r=>{if(!catsIn(r.id).length)return;
-    bowlsIn(r.id).forEach(b=>{if(!FURN[b.fid].bowl.auto&&(b.at||0)>t0)ev.push({t:b.at,k:'bowl'})})});   // máy cho ăn tự động tự đổ, không cần báo
   ev.sort((a,b)=>a.t-b.t);
   const back0=S.trips.filter(p=>p&&p.end<=t0).length,out0=S.trips.filter(p=>p).length,out=[];
   ev.forEach((e,i)=>{
     if(i+1<ev.length&&ev[i+1].t-e.t<=90000)return;       // việc kế tiếp tới ngay sau đó: gộp vào thông báo của việc ấy
     const done=ev.slice(0,i+1),tr=back0+done.filter(x=>x.k==='trip').length,L=[];
     if(tr)L.push(tr>1&&tr>=out0?'🎒 Cả '+tr+' bé đã đi viễn chinh về, vào nhận xu nào':'🎒 '+tr+' bé đã đi viễn chinh về, vào nhận xu nào');
-    if(done.some(x=>x.k==='bowl'))L.push('🍖 Bát ăn đã đổ lại được');
     out.push({t:e.t,body:L.join('\n')});
   });
   return out.slice(0,12);
@@ -86,7 +83,7 @@ function pushSub(){
 function pwaCard(){
   const L=[],B=[];
   if(!pwaOK()){
-    L.push('Cài game thành ứng dụng và nhận thông báo chỉ dùng được khi mở game bằng địa chỉ <b>localhost</b> hoặc <b>https://</b>. Địa chỉ dạng http://192.168… thì trình duyệt không cho phép.');
+    L.push('Cài game thành ứng dụng và nhận thông báo chỉ dùng được khi mở game bằng địa chỉ <b>https://</b> hoặc ngay trên máy chạy máy chủ. Địa chỉ dạng số như 192.168… thì trình duyệt không cho phép.');
   }else{
     if(pwaApp())L.push('Bạn đang mở Mèo Xu dưới dạng ứng dụng đã cài.');
     else if(PWA.ask)B.push('<button style="flex:1 1 100%" class="on" onclick="pwaInstall()">📲 Cài ứng dụng</button>');   // nút cài nằm riêng một hàng, hai nút thông báo ở hàng dưới
@@ -96,11 +93,11 @@ function pwaCard(){
     else if(Notification.permission==='denied')L.push('Thông báo: trình duyệt đang chặn thông báo của trang này. Mở lại quyền ở biểu tượng cạnh thanh địa chỉ rồi quay lại đây.');
     else if(ntfOn()){
       B.push('<button style="flex:1" onclick="ntfTest()">🔔 Gửi thử</button><button style="flex:1" onclick="ntfDisable()">Tắt thông báo</button>');
-      L.push('Thông báo đang bật: game báo khi viễn chinh xong, bát ăn đổ lại được, mèo con chào đời, vào lúc bạn không nhìn game. '+
-        (PWA.push?'Tắt hẳn game vẫn nhận được, do máy chủ gửi tới.':NET.on?'Tắt hẳn game thì chưa nhận được: trình duyệt này chưa đăng ký nhận đẩy từ máy chủ được.':'Tắt hẳn game thì không nhận được; muốn vậy phải chạy game qua server.py.'));
+      L.push('Thông báo đang bật: game báo khi viễn chinh xong, vào lúc bạn không nhìn game. '+
+        (PWA.push?'Tắt hẳn game vẫn nhận được, do máy chủ gửi tới.':NET.on?'Tắt hẳn game thì chưa nhận được: trình duyệt này chưa nhận được thông báo từ máy chủ.':'Tắt hẳn game thì không nhận được; muốn vậy phải chơi cùng bạn bè qua máy chủ.'));
     }else{
       B.push('<button style="flex:1" class="on" onclick="ntfEnable()">🔔 Bật thông báo</button>');
-      L.push('Bật thông báo để game báo khi viễn chinh xong, bát ăn đổ lại được, mèo con chào đời.');
+      L.push('Bật thông báo để game báo khi viễn chinh xong.');
     }
   }
   return '<div id="pwacard" class="card" style="flex-direction:column;align-items:stretch"><b>📱 Ứng dụng và thông báo</b>'+(B.length?'<div class="row wrap">'+B.join('')+'</div>':'')+'<small>'+L.join('<br>')+'</small></div>';
@@ -112,7 +109,7 @@ function pwaInstall(){
 function ntfEnable(){
   if(!ntfCan())return;
   Promise.resolve(Notification.requestPermission()).then(p=>{
-    if(p==='granted'){S.set.ntf=1;save();PWA.subAt=0;pushSub();toast('Game sẽ báo khi viễn chinh xong, bát ăn đổ lại được, mèo con chào đời.',{icon:'🔔',title:'Đã bật thông báo'})}
+    if(p==='granted'){S.set.ntf=1;save();PWA.subAt=0;pushSub();toast('Game sẽ báo khi viễn chinh xong.',{icon:'🔔',title:'Đã bật thông báo'})}
     openSettings();
   }).catch(()=>{});
 }
@@ -122,8 +119,8 @@ function ntfDisable(){
   PWA.push=false;openSettings();
 }
 function ntfTest(){
-  ntfShow('Thông báo đang hoạt động. Mèo Xu sẽ báo khi viễn chinh xong, bát ăn đổ lại được, mèo con chào đời.');
-  if(PWA.push&&NET.on&&NET.pl)api('push/test',{id:NET.pl.id,tok:NET.pl.tok}).then(()=>toast('Máy chủ sẽ gửi thêm một thông báo đẩy sau khoảng 15 giây. Bạn có thể tắt hẳn game ngay bây giờ để thử.',{icon:'🔔',title:'Thử thông báo đẩy'})).catch(()=>{});
+  ntfShow('Thông báo đang hoạt động. Mèo Xu sẽ báo khi viễn chinh xong.');
+  if(PWA.push&&NET.on&&NET.pl)api('push/test',{id:NET.pl.id,tok:NET.pl.tok}).then(()=>toast('Máy chủ sẽ gửi thêm một thông báo sau khoảng 15 giây. Bạn có thể tắt hẳn game ngay bây giờ để thử.',{icon:'🔔',title:'Thử thông báo'})).catch(()=>{});
 }
 
 /* ---------- khởi động ---------- */
@@ -137,5 +134,5 @@ if(pwaOK()){
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{PWA.reg=r;if(ntfOn())pushSub()}).catch(()=>{});
   if(typeof S!=='undefined'&&S&&S.tut&&S.tut.done&&!S.nf4&&!window.MXAPP){S.nf4=1;save();   // bản app Windows không cài được, thông báo do app lo (js/app-win.js)
     const nf=()=>{if($('modal').style.display==='flex'||$('gz').classList.contains('on'))return setTimeout(nf,2000);
-      toast('Mở ⚙️ Cài đặt để cài Mèo Xu thành ứng dụng và bật thông báo khi viễn chinh xong, bát ăn đổ lại được.',{type:'level',title:'Mới: ứng dụng và thông báo',icon:'📱',ms:10000})};setTimeout(nf,5000)}
+      toast('Mở ⚙️ Cài đặt để cài Mèo Xu thành ứng dụng và bật thông báo khi viễn chinh xong.',{type:'level',title:'Ứng dụng và thông báo',icon:'📱',ms:10000})};setTimeout(nf,5000)}
 }

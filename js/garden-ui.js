@@ -28,14 +28,14 @@ function openGarden(iid){
   if(it.gd){const g=it.gd,C=GCROP[g.c],f=FURN[it.fid];
     if(!g.c){h+='<div class="gd-sec"><b>Chậu trống</b> · chọn hạt để gieo <small class="dim">(đất '+Math.round(g.wa)+'% ẩm)</small><div class="gd-seeds">'+
       GCROPS.map(c=>{const lk=S.level<c.ul,ny=Math.max(1,Math.round(c.yield*f.gd.mult*1.5));
-        return '<button class="gd-seed" '+(lk||S.coins<c.seed?'disabled ':'')+'onclick="gdDo(\'plant\','+iid+',\''+c.id+'\')"><span class="gd-ic">'+c.ic+'</span><b>'+c.n+'</b><small>'+(lk?'🔒 Cấp '+c.ul:c.seed+' xu · '+fmtM(c.grow*60000)+' · thu '+ny)+'</small></button>'}).join('')+
+        return '<button class="gd-seed" '+(lk||S.coins<c.seed?'disabled ':'')+'onclick="gdDo(\'plant\','+iid+',\''+c.id+'\')"><span class="gd-ic">'+c.ic+'</span><b>'+c.n+'</b><small>'+(lk?'🔒 Cấp '+c.ul:c.seed+' xu · '+fmtM(c.grow*60000)+' · thu tới '+ny)+'</small></button>'}).join('')+
       '</div></div>';
-    }else{const st=g.dead?'🥀 Đã chết khô':GDST[gdStage(g)],eta=gdEta(it);
+    }else{const st=g.dead?'🥀 Đã chết':GDST[gdStage(g)],eta=gdEta(it);
       h+='<div class="gd-sec"><div class="gd-name">'+C.ic+' <b>'+C.n+'</b> <span class="gd-st'+(g.dead?' bad':g.p>=1?' ok':'')+'">'+st+'</span></div>'+
         '<div class="gd-rows"><span>💧 Đất ẩm</span>'+gdBar(g.wa,g.wa<15?'#d9705a':'#5aa9d9')+'<b>'+Math.round(g.wa)+'%</b>'+
         '<span>🌿 Sức cây</span>'+gdBar(g.hp,g.hp<40?'#d9705a':'#7cbf6a')+'<b>'+Math.round(g.hp)+'</b>'+
         '<span>⏳ Tiến độ</span>'+gdBar(g.p*100,'#e8b04a')+'<b>'+Math.floor(g.p*100)+'%</b></div>'+
-        '<div class="dim gd-eta">'+(g.dead?'Cây đã chết vì '+(g.wa<=0?'khát lâu':'thời tiết khắc nghiệt')+'. Dọn chậu rồi gieo lại.':g.p>=1?'Đã chín! Thu hoạch được khoảng '+gdYield(it)+' '+C.n.toLowerCase()+(g.hp<80?' (cây khỏe, sức từ 80, được thêm một nửa)':'')+'.':eta?'Chín sau khoảng '+fmtM(eta*60000)+' nếu thời tiết giữ như bây giờ.':'Cây đang không lớn'+(g.wa<=0?' vì đất khô: tưới ngay!':'.'))+'</div></div>';
+        '<div class="dim gd-eta">'+(g.dead?'Cây đã chết vì '+(g.wa<=0?'khát lâu':'thời tiết khắc nghiệt')+'. Dọn chậu rồi gieo lại.':g.p>=1?'Đã chín! Thu hoạch được khoảng '+gdYield(it)+' '+C.n.toLowerCase()+(g.hp<80?' (cây có sức từ 80 thì được thêm một nửa)':'')+'.':eta?'Chín sau khoảng '+fmtM(eta*60000)+' nếu thời tiết giữ như bây giờ.':'Cây đang không lớn'+(g.wa<=0?' vì đất khô: tưới ngay!':'.'))+'</div></div>';
     }
     h+=gdEnvHtml(it.room);
     h+='<div class="gd-act">'+(g.c&&!g.dead&&g.p>=1?'<button class="on" onclick="gdDo(\'harvest\','+iid+')">🧺 Thu hoạch</button>':'')+
@@ -45,7 +45,7 @@ function openGarden(iid){
   if(it.fp){const fp=it.fp,F=GDC.fish,t=now(),fed=fp.fed>t,ice=roomClimate(it.room).T<=0;
     h+='<div class="gd-sec"><div class="gd-name">🐟 <b>'+fp.n+' chú cá</b> <span class="gd-st'+(fed?' ok':'')+'">'+(ice?'🧊 Mặt hồ đóng băng':fed?'No tới '+fmtM(fp.fed-t)+' nữa':'Đang đói')+'</span></div>'+
       (fp.n<F.max?'<div class="gd-rows"><span>🥚 Cá con</span>'+gdBar((fp.b||0)*100,'#f2a65a')+'<b>'+Math.floor((fp.b||0)*100)+'%</b></div>':'')+
-      '<div class="dim gd-eta">'+(fp.n>=F.max?'Hồ đã đủ '+F.max+' chú cá. Bán bớt để cá tiếp tục đẻ.':ice?'Băng tan (trên 0°C) cá mới đẻ tiếp.':fed?'Được cho ăn thì cứ khoảng '+fmtM(F.breed*60000)+' hồ có thêm một chú cá con.':'Cho cá ăn để cá đẻ thêm. Cá không bao giờ chết đói.')+' Mèo trong phòng thích ngồi ngắm cá: +'+FURN[it.fid].happy+' vui.</div></div>'+
+      '<div class="dim gd-eta">'+(fp.n>=F.max?'Hồ đã đủ '+F.max+' chú cá. Bán bớt để cá tiếp tục đẻ.':ice?'Băng tan (trên 0°C) cá mới đẻ tiếp.':fed?'Được cho ăn thì cứ khoảng '+fmtM(F.breed*60000)+' hồ có thêm một chú cá con.':'Cho cá ăn để cá đẻ thêm. Cá không bao giờ chết đói.')+' Mèo trong phòng thích ngồi ngắm cá: +'+FURN[it.fid].happy+' độ vui.</div></div>'+
       '<div class="gd-act"><button class="on" '+(fed&&fp.fed-t>F.fed*30000||S.coins<F.feed?'disabled ':'')+'onclick="gdDo(\'feed\','+iid+')">🍤 Cho cá ăn · '+F.feed+' xu</button>'+
       '<button '+(fp.n<=1?'disabled ':'')+'onclick="gdDo(\'sell\','+iid+')">💰 Bán 1 chú · +'+F.sell+' xu</button>'+
       '<button class="sm" '+(fp.n>=F.max||S.coins<F.buy?'disabled ':'')+'onclick="gdDo(\'buy\','+iid+')">➕ Mua cá · '+F.buy+' xu</button></div>';
@@ -74,7 +74,7 @@ function openBasket(back){
     '<div class="gd-sec"><b>🍳 Nấu thành suất ăn</b> <small class="dim">· vào kho thức ăn, đổ vào bát bằng nút Cho ăn</small><div class="gd-rec">'+
     GRECIPES.map(r=>{const okk=gdHas(r.need),F=FOOD[r.food];
       return '<div class="gd-r"><div><b>'+F.ic+' '+r.n+'</b><small>'+Object.entries(r.need).map(([k,q])=>'<span class="'+((B[k]||0)>=q?'ok':'no')+'">'+GCROP[k].ic+' '+(B[k]||0)+'/'+q+'</span>').join(' ')+' → '+F.ic+' '+r.q+' suất '+F.n.toLowerCase()+'</small></div><button class="sm'+(okk?' on':'')+'" '+(okk?'':'disabled ')+'onclick="gdDoCook(\''+r.id+'\','+(back==null?'null':back)+')">Nấu · '+r.q+' suất</button></div>'}).join('')+
-    '</div></div><div class="dim gd-eta">🎒 Bé đi lạc: rau trong giỏ đặt làm bát mồi miễn phí (cỏ mèo '+GLURE.grass+' phút, bí đỏ '+GLURE.pump+' phút, cà rốt '+GLURE.carrot+' phút), mở ở màn chi tiết của bé.</div>'+
+    '</div></div><div class="dim gd-eta">🗺 Bé đi lạc: rau trong giỏ đặt làm bát mồi miễn phí (cỏ mèo '+GLURE.grass+' phút, bí đỏ '+GLURE.pump+' phút, cà rốt '+GLURE.carrot+' phút), mở ở màn chi tiết của bé.</div>'+
     (back!=null?'<div class="gd-foot"><button class="sm" onclick="openGarden('+back+')">‹ Quay lại</button></div>':'')+'</div>';
   modal(h);
 }
@@ -98,10 +98,10 @@ setInterval(()=>{if(!GDV||$('modal').style.display!=='flex'||!$('mbox').querySel
     'Từ cấp '+GD_LV+', Cửa hàng có mục 🌱 Vườn nhỏ: Chậu cây nhỏ, Luống rau gỗ (thu hoạch gấp 3) và Hồ cá cảnh. Chỉ đặt được ở phòng ngoài trời (Ban công, Sân vườn, Hồ bơi, Sân thượng) hoặc Nhà kính.',
     'Chạm vào chậu để gieo hạt: '+GCROPS.map(c=>c.ic+' '+c.n+' ('+c.seed+' xu, khoảng '+fmtM(c.grow*60000)+', cấp '+c.ul+')').join(', ')+'. Cây lớn qua ba giai đoạn: mầm non, đang lớn, đã chín.',
     'Nắng mưa ảnh hưởng tới vườn: có nắng ban ngày cây lớn nhanh hơn 30%, ban đêm chậm một nửa; mùa xuân nhanh, mùa đông chậm. Mưa tự tưới cây. Nắng nóng, gió làm đất khô nhanh. Dưới 14°C cây lớn chậm, dưới 8°C gần như đứng yên, từ 0°C trở xuống cây bị dập lá. Mưa to gió lớn quật cây yếu đi.',
-    'Đất khô kiệt thì cây héo, không lớn và yếu dần; để khô quá lâu (khoảng nửa ngày kể từ lúc tưới) cây chết khô. Tưới không tốn xu. Mái che, Rèm chắn mưa che giông bão; máy sưởi đặt cùng phòng giữ ấm cho cây; Nhà kính che mưa gió nhưng phải tự tưới.',
+    'Đất khô kiệt thì cây héo, không lớn và yếu dần; để khô quá lâu (khoảng 9 giờ kể từ lúc tưới, trời nóng thì nhanh hơn) cây chết khô. Tưới không tốn xu. Mái che ban công, Rèm chắn mưa che giông bão; máy sưởi đặt cùng phòng giữ ấm cho cây; Nhà kính che mưa gió nhưng phải tự tưới.',
     'Cây khỏe (sức từ 80) cho thêm một nửa sản lượng, cây yếu (dưới 40) chỉ còn một nửa. Thu hoạch vào 🧺 Giỏ vườn, +'+GDC.xp+' kinh nghiệm mỗi lần.',
     'Nấu trong Giỏ vườn thành suất ăn trong kho thức ăn (đổ vào bát bằng nút Cho ăn): '+GRECIPES.map(r=>r.n+' ('+Object.entries(r.need).map(([k,q])=>q+' '+GCROP[k].n.toLowerCase()).join(' + ')+' → '+r.q+' suất '+FOOD[r.food].n.toLowerCase()+')').join('; ')+'. Bé đi lạc: rau trong giỏ đặt làm bát mồi miễn phí.',
-    'Hồ cá có sẵn '+GDC.fish.start+' chú. Cho cá ăn ('+GDC.fish.feed+' xu, no 6 giờ) thì cứ khoảng 3 giờ có thêm một chú, tối đa '+GDC.fish.max+'. Bán bớt được '+GDC.fish.sell+' xu một chú. Cá không bao giờ chết; trời rét dưới 0°C mặt hồ đóng băng và cá thôi đẻ. Mèo thích ngồi ngắm: +'+FURN.gpond.happy+' vui cho phòng.']})})();
+    'Hồ cá có sẵn '+GDC.fish.start+' chú. Cho cá ăn ('+GDC.fish.feed+' xu, no 6 giờ) thì cứ khoảng 3 giờ có thêm một chú, tối đa '+GDC.fish.max+'. Bán bớt được '+GDC.fish.sell+' xu một chú. Cá không bao giờ chết; trời rét dưới 0°C mặt hồ đóng băng và cá thôi đẻ. Mèo thích ngồi ngắm: +'+FURN.gpond.happy+' độ vui cho phòng.']})})();
 // Admin: thử nhanh
 {const A0=openAdmin;openAdmin=function(){A0.apply(this,arguments);const mb=$('mbox');if(!mb||!$('axu'))return;const rb=mb.querySelector('button.bad'),row=rb&&rb.parentElement;
   const B=(f,n)=>'<button class="sm" onclick="'+f+'">'+n+'</button>',d=document.createElement('div'),its=gdItems();

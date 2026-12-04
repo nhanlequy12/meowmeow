@@ -10,8 +10,8 @@
   const TX=TUT_TEXT,st=()=>S.tut||(S.tut={done:1,hints:{}}),got=k=>!!(st().got&&st().got[k]),live=()=>!TUT.replaying();
   const GIFT={coins:50},RW={coins:150};
   TX.pw={
-    offerTitle:'🔌 Tính năng mới: Điện năng',
-    offer:'Máy điện trong nhà chạy pin, sạc ở ổ điện trên tường. Xem hướng dẫn ngắn để nhận một ổ điện và tiền sạc lần đầu nhé?',
+    offerTitle:'🔌 Điện năng',
+    offer:'Thiết bị điện trong nhà chạy pin, sạc ở ổ điện trên tường. Xem hướng dẫn ngắn để nhận một ổ điện và tiền sạc lần đầu nhé?',
     offerYes:'Xem ngay',offerNo:'Để sau',
     ruleTitle:'Điện trong nhà hoạt động thế nào?',
     rules:[['🔋','Máy chạy pin','Quạt, máy sưởi, điều hòa… hết pin thì ngừng chạy. Pin yếu sẽ có báo.'],
@@ -19,7 +19,7 @@
       ['🪙','Nạp bao nhiêu trả bấy nhiêu','Còn nửa pin thì trả nửa phí. Chăn, rèm, mái che không cần điện.']],
     giftTitle:'🎁 Ổ điện đầu tiên',giftBtn:'Nhận và gắn lên tường',giftGot:'Đã nhận ổ điện',
     stormTitle:'⛈ Sét đánh và nguồn dự phòng',
-    storm:[['⚡','Sét đánh','Mưa giông đôi khi làm mất điện 15 phút, các bé sẽ sợ.'],
+    storm:[['⛈','Sét đánh','Mưa giông đôi khi làm mất điện 15 phút, các bé sẽ sợ.'],
       ['🔦','Làm dịu các bé','Vuốt ve, đèn pin, đèn khẩn cấp, ổ ngủ.'],
       ['☀️','Cấp '+SOLAR_LV,'Tấm pin mặt trời giảm nửa phí sạc.'],
       ['🔋','Cấp '+GEN_LV,'Máy phát ở tầng hầm cấp điện khi mất điện.']],
@@ -27,14 +27,14 @@
     skip:'Bạn vẫn nhận đủ quà. Xem lại trong Sổ tay ở ⚙ Cài đặt.',
     replay:'▶ Xem lại hướng dẫn điện năng',
     outTitle:'⛈ Mất điện rồi!',
-    out:[['⏳','15 phút','Ô ⚡ trên cùng đếm ngược tới lúc có điện.'],
+    out:[['⏳','15 phút','Ô 🔌 trên cùng đếm ngược tới lúc có điện.'],
       ['🔋','Máy vẫn chạy pin','Chỉ là chưa sạc được.'],
       ['😱','Các bé sợ','Bé kém vui dần, hay trốn vào góc. Phòng tối thì sợ lâu hơn.'],
       ['🤝','Làm dịu','Vuốt ve, soi đèn pin, đặt đèn khẩn cấp.']],
     genTitle:'🔋 Máy phát dự phòng',
     gen:[['🏚','Đặt ở tầng hầm','Máy chỉ chạy trong Tầng hầm.'],
       ['🪙','Sạc bằng xu','Bấm vào máy rồi chọn Sạc máy phát.'],
-      ['⚡','Tự cấp điện','Mất điện thì đèn sáng lại, các bé đỡ sợ.'],
+      ['🔌','Tự cấp điện','Mất điện thì đèn sáng lại, các bé đỡ sợ.'],
       ['🔁','Dùng xong thì sạc lại','Máy mini chỉ chạy 5 phút, chưa đủ cho cả lần mất điện.']]
   };
   Object.assign(TX.steps,{
@@ -48,14 +48,14 @@
     pw_pick:['Chọn một ổ còn cổng trống.'],
     pw_ok:['Xem số xu rồi bấm Xác nhận.'],
     pw_cable:['Tia sét nhỏ nhấp nháy là đang sạc, đầy thì tự rút.','Máy sắp hết pin sẽ hiện vạch đỏ.'],
-    pw_chip:['Ô ⚡ trên cùng mở Sách điện, xem pin mọi máy. Bấm vào nhé.'],
+    pw_chip:['Ô 🔌 trên cùng mở Sách điện, xem pin mọi máy. Bấm vào nhé.'],
     pw_left:['Trang trái là nguồn điện và các máy pin yếu.'],
     pw_right:['Trang phải là mọi máy điện, kèm nút Sạc.'],
     pw_storm:['Còn chuyện sấm sét nữa.'],
     pw_done:['Xong rồi! Quà nhỏ cho bạn đây.'],
-    pw_bye:['Ghé nhà thì ngó ô ⚡ một chút. Chúc nhà mình luôn đủ điện!'],
+    pw_bye:['Ghé nhà thì ngó ô 🔌 một chút. Chúc nhà mình luôn đủ điện!'],
     pwo_hi:['Ối, sét đánh trúng nhà mình rồi!'],
-    pwo_chip:['Ô ⚡ đang đếm ngược tới lúc có điện lại.'],
+    pwo_chip:['Ô 🔌 đang đếm ngược tới lúc có điện lại.'],
     pwo_book:['Sách điện cho biết còn bao lâu, và có nút soi đèn pin.'],
     pwo_bye:['Bình tĩnh nhé, 15 phút là có điện lại. Vuốt ve các bé cho đỡ sợ!'],
     pwg_hi:['Bạn vừa có máy phát dự phòng!'],
@@ -131,7 +131,7 @@
   TUT.addFlow('pw',{steps:STEPS,skipText:TX.pw.skip,
     when:()=>pwOpen()&&!!st().wx&&!st().pw,
     end(){giveGift();giveRw();st().pw=1;delete S.pwOld},close:shut});
-  TUT.addFlow('pwout',{steps:OSTEPS,skipText:'Xem lại lúc nào cũng được trong Sổ tay, chương Mất điện.',
+  TUT.addFlow('pwout',{steps:OSTEPS,skipText:'Xem lại lúc nào cũng được trong Sổ tay, chương Sét đánh, mất điện.',
     when:()=>pwOpen()&&!!st().pw&&!!pwOut()&&!st().pwo,end(){st().pwo=1},close:shut});
   TUT.addFlow('pwgen',{steps:GSTEPS,skipText:'Xem lại lúc nào cũng được trong Sổ tay, chương Máy phát dự phòng.',
     when:()=>pwOpen()&&!!st().pw&&S.items.some(i=>FURN[i.fid].gen)&&!st().pwg,end(){st().pwg=1},close:shut});

@@ -58,7 +58,7 @@ function rsSet(on){S.set.rsfx=!!on;if(S.set.rsfxv==null)S.set.rsfxv=.5;save();if
 function rsVolSet(v){S.set.rsfxv=Math.max(0,Math.min(1,+v));const o=document.getElementById('rsvn');if(o)o.textContent=Math.round(S.set.rsfxv*100)+'%'}
 function rsCard(){
   const on=rsOn(),v=Math.round(rsVol()*100);
-  return '<div class="card rs-card" style="flex-direction:column;align-items:stretch"><b>🐾 Âm thanh trong phòng</b>'+
+  return '<div class="card rs-card" style="flex-direction:column;align-items:stretch"><b>🔊 Âm thanh trong phòng</b>'+
     '<div class="row"><button style="flex:1" class="'+(on?'on':'')+'" onclick="rsSet(1)">Bật</button><button style="flex:1" class="'+(on?'':'on')+'" onclick="rsSet(0)">Tắt</button></div>'+
     '<label class="row" style="align-items:center;gap:8px"><span style="flex:none">Âm lượng</span><input type="range" min="0" max="100" value="'+v+'" oninput="rsVolSet(this.value/100)" onchange="save()" style="flex:1;min-width:0" aria-label="Âm lượng âm thanh trong phòng"'+(on?'':' disabled')+'><b id="rsvn" style="flex:none;min-width:3.2em;text-align:right">'+v+'%</b></label>'+
     '<small>Meo nhỏ và rừ rừ khi vuốt ve, tiếng nhai, tiếng uống nước. Chỉ kêu khi bạn đang xem tab Phòng.</small></div>';

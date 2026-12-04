@@ -43,7 +43,7 @@ const PW_DEV={
 // đèn trang trí nối điện lưới của nhà (không có pin, không cần sạc): tắt khi mất điện, mất luôn hiệu ứng tới khi có điện lại hoặc máy phát chạy
 const PW_GRID=['lamp','lamppink','lampblue','desklamp','fairylights','moonlamp'];
 
-/* ---------- đồ mới trong mục ⚡ Điện năng ---------- */
+/* ---------- đồ mới trong mục 🔌 Điện năng ---------- */
 const PD=(id,n,price,kind,w,h,ul,o)=>Object.assign({id,n,price,kind,w,h,cat:'power',art:id,a:[],ul,pwx:1},o||{});
 const PWITEMS=[
   // ổ điện gắn tường: ports = số thiết bị sạc cùng lúc
@@ -67,14 +67,14 @@ const PWITEMS=[
 ];
 
 /* ---------- gắn vào nội thất, cửa hàng, lộ trình ---------- */
-FCATS.push(['power','⚡ Điện năng']);
+FCATS.push(['power','🔌 Điện năng']);
 PWITEMS.forEach(f=>{if(FURN[f.id])throw new Error('trùng id nội thất '+f.id);FURNS.push(f);FURN[f.id]=f});
 Object.entries(PW_DEV).forEach(([id,a])=>{const f=FURN[id];if(!f)throw new Error('PW_DEV: không có món '+id);
   f.pw={batteryCapacity:a[0],powerConsumption:a[1],chargingCost:a[2],chargingDuration:a[3],requiresElectricity:true,mode:a[4]};
   const h=a[0]/a[1];fNote(f,'🔋 Pin',(h>=1?String(Math.round(h*10)/10).replace('.',',')+' giờ':Math.round(h*60)+' phút')+(a[4]==='auto'?' khi đang chạy':a[4]==='bed'?' khi có bé nằm':'')+' · sạc đầy '+a[2]+' xu');});
 PW_GRID.forEach(id=>{const f=FURN[id];if(f){f.grid=1;fNote(f,'💡 Điện nhà','tắt khi mất điện')}});
-FEATS.push({lv:WX_LV,id:'pw',ic:'🔌',n:'Điện năng',d:'Máy điện chạy pin, sạc bằng xu qua ổ điện trên tường. Xem pin ở ô ⚡ trên cùng.'},
+FEATS.push({lv:WX_LV,id:'pw',ic:'🔌',n:'Điện năng',d:'Thiết bị điện chạy pin, sạc bằng xu qua ổ điện trên tường. Xem pin ở ô 🔌 trên cùng.'},
   {lv:SOLAR_LV,id:'solar',ic:'☀️',n:'Điện mặt trời',d:'Tấm pin ở ban công hoặc sân thượng: giảm 50% phí sạc khi bộ lưu trữ còn đủ điện.'},
-  {lv:GEN_LV,id:'gen',ic:'🔋',n:'Máy phát dự phòng',d:'Đặt ở tầng hầm: tự cấp điện khi sét đánh mất điện.'});
+  {lv:GEN_LV,id:'gen',ic:'🔋',n:'Máy phát dự phòng',d:'Đặt ở Tầng hầm, sạc sẵn bằng xu: tự cấp điện khi sét đánh mất điện.'});
 // trạng thái Hoảng sợ (hiện cùng các trạng thái thời tiết trên thẻ mèo và màn chi tiết)
 WXST.scared={n:'Hoảng sợ',ic:'😱',d:'Bé sợ sấm sét và mất điện: độ vui giảm khoảng 1 mỗi phút, tốn năng lượng hơn. Phòng tối thì sợ lâu hơn.',cure:'Chờ có điện lại (hoặc chạy máy phát dự phòng), đặt đèn khẩn cấp, soi đèn pin, cho bé vào ổ hoặc nhà mèo, vuốt ve vỗ về bé.'};

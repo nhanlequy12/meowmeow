@@ -96,7 +96,7 @@ function cpfOpen(k){
 function cpfClear(){ML.cat=null;hideTip();mlDraw()}
 function openMealFor(k,uid){
   k=k==='w'?'w':'f';const c=catBy(uid);if(!c)return;
-  const o={type:'warn',icon:k==='f'?'🍚':'💧',title:k==='f'?CPF_TX.titleF:CPF_TX.titleW};
+  const o={type:'warn',icon:k==='f'?'🍖':'💧',title:k==='f'?CPF_TX.titleF:CPF_TX.titleW};
   if(onTrip(uid)){toast(CP.ft(CPF_TX.away,{c:c.name}),o);return}
   if(!ROOM[c.room]||ROOM[c.room].wait||!S.rooms[c.room]){toast(CP.ft(CPF_TX.wait,{c:c.name}),o);return}
   closeModal();hideTip();

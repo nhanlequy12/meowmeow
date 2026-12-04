@@ -47,7 +47,7 @@ const WX={
   snow:   {n:'Tuyết rơi',ic:'🌨️',t:-16,h:80,r:.6,w:.3,n0:0,bad:2,risk:.09,dur:1.3,cost:1.3,fx:'snow',res:'cold',coin:1,d:'Lạnh nghiêm trọng, nhất là phòng ngoài trời.'},
   wind:   {n:'Gió mạnh',ic:'🌪️',t:-2,h:50,r:0,w:1,n0:.3,bad:1,risk:.05,dur:1.05,cost:1.05,fx:'wind',res:'storm',coin:1,d:'Ban công và chỗ thoáng khó chịu, mèo khó nghỉ.'},
   fog:    {n:'Sương mù',ic:'🌫️',t:-2,h:95,r:.1,w:0,n0:0,bad:1,risk:.07,dur:1.1,cost:1,fx:'fog',res:'fog',coin:1,d:'Tầm nhìn kém, viễn chinh dễ lạc đường.'},
-  ideal:  {n:'Thời tiết lý tưởng',ic:'🌈',t:0,h:50,r:0,w:.1,n0:0,bad:0,risk:0,dur:.9,cost:.9,fx:'ideal',coin:1.15,d:'Mèo vui hơn, hồi năng lượng nhanh hơn; viễn chinh được thưởng thêm.'},
+  ideal:  {n:'Thời tiết lý tưởng',ic:'🌈',t:0,h:50,r:0,w:.1,n0:0,bad:0,risk:0,dur:.9,cost:.9,fx:'ideal',coin:1.15,d:'Trời đẹp, dễ chịu. Viễn chinh nhanh hơn, tốn ít năng lượng hơn và được thêm 15% xu.'},
   heatwave:{n:'Nắng như đổ lửa',ic:'🥵',t:14,h:35,r:0,w:.1,n0:0,bad:3,risk:.12,dur:1.1,cost:1.5,fx:'heat',res:'heat',coin:1,rare:1,d:'Cực đoan, hiếm gặp: nóng gay gắt, rất dễ kiệt sức.'},
   blizzard:{n:'Bão tuyết',ic:'🌬️',t:-22,h:85,r:.9,w:1,n0:.6,bad:3,risk:.14,dur:1.4,cost:1.4,fx:'blizzard',res:'cold',coin:1,rare:1,d:'Cực đoan, hiếm gặp: lạnh cắt da, phòng ngoài trời rất nguy hiểm.'},
 };
@@ -87,10 +87,10 @@ const WXST={
   hot:{n:'Nóng quá',ic:'🥵',d:'Bé thở hổn hển: nhanh khát hơn 50%, hồi năng lượng chậm hơn 15%.',cure:'Cho bé vào phòng mát dưới 28°C, đặt quạt, điều hòa, thảm làm mát; hoặc dùng nước điện giải, gel làm mát.'},
   wet:{n:'Ướt',ic:'💦',d:'Lông ướt: kém thoải mái và thấy lạnh hơn 4°C.',cure:'Cho bé vào chỗ có mái che; máy sấy lông làm khô ngay; phòng ấm khô nhanh hơn.'},
   exhausted:{n:'Kiệt sức',ic:'😵',d:'Năng lượng gần cạn: chưa đi viễn chinh được, kém vui.',cure:'Cho bé ngủ trên ổ tới khi hồi 35 năng lượng, hoặc dùng thanh năng lượng.'},
-  sick:{n:'Ốm',ic:'🤒',d:'Bé bị cảm: mất dần sức khỏe, hồi năng lượng chậm 40%, viễn chinh rủi ro hơn.',cure:'Dùng thuốc chống cảm, hoặc cho bé nghỉ ở phòng ấm, khô, thoải mái khoảng 1,5 giờ.'},
+  sick:{n:'Ốm',ic:'🤒',d:'Bé bị cảm: mất dần sức khỏe, hồi năng lượng chậm 40%, viễn chinh rủi ro hơn.',cure:'Cho bé nghỉ ở phòng ấm, khô, thoải mái khoảng 1,5 giờ, hoặc chữa ở Nhà thuốc & Bệnh viện thú y.'},
   comfy:{n:'Thoải mái',ic:'😌',d:'Phòng vừa ý: vui hơn, hồi năng lượng nhanh hơn 10%.',cure:''},
   rested:{n:'Ngủ ngon',ic:'🌙',d:'Vừa ngủ một giấc ngon: viễn chinh +5% xu, tốn ít năng lượng hơn 10%.',cure:''},
-  thirsty:{n:'Khát',ic:'💧',d:'Thiếu nước: kém vui, hồi năng lượng chậm; hết nước thì mất sức khỏe.',cure:'Đổ nước vào bát nước trong phòng (miễn phí), hoặc đặt máy lọc nước.'},
+  thirsty:{n:'Khát',ic:'💧',d:'Thiếu nước: kém vui, hồi năng lượng chậm; hết nước thì mất sức khỏe.',cure:'Bấm 💧 Cho uống cạnh nút Cho ăn để rót nước (thiếu thì mua luôn).'},
 };
 
 /* ---------- thiết bị gia dụng: nội thất có trường wx ----------
@@ -150,7 +150,7 @@ const WXDEV=[
  // tiện nghi và chăm sóc
  WD('waterbowl','Bát nước',40,'floor',16,8,'care',1,1,{},{water:{cap:8},d:'Bát nước 8 lượt uống. Rót nước bằng nút 💧 Cho uống. Mỗi phòng được tặng một bát.'}),
  WD('thermobottle','Bình nước giữ nhiệt',350,'floor',12,16,'care',3,1,{},{water:{cap:10,cool:1},d:'Giữ nước mát 10 lượt uống: trời nóng uống vào đỡ khát hơn và hạ nhiệt cho bé.'}),
- WD('waterfilter','Máy lọc nước',900,'floor',20,16,'care',4,2,{},{anim:1,water:{cap:12,auto:1,happy:3},d:'Tự đổ đầy nước mỗi 10 phút (kể cả lúc vắng); mỗi lần uống +3 độ vui.'}),
+ WD('waterfilter','Máy lọc nước',900,'floor',20,16,'care',4,2,{},{anim:1,water:{cap:12,auto:1,happy:3},d:'Tự rót nước có sẵn trong Túi đồ mỗi 10 phút, kể cả lúc vắng (không tự tạo ra nước); mỗi lần uống +3 độ vui.'}),
  WD('whitenoise','Máy tạo tiếng ồn trắng',400,'floor',12,12,'care',3,1,{quiet:1},{max:1,anim:1,d:'Át tiếng sấm: mưa giông không làm mèo trong phòng kém vui; ngủ ngon hơn.'}),
  WD('premiumpad','Đệm ngủ cao cấp',1400,'floor',44,14,'care',7,2,{comfort:4},{bed:{en:4.5,at:[[-10,-5],[10,-5]]},use:NAPA(0,-5),d:'Phòng thoải mái hơn.'}),
  WD('smartbed','Giường thông minh',3000,'floor',48,22,'care',10,3,{lauto:12},{anim:1,bed:{en:5,at:[[-11,-6],[11,-6]]},use:NAPA(0,-6),d:'Tự chỉnh nhiệt độ cho bé nằm trên (tối đa ±12°C).'}),
@@ -164,22 +164,22 @@ const WXDEV=[
    luck: thêm cơ hội vật phẩm hiếm và xu, lost: giảm lạc đường, rescue: rút lui an toàn, dry: bảo vệ phần thưởng khi mưa, save: giảm năng lượng tiêu tốn.
    max: mang tối đa mỗi chuyến; home: dùng được ở nhà cho một bé (màn chi tiết mèo). */
 const SUPPLY=[
- {id:'scarf',n:'Khăn choàng giữ ấm',ic:'🧣',price:60,rare:1,on:'start',res:{cold:.3},max:1,d:'Giảm 30% tác động của trời lạnh trong một chuyến.'},
+ {id:'scarf',n:'Khăn choàng giữ ấm',ic:'🧣',price:60,rare:1,on:'start',res:{cold:.3},max:1,d:'Giảm 30% tác động của trời lạnh trong một lần viễn chinh.'},
  {id:'handwarmer',n:'Túi sưởi',ic:'🔥',price:40,rare:1,on:'start',res:{cold:.2},max:2,d:'Chống rét: giảm 20% rủi ro trời lạnh (mang 2 túi thì 40%).'},
- {id:'coldmed',n:'Thuốc chống cảm',ic:'💊',price:120,rare:2,on:'auto',sick:.6,max:1,home:{cure:'sick',health:10},d:'Tự dùng khi bé bị lạnh hoặc ướt trên đường: giảm 60% khả năng bị ốm. Ở nhà: chữa khỏi Ốm, +10 sức khỏe.'},
- {id:'hotsoup',n:'Súp nóng đóng hộp',ic:'🍲',price:80,rare:1,on:'auto',en:20,res:{cold:.1},max:2,home:{en:20,cure:'cold'},d:'Tự dùng khi gặp lạnh hoặc mệt: +20 năng lượng, đỡ lạnh. Ở nhà: +20 năng lượng, hết Lạnh.'},
- {id:'cooltowel',n:'Khăn làm mát',ic:'🧊',price:60,rare:1,on:'start',res:{heat:.3},max:1,d:'Giảm 30% tác động của nắng nóng trong một chuyến.'},
- {id:'electrolyte',n:'Bình nước điện giải',ic:'🧃',price:50,rare:1,on:'start',water:.5,max:2,home:{water:40,cure:'hot'},d:'Giảm một nửa lượng nước mất trên đường. Ở nhà: +40 nước, hết Nóng quá.'},
+ {id:'coldmed',n:'Thuốc chống cảm',ic:'💊',price:120,rare:2,on:'auto',sick:.6,max:1,home:{cure:'sick',health:10},d:'Tự dùng khi bé bị lạnh hoặc ướt trên đường: giảm 60% khả năng bị ốm. Ở nhà: +10 sức khỏe (muốn chữa khỏi thì đến Nhà thuốc).'},
+ {id:'hotsoup',n:'Súp nóng đóng hộp',ic:'🍲',price:80,rare:1,on:'auto',en:20,res:{cold:.1},max:2,home:{en:20,cure:'cold'},d:'Tự dùng khi bé bị lạnh cóng trên đường: +20 năng lượng, đỡ lạnh. Ở nhà: +20 năng lượng, hết Lạnh.'},
+ {id:'cooltowel',n:'Khăn làm mát',ic:'🧊',price:60,rare:1,on:'start',res:{heat:.3},max:1,d:'Giảm 30% tác động của nắng nóng trong một lần viễn chinh.'},
+ {id:'electrolyte',n:'Bình nước điện giải',ic:'🧃',price:50,rare:1,on:'start',water:.5,max:2,home:{water:40,cure:'hot'},d:'Gặp nắng nóng trên đường: bé chỉ mất một nửa lượng nước. Ở nhà: +40 nước, hết Nóng quá.'},
  {id:'heatmed',n:'Thuốc chống say nắng',ic:'💉',price:120,rare:2,on:'auto',exhaust:.6,max:1,d:'Tự dùng khi gặp nóng: giảm 60% khả năng kiệt sức.'},
  {id:'coolgel',n:'Gel làm mát',ic:'❄️',price:45,rare:1,on:'start',res:{heat:.2},max:2,home:{cure:'hot'},d:'Kháng nóng 20%. Ở nhà: hết Nóng quá.'},
  {id:'raincoat',n:'Áo mưa dùng một lần',ic:'🧥',price:50,rare:1,on:'start',res:{rain:.4},max:1,d:'Giảm 40% khả năng bị ướt và sự cố khi mưa.'},
  {id:'drybag',n:'Túi chống nước',ic:'🎒',price:90,rare:2,on:'start',dry:.5,max:1,d:'Khi gặp mưa hoặc phải rút lui: giữ lại thêm một nửa phần thưởng bị mất.'},
- {id:'immunity',n:'Thuốc tăng sức đề kháng',ic:'🧪',price:100,rare:2,on:'start',sick:.3,max:1,home:{health:15},d:'Giảm 30% khả năng bị ốm trong chuyến. Ở nhà: +15 sức khỏe.'},
- {id:'flashlight',n:'Đèn pin',ic:'🔦',price:70,rare:1,on:'start',res:{fog:.4},max:1,d:'Giảm 40% bất lợi khi sương mù.'},
+ {id:'immunity',n:'Thuốc tăng sức đề kháng',ic:'🧪',price:100,rare:2,on:'start',sick:.3,max:1,home:{health:15},d:'Giảm 30% khả năng bị ốm khi đi viễn chinh. Ở nhà: +15 sức khỏe.'},
+ {id:'flashlight',n:'Đèn pin',ic:'🔦',price:70,rare:1,on:'start',res:{fog:.4},max:1,d:'Giảm 40% bất lợi khi sương mù. Ở nhà: soi sáng một phòng 15 phút khi mất điện.'},
  {id:'energybar',n:'Thanh năng lượng',ic:'🍫',price:40,rare:1,on:'auto',en:25,max:3,home:{en:25},d:'Tự dùng khi năng lượng dưới 25: +25 năng lượng. Ở nhà: +25 năng lượng.'},
- {id:'rations',n:'Hộp thức ăn dự phòng',ic:'🥫',price:60,rare:1,on:'auto',full:30,max:2,home:{full:30},d:'Tự dùng khi đói dưới 30: +30 no. Ở nhà: +30 no.'},
+ {id:'rations',n:'Hộp thức ăn dự phòng',ic:'🥫',price:60,rare:1,on:'auto',full:30,max:2,home:{full:30},d:'Tự dùng khi độ no dưới 30: +30 độ no. Ở nhà: +30 độ no.'},
  {id:'firstaid',n:'Bộ sơ cứu dùng một lần',ic:'🩹',price:150,rare:2,on:'auto',health:30,max:1,home:{health:35},d:'Tự dùng khi gặp sự cố có thương tích: không mất sức khỏe, +30 sức khỏe. Ở nhà: +35 sức khỏe.'},
- {id:'recovery',n:'Thuốc hồi sức',ic:'⚗️',price:90,rare:1,on:'start',save:.2,max:1,d:'Chuyến đi tốn ít hơn 20% năng lượng (hoàn lại khi về).'},
+ {id:'recovery',n:'Thuốc hồi sức',ic:'⚗️',price:90,rare:1,on:'start',save:.2,max:1,d:'Viễn chinh tốn ít hơn 20% năng lượng.'},
  {id:'luckycharm',n:'Bùa may mắn',ic:'🍀',price:200,rare:3,on:'start',luck:.08,max:1,d:'+8% cơ hội nhặt vé và vật phẩm hiếm, +5% xu.'},
  {id:'compass',n:'La bàn dùng một chuyến',ic:'🧭',price:80,rare:1,on:'start',lost:.5,max:1,d:'Giảm 50% nguy cơ lạc đường.'},
  {id:'rescuekit',n:'Bộ dụng cụ cứu hộ',ic:'🧰',price:250,rare:3,on:'auto',rescue:1,max:1,d:'Tự dùng khi phải rút lui: về an toàn, giữ lại 75% phần thưởng thay vì 45%, không bị thương.'},
@@ -194,17 +194,17 @@ const DEST_CLIMATE={
 };
 // hai điểm đến mới cho thấy khí hậu khác nhau (xu mỗi phút ngang Bến cảng, rủi ro cao hơn nhưng dễ nhặt đồ hiếm)
 DESTS.push({id:'mountain',n:'Rừng núi',ic:'⛰️',min:40,coin:220,en:60,lvl:7,tags:['nature'],d:'Lạnh hơn đồng bằng 8°C; dễ gặp tuyết, sương mù.',rareLoot:.06},
-           {id:'desert',n:'Đồi cát',ic:'🏜️',min:40,coin:220,en:60,lvl:9,tags:['nature'],d:'Nóng hơn thành phố 9°C; hiếm khi mưa.',rareLoot:.06});
+           {id:'desert',n:'Đồi cát',ic:'🏜️',min:40,coin:220,en:60,lvl:9,tags:['nature'],d:'Nóng hơn đồng bằng 9°C; hiếm khi mưa.',rareLoot:.06});
 DESTS.forEach(d=>DEST[d.id]=d);
 
 /* ---------- gắn vào nội thất và cửa hàng ---------- */
-FCATS.push(['warm','🔥 Giữ ấm'],['cool','❄️ Làm mát'],['shield','☂️ Chống thời tiết'],['care','💧 Tiện nghi'],['supply','🎒 Sinh tồn']);
+FCATS.push(['warm','🔥 Giữ ấm'],['cool','❄️ Làm mát'],['shield','☂️ Chống thời tiết'],['care','💧 Tiện nghi'],['supply','🧰 Sinh tồn']);
 WXDEV.forEach(f=>{
   if(FURN[f.id])throw new Error('trùng id nội thất '+f.id);
   f.price=f.water&&f.id==='waterbowl'?nicePrice(f.price*BOWL_K):nicePrice(f.price*(FURN_K0+FURN_KS*(f.ul-1))); // cùng hệ số giá cày lâu với nội thất khác
   const w=f.wx,rm=w.rooms==='out'?'phòng ngoài trời':w.rooms==='in'?'phòng trong nhà':Array.isArray(w.rooms)?w.rooms.map(r=>ROOM[r].n).join(', '):'';
   if(rm)fNote(f,'📍 Dùng ở',rm);
-  if(f.max)fNote(f,'🔢 Mỗi phòng',f.max+' món có tác dụng');
+  if(f.max)fNote(f,'🔢 Mỗi phòng','tối đa '+f.max+' món có tác dụng');
   if((f.wx.heat||f.wx.cool)&&!f.wx.auto)fNote(f,'👆 Bật tắt','chạm vào máy trong phòng');
   if(f.bed)bedNote(f);
   FURNS.push(f);FURN[f.id]=f;

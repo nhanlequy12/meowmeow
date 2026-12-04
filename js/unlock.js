@@ -11,7 +11,7 @@ function openRoadmap(){
     for(let n=2;n<=5;n++)if(slotLv(n)===l)P.push('🎒 Ô viễn chinh thứ '+n);
     const D=DESTS.filter(d=>(d.lvl||1)===l);if(D.length)P.push('🗺 Điểm đến: '+D.map(d=>d.n).join(', '));
     const R=ROOMS.filter(r=>r.ul===l&&r.price>0);if(R.length)P.push('🚪 Phòng: '+R.map(r=>r.n).join(', '));
-    const F=FOODS.filter(f=>f.ul===l);if(F.length&&l>1)P.push('🍚 Món ăn: '+F.map(f=>f.n).join(', '));
+    const F=FOODS.filter(f=>f.ul===l);if(F.length&&l>1)P.push('🍖 Món ăn: '+F.map(f=>f.n).join(', '));
     const W=FURNS.filter(f=>f.ul===l&&wxc.includes(f.cat)),I=FURNS.filter(f=>f.ul===l&&!wxc.includes(f.cat));
     if(W.length)P.push('🌡 Thiết bị khí hậu: '+W.slice(0,4).map(f=>f.n).join(', ')+(W.length>4?' và '+(W.length-4)+' món khác':''));
     if(I.length)P.push('🛋 Nội thất: '+I.slice(0,4).map(f=>f.n).join(', ')+(I.length>4?' và '+(I.length-4)+' món khác':''));

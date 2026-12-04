@@ -91,7 +91,7 @@ const AWK={   // loại việc: tiêu đề, độ quan trọng, chỗ mở khi 
   hosp:{ti:'Bé đã xuất viện',hi:1,tab:L=>'hosp',line:L=>'🏥 '+L.map(e=>e.nm).join(', ')+' đã khỏe, xuất viện về nhà'},
   stray:{ti:'Bé đi lạc đã về',hi:1,tab:L=>'cat:'+L[L.length-1].uid,line:L=>'🏠 '+L.map(e=>e.nm).join(', ')+' đã về nhà'},
   contest:{ti:'Kết quả cuộc thi',hi:1,tab:()=>'contest',line:()=>'🏅 Cuộc thi mèo hôm nay đã có kết quả, vào nhận thưởng nào'},
-  hungry:{ti:'Các bé đang đói',hi:0,tab:L=>'room:'+L[L.length-1].rid,line:L=>'🍚 Bát ăn ở '+[...new Set(L.map(e=>e.rn))].join(', ')+' đã hết, các bé đang đói'},
+  hungry:{ti:'Các bé đang đói',hi:0,tab:L=>'room:'+L[L.length-1].rid,line:L=>'🍖 Bát ăn ở '+[...new Set(L.map(e=>e.rn))].join(', ')+' đã hết, các bé đang đói'},
   visit:{ti:'Có bé lạ ghé chơi',hi:0,keep:600000,tab:()=>'visit',line:()=>'🐾 Có bé lạ đang ghé nhà bạn chơi'},
   event:{ti:'Quà sự kiện',hi:0,tab:()=>'event',line:()=>'🎁 Quà ghé thăm sự kiện hôm nay đã sẵn sàng'},
 };
@@ -219,11 +219,11 @@ function awReset(){awCall('resetWindow');AW.msg='Đã đặt lại kích thướ
 function awAskQuit(){
   const mb=$('mbox');AW.sy=mb?mb.scrollTop:0;
   if(typeof mxDialog==='function'){   // hộp thoại pixel nằm trên hộp Cài đặt: Thôi thì Cài đặt còn nguyên
-    mxDialog({title:'🚪 Thoát Mèo Xu?',mascot:'ask',body:'<p>Tiến độ được lưu ngay trước khi thoát.'+(awCfg().close==='tray'?' Muốn game vẫn chạy để nhận thông báo thì chọn <b>Ẩn vào khay</b>.':'')+'</p>',
+    mxDialog({title:'🚪 Thoát Mèo Xu?',mascot:'ask',body:'<p>Tiến độ được lưu ngay trước khi thoát.'+(awCfg().close==='tray'?' Muốn game vẫn chạy để nhận thông báo thì chọn <b>📥 Thu vào khay</b>.':'')+'</p>',
       buttons:[{id:'quit',label:'🚪 Thoát',kind:'danger'},{id:'no',label:'Thôi'}],cancelId:'no',defaultId:'quit'}).then(r=>{if(r.id==='quit')awQuit()});
     return;
   }
-  modal('<h3>🚪 Thoát Mèo Xu?</h3><div>Tiến độ được lưu ngay trước khi thoát.'+(awCfg().close==='tray'?' Muốn game vẫn chạy để nhận thông báo thì chọn <b>Ẩn vào khay</b>.':'')+'</div>'+
+  modal('<h3>🚪 Thoát Mèo Xu?</h3><div>Tiến độ được lưu ngay trước khi thoát.'+(awCfg().close==='tray'?' Muốn game vẫn chạy để nhận thông báo thì chọn <b>📥 Thu vào khay</b>.':'')+'</div>'+
     '<div class="row" style="justify-content:center;margin-top:10px"><button class="bad" onclick="awQuit()">Thoát</button><button onclick="awBackSet()">Thôi</button></div>');
 }
 function awBackSet(){openSettings();const mb=$('mbox');if(mb)mb.scrollTop=AW.sy||0}
@@ -246,9 +246,9 @@ function awCard(){
       (awHas('notifyNow')?'<button style="flex:1" onclick="awTest()"'+(AW.busy?' disabled':'')+'>Gửi thử</button>':'')+'</div>'+
       '<small>Báo khi bạn không nhìn game: viễn chinh xong, bát hết mà các bé đói, bé lạ ghé chơi, bé xuất viện, bé đi lạc về, kết quả cuộc thi, quà sự kiện. Tối đa khoảng một thông báo mỗi 10 phút (trừ việc quan trọng).</small>'+
       '<label class="aw-chk"><input type="checkbox"'+(awQuietOn()?' checked':'')+' onchange="awQuietSet(this.checked)"><span>Giờ yên tĩnh <b>23 giờ – 7 giờ</b>: việc xảy ra ban đêm báo gộp lúc 7 giờ sáng.</span></label></div>'+
-    '<div class="aw-sec"><span class="aw-lb">Nhạc khi ẩn vào khay</span><div class="row">'+B(!c.bgPlay,'awSet({bgPlay:false})','⏸ Dừng')+B(c.bgPlay,'awSet({bgPlay:true})','🎵 Vẫn phát')+'</div></div>'+
+    '<div class="aw-sec"><span class="aw-lb">Nhạc khi thu vào khay</span><div class="row">'+B(!c.bgPlay,'awSet({bgPlay:false})','⏸ Dừng')+B(c.bgPlay,'awSet({bgPlay:true})','🎵 Vẫn phát')+'</div></div>'+
     (typeof auSec==='function'&&awHas('openExternal')?auSec():'')+
-    '<div class="row wrap aw-acts"><button style="flex:1" onclick="awReset()">🔄 Đặt lại cửa sổ</button><button style="flex:1" onclick="awHide()">📥 Ẩn vào khay</button><button style="flex:1" class="bad" onclick="awAskQuit()">🚪 Thoát Mèo Xu</button></div>'+
+    '<div class="row wrap aw-acts"><button style="flex:1" onclick="awReset()">🔄 Đặt lại cửa sổ</button><button style="flex:1" onclick="awHide()">📥 Thu vào khay</button><button style="flex:1" class="bad" onclick="awAskQuit()">🚪 Thoát Mèo Xu</button></div>'+
     '<div class="app-msg'+(AW.bad?' bad':AW.msg?' ok':'')+'" id="awmsg">'+AW.msg+'</div>'+
     '<small class="aw-hint">Phím: <kbd>F11</kbd> toàn màn hình · <kbd>Ctrl</kbd>+<kbd>Q</kbd> thoát'+(hk?' · '+awKeyTxt(hk)+' gọi/ẩn game':'')+'</small></div>';
 }

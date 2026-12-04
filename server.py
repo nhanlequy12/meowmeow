@@ -803,7 +803,7 @@ class H(SimpleHTTPRequestHandler):
         if ep == 'push/key':                # khóa công khai để trình duyệt đăng ký nhận thông báo đẩy
             return self.send_json({'ok': 1, 'key': self.server.vapid['pub']})
         if not ep.startswith('admin/'):
-            return self.send_json({'err': 'Không có'}, 404)
+            return self.send_json({'err': 'Không tìm thấy'}, 404)
         g = self.admin_gate()
         if g:
             return self.send_json(g[1], g[0])
@@ -815,7 +815,7 @@ class H(SimpleHTTPRequestHandler):
             if ep == 'admin/player':
                 p = pload((q.get('id') or [''])[0])
                 return self.send_json({'ok': 1, 'now': now(), 'player': public(p, True)} if p else {'err': 'Không tìm thấy người chơi'}, 200 if p else 404)
-        self.send_json({'err': 'Không có'}, 404)
+        self.send_json({'err': 'Không tìm thấy'}, 404)
 
     def api_post(self, ep, b):
         with LOCK:
@@ -839,7 +839,7 @@ class H(SimpleHTTPRequestHandler):
             if ep.startswith('friend/'):
                 return self.friend(ep[7:], b)
             if not ep.startswith('admin/'):
-                return self.send_json({'err': 'Không có'}, 404)
+                return self.send_json({'err': 'Không tìm thấy'}, 404)
             g = self.admin_gate()
             if g:
                 return self.send_json(g[1], g[0])
@@ -892,7 +892,7 @@ class H(SimpleHTTPRequestHandler):
             if ep == 'admin/delete':
                 os.remove(ppath(p['id']))
                 return self.send_json({'ok': 1})
-        self.send_json({'err': 'Không có'}, 404)
+        self.send_json({'err': 'Không tìm thấy'}, 404)
 
     def sync(self, b):
         p = pload(str(b.get('id') or ''))
@@ -966,7 +966,7 @@ class H(SimpleHTTPRequestHandler):
     def tok_fail(self, p, k):
         if k == 'moved':
             return self.send_json({'err': 'moved', 'name': p['name'], 'at': p.get('mvat', 0)}, 409)
-        return self.send_json({'err': 'Sai khóa người chơi'}, 403)
+        return self.send_json({'err': 'Không nhận ra hồ sơ của bạn trên máy chủ, hãy tải lại game'}, 403)
 
     def xfer(self, ep, b):
         """Chuyển tiến độ sang máy khác. Máy mới chỉ nhận bản lưu hợp lệ mà máy chủ đang giữ (đã qua trọng tài), không bao giờ nhận
@@ -1010,7 +1010,7 @@ class H(SimpleHTTPRequestHandler):
             return self.send_json({'err': 'Đã tạo mã quá nhiều lần, thử lại sau một giờ'}, 429)
         if ep == 'new':                            # mã chuyển máy: 8 ký tự, 10 phút, một lần
             if not p.get('save'):
-                return self.send_json({'err': 'Máy chủ chưa có bản lưu của bạn, đợi vài giây rồi thử lại'}, 400)
+                return self.send_json({'err': 'Máy chủ chưa có tiến độ của bạn, đợi vài giây rồi thử lại'}, 400)
             code = xf_code(8)
             p['xf'] = {'h': xf_hash(code), 'e': now() + XF_TTL}
             log(p, 'Tạo mã chuyển máy')
@@ -1026,7 +1026,7 @@ class H(SimpleHTTPRequestHandler):
             log(p, 'Tạo mã khôi phục mới')
             psave(p)
             return self.send_json({'ok': 1, 'code': code, 't': p['rc']['t']})
-        self.send_json({'err': 'Không có'}, 404)
+        self.send_json({'err': 'Không tìm thấy'}, 404)
 
     def verdict(self, p, sv, done, t):
         """Hỏi trọng tài về bản lưu mới. Trả {ok:1,...} | {ok:0, why, fresh?, restore?} | {busy:1}."""
@@ -1035,7 +1035,7 @@ class H(SimpleHTTPRequestHandler):
         trust = self.is_admin() or bool(p.get('trust'))
         if not JUDGE.on:                          # không có Node: chỉ kiểm cơ bản
             if (sv.get('adm') or {}).get('inf') and not trust:
-                return {'ok': 0, 'why': 'Bật "xu vô hạn" của bảng Admin'}
+                return {'ok': 0, 'why': 'Đang bật xu vô hạn'}
             return {'ok': 1}
         try:
             old = None if first else json.loads(p['save'])
@@ -1070,7 +1070,7 @@ class H(SimpleHTTPRequestHandler):
         e = str(b.get('endpoint') or '')
         if ep == 'sub':                     # trình duyệt của người chơi đăng ký nhận đẩy (giữ 3 đăng ký gần nhất)
             if not push_host_ok(e):
-                return self.send_json({'err': 'Địa chỉ nhận đẩy không hợp lệ'}, 400)
+                return self.send_json({'err': 'Trình duyệt này không nhận được thông báo'}, 400)
             p['subs'] = ([x for x in p.get('subs', []) if x != e] + [e])[-3:]
             EP_OF[e] = p['id']
         elif ep == 'unsub':
@@ -1080,11 +1080,11 @@ class H(SimpleHTTPRequestHandler):
             set_plan(p, b.get('plan'))
         elif ep == 'test':                  # gửi thử sau 15 giây, kể cả khi game đang mở
             if not p.get('subs'):
-                return self.send_json({'err': 'Trình duyệt này chưa đăng ký nhận đẩy'}, 400)
-            p['plan'] = [x for x in (p.get('plan') or []) if not x.get('force')] + [{'t': now() + 15, 'force': 1, 'body': 'Thông báo đẩy đang hoạt động: tắt hẳn game vẫn nhận được.'}]
+                return self.send_json({'err': 'Trình duyệt này chưa bật nhận thông báo'}, 400)
+            p['plan'] = [x for x in (p.get('plan') or []) if not x.get('force')] + [{'t': now() + 15, 'force': 1, 'body': 'Thông báo đang hoạt động: tắt hẳn game vẫn nhận được.'}]
             PLAN_AT[p['id']] = min(x['t'] for x in p['plan'])
         else:
-            return self.send_json({'err': 'Không có'}, 404)
+            return self.send_json({'err': 'Không tìm thấy'}, 404)
         psave(p)
         self.send_json({'ok': 1})
 
@@ -1182,12 +1182,12 @@ class H(SimpleHTTPRequestHandler):
                 tm[h]['n'] = fr_int(tm[h].get('n')) - u
             r = FR_SWAP[kind]
             fr_cmd(p, 'coins', r['xu'], 'Đổi %s: +%d xu' % (r['n'].lower(), r['xu']))
-            fr_cmd(p, 'tickets', r['ve'], 'Đổi %s: +%d vé gacha' % (r['n'].lower(), r['ve']))
+            fr_cmd(p, 'tickets', r['ve'], 'Đổi %s: +%d vé' % (r['n'].lower(), r['ve']))
             fr['sw'] = fr_int(fr.get('sw')) + 1
             log(p, 'Đổi %s lấy %d xu, %d vé' % (r['n'].lower(), r['xu'], r['ve']))
             psave(p)
             return self.send_json({'ok': 1, 'rew': {'xu': r['xu'], 've': r['ve']}, 'stamps': self.fr_stamps(fr)})
-        self.send_json({'err': 'Không có'}, 404)
+        self.send_json({'err': 'Không tìm thấy'}, 404)
 
     @staticmethod
     def fr_stamps(fr):

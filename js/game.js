@@ -72,7 +72,7 @@ function addXp(n){
   while(S.xp>=xpNeed()){S.xp-=xpNeed();S.level++;const b=S.trips.length;fixSlots();if(S.level>=WX_LV&&!S.wxU){S.wxU=1;if(typeof wxDirty==='function')wxDirty()}
     const d=DESTS.filter(x=>x.lvl===S.level).map(x=>x.n);
     const un=unlocksAt(S.level);
-    notify('🎉 Lên cấp '+S.level+'!'+(S.trips.length>b?' Mở thêm 1 ô viễn chinh.':'')+(d.length?' Mở điểm mới: '+d.join(', ')+'.':'')+(un.length?' Cửa hàng mở: '+un.slice(0,4).join(', ')+(un.length>4?' và '+(un.length-4)+' món khác':'')+'.':''));}
+    notify('🎉 Lên cấp '+S.level+'!'+(S.trips.length>b?' Mở thêm 1 ô viễn chinh.':'')+(d.length?' Mở điểm viễn chinh mới: '+d.join(', ')+'.':'')+(un.length?' Mở khóa: '+un.slice(0,4).join(', ')+(un.length>4?' và '+(un.length-4)+' thứ khác':'')+'.':''));}
 }
 
 /* ---------- mèo ---------- */
@@ -244,8 +244,9 @@ function scratchTick(){
 }
 function scratchCheck(){
   ownedRooms().forEach(r=>{
-    const sofa=S.items.find(i=>i.room===r.id&&i.fid==='sofa'&&!i.broken); if(!sofa)return;
-    const guard=roomHas(r.id,'post');
+    const inR=k=>S.items.filter(i=>i.room===r.id&&!i.broken&&FURN[i.fid]&&FURN[i.fid][k]);
+    const sofa=inR('breakable')[0]; if(!sofa)return;
+    const guard=inR('guard').length>0;
     if(homeCats(r.id).some(c=>tE(c,'roomNoScratch')))return;
     for(const c of homeCats(r.id)){
       if(tE(c,'scratch')&&!tE(c,'noScratch')&&Math.random()<(guard?.04:.15)){sofa.broken=true;notify('😾 '+c.name+' đã cào rách sofa ở '+r.n+'!');break}
@@ -286,7 +287,7 @@ function tripInfo(c,did,kit){
   if(typeof wxTripInfo==='function'&&wxOpen())wxTripInfo(c,did,o,kit); // thời tiết ở điểm đến: thời gian, năng lượng, rủi ro, tỉ lệ thành công
   if(typeof medTripSlow==='function')o.dur*=medTripSlow(c); // bong gân: đi chậm hơn
   const mw=typeof medTripWhy==='function'?medTripWhy(c):'';
-  if(mw)o.why=mw; else if(onTrip(c.uid))o.why='Đang đi vắng'; else if(c.full<20)o.why='Đang đói'; else if(!o.why&&c.en<o.cost)o.why='Không đủ sức (cần '+o.cost+'⚡)';
+  if(mw)o.why=mw; else if(onTrip(c.uid))o.why='Đang đi vắng'; else if(c.full<20)o.why='Đang đói'; else if(!o.why&&c.en<o.cost)o.why='Không đủ năng lượng (cần '+o.cost+'⚡)';
   if(!o.why&&typeof careLifeStatus==='function'&&careLifeStatus(c).level!=='well')o.why='Cần nghỉ và được chăm sóc';
   const ctx={night:isNight(),monday:isMonday(),sleepy:c.en<50,hf:happyF(c),bc:bf.coin||0,ac:auraCoin(c)};
   const cc=coinCalc(c,d,ctx);
@@ -322,7 +323,7 @@ function claimTrip(slot){
   S.tickets+=res.ticket;
   S.coins+=res.coins+res.bonus;
   res.xp=Math.round(10*Math.pow(d.min/10,.8)*tM(c,'xp'));
-  if(tM(c,'xp')>1)c.traits.forEach(t=>{if(TRAITS[t].e.xp)res.acts.push({t,txt:'+50% kinh nghiệm'})});
+  if(tM(c,'xp')>1)c.traits.forEach(t=>{const x=TRAITS[t].e.xp;if(x&&x!==1)res.acts.push({t,txt:(x>1?'+':'−')+Math.round(Math.abs(x-1)*100)+'% kinh nghiệm'})});
   addXp(res.xp); onAct('trip',1); onAct('tripcoin',res.coins+res.bonus); save(); return res;
 }
 

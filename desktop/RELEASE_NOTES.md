@@ -1,6 +1,6 @@
 ## Mèo Xu cho Windows, bản 1.2.4 (thử nghiệm)
 
-Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của chủ dự án, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
 
 ### Có gì mới ở 1.2.4
 
@@ -14,8 +14,8 @@ Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành ch
 ### Có gì mới ở 1.2.3
 
 - **Thêm 50 món phụ kiện** (14 mũ, 10 đồ cổ, 14 áo, 12 tất): mũ chóp cao, Viking, hiệp sĩ, áo dài, áo bóng đá, patin, bốt cao bồi...
-- **Cửa hàng đồ riêng:** Shop đồ chỉ để mua; mặc đồ ở nút 👗 Trang phục trong chi tiết mèo, màn trang bị kiểu MMORPG có mèo ở giữa và các ô đầu, cổ, áo, tất.
-- Hình món đồ trong shop chỉ còn món (không kèm mèo), thanh cuộn thừa ở màn Trang phục đã bỏ.
+- **Cửa hàng đồ riêng:** Shop đồ chỉ để mua; đeo đồ ở nút 👗 Tủ đồ trong màn chi tiết mèo, màn đeo đồ có mèo ở giữa và các ô đầu, cổ, áo, tất.
+- Hình món đồ trong shop chỉ còn món (không kèm mèo), thanh cuộn thừa ở màn Tủ đồ đã bỏ.
 - Phụ kiện bám thân mèo chắc hơn khi chạy, nhảy (hoa văn áo ít bị trượt).
 
 ### Có gì mới ở 1.2.2
@@ -43,9 +43,9 @@ Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành ch
 - **Phím tắt Ctrl+Alt+M** gọi hoặc ẩn game ở bất cứ đâu (đổi hoặc tắt được).
 - **Khởi động cùng Windows** (mặc định tắt; khi bật thì game chạy thẳng vào khay).
 - **Luôn ở trên cùng** (mặc định tắt).
-- **Thông báo Windows:** viễn chinh về, bé xuất viện, bát cạn mà bé đói… Chỉ báo khi game đang ẩn, các việc gần nhau gộp làm một, yên tĩnh từ 23 tới 7 giờ, bấm vào thì mở đúng chỗ. Chấm số trên biểu tượng ở thanh taskbar.
-- **Cài đặt › Ứng dụng:** gom các tùy chọn trên; chủ đề sáng/tối thêm lựa chọn "Theo Windows"; nhạc khi ẩn vào khay dừng hay vẫn phát.
-- **Nhẹ hơn:** thu nhỏ hoặc ẩn vào khay thì game thôi vẽ (CPU khoảng 2%, trước khoảng 40%), RAM thấp hơn, mở nhanh hơn. Tùy chọn "Tiết kiệm pin" vẽ 30 khung/giây.
+- **Thông báo Windows:** viễn chinh về, bé xuất viện, bát cạn mà bé đói… Chỉ báo khi game đang ẩn, các việc gần nhau gộp làm một, yên tĩnh từ 23 tới 7 giờ, bấm vào thì mở đúng chỗ. Chấm số trên biểu tượng ở thanh tác vụ.
+- **Cài đặt › Ứng dụng:** gom các tùy chọn trên; chủ đề sáng/tối thêm lựa chọn "Theo Windows"; nhạc khi thu vào khay dừng hay vẫn phát.
+- **Nhẹ hơn:** thu nhỏ hoặc thu vào khay thì game thôi vẽ (CPU khoảng 2%, trước khoảng 40%), RAM thấp hơn, mở nhanh hơn. Tùy chọn "Tiết kiệm pin" vẽ 30 khung/giây.
 - **Chắc hơn:** tắt đột ngột (mất điện, Task Manager) chỉ mất vài giây tiến độ thay vì gần một phút.
 - **Vui hơn:** âm bấm nhỏ (tắt được, chỉnh âm lượng trong Cài đặt › Âm thanh giao diện), chuyển tab và hộp thoại mượt hơn, linh vật Mèo Xu và thẻ "Chào mừng trở lại" tóm tắt những gì xảy ra lúc bạn vắng.
 
@@ -103,16 +103,16 @@ Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa 
 
 **Chơi một mình.** Game nằm trong app, không cần mạng, bản lưu chỉ ở máy bạn. Chế độ này không có chống gian lận, thăm nhà bạn hay bảng xếp hạng.
 
-**Chơi cùng bạn bè.** App kết nối tới máy chủ `server.py` do một người host. Bạn nhập địa chỉ máy chủ, ví dụ:
+**Chơi cùng bạn bè.** App kết nối tới máy chủ Mèo Xu do quản trị viên (một người trong nhóm) mở. Bạn nhập địa chỉ máy chủ, ví dụ:
 
 - Cùng mạng nhà: `192.168.1.5`
 - Qua Internet: `https://ten-cua-ban.trycloudflare.com`
 
-Chế độ này có đồng bộ bản lưu, chống gian lận, thăm nhà bạn, bảng xếp hạng và chuyển máy bằng mã.
+Chế độ này có lưu tiến độ trên máy chủ, chống gian lận, thăm nhà bạn, bảng xếp hạng và chuyển máy bằng mã.
 
 Hai chế độ có hai bản lưu riêng. Tiến độ chơi một mình không chuyển lên máy chủ được. Đổi chế độ ở Cài đặt > "🖥️ Chế độ chơi". Muốn chuyển giữa trình duyệt và app trong chế độ bạn bè, dùng Cài đặt > "Chuyển sang máy khác".
 
-### Dành cho người host
+### Dành cho quản trị viên
 
 1. Cài Python, mở thư mục game và chạy `python server.py`. Cửa sổ lệnh in mã quản trị lần đầu, hãy giữ lại.
 2. Trong mạng nhà, lấy địa chỉ IP máy bằng `ipconfig` (dòng IPv4) rồi đưa cho bạn bè.
@@ -124,7 +124,7 @@ Hai chế độ có hai bản lưu riêng. Tiến độ chơi một mình không
 - Bản lưu, ảnh chụp trong game và bài nhạc tự chọn nằm ở `%APPDATA%\Mèo Xu`. Cấu hình chế độ ở `%APPDATA%\Mèo Xu\config.json`.
 - Cài bản mới đè lên bản cũ giữ nguyên tiến độ.
 - Gỡ app không xóa bản lưu. Muốn xóa hẳn, xóa thư mục `%APPDATA%\Mèo Xu`.
-- Chế độ một mình không tự cập nhật, bản mới tải từ trang Releases. Chế độ bạn bè nhận game mới khi người host cập nhật máy chủ.
+- Chế độ một mình không tự cập nhật, bản mới tải từ trang Releases. Chế độ bạn bè nhận game mới khi quản trị viên cập nhật máy chủ.
 
 ### Phím tắt
 

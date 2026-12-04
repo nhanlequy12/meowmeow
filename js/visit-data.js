@@ -25,7 +25,7 @@ const VIS={
   gift:{coin:.7,coins:[6,3],items:['ballred','ballblue','paperbag','springmouse','succulent','cactus']}, // kỷ vật lần đầu ghé: 70% xu (6 + 3 × sao), còn lại một món rẻ vào Kho đồ
   xp:5,                 // kinh nghiệm khi nhận nuôi
 };
-FEATS.push({lv:VIS.lv,id:'visit',ic:'🐾',n:'Mèo ghé chơi',d:'Thỉnh thoảng một bé mèo lạ ghé vào phòng, bị hút bởi đồ ăn trong bát, đồ chơi và nội thất bé thích. Làm quen đủ thì nhận nuôi bé.'});
+FEATS.push({lv:VIS.lv,id:'visit',ic:'🐾',n:'Mèo ghé chơi',d:'Thỉnh thoảng một bé lạ ghé vào phòng, bị hút bởi đồ ăn trong bát, đồ chơi và nội thất bé thích. Làm quen đủ thì nhận nuôi bé.'});
 
 // số ngày theo giờ Việt Nam (UTC+7)
 const visDay=t=>Math.floor((t+7*3600000)/86400000);

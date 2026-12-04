@@ -43,23 +43,23 @@ function value(sv){
 }
 // lỗi cấu trúc: trả lý do, hoặc '' nếu ổn
 function bad(sv){
-  if(!sv||typeof sv!=='object')return 'Bản lưu không đọc được';
-  if(!Array.isArray(sv.cats)||!Array.isArray(sv.items)||!Array.isArray(sv.trips)||!sv.rooms||typeof sv.rooms!=='object')return 'Bản lưu thiếu phần bắt buộc';
+  if(!sv||typeof sv!=='object')return 'Tiến độ bị lỗi, không đọc được';
+  if(!Array.isArray(sv.cats)||!Array.isArray(sv.items)||!Array.isArray(sv.trips)||!sv.rooms||typeof sv.rooms!=='object')return 'Tiến độ bị thiếu dữ liệu';
   if(!num(sv.coins,0,2e9))return 'Số xu không hợp lệ';
   if(!int(sv.tickets,0,1e6))return 'Số vé không hợp lệ';
   if(!int(sv.level,1,200)||!num(sv.xp,0,1e7))return 'Cấp hoặc kinh nghiệm không hợp lệ';
   if(sv.cats.length>3000||sv.items.length>5000)return 'Quá nhiều mèo hoặc nội thất';
-  if(sv.adm&&sv.adm.inf)return 'Bật "xu vô hạn" của bảng Admin';
+  if(sv.adm&&sv.adm.inf)return 'Đang bật xu vô hạn';
   const uid=new Set();
   for(const c of sv.cats){
-    if(!c||!int(c.uid,0,1e9)||uid.has(c.uid))return 'Mã mèo trùng hoặc sai';uid.add(c.uid);
-    if(!SP[c.sp])return 'Giống mèo không có trong game: '+String(c.sp).slice(0,30);
+    if(!c||!int(c.uid,0,1e9)||uid.has(c.uid))return 'Dữ liệu mèo bị lỗi';uid.add(c.uid);
+    if(!SP[c.sp])return 'Có bé thuộc giống không có trong game';
     if(!int(c.star,1,5))return 'Số sao không hợp lệ';
     if(!Array.isArray(c.traits)||c.traits.length>6||c.traits.some(t=>!TRAITS[t]))return 'Thuộc tính không hợp lệ';
     if(c.coat!=null&&!ALLCOAT[c.coat])return 'Màu lông không có trong game';
-    if(c.vq!=null&&(typeof c.vq!=='string'||c.vq.length>16))return 'Mã nhận nuôi không hợp lệ';
+    if(c.vq!=null&&(typeof c.vq!=='string'||c.vq.length>16))return 'Dữ liệu bé nhận nuôi bị lỗi';
     if(!num(c.full,0,100.5)||!num(c.en,0,100.5)||!num(c.hp,0,100.5))return 'Chỉ số mèo không hợp lệ';
-    if((c.he!=null&&!num(c.he,0,100.5))||(c.wa!=null&&!num(c.wa,0,100.5))||(c.cf!=null&&!num(c.cf,0,100.5)))return 'Chỉ số sức khỏe, nước, thoải mái không hợp lệ';
+    if((c.he!=null&&!num(c.he,0,100.5))||(c.wa!=null&&!num(c.wa,0,100.5))||(c.cf!=null&&!num(c.cf,0,100.5)))return 'Chỉ số sức khỏe, nước hoặc độ thoải mái không hợp lệ';
   }
   const iid=new Set();
   for(const i of sv.items){if(!i||!FURN[i.fid]||iid.has(i.iid))return 'Nội thất không hợp lệ';iid.add(i.iid)}
@@ -82,8 +82,8 @@ function judge(o){
   let why=bad(N);if(why&&!o.trust)return {ok:0,why};
   // lượt gacha đã dùng (bỏ những lượt máy chủ đã ghi nhận ở lần trước) phải đúng thứ tự hàng lượt
   const used=(Array.isArray(N.rqUsed)?N.rqUsed:[]).filter(u=>u&&u.q>o.ack);
-  if(used.length>iss.length)return {ok:0,why:'Dùng nhiều lượt gacha hơn máy chủ đã phát'};
-  for(let i=0;i<used.length;i++)if(used[i].q!==iss[i].q)return {ok:0,why:'Dùng lượt gacha sai thứ tự'};
+  if(used.length>iss.length)return {ok:0,why:'Lượt gacha không khớp với máy chủ'};
+  for(let i=0;i<used.length;i++)if(used[i].q!==iss[i].q)return {ok:0,why:'Lượt gacha không khớp với máy chủ'};
   const tutOpen=o.first||(O&&O.tut&&!O.tut.done);
   let pity=o.pity,tutRoll=tutOpen?1:0;const exp=new Map();
   for(let i=0;i<used.length;i++){
@@ -97,10 +97,10 @@ function judge(o){
   if(o.first||!O){
     const n5=N.cats.filter(c=>c.star===5).length,n4=N.cats.filter(c=>c.star>=4).length,nr=Object.keys(N.rooms).length;
     if(N.level>4||N.coins+TICKET_COST*N.tickets>3000||N.cats.length>8||n5>1||n4>3||N.items.length>15||nr>2)
-      return {ok:0,fresh:1,why:'Bản lưu trên máy đã có sẵn tiến độ (cấp '+N.level+', '+N.cats.length+' mèo) trước khi vào máy chủ'};
+      return {ok:0,fresh:1,why:'Máy này đã có sẵn tiến độ (cấp '+N.level+', '+N.cats.length+' mèo) trước khi vào máy chủ'};
     res.budget={c:BASE_C(N.level),x:500};return res;
   }
-  if((N.nid|0)<(O.nid|0))return {ok:0,restore:1,why:'Bản lưu trên máy cũ hơn bản trên máy chủ'};
+  if((N.nid|0)<(O.nid|0))return {ok:0,restore:1,why:'Tiến độ trên máy này cũ hơn trên máy chủ'};
   // mèo đã có không được đổi giống, sao, màu, giới tính, thuộc tính, ngày sinh (trừ lúc game tự nâng cấp bản lưu)
   const mig=['mig5','mig6','mig7'].some(k=>!!O[k]!==!!N[k]);
   const om=new Map(O.cats.map(c=>[c.uid,c])),nm=new Set(N.cats.map(c=>c.uid));
@@ -109,21 +109,21 @@ function judge(o){
   const gifts=(gift.cats||[]).slice();let starter=tutOpen?1:0,nfree=0;
   // mèo ghé chơi (js/visit.js): mã đã nhận nuôi trong hạn không được biến mất khỏi S.vis.ad (để không nhận nuôi lại cùng một bé)
   const V=G.VIS,today=V?G.visDay(o.now||Date.now()):0,oad=new Set((O.vis&&Array.isArray(O.vis.ad))?O.vis.ad:[]),nad=new Set((N.vis&&Array.isArray(N.vis.ad))?N.vis.ad:[]),vsl=new Set();
-  if(V){for(const id of oad){const p=G.visParse(id);if(p&&p.d>=today-V.keep&&!nad.has(id))return {ok:0,why:'Bản lưu xóa dấu bé đã nhận nuôi'};if(p)vsl.add(G.visSlot(id))}}
+  if(V){for(const id of oad){const p=G.visParse(id);if(p&&p.d>=today-V.keep&&!nad.has(id))return {ok:0,why:'Thiếu dữ liệu bé đã nhận nuôi'};if(p)vsl.add(G.visSlot(id))}}
   for(const c of N.cats){
     if(om.has(c.uid))continue;
     if(c.vq!=null&&!c.q){const p=V&&G.visParse(c.vq);
-      if(!p)return {ok:0,why:'Mèo nhận nuôi có mã khách sai'};
-      if(p.d>today+1||p.d<today-V.keep)return {ok:0,why:'Mèo nhận nuôi quá hạn hoặc chưa tới ngày'};
-      const sl=G.visSlot(c.vq);if(oad.has(c.vq)||vsl.has(sl)||!nad.has(c.vq))return {ok:0,why:'Mèo nhận nuôi bị trùng hoặc không ghi trong danh sách nhận nuôi'};
-      const e=G.visGen(c.vq);if(!e||!sameCat(e,c))return {ok:0,why:'Mèo nhận nuôi khác bé đã ghé chơi ('+(SP[c.sp]?SP[c.sp].n:c.sp)+' '+c.star+'★)'};
+      if(!p)return {ok:0,why:'Có bé nhận nuôi không khớp với máy chủ'};
+      if(p.d>today+1||p.d<today-V.keep)return {ok:0,why:'Có bé nhận nuôi không khớp với máy chủ'};
+      const sl=G.visSlot(c.vq);if(oad.has(c.vq)||vsl.has(sl)||!nad.has(c.vq))return {ok:0,why:'Có bé nhận nuôi không khớp với máy chủ'};
+      const e=G.visGen(c.vq);if(!e||!sameCat(e,c))return {ok:0,why:'Có bé nhận nuôi không khớp với máy chủ'};
       vsl.add(sl);nfree++;continue}
-    if(c.q){const e=exp.get(c.q);if(!e)return {ok:0,why:'Mèo gacha không có lượt hợp lệ'};
-      if(!sameCat(e,c))return {ok:0,why:'Mèo gacha khác kết quả máy chủ ('+(SP[c.sp]?SP[c.sp].n:c.sp)+' '+c.star+'★)'};exp.delete(c.q);continue}
+    if(c.q){const e=exp.get(c.q);if(!e)return {ok:0,why:'Có bé từ gacha không khớp với máy chủ'};
+      if(!sameCat(e,c))return {ok:0,why:'Có bé từ gacha không khớp với máy chủ'};exp.delete(c.q);continue}
     const gi=gifts.findIndex(g=>g.sp===c.sp&&(!g.star||g.star===c.star));
     if(gi>=0){gifts.splice(gi,1);nfree++;continue}
     if(starter&&c.star===1){starter=0;nfree++;continue}
-    return {ok:0,why:'Có mèo không rõ nguồn gốc ('+SP[c.sp].n+' '+c.star+'★)'};
+    return {ok:0,why:'Có bé không rõ nguồn gốc ('+SP[c.sp].n+' '+c.star+'★)'};
   }
   // mèo mất đi chỉ được tính tiền phóng sinh trong giới hạn số lần phóng sinh
   const memorials=Array.isArray(N.memorial)?N.memorial:[];
@@ -146,11 +146,11 @@ function judge(o){
   const lv=Math.min(O.level,MAX_LV),hr=Math.max(0,o.dt)/3600;
   let bc=Math.min(CAP_C(lv),(o.budget&&o.budget.c!=null?o.budget.c:CAP_C(lv))+RATE_C(lv)*hr);
   const needC=value(N)-value(O)+GACHA_COST*deaths.length-known;
-  if(needC>bc+1)return {ok:0,why:'Tài sản tăng quá nhanh: +'+Math.round(needC).toLocaleString('vi-VN')+' xu trong '+Math.round(o.dt)+' giây (quỹ cho phép '+Math.round(bc).toLocaleString('vi-VN')+')'};
+  if(needC>bc+1)return {ok:0,why:'Xu tăng nhanh bất thường'};
   bc-=Math.max(0,needC);
   let bx=Math.min(CAP_X(lv),(o.budget&&o.budget.x!=null?o.budget.x:CAP_X(lv))+RATE_X(lv)*hr);
   const needX=totXp(N)-totXp(O)-3*used.length-20*newRooms-(tutOpen?300:0);
-  if(needX>bx+1)return {ok:0,why:'Kinh nghiệm tăng quá nhanh: +'+Math.round(needX)+' trong '+Math.round(o.dt)+' giây'};
+  if(needX>bx+1)return {ok:0,why:'Kinh nghiệm tăng nhanh bất thường'};
   bx-=Math.max(0,needX);
   res.budget={c:bc,x:bx};
   return res;
@@ -158,7 +158,7 @@ function judge(o){
 const rl=readline.createInterface({input:process.stdin,terminal:false});
 rl.on('line',line=>{
   let out;
-  try{out=judge(JSON.parse(line))}catch(e){out={ok:0,err:1,why:'Lỗi trọng tài: '+e.message}}
+  try{out=judge(JSON.parse(line))}catch(e){out={ok:0,err:1,why:'Máy chủ gặp lỗi khi kiểm tra'}}
   process.stdout.write(JSON.stringify(out)+'\n');
 });
 process.stdout.write(JSON.stringify({ready:1,pity:PITY})+'\n');

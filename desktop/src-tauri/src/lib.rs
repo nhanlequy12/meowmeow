@@ -310,7 +310,7 @@ fn ping_blocking(input: &str) -> PingRes {
                 K::Dns => "Không tìm thấy máy chủ: tên máy sai hoặc máy này chưa có mạng.".to_string(),
                 _ if timed_out => "Hết giờ: máy chủ không trả lời trong 5 giây.".to_string(),
                 K::ConnectionFailed => {
-                    "Không kết nối được tới máy chủ (server.py chưa bật, sai địa chỉ, sai cổng hoặc tường lửa chặn).".to_string()
+                    "Không kết nối được tới máy chủ (máy chủ của quản trị viên chưa bật, sai địa chỉ, sai cổng hoặc tường lửa chặn).".to_string()
                 }
                 K::TooManyRedirects => "Máy chủ chuyển hướng vòng vòng, không vào được.".to_string(),
                 K::Io if txt.contains("tls") || txt.contains("certificate") => {
@@ -570,7 +570,7 @@ fn hook_nav_fail(win: &WebviewWindow, ctx: Arc<Ctx>) {
                 COREWEBVIEW2_WEB_ERROR_STATUS_TIMEOUT => "Hết giờ: máy chủ không trả lời.",
                 COREWEBVIEW2_WEB_ERROR_STATUS_CANNOT_CONNECT
                 | COREWEBVIEW2_WEB_ERROR_STATUS_SERVER_UNREACHABLE => {
-                    "Không kết nối được tới máy chủ (server.py đã tắt, sai địa chỉ hoặc tường lửa chặn)."
+                    "Không kết nối được tới máy chủ (máy chủ của quản trị viên đã tắt, sai địa chỉ hoặc tường lửa chặn)."
                 }
                 COREWEBVIEW2_WEB_ERROR_STATUS_CONNECTION_ABORTED
                 | COREWEBVIEW2_WEB_ERROR_STATUS_CONNECTION_RESET
@@ -582,7 +582,7 @@ fn hook_nav_fail(win: &WebviewWindow, ctx: Arc<Ctx>) {
                 | COREWEBVIEW2_WEB_ERROR_STATUS_CLIENT_CERTIFICATE_CONTAINS_ERRORS => {
                     "Chứng chỉ HTTPS của máy chủ không hợp lệ."
                 }
-                _ => "Máy chủ trả lỗi khi tải trang (có thể server.py hoặc đường hầm vừa tắt).",
+                _ => "Máy chủ trả lỗi khi tải trang (có thể máy chủ của quản trị viên vừa tắt).",
             };
             let _ = w.navigate(c2.offline_url(&c2.cfg().server, Some(why), false));
             Ok(())

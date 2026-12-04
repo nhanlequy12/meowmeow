@@ -28,7 +28,7 @@ function wxIssues(rid){
   else if(T>W.ideal[1])L.push({k:'hot',lv:'y',t:'Hơi nóng',tab:'temp',why:'Phòng '+fmtT(T)+', trên '+W.ideal[1]+'°C.',eff:'<b>Giảm thoải mái</b> '+Math.round(W.comfort.degPen*dI(T,W.ideal))+' điểm. Chưa hại mèo.'});
   if(rc.rain>.2)L.push({k:'wet',lv:'y',t:'Mưa tạt',tab:'wx',why:'Mưa lọt vào '+pc(rc.rain)+'.',eff:'Bé <b>bị ướt</b>: thấy lạnh thêm '+W.wetFeel+'°C, thoải mái của bé −25.'});
   if(rc.wind>.3)L.push({k:'wind',lv:'y',t:'Gió lùa',tab:'wx',why:'Gió lọt vào '+pc(rc.wind)+'.',eff:'Bé thấy <b>lạnh hơn</b> '+n1(rc.wind*4)+'°C, <b>giảm thoải mái</b>.'});
-  if(rc.noise)L.push({k:'noise',lv:'y',t:'Sấm sét',tab:'wx',why:'Đang mưa giông.',eff:'Các bé <b>giảm vui</b> mỗi phút.'});
+  if(rc.noise)L.push({k:'noise',lv:'y',t:'Ồn ào',tab:'wx',why:'Đang '+rc.o.w.n.toLowerCase()+'.',eff:'Các bé <b>giảm vui</b> mỗi phút.'});
   if(rc.hum>W.comfyHum[1])L.push({k:'humhi',lv:'y',t:'Độ ẩm cao',tab:'hum',why:'Độ ẩm '+rc.hum+'%, trên '+W.comfyHum[1]+'%.',eff:'<b>Giảm thoải mái</b> '+Math.round(W.comfort.humPen*dI(rc.hum,W.comfyHum))+' điểm. Không hại gì khác.'});
   else if(rc.hum<W.comfyHum[0])L.push({k:'humlo',lv:'y',t:'Quá khô',tab:'hum',why:'Độ ẩm '+rc.hum+'%, dưới '+W.comfyHum[0]+'%.',eff:'<b>Giảm thoải mái</b> '+Math.round(W.comfort.humPen*dI(rc.hum,W.comfyHum))+' điểm. Không hại gì khác.'});
   const dead=rc.D.off.filter(d=>d.why==='hết pin');
@@ -50,7 +50,7 @@ const WG_DEV={
 const wgBad=(k,rid)=>(k==='cold'||k==='hot')?roomClimate(rid).D.on.filter(d=>{const w=d.f.wx;return !w.auto&&!(k==='cold'?w.heat:w.cool)&&(k==='cold'?w.cool:w.heat)}):[];
 const dvFx=f=>{const w=f.wx,F=[];
   if(w.heat)F.push('🔥 +'+n1(w.heat)+'°C');if(w.cool)F.push('❄️ −'+n1(w.cool)+'°C');if(w.auto)F.push('tự động');if(w.ins)F.push('cách nhiệt '+pc(w.ins));if(w.sun)F.push('chống nắng');
-  if(w.shelter)F.push('che mưa '+pc(w.shelter));if(w.wind)F.push('chắn gió '+pc(w.wind));if(w.hum)F.push('💧 '+(w.hum>0?'+':'−')+Math.abs(w.hum)+'%');if(w.comfort)F.push('😌 +'+w.comfort);
+  if(w.shelter)F.push('che mưa '+pc(w.shelter));if(w.wind)F.push('chắn gió '+pc(w.wind));if(w.hum)F.push('💦 '+(w.hum>0?'+':'−')+Math.abs(w.hum)+'%');if(w.comfort)F.push('😌 +'+w.comfort);
   if(w.lheat)F.push('ổ ấm +'+w.lheat+'°C');if(w.lcool)F.push('ổ mát −'+w.lcool+'°C');if(w.lauto)F.push('ổ tự chỉnh ±'+w.lauto+'°C');if(w.lshelter)F.push('ổ không ướt');if(w.dry)F.push('sấy khô');if(w.quiet)F.push('át tiếng sấm');
   return F.join(' · ')+(f.pw?' · 🔋 chạy pin':'')};
 // trạng thái một món ở phòng rid và nút làm ngay; pri nhỏ thì làm trước
@@ -92,24 +92,24 @@ function climHtml(rid){
   return '<h3>🌡 '+ROOM[rid].n+'</h3>'+
     '<div class="wg-sts">'+
       sRow('🌡','Nhiệt độ','Dễ chịu '+WXC.ideal[0]+'–'+WXC.ideal[1]+'°C. Bé thấy lạnh dưới '+WXC.coldAt+'°C, nóng trên '+WXC.hotAt+'°C (tính cả lúc ướt, gió lùa, ổ nằm).','<b>'+fmtT(rc.T)+'</b>',stTemp(rc.T),'temp')+
-      sRow('💧','Độ ẩm','Dễ chịu '+WXC.comfyHum[0]+'–'+WXC.comfyHum[1]+'%. Lệch thì chỉ giảm thoải mái, không hại mèo.','<b>'+rc.hum+'%</b>',stHum(rc.hum),'hum')+
+      sRow('💦','Độ ẩm','Dễ chịu '+WXC.comfyHum[0]+'–'+WXC.comfyHum[1]+'%. Lệch thì chỉ giảm thoải mái, không hại mèo.','<b>'+rc.hum+'%</b>',stHum(rc.hum),'hum')+
       sRow('😌','Thoải mái','Điểm 0–100 của phòng. Từ '+CF_HI+': mèo vui hơn, ngủ ngon, bé ốm khỏi dần. Dưới '+CF_LO+': không tự hồi sức khỏe.','<b>'+rc.comfort+'</b>/100'+wxBar(rc.comfort,comfCol(rc.comfort)),stComf(rc.comfort),'comf')+
       sRow(o.w.ic,'Ngoài trời','Thời tiết chung của mọi người chơi, đổi mỗi 5 giờ. '+(R.out?'Phòng này ở ngoài trời: chịu mưa, gió trực tiếp.':'Phòng này lọt '+pc(rc.exp)+' nhiệt độ ngoài trời.'),o.w.n+' · '+fmtT(o.temp),stWx(o),'wx')+
     '</div>'+
     (I.length?'<h4>⚠ Cần xử lý ('+I.length+')</h4>'+I.map(card).join(''):'<div class="wg-ok">'+wl('g','Phòng ổn')+' Mèo sinh hoạt bình thường, không cần làm gì.</div>')+
     '<div class="row wrap wg-btns"><button class="sm" onclick="bookGuide(null,\''+rid+'\')">📖 Giải thích nhanh</button></div>'+
     '<details class="wg-more-d"><summary>📋 Số liệu chi tiết</summary><div class="cd-sec"><div class="cd-grid">'+
-      '<div class="k">Ngoài trời</div><div>'+o.w.ic+' '+o.w.n+' · '+fmtT(o.temp)+' · 💧 '+o.hum+'%</div>'+
+      '<div class="k">Ngoài trời</div><div>'+o.w.ic+' '+o.w.n+' · '+fmtT(o.temp)+' · 💦 '+o.hum+'%</div>'+
       '<div class="k">Thông với ngoài</div><div>'+(R.out?'Phòng ngoài trời':'Hở '+pc(R.exp||0))+' · cách nhiệt '+pc(rc.ins)+'</div>'+
       '<div class="k">Sưởi / làm mát</div><div>🔥 '+n1(rc.heat)+'° · ❄️ '+n1(rc.cool)+'°'+(th?' · tự động':'')+'</div>'+
-      '<div class="k">Mưa, gió, ồn</div><div>'+(rc.rain>.05?'☔ '+pc(rc.rain):'không mưa tạt')+' · '+(rc.wind>.05?'🌬 '+pc(rc.wind):'không gió lùa')+(rc.noise?' · ⚡ sấm':'')+'</div></div></div></details>'+
+      '<div class="k">Mưa, gió, ồn</div><div>'+(rc.rain>.05?'☔ '+pc(rc.rain):'không mưa tạt')+' · '+(rc.wind>.05?'🌬 '+pc(rc.wind):'không gió lùa')+(rc.noise?' · ⛈ ồn ào':'')+'</div></div></div></details>'+
     '<h4>Thiết bị có tác dụng ('+rc.D.on.length+')</h4>'+(rc.D.on.length?rc.D.on.map(dv).join(''):'<div class="dim">Chưa có. Xem gợi ý ở 📖 Giải thích nhanh › 💡 Xử lý.</div>')+
     (rc.D.off.length?'<h4>Không có tác dụng ('+rc.D.off.length+')</h4>'+rc.D.off.map(dv).join(''):'')+
     (cats.length?'<h4>Các bé trong phòng</h4>'+cats.map(c=>'<div class="card tap" style="padding:6px 10px" onclick="openCat('+c.uid+')">'+catTag(lk(c),1)+'<div class="g">'+nm(c)+' <small>· cảm thấy '+fmtT(wxFeel(c).feel)+'</small><br>'+wxBadges(c,1)+'</div></div>').join(''):'');
 }
 
 /* ---------- trang "Giải thích nhanh" ---------- */
-const WG_TABS=[['temp','🌡','Nhiệt độ'],['hum','💧','Độ ẩm'],['comf','😌','Thoải mái'],['wx','⛈','Thời tiết'],['fix','💡','Xử lý']];
+const WG_TABS=[['temp','🌡','Nhiệt độ'],['hum','💦','Độ ẩm'],['comf','😌','Thoải mái'],['wx','⛈','Thời tiết'],['fix','💡','Xử lý']];
 // một dòng giải thích: nhãn màu, ngưỡng, nội dung; cur = phòng đang ở đúng mức này
 const gl=(k,lab,rng,txt,cur)=>'<li class="wg-li'+(cur?' cur':'')+'">'+wl(k,lab)+(rng?' <small class="wg-rng">'+rng+'</small>':'')+' <span>'+txt+'</span>'+(cur?' <b class="wg-here">◀ phòng này</b>':'')+'</li>';
 function wgTab(t,rid){
@@ -120,16 +120,16 @@ function wgTab(t,rid){
     gl('y','Hơi lạnh / hơi nóng',W.coldAt+'–'+W.ideal[0]+'°C, '+W.ideal[1]+'–'+W.hotAt+'°C','Chỉ <b>giảm thoải mái</b> ('+W.comfort.degPen+' điểm mỗi độ), chưa hại mèo.',rc&&((T>=W.coldAt&&T<W.ideal[0])||(T>W.ideal[1]&&T<=W.hotAt)))+
     gl('r','Quá lạnh','cảm thấy dưới '+W.coldAt+'°C','<b>Giảm vui</b>, <b>giảm năng lượng</b>, nhanh đói. Lâu thì <b>Lạnh 🥶</b>, có thể <b>Ốm 🤒</b>. Dưới '+W.freezeAt+'°C <b>mất sức khỏe</b>.',rc&&T<W.coldAt)+
     gl('r','Quá nóng','cảm thấy trên '+W.hotAt+'°C','<b>Giảm vui</b>, <b>giảm năng lượng</b>, <b>nhanh khát</b>. Lâu thì <b>Nóng quá 🥵</b>. Trên '+W.scorchAt+'°C <b>mất sức khỏe</b>.',rc&&T>W.hotAt)+
-    gl('f','Khắc phục','','Lạnh: <b>máy sưởi</b>, rèm giữ nhiệt, chăn ấm, <b>tắt quạt</b>. Nóng: <b>quạt</b>, điều hòa, rèm chống nắng, thảm mát, <b>tắt sưởi</b>, đổ nước. Hoặc <b>chuyển bé</b> sang phòng dễ chịu. Bé đã Lạnh: Súp nóng; Nóng quá: Gel làm mát.')+'</ul>';
+    gl('f','Khắc phục','','Lạnh: <b>máy sưởi</b>, rèm giữ nhiệt, chăn ấm, <b>tắt quạt</b>. Nóng: <b>quạt</b>, điều hòa, rèm chống nắng, thảm mát, <b>tắt sưởi</b>, cho uống nước. Hoặc <b>chuyển bé</b> sang phòng dễ chịu. Bé đã Lạnh: Súp nóng; Nóng quá: Gel làm mát.')+'</ul>';
   if(t==='hum')return ul+
     gl('b','Chỉ số','','<b>Độ ẩm</b> theo trời ngoài và loại phòng (phòng tắm, nhà kính ẩm hơn). Chỉ ảnh hưởng tới độ thoải mái.')+
     gl('g','Bình thường',W.comfyHum[0]+'–'+W.comfyHum[1]+'%','Mèo thoải mái.',rc&&hm>=W.comfyHum[0]&&hm<=W.comfyHum[1])+
     gl('y','Độ ẩm cao','trên '+W.comfyHum[1]+'%','<b>Giảm thoải mái</b> '+n1(W.comfort.humPen)+' điểm mỗi %. Không hại gì khác.',rc&&hm>W.comfyHum[1])+
     gl('y','Quá khô','dưới '+W.comfyHum[0]+'%','<b>Giảm thoải mái</b> '+n1(W.comfort.humPen)+' điểm mỗi %. Không hại gì khác.',rc&&hm<W.comfyHum[0])+
-    gl('f','Khắc phục','','Ẩm: <b>Máy hút ẩm</b> (−20%, lông ướt khô nhanh hơn). Khô: <b>Máy tạo độ ẩm</b> (+15%) hoặc quạt hơi nước.')+'</ul>';
+    gl('f','Khắc phục','','Ẩm: <b>Máy hút ẩm</b> (−20%, lông ướt khô nhanh hơn). Khô: <b>Máy tạo độ ẩm</b> (+15%) hoặc Quạt phun sương.')+'</ul>';
   if(t==='comf')return ul+
     gl('b','Chỉ số','','<b>Thoải mái</b> 0–100: bắt đầu từ 100, trừ khi nhiệt độ, độ ẩm lệch, gió lùa, mưa tạt, sấm; đồ tiện nghi cộng tối đa +'+W.comfort.devCap+'. Mỗi bé nhích dần về mức của phòng; bé ướt, lạnh, nóng, ốm, khát thì thấp hơn.')+
-    gl('g','Cao','từ '+CF_HI,'Mèo <b>vui hơn</b>, hồi năng lượng nhanh, bé ốm khỏi dần, ngủ dậy được <b>Ngủ ngon 🌙</b>. Từ 75: <b>Thoải mái 😌</b> (+5 vui).',rc&&cf>=CF_HI)+
+    gl('g','Cao','từ '+CF_HI,'Mèo <b>vui hơn</b>, hồi năng lượng nhanh, bé ốm khỏi dần, ngủ dậy được <b>Ngủ ngon 🌙</b>. Từ 75: <b>Thoải mái 😌</b> (+5 độ vui).',rc&&cf>=CF_HI)+
     gl('y','Trung bình',CF_LO+'–'+(CF_HI-1),'Vẫn tự hồi sức khỏe, nhưng <b>bé ốm không tự khỏi</b>; dưới 50 bắt đầu <b>giảm vui</b>.',rc&&cf>=CF_LO&&cf<CF_HI)+
     gl('r','Thấp','dưới '+CF_LO,'<b>Không tự hồi sức khỏe</b>, <b>giảm vui</b>, <b>hồi năng lượng chậm</b>.',rc&&cf<CF_LO)+
     gl('f','Khắc phục','','Sửa nhiệt độ, độ ẩm, mưa gió trước. Thêm <b>Máy lọc không khí</b>, Quạt trần, Lò sưởi, Chăn lông, Đệm cao cấp. Hoặc <b>chuyển phòng</b>.')+'</ul>';
@@ -147,7 +147,7 @@ function wgTab(t,rid){
       wgRows(x.k,rid).map(wgRow).join('')+(x.k==='bat'?bat:'')+'</div>').join('')+
       (mv.length?'<div class="wg-tip">🚪 Hoặc chuyển bé sang: '+mv.map(x=>'<b>'+x.r.n+'</b> ('+fmtT(x.c.T)+', thoải mái '+x.c.comfort+')').join(', ')+'. Mở bé trong tab Mèo để đổi phòng.</div>':'')}
   return (rid?'<div class="wg-ok">'+wl('g','Phòng '+ROOM[rid].n+' đang ổn')+'</div>':'')+
-    [['cold','❄️ Lạnh'],['hot','🔥 Nóng'],['wet','☔ Mưa tạt'],['wind','🌬 Gió lùa'],['noise','⚡ Sấm'],['humhi','💧 Ẩm'],['humlo','🏜 Khô'],['comf','😌 Kém thoải mái']].map(([k,t])=>
+    [['cold','❄️ Lạnh'],['hot','🔥 Nóng'],['wet','☔ Mưa tạt'],['wind','🌬 Gió lùa'],['noise','⛈ Ồn ào'],['humhi','💦 Ẩm'],['humlo','🏜 Khô'],['comf','😌 Kém thoải mái']].map(([k,t])=>
       '<div class="wg-gen"><b>'+t+'</b>: '+WG_DEV[k].slice(0,5).map(id=>{const f=FURN[id];return f.n+(locked(f)?' <span class="wl wl-x">🔒 Cấp '+f.ul+'</span>':'')}).join(', ')+'</div>').join('')+bat+
     '<div class="wg-tip">Mở trang một phòng để thấy món nào đang có, món nào cần bật, sạc hay mua.</div>';
 }
@@ -173,4 +173,4 @@ function bookGuideBack(){const g=WB.g;WB.g=null;WB.rid=g&&g.rid&&S.rooms[g.rid]?
 const wgFocus=()=>setTimeout(()=>{const e=document.querySelector('#wxbook .wg-fix.cur');if(e)e.scrollIntoView({block:'nearest'})},60);
 function wgToggle(iid){const it=S.items.find(i=>i.iid===iid);if(!it)return;it.off=!it.off;wxDirty();save();bookDraw('r');if(tab==='home')renderPanel()}
 function wgBuy(id){const f=FURN[id];if(!f)return;closeBook();shopT=f.cat;shopSel=id;setTab('shop')}
-function wgPlace(rid){closeBook();if(tab!=='home')setTab('home');if(cur!==rid)setRoom(rid);if(!edit)toggleEdit();toast('Chọn món trong kho đồ bên dưới rồi đặt vào '+ROOM[rid].n+'.',{icon:'📦',title:'Đặt thiết bị',key:'wgplace'})}
+function wgPlace(rid){closeBook();if(tab!=='home')setTab('home');if(cur!==rid)setRoom(rid);if(!edit)toggleEdit();toast('Chọn món trong Kho đồ bên dưới rồi đặt vào '+ROOM[rid].n+'.',{icon:'📦',title:'Đặt thiết bị',key:'wgplace'})}

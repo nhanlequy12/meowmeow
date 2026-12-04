@@ -51,7 +51,7 @@
     if(!c||!head||typeof careLifeStatus!=='function')return result;
     const status=careLifeStatus(c),record=S.crisis?.[uid];
     const label=record||status.level==='critical'?'Nguy kịch':status.level==='weak'?'Suy yếu':'Ổn định';
-    head.insertAdjacentHTML('afterend',emo('<section class="cd-sec" data-care-profile="'+esc(uid)+'"><h4>Sức khỏe · '+label+'</h4>'+
+    head.insertAdjacentHTML('afterend',emo('<section class="cd-sec" data-care-profile="'+esc(uid)+'"><h4>Tình trạng · '+label+'</h4>'+
       causes(record?.causes||status.causes)+(record?catButton(c,'Xem cảnh báo'):'')+'</section>'));
     return result;
   };
@@ -68,7 +68,7 @@
       (record.deadline&&!record.aid?'<button type="button" class="go" data-care-aid>Chăm sóc khẩn cấp miễn phí</button>':'')+
       '<button type="button" class="sm" data-care-details>Xem hồ sơ của bé</button>'+
       (typeof medOpen==='function'&&medOpen()?'<button type="button" class="sm" data-care-med>Nhà thuốc &amp; Bệnh viện thú y</button>':'')+
-      (typeof openHandbook==='function'?'<button type="button" class="sm" data-care-guide>Hướng dẫn chăm sóc</button>':'')+
+      (typeof openHandbook==='function'?'<button type="button" class="sm" data-care-guide>📖 Sổ tay: Chăm sóc</button>':'')+
       '</div><p class="dim" role="status" data-care-result></p>');
     const box=$('mbox');
     box.querySelector('[data-care-details]').onclick=()=>openCat(c.uid);
@@ -80,7 +80,7 @@
     if(aid)aid.onclick=()=>{
       const provided=careLifeAid(c.uid);
       renderPanel();
-      const feedback=provided?'Đã hỗ trợ thức ăn, nước và nghỉ ngơi. Bệnh vẫn cần được điều trị.':'Bé hiện không thể nhận thêm hỗ trợ.';
+      const feedback=provided?'Đã cho bé ăn, uống và nghỉ ngơi. Nếu bé đang bệnh, vẫn cần chữa ở Nhà thuốc.':'Bé hiện không thể nhận thêm hỗ trợ.';
       if(!S.crisis?.[c.uid]&&catBy(c.uid))openCat(c.uid);
       if(box.querySelector('[data-care-result]'))box.querySelector('[data-care-result]').textContent=feedback;
       else if(provided)toast(feedback,{type:'info'});
@@ -102,8 +102,8 @@
     const entries=memorials().slice().sort((a,b)=>b.at-a.at);
     modal('<h3>Album tưởng niệm</h3>'+(entries.length?entries.map((m,i)=>
       '<section class="cd-sec"><h4>'+esc(m.name)+'</h4><p class="dim">'+
-      esc(SP[m.sp]?.n||m.sp)+(m.coat?' · '+esc(ALLCOAT[m.coat]?.n||m.coat):'')+' · '+esc(m.star)+'★ · Qua đời '+esc(date(m.at))+'</p>'+
-      (m.bond!=null?'<p class="dim">Thân thiết · '+esc(m.bond)+' điểm</p>':'')+
+      esc(SP[m.sp]?.n||'Bé mèo')+(ALLCOAT[m.coat]?.n?' · '+esc(ALLCOAT[m.coat].n):'')+' · '+esc(m.star)+'★ · Qua đời '+esc(date(m.at))+'</p>'+
+      (m.bond!=null?'<p class="dim">Điểm thân thiết: '+esc(m.bond)+'</p>':'')+
       causes(m.causes)+'<div class="row wrap" data-care-photos="'+i+'"></div></section>'
     ).join(''):'<p class="dim">Chưa có bé nào trong album tưởng niệm.</p>'));
     $('mx').focus();

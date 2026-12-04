@@ -120,11 +120,11 @@ const VARIANTS=[
  V('v_sailor','Mèo Sailor Moon',4,'anime',{c:CRM,c2:CRM,eye:eB},[['twintails','#f5cf3a'],['buns','#f5cf3a'],['haircap','#f5cf3a',12,1],['tiara'],['suit','#ffffff'],['sailor','#3d5fc0'],['bow','#e0483c']],'v_sailor','Nhân danh mặt trăng, đòi thêm pate.','churu'),
  V('v_conan','Mèo Conan',4,'anime',{c:CRM,c2:CRM,eye:eB},[['haircap','#5e3d28',12,1],['glasses','#3a3448'],['suit','#3d5fc0'],['bow','#e0483c']],'v_conan','Sự thật chỉ có một: ai đã ăn vụng cá.','tuna'),
  // gói 17 mèo ngày 2026-11-11 (kit:1: chỉ có hình CatKit; phần cos chỉ là hình tạm khi thiếu module)
- V('v_fushiguro','Mèo Fushiguro',5,'anime',{c:'#b7becb',c2:'#b7becb',eye:'#19354b',kit:1},[['haircap','#171923',11,1],['suit','#202936',24,1]],'v_fushiguro','Chú thuật sư lạnh lùng sở hữu Thập Chủng Ảnh Pháp Thuật. Chập hai chân trước, thức thần hiện ra từ bóng tối. Thích nhất: cá thu nướng.','salmon'),
- V('v_nobara','Mèo Nobara',4,'anime',{c:'#f0ddcb',c2:'#f0ddcb',eye:'#ad7754',kit:1},[['haircap','#c9793f',11,1],['suit','#243049',24,1]],'v_nobara','Mèo cá tính thích làm đẹp và sử dụng búa đinh. Thích nhất: bánh dâu.','churu'),
+ V('v_fushiguro','Mèo Fushiguro',5,'anime',{c:'#b7becb',c2:'#b7becb',eye:'#19354b',kit:1},[['haircap','#171923',11,1],['suit','#202936',24,1]],'v_fushiguro','Chú thuật sư lạnh lùng sở hữu Thập Chủng Ảnh Pháp Thuật. Chập hai chân trước, thức thần hiện ra từ bóng tối.','salmon'),
+ V('v_nobara','Mèo Nobara',4,'anime',{c:'#f0ddcb',c2:'#f0ddcb',eye:'#ad7754',kit:1},[['haircap','#c9793f',11,1],['suit','#243049',24,1]],'v_nobara','Mèo cá tính thích làm đẹp và sử dụng búa đinh.','churu'),
  V('v_inumaki','Mèo Inumaki',4,'anime',{c:'#e3e1dd',c2:'#e3e1dd',eye:'#a9a4c9',kit:1},[['haircap','#e9e8e7',11,1],['suit','#243049',24,1]],'v_inumaki','Mèo ít nói, dùng tên cơm nắm để giao tiếp. Thích nhất: cơm nắm cá hồi.','salmon'),
  V('v_luna','Mèo Luna',4,'anime',{c:'#292339',c2:'#292339',eye:'#a94a50',kit:1},[['collar','#f4d56b']],'v_luna','Mèo cố vấn có trăng khuyết trên trán. Thích nhất: cá ngừ.','tuna'),
- V('v_chi','Mèo Chi',5,'anime',{c:'#f5f5ed',c2:'#f5f5ed',eye:'#292c2f',kit:1},[['collar','#f1d789']],'v_chi','Mèo con tò mò, một chiếc hộp giấy cũng đủ chơi cả ngày. Thích nhất: sữa và cá ngừ.','tuna'),
+ V('v_chi','Mèo Chi',5,'anime',{c:'#f5f5ed',c2:'#f5f5ed',eye:'#292c2f',kit:1},[['collar','#f1d789']],'v_chi','Mèo con tò mò, một chiếc hộp giấy cũng đủ chơi cả ngày. Thích nhất: cá ngừ.','tuna'),
  // --- Phim ---
  V('v_hero','Mèo Superman',4,'film',{c:CRM,c2:CRM,eye:eB},[['cape','#d0342c'],['haircap','#3a3448',10],['suit','#3d6fd0',24,1],['emblem','#f2c230','#d0342c'],['belt','#f2c230',33]],'v_hero','Áo choàng đỏ tung bay, giải cứu cá khô khắp phố.','tuna'),
  V('v_pirate','Mèo Jack Sparrow',4,'film',{c:BRN,c2:DBRN,pat:'tabby',w:1,eye:eY},[['longhair','#4a3020',12.5,9,20],['haircap','#c0392b',12],['tricorn'],['suit','#f1e6d0'],['sides','#5a4a6a'],['belt','#c0392b',31],['fr',16,24,1,3,'#4a3020'],['fr',19,24,1,3,'#4a3020']],'v_pirate','Thuyền trưởng. Lúc nào cũng hỏi rượu rum đâu rồi.','tuna'),
@@ -161,18 +161,18 @@ const VARIANTS=[
  // --- Esports ---
  V('v_faker','Mèo Faker',5,'esport',{c:'#f0e2d3',c2:'#f0e2d3',eye:'#30251f',kit:1},[['haircap','#1c1c20',11,1],['glasses','#17171b'],['suit','#c92438',24,1]],'v_faker','Quỷ Vương Bất Tử của T1. Một lần Shhh là cả đấu trường im lặng. Thích nhất: cá ngừ.','tuna'),
  V('v_oner','Mèo Oner',5,'esport',{c:'#c4b9af',c2:'#c4b9af',eye:'#292728',kit:1},[['haircap','#202025',11,1],['suit','#c92438',24,1]],'v_oner','Chiến thần đi rừng T1, ba lần vô địch thế giới. Thích nhất: cá hồi nướng.','salmon'),
- V('v_keria','Mèo Keria',5,'esport',{c:'#f3e6d8',c2:'#f3e6d8',eye:'#49332e',kit:1},[['haircap','#292326',11,1],['suit','#c92438',24,1]],'v_keria','Thiên tài hỗ trợ T1, luôn bảo vệ đồng đội; ba lần vô địch thế giới. Thích nhất: bánh cá nhân đậu đỏ.','churu'),
+ V('v_keria','Mèo Keria',5,'esport',{c:'#f3e6d8',c2:'#f3e6d8',eye:'#49332e',kit:1},[['haircap','#292326',11,1],['suit','#c92438',24,1]],'v_keria','Thiên tài hỗ trợ T1, luôn bảo vệ đồng đội; ba lần vô địch thế giới.','churu'),
  // --- Game ---
  V('v_hackclaw','Mèo Hackclaw',5,'game',{c:'#b0b9c5',c2:'#b0b9c5',eye:'#67e5be',kit:1},[['haircap','#1a2730',11,1],['suit','#242c35',24,1]],'v_hackclaw','Đặc vụ trinh sát, định vị mọi cá khô bị giấu. Thích nhất: cá ngừ hun khói.','tuna'),
  // --- Dễ thương ---
- V('v_hellokitty','Mèo Hello Kitty',5,'cute',{c:'#fff9f4',c2:'#fff9f4',eye:'#242424',kit:1},[['suit','#377dc7',26]],'v_hellokitty','Chiếc nơ đỏ mang tình bạn và bánh táo đến căn phòng. Thích nhất: bánh táo.','churu'),
- V('v_kuromi','Mèo Kuromi',5,'cute',{c:'#f8f4f5',c2:'#f8f4f5',eye:'#6e407d',kit:1},[['hood','#292234']],'v_kuromi','Nữ hoàng nghịch ngợm, bên ngoài lạnh lùng nhưng rất thích nhật ký và đồ ngọt. Thích nhất: kẹo nho.','churu'),
+ V('v_hellokitty','Mèo Hello Kitty',5,'cute',{c:'#fff9f4',c2:'#fff9f4',eye:'#242424',kit:1},[['suit','#377dc7',26]],'v_hellokitty','Chiếc nơ đỏ mang tình bạn và bánh táo đến căn phòng.','churu'),
+ V('v_kuromi','Mèo Kuromi',5,'cute',{c:'#f8f4f5',c2:'#f8f4f5',eye:'#6e407d',kit:1},[['hood','#292234']],'v_kuromi','Nữ hoàng nghịch ngợm, bên ngoài lạnh lùng nhưng rất thích nhật ký và đồ ngọt.','churu'),
  V('v_pusheen','Mèo Pusheen',5,'cute',{c:'#a9a39f',c2:'#a9a39f',eye:'#292929',kit:1},[],'v_pusheen','Mèo ú mê bánh ngọt, ngủ thêm năm phút và ăn thêm một miếng. Thích nhất: pizza cá ngừ.','tuna'),
- V('v_stormy','Mèo Stormy',4,'cute',{c:'#aaa6b4',c2:'#aaa6b4',eye:'#28272d',kit:1},[['collar','#9cc9e8']],'v_stormy','Em gái nhỏ của Pusheen, lông xù và mê ngủ. Thích nhất: bánh quy sữa.','churu'),
- V('v_pip','Mèo Pip',4,'cute',{c:'#c2c2c4',c2:'#c2c2c4',eye:'#262626',kit:1},[['collar','#9acb9b']],'v_pip','Mèo nhỏ nghịch ngợm trong gia đình Pusheen. Thích nhất: cá khô.','kibble'),
+ V('v_stormy','Mèo Stormy',4,'cute',{c:'#aaa6b4',c2:'#aaa6b4',eye:'#28272d',kit:1},[['collar','#9cc9e8']],'v_stormy','Em gái nhỏ của Pusheen, lông xù và mê ngủ.','churu'),
+ V('v_pip','Mèo Pip',4,'cute',{c:'#c2c2c4',c2:'#c2c2c4',eye:'#262626',kit:1},[['collar','#9acb9b']],'v_pip','Mèo nhỏ nghịch ngợm trong gia đình Pusheen.','kibble'),
  V('v_marie','Mèo Marie',5,'cute',{c:'#fffaf8',c2:'#fffaf8',eye:'#65aee4',kit:1},[['collar','#ed98b7']],'v_marie','Tiểu thư mèo trắng thanh lịch từ Paris, yêu âm nhạc và nơ hồng. Thích nhất: cá hồi sốt kem.','salmon'),
- V('v_toulouse','Mèo Toulouse',4,'cute',{c:'#de9957',c2:'#de9957',eye:'#86aa76',kit:1},[['collar','#5599cb']],'v_toulouse','Mèo con họa sĩ, rất thích màu sắc. Thích nhất: cá sốt bơ.','salmon'),
- V('v_berlioz','Mèo Berlioz',4,'cute',{c:'#4c4b53',c2:'#4c4b53',eye:'#82a7c8',kit:1},[['collar','#d84b56']],'v_berlioz','Mèo con yêu piano và giai điệu. Thích nhất: cá hấp sữa.','tuna'),
+ V('v_toulouse','Mèo Toulouse',4,'cute',{c:'#de9957',c2:'#de9957',eye:'#86aa76',kit:1},[['collar','#5599cb']],'v_toulouse','Mèo con họa sĩ, rất thích màu sắc. Thích nhất: cá hồi.','salmon'),
+ V('v_berlioz','Mèo Berlioz',4,'cute',{c:'#4c4b53',c2:'#4c4b53',eye:'#82a7c8',kit:1},[['collar','#d84b56']],'v_berlioz','Mèo con yêu piano và giai điệu. Thích nhất: cá ngừ.','tuna'),
 ];
 const GROUPS=[['breed','Giống thật'],['anime','Anime'],['film','Phim'],['meme','Meme & Đặc biệt'],['esport','Esports'],['game','Game'],['cute','Dễ thương']];   // ba chủ đề sau thêm cùng gói 17 mèo ngày 2026-11-11
 // tên bộ anime, phim của mèo trang phục (trường src), hiện sau chủ đề: "Anime / Naruto". Nhóm Meme & Đặc biệt không có bộ gốc nên để trống.
@@ -195,7 +195,7 @@ const TRAITS={
  // ba thuộc tính của mèo khởi đầu (hướng dẫn tân thủ, js/tut-text.js): độc quyền, mỗi bé một lối chơi
  s_muop:{n:'Chân sáo đầu ngõ',k:'x',d:'Bé khởi đầu: viễn chinh nhanh hơn 15% và tốn ít hơn 15% năng lượng.',e:{speed:.15,cost:.85}},
  s_vang:{n:'Cục cưng cả xóm',k:'x',d:'Bé khởi đầu: vuốt ve +2 xu. Mèo khác cùng phòng +6 độ vui.',e:{pet:2,aura:6}},
- s_trang:{n:'Bông tuyết may mắn',k:'x',d:'Bé khởi đầu: +6% cơ hội nhặt vé gacha, +10% xu nếu xuất phát ban đêm (19h–5h).',e:{ticket:.06,night:.10}},
+ s_trang:{n:'Bông tuyết may mắn',k:'x',d:'Bé khởi đầu: +6% cơ hội nhặt vé, +10% xu nếu xuất phát ban đêm (19h–5h).',e:{ticket:.06,night:.10}},
  hunter:{n:'Thợ săn bẩm sinh',k:'g',d:'+10% xu mọi chuyến viễn chinh.',e:{coin:.10,fav:'chicken'}},
  nightowl:{n:'Mèo đêm',k:'g',d:'+20% xu nếu xuất phát ban đêm (19h–5h theo giờ thật).',e:{night:.20}},
  chatty:{n:'Lắm mồm',k:'g',d:'Các mèo khác cùng phòng +8 độ vui.',e:{aura:8}},
@@ -205,7 +205,7 @@ const TRAITS={
  swimmer:{n:'Thích nước',k:'g',d:'+25% xu ở các điểm viễn chinh gần nước.',e:{water:.25,fav:'salmon'}},
  highup:{n:'Thích chỗ cao',k:'g',d:'Hay trèo lên tầng cao nhất. +10 độ vui khi phòng có đồ leo trèo.',e:{like:['tree',10]}},
  climber:{n:'Leo trèo giỏi',k:'g',d:'+12 độ vui khi phòng có tháp mèo, viễn chinh nhanh hơn 5%.',e:{like:['tree',12],speed:.05}},
- lucky:{n:'Mèo thần tài',k:'g',d:'+8% cơ hội mang vé gacha về.',e:{ticket:.08}},
+ lucky:{n:'Mèo thần tài',k:'g',d:'+8% cơ hội mang vé về.',e:{ticket:.08}},
  gentle:{n:'Hiền như bụt',k:'g',d:'Mèo khác cùng phòng +5 độ vui. Không bao giờ cào đồ.',e:{aura:5,noScratch:1}},
  smart:{n:'Thông minh',k:'g',d:'Chuyến viễn chinh của bé cho +50% kinh nghiệm.',e:{xp:1.5}},
  fast:{n:'Chân chạy',k:'g',d:'Viễn chinh nhanh hơn 15%.',e:{speed:.15}},
@@ -222,7 +222,7 @@ const TRAITS={
  naturekid:{n:'Con của rừng',k:'g',d:'+15% xu ở các điểm thiên nhiên.',e:{nature:.15}},
  glutton:{n:'Ham ăn',k:'b',d:'Đói nhanh hơn 50%.',e:{hunger:1.5,fav:'pate'}},
  shy:{n:'Sợ người lạ',k:'b',d:'−15% xu ở các điểm đông người.',e:{crowd:-.15}},
- scratcher:{n:'Cào sofa',k:'b',d:'Mỗi 10 phút có 15% khả năng cào hỏng sofa cùng phòng (trụ cào giảm còn 4%).',e:{scratch:1}},
+ scratcher:{n:'Cào sofa',k:'b',d:'Mỗi 10 phút có 15% khả năng cào hỏng sofa cùng phòng (phòng có đồ cào móng thì còn 4%).',e:{scratch:1}},
  picky:{n:'Kén ăn',k:'b',d:'Ăn hạt khô chỉ no một nửa.',e:{picky:1}},
  lazy:{n:'Lười vận động',k:'b',d:'Viễn chinh chậm hơn 15%.',e:{speed:-.15}},
  coldfear:{n:'Sợ lạnh',k:'b',d:'−15% xu nếu xuất phát ban đêm.',e:{night:-.15}},
@@ -238,7 +238,7 @@ const TRAITS={
  v_tank:{n:'Cơ bắp cuồn cuộn',k:'x',d:'Viễn chinh tốn nửa năng lượng, +10% xu.',e:{cost:.5,coin:.10}},
  v_ninja:{n:'Vô ảnh',k:'x',d:'Bỏ qua mọi hình phạt ở điểm đông người, +30% xu ban đêm.',e:{ignoreCrowd:1,night:.30}},
  v_chef:{n:'Bếp trưởng',k:'x',d:'Cả phòng ăn no hơn 25% mỗi bữa và đói chậm hơn 30%.',e:{auraHunger:.7,chef:1}},
- v_astro:{n:'Không trọng lực',k:'x',d:'+15% cơ hội mang vé gacha về.',e:{ticket:.15}},
+ v_astro:{n:'Không trọng lực',k:'x',d:'+15% cơ hội mang vé về.',e:{ticket:.15}},
  v_pirate:{n:'Săn kho báu',k:'x',d:'+40% xu ở điểm gần nước, +30% cơ hội có chiến lợi phẩm.',e:{water:.40,loot:.30}},
  v_royal:{n:'Thuế hoàng gia',k:'x',d:'+10% xu, và mọi mèo khác cùng phòng +5% xu viễn chinh.',e:{coin:.10,auraCoin:.05}},
  v_bread:{n:'Thơm mùi bơ',k:'x',d:'Mèo khác cùng phòng +15 độ vui.',e:{aura:15}},
@@ -271,7 +271,7 @@ const TRAITS={
  v_yani:{n:'Giải lao một điếu',k:'x',d:'Hồi năng lượng nhanh hơn 40%, +15% xu ban đêm. Khói thuốc làm mèo khác cùng phòng −3 độ vui.',e:{regen:1.4,night:.15,aura:-3}},
  v_nezuko:{n:'Ngủ trong hộp',k:'x',d:'+20 độ vui khi phòng có thùng carton, hồi năng lượng nhanh hơn 50%.',e:{like:['box',20],regen:1.5}},
  v_gojo:{n:'Vô hạn',k:'x',d:'+20% xu. Mọi hiệu ứng trừ xu đều không chạm tới bé.',e:{coin:.2,noPenalty:1}},
- v_anya:{n:'Waku waku!',k:'x',d:'+15 độ vui, +10% cơ hội nhặt vé gacha.',e:{self:15,ticket:.1}},
+ v_anya:{n:'Waku waku!',k:'x',d:'+15 độ vui, +10% cơ hội nhặt vé.',e:{self:15,ticket:.1}},
  v_frieren:{n:'Pháp sư ngàn năm',k:'x',d:'Đói chậm hơn 50%, +50% kinh nghiệm, nhưng viễn chinh chậm hơn 10%.',e:{hunger:.5,xp:1.5,speed:-.1}},
  v_levi:{n:'Binh trưởng sạch sẽ',k:'x',d:'Viễn chinh nhanh hơn 25%. Có bé ở nhà thì không mèo nào trong phòng dám cào đồ.',e:{speed:.25,roomNoScratch:1,noScratch:1}},
  v_pika:{n:'Mười vạn vôn',k:'x',d:'Viễn chinh nhanh hơn 20%, +10% xu.',e:{speed:.2,coin:.1}},
@@ -307,10 +307,10 @@ const FOODS=[
  {id:'pate',n:'Pate',ic:'🥫',price:25,full:50,hp:5,d:'No nhiều, +5 độ vui.'},
  {id:'tuna',n:'Cá ngừ',ic:'🐟',price:40,full:30,d:'+20% xu viễn chinh trong 30 phút, nhưng đói nhanh hơn 50%.',buff:{coin:.20,hunger:1.5},min:30},
  {id:'salmon',n:'Cá hồi',ic:'🍣',price:60,full:45,en:15,d:'+15 năng lượng, +10% xu trong 30 phút.',buff:{coin:.10},min:30},
- {id:'chicken',n:'Ức gà',ic:'🍗',price:45,full:40,en:25,d:'+25 năng lượng, không có buff xu.'},
+ {id:'chicken',n:'Ức gà',ic:'🍗',price:45,full:40,en:25,d:'+25 năng lượng, không tăng xu.'},
  {id:'churu',n:'Súp thưởng',ic:'🍥',price:30,full:10,hp:25,d:'Gần như không no, nhưng +25 độ vui.'},
- {id:'catnip',n:'Cỏ mèo',ic:'🌿',price:50,full:0,en:-10,d:'Buff mạnh 10 phút: +30% xu, viễn chinh nhanh hơn 20%. Sau đó −10 năng lượng.',buff:{coin:.30,speed:.20},min:10},
- {id:'premium',n:'Hộp cao cấp',ic:'🍱',price:150,full:60,hp:15,en:15,d:'Đắt: +15 vui, +15 năng lượng, +15% xu và đói chậm hơn 20% trong 60 phút.',buff:{coin:.15,hunger:.8},min:60},
+ {id:'catnip',n:'Cỏ mèo',ic:'🌿',price:50,full:0,en:-10,d:'Trong 10 phút: +30% xu, viễn chinh nhanh hơn 20%. Ăn xong −10 năng lượng.',buff:{coin:.30,speed:.20},min:10},
+ {id:'premium',n:'Hộp cao cấp',ic:'🍱',price:150,full:60,hp:15,en:15,d:'Đắt: +15 độ vui, +15 năng lượng, +15% xu và đói chậm hơn 20% trong 60 phút.',buff:{coin:.15,hunger:.8},min:60},
 ];
 const FOOD=Object.fromEntries(FOODS.map(f=>[f.id,f]));
 
@@ -324,10 +324,10 @@ const FURNS=[
  {id:'bed',n:'Nệm ngủ',price:150,kind:'floor',w:44,h:18,regen:1.15,d:'Mèo trong phòng hồi năng lượng nhanh hơn 15%.',use:{dx:0,dy:-5,front:1,sleep:1,emo:'z'}},
  {id:'plant',n:'Cây cảnh',price:150,kind:'floor',w:20,h:36,happy:2,d:'+2 độ vui trong phòng.'},
  {id:'rug',n:'Thảm',price:180,kind:'rug',w:70,h:22,happy:3,d:'+3 độ vui trong phòng.',use:{dx:0,dy:-6,front:1,sleep:1,emo:'z'}},
- {id:'lamp',n:'Đèn cây',price:200,kind:'floor',w:16,h:46,g:{night:.05},d:'+5% xu cho chuyến xuất phát ban đêm.'},
+ {id:'lamp',n:'Đèn cây',price:200,kind:'floor',w:16,h:46,g:{night:.05},d:'+5% xu viễn chinh ban đêm.'},
  {id:'post',n:'Trụ cào móng',price:250,kind:'floor',w:20,h:44,g:{speed:.08},guard:1,d:'Viễn chinh nhanh hơn 8%. Giảm mạnh khả năng mèo cào sofa trong phòng.',use:{dx:17,dy:1,front:1,emo:'note'}},
  {id:'shelf',n:'Kệ tường',price:300,kind:'wall',w:40,h:8,happy:4,d:'+4 độ vui. Mèo thích leo lên ngồi.',use:{dx:0,dy:-6,front:1,emo:'note'}},
- {id:'window',n:'Cửa sổ ngắm chim',price:400,kind:'wall',w:46,h:38,happy:6,g:{ticket:.05},d:'+6 độ vui, +5% cơ hội nhặt vé gacha.',use:{floor:1,emo:'excl'}},
+ {id:'window',n:'Cửa sổ ngắm chim',price:400,kind:'wall',w:46,h:38,happy:6,g:{ticket:.05},d:'+6 độ vui, +5% cơ hội nhặt vé.',use:{floor:1,emo:'excl'}},
  {id:'sofa',n:'Sofa',price:500,kind:'floor',w:64,h:34,happy:8,breakable:1,d:'+8 độ vui. Có thể bị mèo cào hỏng (sửa tốn 30% giá).',use:{dx:-10,dy:-13,front:1,sleep:1,emo:'z'}},
  {id:'tank',n:'Bể cá',price:600,kind:'floor',w:36,h:44,happy:5,thank:2,d:'+5 độ vui, mỗi bữa ăn được thêm 2 xu cảm ơn mỗi bé.',use:{dx:-26,dy:2,front:1,emo:'excl'}},
  {id:'catnip',n:'Chậu cỏ mèo',price:800,kind:'floor',w:20,h:30,g:{speed:.10},d:'Viễn chinh nhanh hơn 10%.',use:{dx:15,dy:2,front:1,emo:'heart'}},
@@ -352,11 +352,11 @@ const ROOMS=[
  {id:'tatami',n:'Phòng Nhật',price:24500,cap:8,regen:1.25,happy:5,d:'Chiếu tatami và cửa giấy: hồi năng lượng nhanh hơn 25%, +5 độ vui.'},
  {id:'basement',n:'Tầng hầm',price:34000,cap:10,night:.10,d:'Mèo ở đây +10% xu khi xuất phát ban đêm.'},
  {id:'pool',n:'Hồ bơi',price:48000,cap:10,happy:8,outdoor:1,water:1,d:'+8 độ vui. Mèo thích nước thêm +10, mèo sợ nước −10.'},
- {id:'rooftop',n:'Sân thượng',price:67000,cap:12,happy:6,outdoor:1,ticket:.03,d:'Ngoài trời: +6 độ vui, +3% cơ hội nhặt vé gacha.'},
+ {id:'rooftop',n:'Sân thượng',price:67000,cap:12,happy:6,outdoor:1,ticket:.03,d:'Ngoài trời: +6 độ vui, +3% cơ hội nhặt vé.'},
  {id:'royal',n:'Phòng hoàng gia',price:90000,cap:12,happy:8,coin:.10,d:'Thảm đỏ, cột vàng: +8 độ vui, +10% xu viễn chinh.'},
 ];
 const ROOM=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
-ROOM.wait={id:'wait',n:'Phòng chờ',cap:Infinity,wait:1,d:'Nơi ở tạm của mèo chưa có phòng. Không có bonus, không được cho ăn.'};
+ROOM.wait={id:'wait',n:'Phòng chờ',cap:Infinity,wait:1,d:'Nơi ở tạm của mèo chưa có phòng. Bé ở đây kém vui (−10 độ vui) và không được cho ăn.'};
 
 /* ============ ĐIỂM VIỄN CHINH ============ */
 const DESTS=[
@@ -505,11 +505,11 @@ Object.assign(TRAITS,{
  c_cinnamon:{n:'Thơm mùi quế',k:'x',d:'Màu hiếm. +10 độ vui cho chính bé.',e:{self:10}},
  c_fawn:{n:'Nhẹ nhàng',k:'x',d:'Màu hiếm. Đói chậm hơn 25%.',e:{hunger:.75}},
  c_stortie:{n:'Đồi mồi khói',k:'x',d:'Màu hiếm. +25% cơ hội có chiến lợi phẩm.',e:{loot:.25}},
- c_mcalico:{n:'Vạn con có một',k:'x',d:'Tam thể đực cực hiếm ngoài đời. +12% cơ hội nhặt vé gacha.',e:{ticket:.12}},
+ c_mcalico:{n:'Vạn con có một',k:'x',d:'Tam thể đực cực hiếm ngoài đời. +12% cơ hội nhặt vé.',e:{ticket:.12}},
  c_nacre:{n:'Ánh xà cừ',k:'x',d:'Màu hiếm. +6 độ vui cho bé và cho mèo khác cùng phòng.',e:{self:6,aura:6}},
  c_sheen:{n:'Ánh xanh dưới đèn',k:'x',d:'Màu hiếm. Viễn chinh nhanh hơn 10%.',e:{speed:.10}},
  // thuộc tính riêng của năm giống thật 5★ (trường bt của giống), luôn đứng đầu danh sách trait
- b_khaomanee:{n:'Mắt kim cương',k:'x',d:'Đôi mắt hai màu soi ra của quý: +15% xu, +8% cơ hội nhặt vé gacha.',e:{coin:.15,ticket:.08}},
+ b_khaomanee:{n:'Mắt kim cương',k:'x',d:'Đôi mắt hai màu soi ra của quý: +15% xu, +8% cơ hội nhặt vé.',e:{coin:.15,ticket:.08}},
  b_lykoi:{n:'Sói đêm',k:'x',d:'+45% xu nếu xuất phát ban đêm, viễn chinh nhanh hơn 10%.',e:{night:.45,speed:.1}},
  b_savannah:{n:'Cú nhảy 2 mét',k:'x',d:'Viễn chinh nhanh hơn 30%, +10% xu.',e:{speed:.3,coin:.1}},
  b_sokoke:{n:'Bóng rừng Kenya',k:'x',d:'+45% xu ở điểm thiên nhiên, +30% cơ hội có chiến lợi phẩm.',e:{nature:.45,loot:.3}},
@@ -529,11 +529,11 @@ Object.assign(TRAITS,{
  f_sukuna:{n:'Vua Nguyền Rủa',k:'x',d:'Trang phục hiếm của Itadori: bị Sukuna chiếm xác. +25% xu ban đêm, nhưng mèo khác cùng phòng −5 độ vui.',e:{night:.25,aura:-5}},
  f_zt:{n:'Hỏa Lôi Thần',k:'x',d:'Trang phục hiếm của Zenitsu. Viễn chinh nhanh hơn 20%.',e:{speed:.2}},
  f_six:{n:'Lục Nhãn',k:'x',d:'Trang phục hiếm của Gojo. +15% xu, +30% kinh nghiệm.',e:{coin:.15,xp:1.3}},
- f_seeker:{n:'Bắt được trái Snitch',k:'x',d:'Trang phục hiếm của Harry. +10% cơ hội nhặt vé gacha, viễn chinh nhanh hơn 10%.',e:{ticket:.1,speed:.1}},
+ f_seeker:{n:'Bắt được trái Snitch',k:'x',d:'Trang phục hiếm của Harry. +10% cơ hội nhặt vé, viễn chinh nhanh hơn 10%.',e:{ticket:.1,speed:.1}},
  f_white:{n:'Trở về phía ánh sáng',k:'x',d:'Trang phục hiếm của Vader. +10% xu, mèo khác cùng phòng +10 độ vui.',e:{coin:.1,aura:10}},
  f_tac:{n:'Bản sao bóng tối',k:'x',d:'Trang phục hiếm của Nyan Cat. +30% xu nếu xuất phát ban đêm.',e:{night:.3}},
  f_gold:{n:'Vàng mười',k:'x',d:'Trang phục hiếm của Thần Tài. +20% xu mọi chuyến viễn chinh.',e:{coin:.2}},
- f_launch:{n:'Sẵn sàng phóng',k:'x',d:'Trang phục hiếm của Phi Hành Gia. Viễn chinh nhanh hơn 20%, +5% cơ hội nhặt vé gacha.',e:{speed:.2,ticket:.05}},
+ f_launch:{n:'Sẵn sàng phóng',k:'x',d:'Trang phục hiếm của Phi Hành Gia. Viễn chinh nhanh hơn 20%, +5% cơ hội nhặt vé.',e:{speed:.2,ticket:.05}},
  f_purple:{n:'Hoàng bào tím',k:'x',d:'Trang phục hiếm của Hoàng Gia. +10 độ vui cho bé, mọi mèo khác cùng phòng +5% xu viễn chinh.',e:{self:10,auraCoin:.05}},
  f_chada:{n:'Báu vật hoàng cung',k:'x',d:'Trang phục hiếm của Khao Manee. +15% xu mọi chuyến viễn chinh.',e:{coin:.15}},
  f_hood:{n:'Sói đội khăn đỏ',k:'x',d:'Trang phục hiếm của Lykoi. +30% cơ hội có chiến lợi phẩm, +15% xu ban đêm.',e:{loot:.3,night:.15}},
@@ -599,16 +599,16 @@ FURNS.push(
  F('rugstripe','Thảm kẻ sọc',240,'rug',80,24,'rug','rugr',['#c98a5e','#f2e2c0',1],{happy:4,d:'+4 độ vui.',use:{dx:0,dy:-6,front:1,sleep:1,emo:'z'}}),
  // tranh
  F('picpaw','Tranh dấu chân',120,'wall',24,20,'art','pic',['#e2b890','#fff2e0','paw','#e88aa2'],{happy:2,d:'+2 độ vui.'}),
- F('picmoon','Tranh trăng',160,'wall',24,20,'art','pic',['#6a6480','#2f3552','moon','#fff3b0'],{happy:2,g:{night:.03},d:'+2 độ vui, +3% xu ban đêm.'}),
+ F('picmoon','Tranh trăng',160,'wall',24,20,'art','pic',['#6a6480','#2f3552','moon','#fff3b0'],{happy:2,g:{night:.03},d:'+2 độ vui, +3% xu viễn chinh ban đêm.'}),
  F('picheart','Tranh trái tim',120,'wall',24,20,'art','pic',['#f2a3b3','#fff2f4','heart','#e2484e'],{happy:2,d:'+2 độ vui.'}),
  F('clock','Đồng hồ treo tường',200,'wall',16,16,'art','clock',[],{g:{speed:.03},d:'Viễn chinh nhanh hơn 3%.'}),
  F('mirror','Gương',260,'wall',16,24,'art','mirror',['#c89a6a'],{happy:3,d:'+3 độ vui.'}),
  // kệ
  F('shelfdark','Kệ gỗ sẫm',300,'wall',40,8,'shelf','shelf',['#8a5a3c'],{happy:4,d:'+4 độ vui. Mèo thích leo lên ngồi.',use:{dx:0,dy:-6,front:1,emo:'note'}}),
- F('bookshelf','Kệ sách treo',380,'wall',40,14,'shelf','bookshelf',[],{happy:4,g:{coin:.02},d:'+4 độ vui, +2% xu.',use:{dx:10,dy:-12,front:1,emo:'note'}}),
+ F('bookshelf','Kệ sách treo',380,'wall',40,14,'shelf','bookshelf',[],{happy:4,g:{coin:.02},d:'+4 độ vui, +2% xu viễn chinh.',use:{dx:10,dy:-12,front:1,emo:'note'}}),
  F('bookcase','Tủ sách',700,'floor',34,50,'shelf','bookcase',[],{happy:5,g:{coin:.04},d:'+5 độ vui, +4% xu viễn chinh.',use:{dx:0,dy:-48,front:1,sleep:1,emo:'z'}}),
  // cửa sổ
- F('winnight','Cửa sổ đêm trăng',450,'wall',46,38,'window','window',['night'],{happy:5,g:{night:.05},d:'+5 độ vui, +5% xu ban đêm.',use:{floor:1,emo:'excl'}}),
+ F('winnight','Cửa sổ đêm trăng',450,'wall',46,38,'window','window',['night'],{happy:5,g:{night:.05},d:'+5 độ vui, +5% xu viễn chinh ban đêm.',use:{floor:1,emo:'excl'}}),
  F('winround','Cửa sổ tròn',500,'wall',34,34,'window','roundwin',[],{happy:6,d:'+6 độ vui.',use:{floor:1,emo:'excl'}}),
  // trang trí
  F('fountain','Đài nước mini',480,'floor',22,22,'deco','fountain',[],{happy:4,hunger:.95,d:'+4 độ vui, đói chậm hơn 5%.',use:{dx:15,dy:2,front:1,emo:'heart'}}),
@@ -618,7 +618,7 @@ FURNS.push(
  F('lixi','Dây lì xì',300,'wall',60,12,'season','garland',['#e2484e','#f2c84a'],{g:{coin:.03},set:'Tết',d:'+3% xu viễn chinh.'}),
  F('banhchung','Bánh chưng',180,'floor',16,12,'season','banhchung',[],{hunger:.95,set:'Tết',d:'Mèo trong phòng đói chậm hơn 5%.',use:PLAY}),
  F('pumpkin','Bí ngô Halloween',240,'floor',20,18,'season','pumpkin',[],{happy:4,set:'Halloween',d:'+4 độ vui.',use:PLAY}),
- F('batgar','Dây dơi',260,'wall',60,12,'season','garland',['#5a4a7a','#f0a050'],{g:{night:.04},set:'Halloween',d:'+4% xu ban đêm.'}),
+ F('batgar','Dây dơi',260,'wall',60,12,'season','garland',['#5a4a7a','#f0a050'],{g:{night:.04},set:'Halloween',d:'+4% xu viễn chinh ban đêm.'}),
  F('xmastree','Cây thông Noel',1200,'floor',30,46,'season','xmastree',[],{happy:8,set:'Noel',d:'+8 độ vui.'}),
  F('wreath','Vòng nguyệt quế',350,'wall',20,20,'season','wreath',[],{happy:3,set:'Noel',d:'+3 độ vui.'}),
  F('snowman','Người tuyết',450,'floor',18,28,'season','snowman',[],{happy:4,set:'Noel',d:'+4 độ vui.'}),
@@ -634,15 +634,15 @@ FURNS.push(
  F('royalbed','Giường hoàng gia',3600,'floor',44,18,'set','bed',['#c8465a','#fbe7a8'],{happy:5,regen:1.15,set:'Hoàng gia',d:'+5 độ vui, hồi năng lượng nhanh hơn 15%.',use:NAP}),
  F('goldmirror','Gương mạ vàng',2100,'wall',16,24,'set','mirror',['#e8b83a'],{happy:5,set:'Hoàng gia',d:'+5 độ vui.'}),
  F('cauldron','Vạc độc dược',1000,'floor',24,22,'set','cauldron',[],{happy:4,g:{ticket:.03},set:'Harry Potter',d:'+4 độ vui, +3% cơ hội nhặt vé.',use:{dx:17,dy:2,front:1,emo:'excl'}}),
- F('hbanner','Cờ nhà sư tử',550,'wall',14,30,'set','banner',['#b8323a','#f2c230'],{happy:3,g:{coin:.03},set:'Harry Potter',d:'+3 độ vui, +3% xu.'}),
- F('hbanner2','Cờ nhà rắn',550,'wall',14,30,'set','banner',['#2f7a52','#cfd4dc'],{happy:3,g:{night:.04},set:'Harry Potter',d:'+3 độ vui, +4% xu ban đêm.'}),
+ F('hbanner','Cờ nhà sư tử',550,'wall',14,30,'set','banner',['#b8323a','#f2c230'],{happy:3,g:{coin:.03},set:'Harry Potter',d:'+3 độ vui, +3% xu viễn chinh.'}),
+ F('hbanner2','Cờ nhà rắn',550,'wall',14,30,'set','banner',['#2f7a52','#cfd4dc'],{happy:3,g:{night:.04},set:'Harry Potter',d:'+3 độ vui, +4% xu viễn chinh ban đêm.'}),
  F('gdesk','Bàn máy tính',1600,'floor',44,30,'set','gdesk',[],{happy:7,set:'Gaming',d:'+7 độ vui.',use:{dx:-10,dy:-17,front:1,sleep:1,emo:'z'}}),
  F('gchair','Ghế gaming',1000,'floor',22,34,'set','gchair',['#3a3448','#e2484e'],{happy:5,set:'Gaming',d:'+5 độ vui.',use:{dx:0,dy:-14,front:1,sleep:1,emo:'z'}}),
- F('neon','Đèn neon',700,'wall',30,16,'set','neon',['#f06ad0'],{happy:4,g:{night:.03},set:'Gaming',d:'+4 độ vui, +3% xu ban đêm.'}),
+ F('neon','Đèn neon',700,'wall',30,16,'set','neon',['#f06ad0'],{happy:4,g:{night:.03},set:'Gaming',d:'+4 độ vui, +3% xu viễn chinh ban đêm.'}),
  F('tv','Tivi',1400,'floor',36,30,'set','tv',[],{happy:6,set:'Gaming',d:'+6 độ vui.',use:{dx:-24,dy:2,front:1,emo:'excl'}}),
  F('rocket','Tên lửa đồ chơi',1600,'floor',16,30,'set','rocket',[],{happy:5,g:{speed:.04},set:'Vũ trụ',d:'+5 độ vui, viễn chinh nhanh hơn 4%.',use:PLAY}),
  F('planet','Hành tinh treo',850,'wall',22,16,'set','planet',['#f0a050'],{happy:4,set:'Vũ trụ',d:'+4 độ vui.'}),
- F('winspace','Cửa sổ phi thuyền',1300,'wall',46,38,'set','window',['space'],{happy:6,g:{night:.04},set:'Vũ trụ',d:'+6 độ vui, +4% xu ban đêm.',use:{floor:1,emo:'excl'}}),
+ F('winspace','Cửa sổ phi thuyền',1300,'wall',46,38,'set','window',['space'],{happy:6,g:{night:.04},set:'Vũ trụ',d:'+6 độ vui, +4% xu viễn chinh ban đêm.',use:{floor:1,emo:'excl'}}),
  F('rugmoon','Thảm thiên hà',800,'rug',70,22,'set','rug',['#3d4f8f','#5a6fb0','#fff3b0'],{happy:5,set:'Vũ trụ',d:'+5 độ vui.',use:{dx:0,dy:-6,front:1,sleep:1,emo:'z'}})
 );
 FURNS.forEach(f=>FURN[f.id]=f);
@@ -678,8 +678,8 @@ FURN.tree.lv=FURN.treegreen.lv=[[-6,-36],[2,-71]];
  F('stairs','Kệ bậc thang',450,'wall',64,40,'climb','stairs',['#cea074'],{happy:4,lv:[[-21,-10],[0,-22],[21,-34]],d:'+4 độ vui. Ba bậc kệ treo tường để mèo nhảy dần lên.'}),
  F('bridge','Cầu treo',550,'wall',80,16,'climb','bridge',[],{happy:4,lv:[[-24,-7],[22,-7]],d:'+4 độ vui. Cầu dây nối hai đầu, mèo đi qua đi lại trên cao.'}),
  /* bát ăn: cap = số suất mỗi lần đổ, eff = hiệu quả thức ăn, hp = độ vui thêm khi ăn, coin = xu cảm ơn thêm, auto = tự đổ hạt khô */
- F('bowl','Bát nhựa',60,'floor',18,10,'bowl','bowl',[],{bowl:{cap:4},d:'4 suất mỗi lần đổ. Mỗi phòng được tặng sẵn một cái.'}),
- F('bowlsteel','Bát inox',280,'floor',22,11,'bowl','bowl',['#b8c0cc','#96a0b0'],{bowl:{cap:8},d:'Bền và to: 8 suất mỗi lần đổ, một cái đủ cho phòng 8 bé.'}),
+ F('bowl','Bát nhựa',60,'floor',18,10,'bowl','bowl',[],{bowl:{cap:4},d:'Chứa 4 suất. Mỗi phòng được tặng sẵn một cái.'}),
+ F('bowlsteel','Bát inox',280,'floor',22,11,'bowl','bowl',['#b8c0cc','#96a0b0'],{bowl:{cap:8},d:'Bền và to: chứa 8 suất, một cái đủ cho phòng 8 bé.'}),
  F('bowlclay','Bát gốm',350,'floor',18,10,'bowl','bowl',['#e8a888','#c98468'],{bowl:{cap:4,hp:5},d:'4 suất. Mỗi bé ăn ở bát này được thêm 5 độ vui.'}),
  F('feeder','Máy cho ăn tự động',1500,'floor',20,28,'bowl','feeder',[],{bowl:{cap:4,auto:1},d:'4 suất. Cứ 10 phút tự đổ thêm hạt khô cho đầy chỗ trống, kể cả khi bạn vắng (tối đa 8 giờ). Chỉ trả xu cho số suất vừa đổ thêm.'}),
  F('bowlgold','Bát vàng',3000,'floor',22,11,'bowl','bowl',['#f2c84a','#d6a020'],{bowl:{cap:8,eff:1.25,coin:3},d:'8 suất. Thức ăn hiệu quả hơn 25%, mỗi bé cảm ơn thêm 3 xu.'}),
@@ -713,8 +713,8 @@ FURN.tree.lv=FURN.treegreen.lv=[[-6,-36],[2,-71]];
  F('succulent','Chậu sen đá',90,'floor',16,12,'plant','succulent',[],{happy:1,d:'+1 độ vui.'}),
  F('moneytree','Cây kim tiền',650,'floor',22,38,'plant','moneytree',[],{happy:3,g:{coin:.02},d:'+3 độ vui, +2% xu viễn chinh.'}),
  // đèn
- F('desklamp','Đèn bàn',160,'floor',18,20,'lamp','desklamp',[],{g:{night:.02},d:'+2% xu cho chuyến xuất phát ban đêm.'}),
- F('fairylights','Dây đèn đom đóm',320,'wall',60,12,'lamp','fairylights',[],{happy:3,g:{night:.03},d:'+3 độ vui, +3% xu ban đêm.'}),
+ F('desklamp','Đèn bàn',160,'floor',18,20,'lamp','desklamp',[],{g:{night:.02},d:'+2% xu viễn chinh ban đêm.'}),
+ F('fairylights','Dây đèn đom đóm',320,'wall',60,12,'lamp','fairylights',[],{happy:3,g:{night:.03},d:'+3 độ vui, +3% xu viễn chinh ban đêm.'}),
  F('moonlamp','Đèn mặt trăng',420,'floor',20,24,'lamp','moonlamp',[],{happy:2,regen:1.05,d:'+2 độ vui, hồi năng lượng nhanh hơn 5%.'}),
  // thảm
  F('pawrug','Thảm dấu chân',220,'rug',60,22,'rug','pawrug',[],{happy:3,d:'+3 độ vui.',use:{dx:0,dy:-7,front:1,sleep:1,emo:'z'}}),
@@ -724,7 +724,7 @@ FURN.tree.lv=FURN.treegreen.lv=[[-6,-36],[2,-71]];
  F('picsunset','Tranh hoàng hôn',160,'wall',24,20,'art','pic2',['#c89a6a','#fff2e0','sunset'],{happy:2,d:'+2 độ vui trong phòng.'}),
  F('picbone','Tranh xương cá',120,'wall',24,20,'art','pic2',['#9ab0c8','#fff8ec','bone'],{happy:2,d:'+2 độ vui trong phòng.'}),
  F('catportrait','Chân dung mèo',300,'wall',22,26,'art','catportrait',[],{happy:3,d:'+3 độ vui. Tổ tiên nhà mèo nhìn xuống.'}),
- F('corkboard','Bảng ghim ảnh',200,'wall',30,20,'art','corkboard',[],{happy:2,g:{ticket:.01},d:'+2 độ vui, +1% cơ hội nhặt vé gacha.'}),
+ F('corkboard','Bảng ghim ảnh',200,'wall',30,20,'art','corkboard',[],{happy:2,g:{ticket:.01},d:'+2 độ vui, +1% cơ hội nhặt vé.'}),
  // kệ
  F('cornershelf','Kệ góc ba tầng',340,'wall',22,32,'shelf','cornershelf',[],{happy:3,d:'+3 độ vui. Mèo thích leo lên tầng trên cùng.',use:{dx:0,dy:-24,front:1,emo:'note'}}),
  F('plantshelf','Kệ chậu cây',360,'wall',40,16,'shelf','plantshelf',[],{happy:4,d:'+4 độ vui.'}),
@@ -734,7 +734,7 @@ FURN.tree.lv=FURN.treegreen.lv=[[-6,-36],[2,-71]];
  F('wallpod','Ổ treo tường',500,'wall',34,26,'climb','wallpod',[],{happy:2,regen:1.1,lv:[[0,-14]],lvs:1,d:'+2 độ vui, hồi năng lượng nhanh hơn 10%. Mèo nhảy lên nằm trong ổ.'}),
  F('cactusclimb','Xương rồng leo trèo',1800,'floor',44,80,'climb','cactusclimb',[],{happy:7,guard:1,lv:[[-9,-28],[8,-46],[0,-77]],d:'+7 độ vui, giảm khả năng mèo cào sofa. Hai cành và ngọn để trèo.'}),
  // bát ăn
- F('bowldouble','Bát đôi',700,'floor',30,11,'bowl','bowldouble',[],{bowl:{cap:8,hp:2},d:'8 suất mỗi lần đổ. Mỗi bé ăn ở bát này được thêm 2 độ vui.'}),
+ F('bowldouble','Bát đôi',700,'floor',30,11,'bowl','bowldouble',[],{bowl:{cap:8,hp:2},d:'Chứa 8 suất. Mỗi bé ăn ở bát này được thêm 2 độ vui.'}),
  F('bowlraised','Bát chân cao',1100,'floor',20,16,'bowl','bowlraised',[],{bowl:{cap:4,eff:1.15},d:'4 suất. Ăn đỡ mỏi cổ: thức ăn hiệu quả hơn 15%.'}),
  // cửa sổ
  F('winrain','Cửa sổ ngày mưa',420,'wall',46,38,'window','window',['rain'],{happy:4,regen:1.05,d:'+4 độ vui, hồi năng lượng nhanh hơn 5%.',use:{floor:1,emo:'excl'}}),
@@ -749,12 +749,12 @@ FURN.tree.lv=FURN.treegreen.lv=[[-6,-36],[2,-71]];
  // theo mùa: Trung thu
  F('starlantern','Đèn ông sao',380,'wall',22,26,'season','starlantern',[],{happy:4,set:'Trung thu',d:'+4 độ vui.'}),
  F('mooncake','Bánh trung thu',300,'floor',20,14,'season','mooncake',[],{hunger:.95,set:'Trung thu',d:'Mèo trong phòng đói chậm hơn 5%.',use:PLAY}),
- F('jaderabbit','Thỏ ngọc',420,'floor',18,20,'season','jaderabbit',[],{happy:4,g:{night:.03},set:'Trung thu',d:'+4 độ vui, +3% xu ban đêm.',use:PLAY}),
+ F('jaderabbit','Thỏ ngọc',420,'floor',18,20,'season','jaderabbit',[],{happy:4,g:{night:.03},set:'Trung thu',d:'+4 độ vui, +3% xu viễn chinh ban đêm.',use:PLAY}),
  // bộ chủ đề: Biển
  F('umbrella','Ô che nắng',1200,'floor',36,46,'set','umbrella',[],{happy:5,set:'Biển',d:'+5 độ vui. Mèo nằm dưới bóng mát.',use:{dx:-6,dy:1,front:1,sleep:1,emo:'z'}}),
  F('beachchair','Ghế tắm nắng',1400,'floor',40,22,'set','beachchair',[],{happy:3,regen:1.1,set:'Biển',d:'+3 độ vui, hồi năng lượng nhanh hơn 10%.',use:{dx:4,dy:-9,front:1,sleep:1,emo:'z'}}),
  F('duckfloat','Phao vịt',900,'floor',30,18,'set','duckfloat',[],{happy:5,set:'Biển',d:'+5 độ vui.',use:{dx:-2,dy:-7,front:1,emo:'note'}}),
- F('sandcastle','Lâu đài cát',800,'floor',26,22,'set','sandcastle',[],{happy:4,g:{ticket:.02},set:'Biển',d:'+4 độ vui, +2% cơ hội nhặt vé gacha.'}),
+ F('sandcastle','Lâu đài cát',800,'floor',26,22,'set','sandcastle',[],{happy:4,g:{ticket:.02},set:'Biển',d:'+4 độ vui, +2% cơ hội nhặt vé.'}),
 ].forEach(f=>{if(FURN[f.id]&&FURNS.includes(FURN[f.id]))throw new Error('trùng id nội thất '+f.id);FURNS.push(f);FURN[f.id]=f});
 /* ============ Ổ NGỦ (2026-11-11) ============
    Món có trường bed:{en, at} là ổ ngủ: chạm vào ổ trong phòng để chọn bé đi ngủ (game.js: putBed, kickBed).
@@ -801,6 +801,6 @@ const nicePrice=p=>{const s=p<1000?10:p<10000?50:p<100000?500:1000;return Math.r
 ROOMS.filter(r=>r.price).sort((a,b)=>a.price-b.price).forEach((r,i,a)=>{r.price=nicePrice(r.price*(ROOM_K0+(ROOM_K1-ROOM_K0)*i/(a.length-1)))});
 FURNS.forEach(f=>{f.price=nicePrice(f.price*(f.bowl?BOWL_K:FURN_K0+FURN_KS*(f.ul-1)))});
 // Tính năng mở theo cấp (ngoài phòng, món ăn, nội thất có trường ul). wx: thời tiết, khí hậu phòng, sức khỏe, nước uống, thiết bị và vật phẩm sinh tồn.
-const FEATS=[{lv:2,id:'wx',ic:'🌦️',n:'Thời tiết và khí hậu phòng',d:'Thời tiết đổi theo giờ, mỗi phòng có nhiệt độ và độ ẩm riêng. Mở cuốn sách khí hậu, thiết bị giữ ấm, làm mát, chống thời tiết và vật phẩm sinh tồn trong Cửa hàng.'}];
+const FEATS=[{lv:2,id:'wx',ic:'🌦️',n:'Thời tiết và khí hậu phòng',d:'Thời tiết đổi vài giờ một lần, mỗi phòng có nhiệt độ và độ ẩm riêng. Mở cuốn sách khí hậu, thiết bị giữ ấm, làm mát, chống thời tiết và vật phẩm sinh tồn trong Cửa hàng.'}];
 const WX_LV=2;
 const unlocksAt=n=>[...FEATS.filter(f=>f.lv===n).map(f=>f.n),...ROOMS.filter(r=>r.ul===n).map(r=>r.n),...FOODS.filter(f=>f.ul===n).map(f=>f.n),...FURNS.filter(f=>f.ul===n).map(f=>f.n)]; // tên mọi thứ mở ở đúng cấp n

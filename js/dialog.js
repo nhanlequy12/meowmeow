@@ -190,9 +190,9 @@ const dlgHas=f=>!!(dlgX()&&typeof dlgX()[f]==='function');
 const dlgCall=(f,...a)=>{if(!dlgHas(f))return;try{return dlgX()[f](...a)}catch(e){}};
 const dlgWait=(p,ms,v)=>Promise.race([Promise.resolve(p).catch(e=>({ok:false,err:String(e&&e.message||e||'lỗi')})),new Promise(r=>setTimeout(()=>r(v),ms))]);
 function dlgLsErr(e){
-  if(!e)return 'Ghi vào bộ nhớ trình duyệt không khớp (bản lưu đọc lại khác bản vừa ghi).';
+  if(!e)return 'Bản lưu vừa ghi bị sai, chưa chắc đã lưu được.';
   const q=e.name==='QuotaExceededError'||e.code===22||e.code===1014||/quota/i.test(String(e.message||''));
-  return q?'Bộ nhớ trình duyệt đã đầy, không ghi thêm được bản lưu (QuotaExceededError).':'Không ghi được bản lưu vào bộ nhớ trình duyệt: '+(e.message||e.name||String(e));
+  return q?'Bộ nhớ lưu của game đã đầy, không ghi thêm được bản lưu.':'Không ghi được bản lưu (bộ nhớ lưu của game bị chặn hoặc bị lỗi).';
 }
 // lưu đủ: localStorage (trừ khi SAVE_OFF), máy chủ bạn bè (cố gắng ngắn), rồi file của app. Trả {ok} hoặc {ok:false, err, list}
 async function dlgSaveAll(){
@@ -233,9 +233,9 @@ function dlgCloseAsk(){
   if(DLG.ask){const D=dlgTop();if(D)dlgNudge(D.ov.querySelector('.mxd-wrap'));return}   // đang hỏi rồi: không mở hộp thứ hai
   if(DLG.quit)return;   // đang thoát: hộp lưu lo
   DLG.ask=mxDialog({app:1,kind:'ask',mascot:'ask',title:'Đóng Mèo Xu?',
-    body:'<p><b>🧺 Thu vào khay:</b> game vẫn chạy ngầm (biểu tượng cạnh đồng hồ). Bát ăn, viễn chinh, các bé vẫn được tính và bạn vẫn nhận thông báo.</p>'+
+    body:'<p><b>📥 Thu vào khay:</b> game vẫn chạy ngầm (biểu tượng cạnh đồng hồ). Bát ăn, viễn chinh, các bé vẫn được tính và bạn vẫn nhận thông báo.</p>'+
       '<p><b>🚪 Thoát:</b> lưu tiến độ rồi tắt hẳn.</p>',
-    buttons:[{id:'tray',label:'🧺 Thu vào khay',kind:'primary',key:'k'},{id:'quit',label:'🚪 Thoát',key:'t'},{id:'stay',label:'Không đóng'}],
+    buttons:[{id:'tray',label:'📥 Thu vào khay',kind:'primary',key:'k'},{id:'quit',label:'🚪 Thoát',key:'t'},{id:'stay',label:'Không đóng'}],
     checkbox:{label:'Ghi nhớ lựa chọn của tôi',checked:true},cancelId:'stay',defaultId:'tray'});
   DLG.ask.then(r=>{
     DLG.ask=null;if(r.id==null)return;
@@ -270,7 +270,7 @@ async function dlgQuitTry(){
   dlgQuitErr(r);
 }
 function dlgQuitErr(r){
-  mxDialog({app:1,kind:'err',mascot:'err',title:'Chưa lưu được dữ liệu',
+  mxDialog({app:1,kind:'err',mascot:'err',title:'Chưa lưu được tiến độ',
     body:'<p>Mèo Xu chưa lưu được tiến độ nên chưa thoát.</p><ul class="mxd-err">'+(r.list||[r.err]).map(x=>'<li>'+dlgEsc(x)+'</li>').join('')+'</ul>'+
       '<p class="mxd-dim">'+dlgLastOk()+'</p>',
     buttons:[{id:'retry',label:'🔄 Thử lại',kind:'primary'},{id:'force',label:'Thoát không lưu',kind:'danger'},{id:'stay',label:'Ở lại'}],

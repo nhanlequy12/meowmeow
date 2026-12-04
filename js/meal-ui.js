@@ -13,6 +13,8 @@
 // gốc bảng có lớp ml-f hoặc ml-w (không dùng .f/.w: index.html đã có .f{color:hồng} cho dấu giới tính)
 const ML={k:'f',id:null,n:1,cus:0,mode:'even',per:{},iid:null,msg:''}; // msg: dòng báo ngay trong bảng (mua vào kho xong), không dùng thông báo nổi vì nó che bảng
 const mlU=k=>k==='f'?'suất':'chai';
+const mlK=k=>k==='f'?'kho thức ăn':'Túi đồ';
+const mlV=k=>k==='f'?'đổ':'rót';
 const mlXu=n=>Math.round(n).toLocaleString('vi-VN');
 const mlOn=()=>$('modal').style.display==='flex'&&!!$('mbox').querySelector('.ml');
 const mlItem=(k,id)=>k==='f'?FOOD[id]:DRINK[id];
@@ -53,8 +55,8 @@ function mlTrim(){
 /* ---------- mở bảng ---------- */
 function openMeal(k,iid){
   const F=k==='f',all=mBowls(k,cur),any=F?bowlsIn(cur).length:wbowls(cur).length;
-  if(!all.length){toast(any?(F?'Bát ăn':'Bát nước')+' trong phòng đang hỏng. Sửa bát trước rồi mới đổ được.':F?'Phòng này chưa có bát ăn. Mua ở Cửa hàng, mục Bát ăn.':'Phòng này chưa có bát nước. Mua ở Cửa hàng, mục 💧 Tiện nghi.',
-    {type:'warn',icon:F?'🍚':'💧',title:F?'Cho ăn':'Nước uống'});return}
+  if(!all.length){toast(any?(F?'Bát ăn':'Bát nước')+' trong phòng đang hỏng. Sửa bát trước rồi mới '+(F?'đổ':'rót')+' được.':F?'Phòng này chưa có bát ăn. Mua ở Cửa hàng, mục Bát ăn.':'Phòng này chưa có bát nước. Mua ở Cửa hàng, mục 💧 Tiện nghi.',
+    {type:'warn',icon:F?'🍖':'💧',title:F?'Cho ăn':'Nước uống'});return}
   ML.k=k;ML.iid=iid!=null&&all.some(b=>b.iid===iid)?iid:null;ML.id=mlDef(k);ML.cat=null;if(typeof cpfOpen==='function')cpfOpen(k);ML.cus=0;ML.mode='even';ML.per={};ML.msg='';ML.n=mlSugN();
   modal(mlHtml());
   // chú thích (data-tip) của nút trên thanh không được nằm đè lên bảng; bộ chú thích bật lại sau cú bấm nên ẩn ở nhịp sau
@@ -71,7 +73,7 @@ function mlHtml(){
     '<div class="ml-cols"><div class="ml-ls" id="ml-ls" role="listbox">'+mlLs()+'</div>'+
     '<div class="ml-r"><div class="ml-sel" id="ml-sel">'+mlSel()+'</div><div class="ml-box" id="ml-q">'+mlQ()+'</div>'+
     '<div id="ml-sp">'+mlSp()+'</div><div id="ml-ac">'+mlAc()+'</div>'+
-    (F?'':'<div class="dim ml-ft">Mỗi chai là một lượt uống. Máy lọc nước chỉ rót nước đang có trong kho.</div>')+'</div></div></div>';
+    (F?'':'<div class="dim ml-ft">Mỗi chai là một lượt uống. Máy lọc nước chỉ rót nước đang có trong Túi đồ.</div>')+'</div></div></div>';
 }
 // vẽ lại từng phần, giữ vị trí cuộn; keepQ: đang gõ số thì không thay ô nhập (giữ bàn phím trên điện thoại)
 function mlDraw(keepQ){
@@ -86,7 +88,7 @@ function mlHd(){
   if(ML.iid!=null){const b=st.bs[0],i=st.all.indexOf(b);nm='Bát '+(i+1)+' · '+FURN[b.fid].n}
   else nm=(F?'Bát ăn':'Bát nước')+' · <b>'+st.all.length+'</b> bát';
   const it=ML.iid!=null?S.items.find(i=>i.iid===ML.iid):null,pw=it&&(FURN[it.fid].pw||FURN[it.fid].pwx)&&typeof openPw==='function';
-  return '<span class="ml-badge">'+(F?'🍚':'💧')+'</span><div class="ml-ht"><h3>Cho '+ROOM[cur].n+(F?' ăn':' uống')+'</h3>'+
+  return '<span class="ml-badge">'+(F?'🍖':'💧')+'</span><div class="ml-ht"><h3>Cho '+ROOM[cur].n+(F?' ăn':' uống')+'</h3>'+
     '<div class="ml-sum">'+nm+' · sức chứa <b>'+st.cap+'</b> · còn <b>'+st.have+'</b> · trống <b>'+st.free+'</b></div>'+
     '<div class="dim ml-cats">'+(hm?nd+'/'+hm+' bé '+(F?'cần ăn':'đang khát'):'Không có bé nào ở nhà')+
     (ML.iid!=null&&st.all.length>1?' · <button class="ml-lk" onclick="mlFocus(null)">↺ Cả phòng ('+st.all.length+' bát)</button>':'')+
@@ -99,7 +101,7 @@ function mlLs(){
     const lk=F&&locked(f),on=f.id===ML.id,fav=!X&&F&&cats.some(c=>favs(c).includes(f.id)),n=mInvN(k,f.id),x=X?cpfItem(k,f,cats):{cls:'',mk:'',fans:''};
     return '<button class="ml-it'+(on?' on':'')+(lk?' lk':'')+x.cls+'" role="option" aria-selected="'+(on?'true':'false')+'" onclick="mlPick(\''+f.id+'\')">'+
       '<span class="ic">'+f.ic+'</span><span class="nm">'+f.n+(fav?'<i title="Khoái khẩu">❤</i>':'')+'</span>'+x.mk+x.fans+
-      (lk?'<span class="pr">🔒 Cấp '+f.ul+'</span>':'<span class="kh">kho <b>'+n+'</b></span><span class="pr">🪙'+f.price+(F?'<small>/8</small>':'')+'</span>')+'</button>';
+      (lk?'<span class="pr">🔒 Cấp '+f.ul+'</span>':'<span class="kh">có <b>'+n+'</b></span><span class="pr">🪙'+f.price+(F?'<small>/8 suất</small>':'')+'</span>')+'</button>';
   }).join('');
 }
 function mlSel(){
@@ -110,7 +112,7 @@ function mlSel(){
 // vì sao gợi ý số này
 function mlWhy(){
   const k=ML.k,F=k==='f',st=mlStat(k,cur,ML.iid),u=mlU(k);
-  if(!st.free)return (ML.iid!=null?'Bát này':'Các bát')+' đang đầy, chỉ mua vào kho được.';
+  if(!st.free)return (ML.iid!=null?'Bát này':'Các bát')+' đang đầy, chỉ mua vào '+mlK(k)+' được.';
   const nd=mNeedy(k,cur).length,av=mBowls(k,cur).reduce((a,b)=>a+Math.max(0,mAvail(k,b)),0),want=nd-av;
   if(want>0)return 'Gợi ý cho '+nd+' bé '+(F?'cần ăn':'đang khát')+(av?', trừ '+av+' '+u+' còn trong bát':'')+(want>st.free?', vừa đủ chỗ trống':'')+'.';
   return (nd?'Trong bát đã đủ cho các bé':'Chưa bé nào '+(F?'cần ăn':'khát'))+', gợi ý làm đầy chỗ trống.';
@@ -138,7 +140,7 @@ function mlSp(){
       return '<div class="ml-bw"><span class="g"><b>Bát '+(i+1)+'</b> <small>'+FURN[b.fid].n+' · còn '+(mHave(k,b)+mPartN(k,b))+'/'+MK[k].cap(b)+' · trống '+fr+'</small></span>'+
         '<button class="ml-pm" aria-label="Bớt ở bát '+(i+1)+'" '+(v<=0?'disabled':'')+' onclick="mlPer('+b.iid+',-1)">−</button><b class="v">'+v+'</b>'+
         '<button class="ml-pm" aria-label="Thêm ở bát '+(i+1)+'" '+(v>=fr||sum>=ML.n?'disabled':'')+' onclick="mlPer('+b.iid+',1)">+</button></div>'}).join('')+
-      '<div class="dim ml-why">Đã chia <b>'+sum+'</b>/'+ML.n+' '+u+(sum<ML.n?' · còn '+(ML.n-sum)+' '+u+' chưa vào bát nào, sẽ không đổ':'')+'</div>';
+      '<div class="dim ml-why">Đã chia <b>'+sum+'</b>/'+ML.n+' '+u+(sum<ML.n?' · còn '+(ML.n-sum)+' '+u+' chưa vào bát nào, sẽ không '+mlV(k):'')+'</div>';
   }else{
     const P=mlPlan();
     h+='<div class="ml-pv">'+bs.map((b,i)=>{const a=(P.plan.find(p=>p.iid===b.iid)||{}).add||0,hv=mHave(k,b)+mPartN(k,b);
@@ -149,11 +151,11 @@ function mlSp(){
 function mlAc(){
   const k=ML.k,F=k==='f',id=ML.id,f=mlItem(k,id),u=mlU(k),lk=F&&locked(f),P=mlPlan(),n=P.n,st=mInvN(k,id),lack=Math.max(0,n-st),cost=mPrice(k,id,lack),buyC=mPrice(k,id,ML.n);
   const full=!mlStat(k,cur,ML.iid).free,ok=!lk&&n>0&&S.coins>=cost,on='\''+id+'\'';
-  const cl=lk?'<span class="ml-bad">'+f.n+' mở ở cấp '+f.ul+'.</span>':full?'Kho có <b>'+st+'</b> '+u+' '+f.n+'.':
-    (lack?'Kho có <b>'+st+'</b> · mua thêm <b>'+lack+'</b> '+u:'Lấy đủ từ kho (có <b>'+st+'</b>)')+' · Tổng <b class="tot">'+mlXu(cost)+' xu</b>'+(S.coins<cost?' <span class="ml-bad">· không đủ xu</span>':'');
+  const K=mlK(k),Kc=K[0].toUpperCase()+K.slice(1),cl=lk?'<span class="ml-bad">'+f.n+' mở ở cấp '+f.ul+'.</span>':full?Kc+' có <b>'+st+'</b> '+u+' '+f.n+'.':
+    (lack?Kc+' có <b>'+st+'</b> · mua thêm <b>'+lack+'</b> '+u:'Lấy đủ từ '+K+' (có <b>'+st+'</b>)')+' · Tổng <b class="tot">'+mlXu(cost)+' xu</b>'+(S.coins<cost?' <span class="ml-bad">· không đủ xu</span>':'');
   return (ML.msg?'<div class="ml-msg" role="status">'+ML.msg+'</div>':'')+'<div class="ml-cost">'+cl+'</div><div class="ml-ac">'+
-    '<button class="ml-go" '+(ok?'':'disabled')+' onclick="'+(F?'doFeed('+on+')':'mlGo('+on+')')+'">'+(full?(F?'🍚':'💧')+' Bát đã đầy':(F?'🍚':'💧')+' Đổ <b>'+n+'</b> '+u+(cost?' · 🪙 '+mlXu(cost):''))+'</button>'+
-    '<button class="ml-buy" '+(lk||S.coins<buyC?'disabled':'')+' onclick="mlBuy('+on+')">📦 Chỉ mua '+ML.n+' vào kho<small>🪙 '+mlXu(buyC)+'</small></button></div>';
+    '<button class="ml-go" '+(ok?'':'disabled')+' onclick="'+(F?'doFeed('+on+')':'mlGo('+on+')')+'">'+(full?(F?'🍖':'💧')+' Bát đã đầy':(F?'🍖 Đổ':'💧 Rót')+' <b>'+n+'</b> '+u+(cost?' · 🪙 '+mlXu(cost):''))+'</button>'+
+    '<button class="ml-buy" '+(lk||S.coins<buyC?'disabled':'')+' onclick="mlBuy('+on+')">📦 Chỉ mua '+ML.n+' vào '+mlK(k)+'<small>🪙 '+mlXu(buyC)+'</small></button></div>';
 }
 
 /* ---------- thao tác ---------- */
@@ -178,14 +180,14 @@ const mlRemember=(k,id)=>{(S.mealPick=S.mealPick||{})[k]=id};
 function mlBuy(id){
   const k=ML.k,f=mlItem(k,id),r=mealBuy(k,id,ML.n);if(r.err){toast(r.err,{type:'warn'});return}
   mlRemember(k,id);save();
-  ML.msg='✓ Đã mua <b>'+r.n+'</b> '+mlU(k)+' '+f.n+' vào kho · −'+mlXu(r.cost)+' xu. Kho có <b>'+mInvN(k,id)+'</b>.';
+  const K=mlK(k);ML.msg='✓ Đã mua <b>'+r.n+'</b> '+mlU(k)+' '+f.n+' vào '+K+' · −'+mlXu(r.cost)+' xu. '+K[0].toUpperCase()+K.slice(1)+' có <b>'+mInvN(k,id)+'</b>.';
   render();mlDraw();
 }
 // đổ theo bảng: kho trước, thiếu thì mua đúng phần còn thiếu, rồi rót theo kế hoạch chia
 function mlGo(id){
   const k=ML.k,F=k==='f',rid=cur;id=id||ML.id;const f=mlItem(k,id);if(!f)return;
   if(F&&locked(f)){toast(f.n+' mở ở cấp '+f.ul+'.',{type:'warn'});return}
-  const P=mlPlan();if(!P.n){toast(mlStat(k,rid,ML.iid).free?'Chưa chia suất nào vào bát.':'Các bát đều đang đầy.',{icon:F?'🍚':'💧',title:F?'Cho ăn':'Nước uống'});mlDraw();return}
+  const P=mlPlan();if(!P.n){toast(mlStat(k,rid,ML.iid).free?'Chưa chia '+mlU(k)+' nào vào bát.':'Các bát đều đang đầy.',{icon:F?'🍖':'💧',title:F?'Cho ăn':'Nước uống'});mlDraw();return}
   const lack=Math.max(0,P.n-mInvN(k,id));let cost=0;
   if(lack){const b=mealBuy(k,id,lack);if(b.err){toast(b.err,{type:'warn'});mlDraw();return}cost=b.cost}
   const was=new Set(S.cats.filter(c=>mealOf(c)).map(c=>c.uid));
@@ -195,7 +197,7 @@ function mlGo(id){
   mlRemember(k,id);save();closeModal();
   const go=homeCats(rid).filter(c=>mealOf(c)&&c.meal.k===k&&!was.has(c.uid)),loved=F?go.filter(c=>favs(c).includes(id)).map(c=>c.name):[],u=mlU(k);
   // toast tự esc() nội dung: không chèn thẻ HTML, không esc() trước (từng hiện nguyên chữ "<b>1</b>")
-  toast('Đã đổ '+r.n+' '+u+' vào '+r.bowls.length+' bát'+(cost?' (mua thêm '+lack+' '+u+', −'+mlXu(cost)+' xu)':'')+'. Kho còn '+mInvN(k,id)+' '+u+'.'+
+  toast('Đã '+mlV(k)+' '+r.n+' '+u+' vào '+r.bowls.length+' bát'+(cost?' (mua thêm '+lack+' '+u+', −'+mlXu(cost)+' xu)':'')+'. '+(F?'Kho thức ăn':'Túi đồ')+' còn '+mInvN(k,id)+' '+u+'.'+
     (go.length?' '+go.length+' bé chạy ra '+(F?'ăn':'uống')+'.':'')+(loved.length?' ❤ Món khoái khẩu của '+loved.join(', ')+'.':''),
     F?{type:'feed',title:f.n+' · '+ROOM[rid].n}:{icon:'💧',title:f.n+' · '+ROOM[rid].n,key:'water'});
   render();
@@ -209,7 +211,7 @@ function mlGo(id){
 {const H0=PANEL.home;PANEL.home=function(){
   const h=H0.apply(this,arguments);if(edit||!bowlsIn(cur).length)return h;
   const st=mlStat('f',cur),sg=st.free?mSuggest('f',cur):0,nd=mNeedy('f',cur).length,av=st.all.reduce((a,b)=>a+Math.max(0,mAvail('f',b)),0),go=st.free>0&&(!st.have||nd>av);
-  const btn='<button class="fdgo'+(go?' go':'')+'" onclick="openFeed()" data-tip="'+(st.all.length?'Bát ăn còn '+st.have+'/'+st.cap+' suất, trống '+st.free+'. ':'Bát ăn đang hỏng. ')+'Kho thức ăn có '+fdStock()+' suất.'+(sg?' Gợi ý đổ '+sg+' suất.':'')+'">🍚 '+
+  const btn='<button class="fdgo'+(go?' go':'')+'" onclick="openFeed()" data-tip="'+(st.all.length?'Bát ăn còn '+st.have+'/'+st.cap+' suất, trống '+st.free+'. ':'Bát ăn đang hỏng. ')+'Kho thức ăn có '+fdStock()+' suất.'+(sg?' Gợi ý đổ '+sg+' suất.':'')+'">🍖 '+
     (st.all.length?'Cho ăn <small>'+st.have+'/'+st.cap+'</small>':'Bát ăn hỏng')+'</button>';
   return h.replace(/<button class="fdgo[^"]*"[^>]*onclick="openFeed\(\)">[\s\S]*?<\/button>/,btn);
 }}

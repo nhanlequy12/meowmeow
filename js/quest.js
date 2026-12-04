@@ -19,7 +19,7 @@ const Q_DEF={
   pet:{ic:'🤚',t:n=>'Vuốt ve mèo '+n+' lần',d:()=>Math.min(40,8+S.cats.length*2),h:()=>Math.min(8,2+S.cats.length)},
   catch:{ic:'🦋',t:n=>'Bắt '+n+' vị khách lạ trong phòng',d:()=>8,h:()=>2},
   tripcoin:{ic:'🪙',t:n=>'Kiếm '+fmtN(n)+' xu từ viễn chinh',d:()=>r10(150+130*qLv()),h:()=>r10(40+35*qLv())},
-  gacha:{ic:'🥚',t:n=>'Quay gacha '+n+' lượt',d:()=>3,tk:1},
+  gacha:{ic:'🎁',t:n=>'Quay gacha '+n+' lượt',d:()=>3,tk:1},
   fav:{ic:'❤',t:n=>'Cho bé ăn đúng món khoái khẩu '+n+' lần',d:()=>3},
   buy:{ic:'🛋',t:n=>'Mua '+n+' món nội thất',d:()=>1,tk:1},
 };
@@ -37,7 +37,7 @@ function qAuto(list,rew){let c=0,t=0;(list||[]).forEach(x=>{if(x.p>=x.n&&!x.got)
 function qSync(){
   if(!qOn())return false;
   const first=!S.q,q=S.q||(S.q={n:0});let c=0,t=0;
-  if(first&&typeof toast==='function'){const nf=()=>{if($('modal').style.display==='flex')return setTimeout(nf,2000);toast('Mỗi giờ và mỗi ngày đều có nhiệm vụ mới, bấm 📜 Nhiệm vụ trên cùng để xem. Ở tab Phòng, chạm vào khách lạ chạy qua để bắt.',{type:'level',title:'Mới: Nhiệm vụ và khách lạ',icon:'📜',ms:6000})};setTimeout(nf,1500)}
+  if(first&&typeof toast==='function'){const nf=()=>{if($('modal').style.display==='flex')return setTimeout(nf,2000);toast('Mỗi giờ và mỗi ngày đều có nhiệm vụ mới, bấm 📜 Nhiệm vụ trên cùng để xem. Ở tab Phòng, chạm vào khách lạ chạy qua để bắt.',{type:'level',title:'Nhiệm vụ và khách lạ',icon:'📜',ms:6000})};setTimeout(nf,1500)}
   if(q.day!==qDay()){
     const a=qAuto(q.d,q.rd||0);c+=a.c;t+=a.t;
     if(q.d&&q.d.length&&q.d.every(x=>x.got)&&!q.all){const b=qRewAll();c+=b.coins;t+=b.tickets}

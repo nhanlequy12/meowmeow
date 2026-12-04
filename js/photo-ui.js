@@ -88,7 +88,7 @@ async function photoShoot(){
     if(saved&&r.nw.length)PHDB.patch(id,{nw:r.nw}).catch(()=>{});
     save();
     phThumb(rec,saved);
-    if(!saved)toast(full?'Album đầy ('+PHC.max+' ảnh hoặc '+PHC.mb+' MB). Xóa bớt ảnh cũ để lưu ảnh mới; tấm này vẫn tải về được.':'Không lưu được ảnh vào máy (bộ nhớ trình duyệt đầy hoặc bị chặn).',{type:'warn',title:'Album',key:'phfull'});
+    if(!saved)toast(full?'Album đầy ('+PHC.max+' ảnh hoặc '+PHC.mb+' MB). Xóa bớt ảnh cũ để lưu ảnh mới; tấm này vẫn tải về được.':'Không lưu được ảnh vào máy (bộ nhớ của máy đầy hoặc bị chặn).',{type:'warn',title:'Album',key:'phfull'});
     if(r.nw.length)toast(r.nw.map(k=>PH_STK_BY[k].n).join(', '),{icon:PH_STK_BY[r.nw[0]].ic,title:'Sticker mới',coins:r.coins,key:'phstk'});
     r.pages.forEach(pid=>{const pg=PH_PAGES.find(p=>p.id===pid);toast('Đủ trang "'+pg.n+'" trong sổ sticker: +'+PHC.page+' vé',{icon:'🎟',title:'Sổ sticker',key:'phpg'+pid})});
     if(r.book)toast('Đủ cả sổ sticker! Thưởng thêm +'+PHC.book+' vé',{icon:'🏆',title:'Sổ sticker',key:'phbook'});
@@ -143,7 +143,7 @@ function phDraw(){
 }
 function phGrid(){
   const L=PHDB.list(),S2=phShown(),by=PHDB.bytes(),fv=L.filter(r=>r.fav).length;
-  const head='<div class="ph-bar"><span class="ph-cap">'+L.length+'/'+PHC.max+' ảnh · '+phMB(by)+'/'+PHC.mb+' MB'+(PHDB.mem?' · <b class="ph-warn" data-tip="Trình duyệt không cho lưu ảnh lâu dài: ảnh mất khi tắt game.">chỉ lưu tạm</b>':'')+'</span>'+
+  const head='<div class="ph-bar"><span class="ph-cap">'+L.length+'/'+PHC.max+' ảnh · '+phMB(by)+'/'+PHC.mb+' MB'+(PHDB.mem?' · <b class="ph-warn" data-tip="Máy này không cho lưu ảnh lâu dài: ảnh mất khi tắt game.">chỉ lưu tạm</b>':'')+'</span>'+
     '<span class="ph-fil"><button class="sm'+(PA.f==='all'?' on':'')+'" onclick="PA.f=\'all\';phDraw()">Tất cả</button><button class="sm'+(PA.f==='fav'?' on':'')+'" onclick="PA.f=\'fav\';phDraw()">⭐ Yêu thích <small>'+fv+'</small></button></span></div>';
   if(!S2.length)return head+'<div class="ph-empty">'+(L.length?'Chưa có ảnh yêu thích. Mở một ảnh rồi bấm ⭐ để đánh dấu.':'Chưa có ảnh nào.<br>Bấm 📷 ở góc khung phòng để chụp các bé. Chụp đúng khoảnh khắc đặc biệt thì nhận sticker!')+'</div>';
   return head+'<div class="ph-grid">'+S2.map((r,i)=>'<button class="ph-pol" style="--r:'+((i%5)-2)*.6+'deg" onclick="phOpenV(\''+r.id+'\')" aria-label="Ảnh '+esc(r.rn)+' '+phDate(r.t)+'">'+
@@ -157,7 +157,7 @@ function phView(){
   const tmp=PA.v==='tmp',L=phShown(),i=L.findIndex(x=>x.id===r.id),u=tmp?r._u:phUrl(r);
   const stk=(r.stk||[]).filter(k=>PH_STK_BY[k]).map(k=>'<span class="ph-chip'+((r.nw||[]).includes(k)?' nw':'')+'" data-tip="'+esc(PH_STK_BY[k].h)+'">'+PH_STK_BY[k].ic+' '+esc(PH_STK_BY[k].n)+((r.nw||[]).includes(k)?' <b>mới</b>':'')+'</span>').join('');
   return '<div class="ph-view">'+
-    '<div class="ph-vbar"><button class="sm" onclick="PA.v=null;PA.del=0;phDraw()">‹ Album</button>'+(tmp?'<span class="ph-warn">Chưa lưu: album đầy</span>':L.length>1?'<span class="ph-nav"><button class="sm" aria-label="Ảnh trước" onclick="phNav(-1)">◀</button><small>'+(i+1)+'/'+L.length+'</small><button class="sm" aria-label="Ảnh sau" onclick="phNav(1)">▶</button></span>':'')+'</div>'+
+    '<div class="ph-vbar"><button class="sm" onclick="PA.v=null;PA.del=0;phDraw()">‹ Album</button>'+(tmp?'<span class="ph-warn">Chưa lưu vào album</span>':L.length>1?'<span class="ph-nav"><button class="sm" aria-label="Ảnh trước" onclick="phNav(-1)">◀</button><small>'+(i+1)+'/'+L.length+'</small><button class="sm" aria-label="Ảnh sau" onclick="phNav(1)">▶</button></span>':'')+'</div>'+
     '<figure class="ph-big"><img alt="Ảnh phòng '+esc(r.rn)+'" src="'+u+'" style="aspect-ratio:'+r.w+'/'+r.h+'"><figcaption><b>📷 '+esc(r.rn)+'</b><span>'+phDate(r.t)+'</span><span class="ph-nm">🐾 '+esc(phNames(r.names,6))+'</span></figcaption></figure>'+
     (stk?'<div class="ph-chips">'+stk+'</div>':'')+
     '<div class="ph-act">'+(tmp?'':'<button onclick="phFav()">'+(r.fav?'⭐ Bỏ yêu thích':'☆ Yêu thích')+'</button>')+
@@ -193,7 +193,9 @@ function phCompose(r,img){
   g.textAlign='right';g.fillStyle='#a07654';g.font='800 '+Math.round(fs*.7)+'px'+fam;g.fillText('Mèo Xu',W-pad,y1+Math.round(fs*2.15));
   return cv;
 }
-const phFile=r=>{const d=new Date(r.t),z=n=>String(n).padStart(2,'0');return 'meoxu-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'-'+(r.room||'phong')+'.png'};
+// tên phòng bỏ dấu cho tên tệp ("Phòng khách" → "phong-khach")
+const phSlug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const phFile=r=>{const d=new Date(r.t),z=n=>String(n).padStart(2,'0'),rn=phSlug(r.rn);return 'meoxu-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+(rn?'-'+rn:'')+'.png'};
 async function phDown(){
   const r=phCur();if(!r)return;
   try{
@@ -225,7 +227,7 @@ function phStk(id){const g=phS().st[id];if(g&&g.p&&PHDB.get(g.p)){PA.tab='ph';PA
   const i=P.findIndex(p=>p.id==='garden');P.splice(i<0?P.length:i+1,0,{id:'photo',ic:'📷',t:'Chụp ảnh và sổ sticker',p:[
     'Từ cấp '+PHOTO_LV+', góc trên phải khung phòng có nút 📷 Chụp ảnh và 🖼️ Album. Bấm 📷 để chụp đúng phần phòng đang thấy; kéo, phóng to trước để chọn khung hình.',
     'Album giữ tối đa '+PHC.max+' ảnh (khoảng '+PHC.mb+' MB). Mở một ảnh để xem lớn, đánh dấu ⭐ Yêu thích, ⬇ Tải về máy (tệp PNG có khung, ngày giờ, tên phòng và tên các bé) hoặc 🗑 Xóa. Album đầy thì ảnh mới không được lưu, hãy xóa bớt.',
-    'Ảnh chỉ lưu trên trình duyệt của máy này, không lên máy chủ: chuyển sang máy khác thì sticker đi theo, ảnh thì không. Muốn giữ ảnh lâu dài, hãy tải về.',
+    'Ảnh chỉ lưu trên máy này, không lên máy chủ: chuyển sang máy khác thì sticker đi theo, ảnh thì không. Muốn giữ ảnh lâu dài, hãy tải về.',
     'Chụp đúng khoảnh khắc đặc biệt thì nhận sticker: bé ngủ trong ổ, 3 bé cùng ăn, bé 5★ đang diễn, mèo con cạnh mèo già, trời mưa, bé bị lạnh… Ô chưa có hiện bóng đen kèm gợi ý.',
     'Mỗi sticker mới +'+PHC.coin+' xu. Đủ một trang sticker +'+PHC.page+' vé, đủ cả sổ thêm +'+PHC.book+' vé. Xóa ảnh không làm mất sticker.']})})();
 

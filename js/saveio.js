@@ -21,7 +21,7 @@ function sioExport(){
 }
 function sioCheck(txt){
   if(txt.length>SIO_MAX)return 'File quá lớn (tối đa 5 MB).';
-  let o;try{o=JSON.parse(txt)}catch(e){return 'File không phải bản lưu hợp lệ (không đọc được JSON).'}
+  let o;try{o=JSON.parse(txt)}catch(e){return 'File không phải bản lưu hợp lệ.'}
   if(!o||typeof o!=='object'||o.v!==2)return 'File không phải bản lưu của Mèo Xu.';
   if(!Array.isArray(o.cats)||!o.rooms||typeof o.rooms!=='object'||!Number.isFinite(o.coins)||!Number.isFinite(o.level)||o.level<1)return 'Bản lưu thiếu dữ liệu bắt buộc (mèo, phòng, xu, cấp).';
   if(!o.cats.length&&!(o.tut&&!o.tut.done))return 'Bản lưu chưa có mèo nào.';
@@ -44,7 +44,7 @@ function sioPick(inp){
       {html:1,danger:1,title:'⚠️ Nhập bản lưu?',ok:'Thay bằng file này',cancel:'Thôi',safe:1}).then(ok=>{
       if(!ok||!sioSolo())return;
       o.last=Date.now(); // mới hơn bản app đã ghi ra file (js/app.js), nếu không lúc mở lại bị khôi phục đè
-      try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){return bad('Không ghi được vào bộ nhớ trình duyệt (đầy hoặc bị chặn).')}
+      try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){return bad('Không ghi được bản lưu (bộ nhớ đầy hoặc bị chặn).')}
       SAVE_OFF=true;location.reload();
     });
   };

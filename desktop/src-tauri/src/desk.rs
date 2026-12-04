@@ -292,7 +292,7 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let ctx = ctx_of(app);
     let c = ctx.cfg();
     let shown = !ctx.desk.tray_start;
-    let toggle = MenuItem::with_id(app, "toggle", if shown { "Ẩn vào khay" } else { "Mở Mèo Xu" }, true, None::<&str>)?;
+    let toggle = MenuItem::with_id(app, "toggle", if shown { "📥 Thu vào khay" } else { "Mở Mèo Xu" }, true, None::<&str>)?;
     let mute = MenuItem::with_id(app, "mute", "🎵 Tắt/Bật nhạc", true, None::<&str>)?;
     let notify = CheckMenuItem::with_id(app, "notify", "🔔 Thông báo", true, c.notify, None::<&str>)?;
     let top = CheckMenuItem::with_id(app, "top", "📌 Luôn ở trên cùng", true, c.on_top, None::<&str>)?;
@@ -344,7 +344,7 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 fn tray_label(app: &AppHandle, shown: bool) {
     let ctx = ctx_of(app);
     if let Some(t) = ctx.desk.tray.lock().unwrap().as_ref() {
-        let _ = t.toggle.set_text(if shown { "Ẩn vào khay" } else { "Mở Mèo Xu" });
+        let _ = t.toggle.set_text(if shown { "📥 Thu vào khay" } else { "Mở Mèo Xu" });
     };
 }
 

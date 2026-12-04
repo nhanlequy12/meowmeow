@@ -7,7 +7,7 @@ const NET={on:false,pl:null,adm:'',admOk:false,busy:false,okAt:0,rcAt:0,moved:nu
 const PKEY='meoxu_player',AKEY='meoxu_admkey';
 const api=(ep,body,adm)=>fetch('api/'+ep,{method:body?'POST':'GET',cache:'no-store',
   headers:Object.assign(body?{'Content-Type':'application/json'}:{},adm?{'X-Admin-Key':NET.adm||''}:{}),body:body?JSON.stringify(body):undefined})
-  .then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok)throw Object.assign(new Error(j.err||('Lỗi '+r.status)),{code:r.status,j});return j}));
+  .then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok)throw Object.assign(new Error(j.err||'Máy chủ đang gặp lỗi, thử lại sau'),{code:r.status,j});return j}));
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 
 /* ---------- người chơi ---------- */
@@ -38,7 +38,7 @@ function netAskName(){
 function netJoin(){
   const name=($('npname').value||'').trim();if(!name){$('nperr').textContent='Hãy nhập một cái tên.';return}
   if(!$('npok').checked){$('nperr').textContent='Hãy đọc và đánh dấu đồng ý chính sách quyền riêng tư.';return}
-  api('join',{name,pv:PRIV_VER}).then(j=>{NET.pl={id:j.id,tok:j.tok,name:j.name};lsSet(PKEY,JSON.stringify(NET.pl));closeModal();toast('Xin chào '+j.name+'! Bản lưu của bạn sẽ được sao lên máy chủ.',{icon:'👋',title:'Đã vào máy chủ'});netSync()})
+  api('join',{name,pv:PRIV_VER}).then(j=>{NET.pl={id:j.id,tok:j.tok,name:j.name};lsSet(PKEY,JSON.stringify(NET.pl));closeModal();toast('Xin chào '+j.name+'! Tiến độ của bạn sẽ được lưu trên máy chủ.',{icon:'👋',title:'Đã vào máy chủ'});netSync()})
     .catch(e=>{$('nperr').textContent='Không vào được: '+e.message});
 }
 function netSync(){
@@ -67,26 +67,26 @@ function netSync(){
 // raw rỗng là bắt đầu ván mới. SAVE_OFF chặn mọi lần ghi sau đó để trang đang đóng không ghi đè lại
 function netRestore(raw,why){
   SAVE_OFF=true;try{raw?localStorage.setItem(KEY,raw):localStorage.removeItem(KEY)}catch(e){}
-  modal('<h3>🛡 Máy chủ đã khôi phục bản lưu</h3><div class="dim">'+(raw?'Bản lưu trên máy này không khớp với máy chủ nên được trả về bản hợp lệ gần nhất.':'Bản lưu trên máy này không dùng được trên máy chủ nên bạn sẽ bắt đầu ván mới.')+(why?'<br>Lý do: '+esc(why):'')+'</div><div class="dim" style="margin-top:8px">Đang tải lại…</div>',true);
+  modal('<h3>🛡 Máy chủ đã khôi phục tiến độ</h3><div class="dim">'+(raw?'Tiến độ trên máy này không khớp với máy chủ nên được trả về lần lưu hợp lệ gần nhất.':'Tiến độ trên máy này không dùng được trên máy chủ nên bạn sẽ bắt đầu ván mới.')+(why?'<br>Lý do: '+esc(why):'')+'</div><div class="dim" style="margin-top:8px">Đang tải lại…</div>',true);
   setTimeout(()=>location.reload(),2600);
 }
 // áp dụng một lệnh của quản trị viên lên bản lưu đang chơi
 function netApply(c){
   const T={icon:'🎁',title:'Quản trị viên',ms:7000},nf=n=>Math.abs(n).toLocaleString('vi-VN');
   if(c.type==='coins'){S.coins=clamp(S.coins+c.amt,0,MAXC);toast(c.amt>0?'Bạn được tặng '+nf(c.amt)+' xu':'Bạn bị trừ '+nf(c.amt)+' xu',T)}
-  else if(c.type==='tickets'){S.tickets=Math.max(0,S.tickets+c.amt);toast(c.amt>0?'Bạn được tặng '+nf(c.amt)+' vé gacha':'Bạn bị trừ '+nf(c.amt)+' vé gacha',T)}
+  else if(c.type==='tickets'){S.tickets=Math.max(0,S.tickets+c.amt);toast(c.amt>0?'Bạn được tặng '+nf(c.amt)+' vé':'Bạn bị trừ '+nf(c.amt)+' vé',T)}
   else if(c.type==='cat'){
     const sp=SP[c.sp];if(!sp)return;
     const coat=sp.coats&&(sp.coats.includes(c.coat)||(RARE[c.coat]&&!sp.noRare))?c.coat:undefined,star=c.star||(RARE[coat]?4:sp.r),cat=newCat(sp,star,coat);
     cat.room=freeRoom();S.cats.push(cat);markSeen(cat);syncEnts();toast('Bạn được tặng '+sp.n+' '+star+'★, tên tạm là '+cat.name,T);
   }
   else if(c.type==='msg')toast(c.text,{icon:'📢',title:'Thông báo từ quản trị viên',ms:10000});
-  else if(c.type==='reset'){fresh();cur='living';camX=0;ents=[];syncEnts();toast('Dữ liệu của bạn đã được quản trị viên đặt lại.',{icon:'🧹',title:'Quản trị viên',ms:9000})}
+  else if(c.type==='reset'){fresh();cur='living';camX=0;ents=[];syncEnts();toast('Tiến độ của bạn đã được quản trị viên đặt lại.',{icon:'🧹',title:'Quản trị viên',ms:9000})}
 }
 
 /* ---------- quản trị viên ---------- */
 function netAdminLogin(msg){
-  modal('<h3>🔐 Mã quản trị</h3><div class="dim">Game đang chạy trên máy chủ chung nên bảng Admin chỉ mở cho quản trị viên. Mã được in ra ở cửa sổ chạy <b>server.py</b> (và lưu trong <b>data/admin_key.txt</b>).</div>'+
+  modal('<h3>🔐 Mã quản trị</h3><div class="dim">Game đang chạy trên máy chủ chung nên bảng Admin chỉ mở cho quản trị viên. Mã được in ra ở cửa sổ máy chủ Mèo Xu (và lưu trong <b>data/admin_key.txt</b>).</div>'+
     '<div class="row" style="margin-top:8px"><input id="nakey" type="password" autocomplete="off" placeholder="Mã quản trị" style="flex:1" onkeydown="if(event.key===\'Enter\')netAdminTry()"><button class="sm on" onclick="netAdminTry()">Mở</button></div>'+
     '<div id="naerr" class="dim" style="color:var(--bad)">'+(msg||'')+'</div>');
   setTimeout(()=>{const i=$('nakey');if(i)i.focus()},50);
@@ -187,11 +187,11 @@ const xfClock=t=>{const d=new Date(t*1000),p=n=>String(n).padStart(2,'0');return
 const xfBig=c=>'<div style="font:800 30px/1.2 ui-monospace,Consolas,monospace;letter-spacing:3px;text-align:center;padding:10px 6px;margin:8px 0;border:3px dashed var(--line);border-radius:14px;background:var(--panel2);user-select:all;word-break:break-all">'+esc(c)+'</div>';
 function xferCard(){
   const box=h=>'<div class="card" id="xfcard" style="flex-direction:column;align-items:stretch"><b>📱💻 Chơi tiếp trên máy khác</b>'+h+'</div>';
-  if(!NET.on)return box('<small>Chuyển tiến độ sang máy khác chỉ dùng được khi chơi qua máy chủ chung (<b>server.py</b>). Mở game bằng file hay máy chủ tĩnh thì tiến độ chỉ nằm trên máy này.</small>');
+  if(!NET.on)return box('<small>Chuyển tiến độ sang máy khác chỉ dùng được khi chơi cùng bạn bè qua máy chủ. Khi chơi một mình, tiến độ chỉ nằm trên máy này; dùng 💾 Sao lưu bản lưu để chép sang máy khác.</small>');
   if(!NET.pl)return box('<div class="row wrap"><button style="flex:1" onclick="xferEnter()">📥 Nhận tiến độ từ máy khác</button></div>');
   return box('<div class="row wrap"><button style="flex:1" class="on" onclick="xferNew()">📤 Chuyển sang máy khác</button><button style="flex:1" onclick="xferEnter()">📥 Nhận tiến độ từ máy khác</button></div>'+
     '<div class="row wrap"><button style="flex:1" onclick="xferRec()">🗝️ '+(NET.rcAt?'Tạo lại mã khôi phục':'Tạo mã khôi phục')+'</button></div>'+
-    '<small>Máy chủ giữ bản lưu của bạn. Xin mã ở máy này rồi nhập vào máy kia là chơi tiếp, đủ mèo, xu, đồ. Mỗi lúc chỉ một máy chơi được. '+
+    '<small>Máy chủ giữ tiến độ của bạn. Xin mã ở máy này rồi nhập vào máy kia là chơi tiếp, đủ mèo, xu, đồ. Mỗi lúc chỉ một máy chơi được. '+
     (NET.rcAt?'Bạn đã có mã khôi phục (tạo lúc '+xfClock(NET.rcAt)+').':'<b>Chưa có mã khôi phục</b>: tạo một mã và ghi lại, phòng khi mất máy này.')+'</small>');
 }
 // máy cũ: đồng bộ lần cuối rồi xin mã
@@ -200,7 +200,7 @@ function xferNew(){
   modal('<h3>📤 Chuyển sang máy khác</h3><div class="dim">Đang gửi tiến độ mới nhất lên máy chủ…</div>');
   const go=()=>netSync().then(j=>{
     if(!j){if(SAVE_OFF||NET.moved)return;throw new Error('Không kết nối được máy chủ, thử lại sau ít giây')}   // máy chủ đang khôi phục bản lưu hoặc hồ sơ đã chuyển đi thì đã có màn riêng
-    if(j.busy)throw new Error('Máy chủ đang bận kiểm tra bản lưu, thử lại sau ít giây');
+    if(j.busy)throw new Error('Máy chủ đang bận kiểm tra tiến độ, thử lại sau ít giây');
     return api('xfer/new',{id:NET.pl.id,tok:NET.pl.tok}).then(xfShow)});
   const wait=k=>NET.busy&&k<40?new Promise(r=>setTimeout(r,250)).then(()=>wait(k+1)):go();   // đang có lần đồng bộ khác thì chờ nó xong (tối đa 10 giây)
   wait(0).catch(e=>{if(!NET.moved)modal('<h3>📤 Chuyển sang máy khác</h3><div style="color:var(--bad)">Không tạo được mã: '+esc(e.message)+'</div><div class="row" style="justify-content:center;margin-top:8px"><button class="sm on" onclick="xferNew()">Thử lại</button></div>')});
@@ -231,7 +231,7 @@ function xfForm(){
     '<div class="dim" style="margin-top:4px">Mất máy cũ? Nhập mã khôi phục 12 ký tự bạn đã ghi lại, hoặc nhờ quản trị viên tạo mã.</div>';
 }
 function xferEnter(){
-  if(!NET.on){toast('Chỉ dùng được khi chơi qua máy chủ chung',{type:'warn',title:'Chuyển máy'});return}
+  if(!NET.on){toast('Chỉ dùng được khi chơi cùng bạn bè qua máy chủ',{type:'warn',title:'Chuyển máy'});return}
   XF.mv=1;
   modal('<h3>📥 Nhận tiến độ từ máy khác</h3><div class="dim">Trên máy cũ, chọn <b>Cài đặt › Chuyển sang máy khác</b> để lấy mã 8 ký tự rồi nhập vào đây.</div>'+xfForm()+
     (NET.moved||!NET.pl?'<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="'+(NET.moved?'netMoved()':'netAskName()')+'">‹ Quay lại</button></div>':''),!!NET.moved||!NET.pl);
@@ -259,11 +259,11 @@ function xferRec(sure){
   api('xfer/rec',{id:NET.pl.id,tok:NET.pl.tok}).then(j=>{
     NET.rcAt=j.t;
     modal('<h3>🗝️ Mã khôi phục</h3><div>Ghi lại mã này ở nơi an toàn (giấy, ghi chú riêng). Mất máy thì nhập mã ở máy mới để lấy lại tiến độ.</div>'+xfBig(j.code)+
-      '<div class="dim">Mã chỉ hiện một lần: máy chủ không giữ mã gốc nên không xem lại được, chỉ tạo lại được. Mã dùng được một lần; ai có mã là lấy được tiến độ của bạn, đừng gửi cho ai.</div>'+
+      '<div class="dim">Mã chỉ hiện một lần, không xem lại được (chỉ tạo mã mới được). Mã dùng được một lần; ai có mã là lấy được tiến độ của bạn, đừng gửi cho ai.</div>'+
       '<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="xfCopy(\''+j.code+'\')">📋 Chép mã</button><button class="sm on" onclick="openSettings()">Tôi đã ghi lại</button></div>');
   }).catch(e=>{if(!NET.moved)toast('Không tạo được mã khôi phục: '+e.message,{type:'warn',title:'Chuyển máy'})});
 }
-function xfCopy(c){try{navigator.clipboard.writeText(c).then(()=>toast('Đã chép mã',{icon:'📋',title:'Chuyển máy'}),()=>{})}catch(e){toast('Trình duyệt không cho chép, hãy ghi tay',{type:'warn',title:'Chuyển máy'})}}
+function xfCopy(c){try{navigator.clipboard.writeText(c).then(()=>toast('Đã chép mã',{icon:'📋',title:'Chuyển máy'}),()=>{})}catch(e){toast('Không chép được, hãy ghi tay',{type:'warn',title:'Chuyển máy'})}}
 // máy cũ sau khi hồ sơ đã chuyển đi: khóa màn hình, không còn lưu gì lên máy chủ
 function netMoved(j){
   if(j)NET.moved=j;else j=NET.moved||{};

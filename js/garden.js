@@ -60,7 +60,7 @@ function gardenTick(dt,sim){
       if(!g.c||g.dead)continue;
       let hurt=env.dmg;if(g.wa<=0)hurt+=GDC.thirst;
       if(hurt)g.hp=clamp(g.hp-hurt*m,0,100);else if(g.wa>20)g.hp=clamp(g.hp+GDC.heal*m,0,100);
-      if(g.hp<=0){g.dead=1;g.p=Math.min(g.p,.99);if(!sim)notify(GCROP[g.c].n+' trong '+FURN[it.fid].n.toLowerCase()+' ('+ROOM[it.room].n+') đã chết khô. Dọn chậu rồi gieo lại nhé.',{icon:'🥀',title:'Vườn nhỏ',key:'gddead'});continue}
+      if(g.hp<=0){g.dead=1;g.p=Math.min(g.p,.99);if(!sim)notify(GCROP[g.c].n+' trong '+FURN[it.fid].n.toLowerCase()+' ('+ROOM[it.room].n+') đã chết. Dọn chậu rồi gieo lại nhé.',{icon:'🥀',title:'Vườn nhỏ',key:'gddead'});continue}
       if(g.p<1){g.p=Math.min(1,g.p+gdRate(it,env)*m);
         if(g.p>=1&&!g.rn){g.rn=1;notify(GCROP[g.c].ic+' '+GCROP[g.c].n+' ở '+ROOM[it.room].n+' đã chín, chạm vào để thu hoạch.',{icon:'🧺',title:'Vườn nhỏ',key:'gdripe',mtitle:'Rau chín'})}}
       if(!sim&&g.wa<=0&&!g.tw){g.tw=1;notify('Đất khô kiệt, '+GCROP[g.c].n.toLowerCase()+' ở '+ROOM[it.room].n+' đang héo. Chạm vào chậu để tưới.',{icon:'🥀',title:'Vườn nhỏ',key:'gdthirst'})}

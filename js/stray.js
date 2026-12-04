@@ -1,6 +1,6 @@
 "use strict";
 /* ============ BÉ BỎ NHÀ ĐI (2026-11-12): luật ============
-   Mèo không bao giờ chết hay mất hẳn. Bị bỏ bê lâu (đói, khát, buồn, yếu cùng lúc) thì bé giận, rồi bỏ nhà đi lang thang:
+   Bé đi lạc chỉ là tạm thời, đưa về được. Bị bỏ bê lâu (đói, khát, buồn, yếu cùng lúc) thì bé giận, rồi bỏ nhà đi lang thang:
    vẫn nằm trong S.cats và bộ sưu tập, chỉ vắng mặt (onTrip trả true: không ở phòng, không viễn chinh, chỉ số đứng yên).
    Đưa bé về: nhờ một bé khác ở nhà đi tìm (chuyến ngắn), đặt bát mồi (trả xu, món khoái khẩu thì về nhanh hơn), hoặc bé tự về sau STRAY.back.
    Nạp sau js/meal.js, trước js/ui.js (để phần bù thời gian vắng mặt lúc tải game cũng tính). Giao diện: js/stray-ui.js.
@@ -52,7 +52,7 @@ function strayTick(dt,sim){
     const n=strayWhy(c).length,old=c.ng||0;
     c.ng=clamp(old+(n>=2?(n-1)*m*(sim?STRAY.away:1):n?0:-STRAY.calm*m),0,STRAY.leave);
     if(!c.ng)delete c.ng;
-    if(old<STRAY.warn&&c.ng>=STRAY.warn&&!sim)notify('đang giận dỗi vì '+strayWhy(c).join(', ')+'. Cho ăn, đổ nước, vuốt ve ngay, không thì bé sẽ bỏ nhà đi!',{icon:'😾',title:c.name,key:'sulk'+c.uid,mtitle:'Giận dỗi'});
+    if(old<STRAY.warn&&c.ng>=STRAY.warn&&!sim)notify('đang giận dỗi vì '+strayWhy(c).join(', ')+'. Cho ăn, cho uống, vuốt ve ngay, không thì bé sẽ bỏ nhà đi!',{icon:'😾',title:c.name,key:'sulk'+c.uid,mtitle:'Giận dỗi'});
   });
   // bỏ đi: luôn giữ ít nhất một bé ở nhà; mỗi lúc chỉ STRAY.max bé đi lạc.
   // Trước ngày 2026-11-12 giới hạn là "mỗi nhịp tick một bé": cả đàn cùng bị bỏ bê thì gần như cả đàn đi (mô phỏng 20 bé: 19 bé đi trong một lần mở game).
@@ -65,7 +65,7 @@ function strayLeave(c){
   S.stray[c.uid]={at:now(),why:why.length?why:['buồn'],room:c.room,seen:TOFF?0:1};
   c.ng=0;c.strayN=(c.strayN||0)+1;
   if(typeof wxDirty==='function')wxDirty();
-  notify('đã bỏ nhà đi vì '+S.stray[c.uid].why.join(', ')+'. Bé vẫn an toàn: nhờ một bé khác đi tìm hoặc đặt bát mồi để bé về.',{icon:'🎒',title:c.name,key:'stray'+c.uid,mtitle:'Bỏ nhà đi'});
+  notify('đã bỏ nhà đi vì '+S.stray[c.uid].why.join(', ')+'. Bé vẫn an toàn: nhờ một bé khác đi tìm hoặc đặt bát mồi để bé về.',{icon:'🗺',title:c.name,key:'stray'+c.uid,mtitle:'Bỏ nhà đi'});
   save();
 }
 function strayHome(c,how){
@@ -74,7 +74,7 @@ function strayHome(c,how){
   if(!S.rooms[c.room])c.room=freeRoom();
   const by=s&&s.hunt&&catBy(s.hunt.by);
   const msg=how==='hunt'&&by?by.name+' đã tìm thấy '+c.name+' và dẫn bé về nhà.':how==='lure'?c.name+' ngửi thấy bát '+lureName(s.lure.food).toLowerCase()+' và đã tự về nhà.':c.name+' đã tự tìm đường về nhà sau chuyến lang thang.';
-  S.strayBack=S.strayBack||[];S.strayBack.push({uid:c.uid,msg,t:now(),seen:TOFF?0:1}); // về trong lúc vắng (seen 0): báo khi tải game (js/stray-ui.js)if(S.strayBack.length>5)S.strayBack.shift();
+  S.strayBack=S.strayBack||[];S.strayBack.push({uid:c.uid,msg,t:now(),seen:TOFF?0:1});if(S.strayBack.length>5)S.strayBack.shift(); // về trong lúc vắng (seen 0): báo khi tải game (js/stray-ui.js)
   notify(msg+' Nhớ cho bé ăn uống đầy đủ nhé.',{icon:'🏠',title:'Bé đã về nhà',key:'home'+c.uid});
   if(typeof wxDirty==='function')wxDirty();
   save();
@@ -84,7 +84,7 @@ function strayHunt(uid,uid2){
   const s=strayOf(uid),h=catBy(uid2);if(!s)return 'Bé không đi lạc.';if(s.hunt)return 'Đang có bé đi tìm rồi.';
   if(!h||strayCat(h)||onTrip(uid2))return 'Bé này đang không ở nhà.';
   if(h.full<STRAY.hunt.full)return h.name+' đang đói, cho bé ăn trước đã.';
-  if(h.en<STRAY.hunt.en)return h.name+' không đủ sức (cần '+STRAY.hunt.en+'⚡).';
+  if(h.en<STRAY.hunt.en)return h.name+' không đủ năng lượng (cần '+STRAY.hunt.en+'⚡).';
   h.en-=STRAY.hunt.en;if(h.bed!=null){delete h.bed;delete h.bk;delete h.bm}
   s.hunt={by:uid2,end:now()+STRAY.hunt.min*60000};save();return '';
 }
