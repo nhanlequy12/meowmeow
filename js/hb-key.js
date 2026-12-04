@@ -13,6 +13,7 @@ const HB_KEY={
   stats:{g:'start',h:'Độ no, năng lượng, độ vui',k:['**Độ no dưới 20**: bé đói, không đi viễn chinh được.','**Năng lượng** trả cho mỗi chuyến đi; ở nhà hồi khoảng 1 điểm/phút.','**Độ vui** nhân xu viễn chinh từ ×0,8 tới ×1,2.']},
   feed:{g:'start',h:'Mua vào kho thức ăn, đổ vào bát',k:['Bấm **Cho ăn** → chọn món → game gợi ý số suất vừa đủ.','Bé ăn xong một suất thì **cảm ơn 4 xu**.','Thiếu suất thì có bé nhịn: **mua thêm bát**.']},
   water:{g:'start',h:'Rót nước cho bát nước',k:['Bấm **💧 Cho uống** cạnh nút Cho ăn; nước phải mua, mỗi chai một lượt.','Bé tự đi uống khi nước **dưới 60**.','Máy lọc nước chỉ rót nước **có sẵn trong Túi đồ**.']},
+  match:{g:'start',h:'Minigame lật thẻ kiếm xu',k:['Từ **cấp 2**, nút 🎴 Ghép đôi trên cùng: lật hai thẻ, tìm hai mặt mèo giống nhau.','Mỗi ngày **10 ván có thưởng**; bỏ ván giữa chừng thì mất lượt.','Càng ít lần lật sai càng nhiều sao và xu.']},
   play:{g:'start',h:'Cần câu lông vũ, đèn laser',k:['Từ **cấp 2**, nút 🧶 Chơi trên tab Phòng, mỗi lượt 20 giây.','Bé vồ trúng: **+6 tới +8 độ vui**, 10 phút/bé một lần.','Bé mệt, đang ngủ, đang ăn thì không chơi.']},
   bed:{g:'start',h:'Cho bé ngủ hồi năng lượng',k:['**Chạm vào ổ** trong phòng → Cho ngủ.','Ngủ ổ hồi năng lượng **nhanh 2,5–5 lần**.','Cần bé dậy sớm: **Đuổi ra** hoặc Đánh thức.']},
   gacha:{g:'cats',h:'Tỉ lệ và bảo hiểm',k:['**'+GACHA_COST.toLocaleString('vi-VN')+' xu hoặc 1 vé** một lượt; 5★ chỉ 1%.','**10 lượt** chắc chắn có từ 4★.','**40 lượt** chắc chắn có 5★; tab Gacha ghi còn bao nhiêu.']},
