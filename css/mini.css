@@ -1,0 +1,20 @@
+/* ============ MINIGAME: SẢNH CHUNG (js/mini.js) ============ */
+#modal.mgw .mwrap,#modal.mgw .box{max-width:min(680px,100%)}
+.mg-how{font-size:13px;margin:4px 0 10px}
+.mg-back{float:left;margin:0 8px 4px 0}
+.mg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mg-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:10px 6px;min-height:128px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);font:inherit;color:inherit}
+button.mg-card{cursor:pointer}
+button.mg-card:hover{border-color:var(--gold)}
+.mg-card.lock{opacity:.55}
+.mg-ic{font-size:28px;line-height:1.1}
+.mg-card b{font-size:14px}
+.mg-card small{font-size:12px;color:var(--dim);line-height:1.35}
+.mg-left{margin-top:auto;font-size:12px;padding:2px 8px;border-radius:10px;border:2px solid var(--gold)}
+.mg-left.none{border-color:var(--soft);color:var(--dim)}
+@media(orientation:landscape) and (max-height:520px){
+  .mg-how{display:none}
+  .mg-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
+  .mg-card{min-height:0;padding:6px 4px}.mg-ic{font-size:22px}
+  .mgchip b{display:none}
+}

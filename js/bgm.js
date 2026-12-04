@@ -146,7 +146,8 @@ const bgmGz=()=>{const g=document.getElementById('gz');return !!(g&&g.classList.
 // trang ẩn (thu nhỏ, ẩn vào khay của bản app: lõi báo qua window.__mxHidden) thì tạm dừng; bản app có tùy chọn "vẫn phát khi ẩn" (MXAPP.cfg.bgPlay)
 const bgmBgPlay=()=>!!(window.MXAPP&&MXAPP.cfg&&MXAPP.cfg.bgPlay);
 const bgmHidden=()=>!!(document.hidden||window.__mxHidden===true);
-const bgmWant=()=>!!(S&&S.set&&S.set.bgm)&&!(bgmHidden()&&!bgmBgPlay())&&!bgmGz()&&!(typeof needLandscape==='function'&&needLandscape());
+let BGM_HOLD=0;   // tính năng có nhạc riêng (minigame Nhịp meo) đặt 1 để tạm dừng nhạc nền
+const bgmWant=()=>!BGM_HOLD&&!!(S&&S.set&&S.set.bgm)&&!(bgmHidden()&&!bgmBgPlay())&&!bgmGz()&&!(typeof needLandscape==='function'&&needLandscape());
 // đang thật sự phát ra tiếng chưa (nhạc bật mà trình duyệt chưa cho phát thì chưa)
 const bgmAudible=()=>!!(BGM.ac&&BGM.ac.state==='running'&&BGM.run&&!BGM.off);
 // tạo AudioContext (chỉ gọi trong một cú chạm, bấm phím của người chơi)

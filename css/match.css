@@ -33,5 +33,3 @@ html[data-theme=dark] .mt-card.ok .mt-fr{background:#21402b}
 @media(prefers-reduced-motion:reduce){.mt-in{transition:none}.mt-card.ok .mt-fr{animation:none}}
 @media(max-width:480px){.mt-modes{grid-template-columns:1fr}.mt-mode{min-height:0}}
 @media(orientation:landscape) and (max-height:520px){.mt-hd{margin-bottom:4px;gap:4px 10px}.mt-how{display:none}.mt-mode{min-height:0;padding:6px 4px}}
-/* nút trên cùng: điện thoại ngang chỉ còn biểu tượng */
-@media(orientation:landscape) and (max-height:520px){.mtchip b{display:none}}

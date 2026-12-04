@@ -2,7 +2,7 @@
 /* ============ MINIGAME GHÉP ĐÔI MẶT MÈO (2026-12-04) ============
    Lật hai thẻ một lần, tìm hai mặt mèo giống nhau; lật hết thì thắng. Chơi để kiếm xu, không cần viễn chinh.
    Nạp ngay sau js/play-ui.js (sau tut-text.js để chèn chương Sổ tay, trước tut-wx.js; sau achieve.js để thêm thành tựu). CSS: css/match.css.
-   - Mở từ cấp MT.lv (dòng trong FEATS), sau hướng dẫn tân thủ. Nút 🎴 Ghép đôi trên thanh trên cùng.
+   - Mở từ cấp MT.lv (dòng trong FEATS), sau hướng dẫn tân thủ. Vào từ sảnh 🎮 Minigame (js/mini.js) trên thanh trên cùng.
    - Ba mức (MT.modes): Dễ 4×3 (6 cặp), Vừa 4×4 (8 cặp), Khó 5×4 (10 cặp).
    - Mỗi ngày (0 giờ giờ Việt Nam) có MT.daily ván có thưởng. Bắt đầu ván có thưởng là dùng một lượt, bỏ giữa chừng thì mất lượt đó
      (không bỏ ván xấu để chơi lại được). Hết lượt vẫn chơi được, chỉ không có xu.
@@ -22,7 +22,7 @@ const MT={
     hard:{n:'Khó',c:5,r:4,base:40,per:8},
   },
 };
-FEATS.push({lv:MT.lv,id:'match',ic:'🎴',n:'Ghép đôi mặt mèo',d:'Nút 🎴 Ghép đôi trên cùng: lật thẻ tìm hai mặt mèo giống nhau để kiếm xu. Mỗi ngày '+MT.daily+' ván có thưởng.'});
+FEATS.push({lv:MT.lv,id:'match',ic:'🎴',n:'Ghép đôi mặt mèo',d:'Nút 🎮 Minigame trên cùng › Ghép đôi: lật thẻ tìm hai mặt mèo giống nhau để kiếm xu. Mỗi ngày '+MT.daily+' ván có thưởng.'});
 
 const mtDay=t=>Math.floor((t+7*3600000)/86400000);
 const mtOpen=()=>!!(S&&S.level>=MT.lv&&(!S.tut||S.tut.done));
@@ -41,7 +41,7 @@ function mtShuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random(
 // nếu không vẽ được; hai mặt phải khác màu ít nhất MT.dist (hai giống cùng màu lông trông y hệt nhau), thiếu thì nới dần.
 MT.dist=[45,30,15,0];
 function mtPool(n,sig){
-  const L=[],seen=new Set(),add=A=>{for(const k of mtShuf(A.slice()))if(!seen.has(k)){seen.add(k);L.push(k)}};
+  const L=[],seen=new Set(),add=A=>{for(const k of mtShuf(A.filter(mgReal)))if(!seen.has(k)){seen.add(k);L.push(k)}};
   add(S.cats.map(lk0));
   add(Object.keys(S.seenCoat||{}).filter(k=>SP[k.split('~')[0]]));
   add(Object.keys(S.seen||{}).filter(k=>SP[k]&&!SP[k].coats));
@@ -91,14 +91,14 @@ function openMatch(){
   mtStop();const s=mtSt(),left=mtLeft();
   const mode=k=>{const o=MT.modes[k],b=s.b[k];
     return '<button class="mt-mode" onclick="mtGo(\''+k+'\')"><b>'+o.n+'</b><span>'+mtPairs(k)+' cặp · '+o.c+'×'+o.r+'</span>'+
-      '<span class="mt-prize">'+(left?'tới 💰 '+fN(mtCoins(k,3)):'chơi vui')+'</span>'+
+      '<span class="mt-prize">'+(left?'tới 🪙 '+fN(mtCoins(k,3)):'chơi vui')+'</span>'+
       '<small>'+(b?'Kỷ lục: '+b.m+' lần sai · '+mtFmt(b.t):'Chưa chơi')+'</small></button>'};
-  mtModal('<h3>🎴 Ghép đôi mặt mèo</h3><p class="mt-how">Lật hai thẻ một lần, tìm hai mặt mèo giống nhau. Lật hết là thắng; càng ít lần lật sai càng nhiều xu.</p>'+
+  mtModal(mgBackBtn()+'<h3>🎴 Ghép đôi mặt mèo</h3><p class="mt-how">Lật hai thẻ một lần, tìm hai mặt mèo giống nhau. Lật hết là thắng; càng ít lần lật sai càng nhiều xu.</p>'+
     '<div class="mt-left'+(left?'':' none')+'">Ván có thưởng hôm nay: <b>'+left+' / '+MT.daily+'</b></div>'+
     '<div class="mt-modes">'+Object.keys(MT.modes).map(mode).join('')+'</div>'+
     '<small class="mt-note">'+(left?'Bắt đầu ván có thưởng là dùng một lượt; bỏ giữa chừng thì mất lượt đó.':'Hết ván có thưởng hôm nay. Bạn vẫn chơi được nhưng không có xu; lượt mới lúc 0 giờ.')+
     ' Sao: lật sai không quá số cặp được ⭐⭐⭐, không quá gấp đôi được ⭐⭐.</small>'+
-    (s.n?'<small class="mt-note">Đã chơi '+fN(s.n)+' ván, thắng '+fN(s.w)+' ván, kiếm được 💰 '+fN(s.xu)+'.</small>':''));
+    (s.n?'<small class="mt-note">Đã chơi '+fN(s.n)+' ván, thắng '+fN(s.w)+' ván, kiếm được 🪙 '+fN(s.xu)+'.</small>':''));
 }
 function mtGo(m){
   const G=mtStart(m,mtSig);if(!G){toast('Chưa bắt đầu được ván này.',{icon:'🎴'});return}
@@ -135,7 +135,7 @@ function mtEnd(){
   const o=MT.modes[G.m],left=mtLeft();
   mtModal('<h3>🎉 Thắng rồi!</h3><div class="mt-stars">'+'⭐'.repeat(r.st)+'<span class="mt-off">'+'⭐'.repeat(3-r.st)+'</span></div>'+
     '<p>'+o.n+' · '+miss+' lần lật sai · '+mtFmt(ms)+(r.best?' · <b>Kỷ lục mới!</b>':'')+'</p>'+
-    (G.rew?'<div class="mt-win">+💰 '+fN(r.coins)+'</div>':'<p class="dim">Ván chơi vui, không có xu.</p>')+
+    (G.rew?'<div class="mt-win">+🪙 '+fN(r.coins)+'</div>':'<p class="dim">Ván chơi vui, không có xu.</p>')+
     '<small class="mt-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
     '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mtGo(\''+G.m+'\')">🔁 Chơi lại '+o.n+'</button><button onclick="openMatch()">Chọn mức khác</button></div>');
   MG.G=null;
@@ -149,12 +149,8 @@ function mtQuit(){
 }
 window.openMatch=openMatch;window.mtGo=mtGo;window.mtTap=mtTap;window.mtQuit=mtQuit;
 
-/* ---------- nút trên cùng ---------- */
-{const R0=renderTop;renderTop=function(){R0.apply(this,arguments);if(!mtOpen())return;
-  const n=mtLeft(),el=document.createElement('div');
-  el.className='chip tap mtchip'+(n?' new':'');el.setAttribute('onclick','openMatch()');el.setAttribute('role','button');
-  el.setAttribute('aria-label','Ghép đôi mặt mèo'+(n?' (còn '+n+' ván có thưởng hôm nay)':''));el.setAttribute('data-tip','Minigame Ghép đôi mặt mèo: chơi kiếm xu');
-  el.innerHTML=emo('🎴 <b>Ghép đôi</b>'+(n?' <span class="qbadge">'+n+'</span>':''));$('top').appendChild(el)}}
+/* ---------- đăng ký vào sảnh Minigame (js/mini.js có nút 🎮 trên cùng) ---------- */
+miniAdd({id:'match',ic:'🎴',n:'Ghép đôi mặt mèo',lv:MT.lv,d:'Lật thẻ tìm hai mặt mèo giống nhau.',daily:MT.daily,open:openMatch,left:mtLeft});
 
 /* ---------- thành tựu ---------- */
 if(typeof achSer==='function')achSer('play','match',stv('match'),n=>'Thắng '+fN(n)+' ván Ghép đôi mặt mèo.',[[1,0,'Trí nhớ mèo con'],[50,1,'Mắt tinh như mèo'],[300,2,'Bậc thầy ghép đôi']]);
@@ -164,30 +160,9 @@ if(typeof achSer==='function')achSer('play','match',stv('match'),n=>'Thắng '+f
   let i=P.findIndex(p=>p.id==='play');if(i<0)i=P.findIndex(p=>p.id==='room');
   const M=MT.modes;
   P.splice(i<0?P.length:i+1,0,{id:'match',ic:'🎴',t:'Ghép đôi mặt mèo',p:[
-    'Từ cấp '+MT.lv+', nút 🎴 Ghép đôi trên cùng mở minigame lật thẻ. Lật hai thẻ một lần; hai mặt mèo giống nhau thì giữ lại, khác nhau thì úp xuống. Lật hết là thắng.',
+    'Từ cấp '+MT.lv+', nút 🎮 Minigame trên cùng › 🎴 Ghép đôi mở trò lật thẻ. Lật hai thẻ một lần; hai mặt mèo giống nhau thì giữ lại, khác nhau thì úp xuống. Lật hết là thắng.',
     'Ba mức: '+Object.keys(M).map(k=>M[k].n+' '+mtPairs(k)+' cặp').join(', ')+'. Mặt thẻ là các bé bạn đang nuôi và các bé đã gặp.',
     'Mỗi ngày có '+MT.daily+' ván có thưởng (đổi lúc 0 giờ). Bắt đầu ván có thưởng là dùng một lượt; bỏ giữa chừng thì mất lượt đó. Hết lượt vẫn chơi được nhưng không có xu.',
     'Xu theo mức và cấp của bạn: lật sai không quá số cặp được 3 sao (đủ xu), không quá gấp đôi được 2 sao ('+Math.round(MT.starK[2]*100)+'%), còn lại 1 sao ('+Math.round(MT.starK[1]*100)+'%). Mỗi ván thắng có thưởng còn được 1 kinh nghiệm.']})})();
-if(typeof TUT_TEXT!=='undefined'&&TUT_TEXT.hints)TUT_TEXT.hints.match=[
-  'Bấm 🎴 Ghép đôi để chơi lật thẻ mặt mèo và kiếm xu.',
-  'Mỗi ngày có '+MT.daily+' ván có thưởng.'];
-addEventListener('load',()=>{
-  if(typeof TUT==='undefined'||!TUT.hint)return;
-  const q=s=>document.querySelector(s);
-  setInterval(()=>{
-    const st=S&&S.tut;if(!st||!st.done||st.fl||(st.hints&&st.hints.all)||TUT.seen('match')||!mtOpen())return;
-    if(TUT.active()||TUT.replaying()||q('.tut-tip.on')||document.hidden||q('#gz').className||$('modal').style.display==='flex')return;
-    if(typeof needLandscape==='function'&&needLandscape())return;
-    const el=q('#top .mtchip');if(!el||!el.getClientRects().length)return;
-    TUT.hint('match',{target:()=>{const e=q('#top .mtchip');return mtOpen()&&e&&e.getClientRects().length?e:null}});
-  },1500);
-});
-
-/* ---------- Admin ---------- */
-{const A0=openAdmin;openAdmin=function(){A0.apply(this,arguments);const mb=$('mbox');if(!mb||!$('axu'))return;const rb=mb.querySelector('button.bad'),row=rb&&rb.parentElement;
-  const s=mtSt(),d=document.createElement('div');
-  d.innerHTML='<div class="card" style="flex-direction:column;align-items:stretch;gap:6px"><b>🎴 Ghép đôi mặt mèo</b><div class="dim">Hôm nay đã dùng '+s.u+'/'+MT.daily+' ván có thưởng · '+s.n+' ván · thắng '+s.w+' · 💰 '+fN(s.xu)+'</div>'+
-    '<div class="row wrap"><button class="sm" onclick="admMt(1)">🔄 Hồi lượt hôm nay</button><button class="sm" onclick="admMt(2)">🎴 Mở minigame</button></div></div>';
-  const el=d.firstElementChild;if(row&&row.parentElement)row.parentElement.insertBefore(el,row);else mb.appendChild(el)}}
-window.admMt=function(k){if(k===1){mtSt().u=0;save();admDone('Đã hồi '+MT.daily+' ván có thưởng hôm nay',1);return}closeModal();openMatch()};
+// mẹo lần đầu và thẻ Admin: chung cho mọi minigame, ở js/mini.js
 }

@@ -1,0 +1,75 @@
+/* ============ MINIGAME CÂU CÁ (js/mg-fish.js) ============ */
+.mgf-how{font-size:13px;margin:4px 0 8px}
+.mgf-left{display:inline-block;padding:4px 12px;border-radius:12px;background:var(--panel2);border:2px solid var(--gold);font-size:13px;margin-bottom:8px}
+.mgf-left.none{border-color:var(--soft);color:var(--dim)}
+.mgf-pick{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin-bottom:6px}
+.mgf-pick label{display:flex;align-items:center;gap:6px;font-size:13px}
+.mgf-pick select{max-width:200px}
+.mgf-pick small{flex-basis:100%;text-align:center;font-size:12px;color:var(--dim)}
+.mgf-list{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:2px 0 4px}
+.mgf-list>span{display:flex;flex-direction:column;align-items:center;font-size:11px;cursor:help}
+.mgf-note{display:block;color:var(--dim);font-size:12px;margin-top:4px;line-height:1.45}
+/* cá: một icon, đổi màu theo loài */
+.mgf-fi{display:inline-flex}
+.mgf-fi img{width:24px;height:24px}
+.mgf-fi.f0 img{width:18px;height:18px}
+.mgf-fi.f1 img{filter:hue-rotate(15deg) saturate(.55) brightness(.8)}
+.mgf-fi.f2 img{filter:hue-rotate(160deg) saturate(1.3)}
+.mgf-fi.f3 img{filter:hue-rotate(200deg) saturate(1.8) brightness(1.2) drop-shadow(0 0 2px #ffe27a)}
+.mgf-fi.f4 img{animation:mgfRb 2.4s linear infinite}
+@keyframes mgfRb{from{filter:hue-rotate(0) drop-shadow(0 0 3px #fff6a0)}to{filter:hue-rotate(360deg) drop-shadow(0 0 3px #fff6a0)}}
+/* đang chơi */
+.mgf-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;font-size:13px;margin-bottom:6px;padding-right:26px}
+.mgf-hd button{min-height:36px}
+.mgf-slots{display:inline-flex;gap:3px}
+.mgf-sl{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);background:var(--panel2);font-size:11px}
+.mgf-sl.miss{color:#c0392b}
+.mgf-sl .mgf-fi img{width:16px;height:16px}
+.mgf-sc{position:relative;height:190px;border-radius:12px;overflow:hidden;border:3px solid var(--line);background:linear-gradient(#a9d8f2,#e4f3fb 50%);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.mgf-water{position:absolute;left:0;right:0;top:52%;bottom:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.14) 0 2px,transparent 2px 14px),linear-gradient(#6fb3d9,#3b78a6)}
+.mgf-bank{position:absolute;left:-4%;bottom:0;width:30%;height:40%;background:linear-gradient(#8fc06a 0 16%,#a7774f 16%);border:3px solid #5b3a28;border-left:0;border-bottom:0;border-radius:0 36px 0 0}
+.mgf-cat{position:absolute;left:5%;bottom:calc(40% - 6px);line-height:0}
+.mgf-ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mgf-ln line{vector-effect:non-scaling-stroke;stroke-linecap:round}
+.mgf-rod{stroke:#6b4430;stroke-width:4}
+.mgf-str{stroke:#4e3026;stroke-width:1.5;opacity:0}
+.mgf-bob{position:absolute;left:66%;top:58%;width:16px;height:16px;transform:translate(-50%,-50%);opacity:0}
+.mgf-bob i{display:block;width:100%;height:100%;border-radius:50%;border:2px solid #4e3026;background:linear-gradient(#e2484e 50%,#fff 50%);box-sizing:border-box}
+.mgf-bob b{position:absolute;left:50%;bottom:120%;transform:translateX(-50%);font-size:22px;color:#e2484e;text-shadow:0 0 3px #fff,0 0 3px #fff;opacity:0}
+.mgf-sc:not([data-st=idle]) .mgf-str,.mgf-sc:not([data-st=idle]) .mgf-bob{opacity:1}
+.mgf-sc[data-st=show] .mgf-str,.mgf-sc[data-st=show] .mgf-bob{opacity:0}
+.mgf-sc[data-st=wait] .mgf-bob i{animation:mgfBob 1.4s ease-in-out infinite}
+.mgf-sc[data-st=bite] .mgf-bob i{animation:mgfJerk .22s ease-in-out infinite alternate}
+.mgf-sc[data-st=bite] .mgf-bob b{opacity:1}
+.mgf-sc[data-st=reel] .mgf-bob i{transform:translateY(6px);opacity:.6}
+@keyframes mgfBob{50%{transform:translateY(3px)}}
+@keyframes mgfJerk{from{transform:translateY(-3px)}to{transform:translateY(8px)}}
+.mgf-got{position:absolute;left:66%;top:22%;transform:translate(-50%,-50%)}
+.mgf-got .mgf-fi img{width:48px;height:48px}
+.mgf-got .mgf-fi.f0 img{width:36px;height:36px}
+.mgf-got:not(:empty){animation:mgfUp .4s ease-out}
+@keyframes mgfUp{from{transform:translate(-50%,40%);opacity:0}}
+.mgf-bar{position:relative;height:22px;max-width:420px;margin:8px auto 0;border-radius:11px;border:3px solid var(--line);background:var(--panel2);overflow:hidden;visibility:hidden}
+.mgf-bar.on{visibility:visible}
+.mgf-zone{position:absolute;top:0;bottom:0;background:#5fbf72}
+.mgf-ndl{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#4e3026;border-radius:2px}
+.mgf-msg{min-height:20px;font-size:13px;margin:6px 0}
+.mgf-btn{min-width:160px;min-height:44px;font-size:15px;touch-action:manipulation}
+/* kết quả */
+.mgf-catch{display:flex;justify-content:center;gap:6px;margin:6px 0}
+.mgf-catch .mgf-fi img{width:36px;height:36px}
+.mgf-win{font-size:20px;font-weight:700;color:var(--gold);margin:6px 0;line-height:1.5}
+@media(prefers-reduced-motion:reduce){
+  .mgf-sc .mgf-bob i,.mgf-got:not(:empty){animation:none!important}
+  .mgf-fi.f4 img{animation:none;filter:hue-rotate(80deg) drop-shadow(0 0 3px #fff6a0)}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .mgf-how{display:none}
+  .mgf-left{margin-bottom:4px;padding:2px 10px}
+  .mgf-hd{margin-bottom:4px;gap:2px 10px}
+  .mgf-sc{height:136px}
+  .mgf-bank{height:36%}.mgf-cat{bottom:calc(36% - 6px)}
+  .mgf-bar{margin-top:5px;height:20px}
+  .mgf-msg{margin:4px 0}
+  .mgf-btn{min-height:40px}
+}

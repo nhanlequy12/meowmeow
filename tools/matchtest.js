@@ -3,7 +3,7 @@
    Kiểm: mở khóa, bộ bài, lượt có thưởng mỗi ngày, sang ngày, sao, xu, kỷ lục, onAct, trọng tài máy chủ. Thoát mã 1 nếu có phần hỏng. */
 const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
 let STORE=null;globalThis.localStorage={getItem(k){return k==='meoxu_v2'?STORE:null},setItem(k,v){if(k==='meoxu_v2')STORE=v},removeItem(){}};
-(0,eval)(['js/data.js','js/game.js','js/match.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
+(0,eval)(['js/data.js','js/game.js','js/mini.js','js/match.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
   `\n;globalThis.T={get S(){return S},fresh,load,save,newCat,SP,FEATS,unlocksAt,lk0,MT,mtOpen,mtSt,mtLeft,mtStars,mtCoins,mtPool,mtStart,mtWin,mtPairs,
     setToff:v=>{TOFF=v},setAct:f=>{onAct=f},setNotify:f=>{notify=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
