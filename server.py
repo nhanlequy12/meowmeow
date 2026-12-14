@@ -105,7 +105,7 @@ RATE = Rate()
 
 class Judge:
     """Trọng tài tools/guard.js chạy nền bằng Node; tự khởi động lại khi mã game hoặc trọng tài đổi."""
-    FILES = ('js/data.js', 'js/wx-data.js', 'js/pw-data.js', 'js/med-data.js', 'js/garden-data.js', 'js/event-data.js', 'js/visit-data.js', 'js/price.js', 'js/game.js', 'js/event.js', 'tools/guard.js')
+    FILES = ('js/data.js', 'js/wx-data.js', 'js/pw-data.js', 'js/med-data.js', 'js/garden-data.js', 'js/event-data.js', 'js/visit-data.js', 'js/price.js', 'js/game.js', 'js/event.js', 'js/roomup.js', 'tools/guard.js')
 
     def __init__(self):
         self.node = shutil.which('node')
@@ -189,16 +189,29 @@ class PBusy(Exception):
     """File hồ sơ có mà không đọc được (đang bị khóa, hỏng dở): KHÔNG phải "không có", người chơi phải thử lại chứ không bị coi là đã xóa."""
 
 
+FROM_BAK = set()                                          # hồ sơ đang đọc từ .bak vì file chính hỏng
+
+
 def pload(pid):
     if not ID_RE.match(pid or ''):
         return None
     try:
         with open(ppath(pid), encoding='utf-8') as f:
-            return json.load(f)
+            p = json.load(f)
+        FROM_BAK.discard(pid)
+        return p
     except FileNotFoundError:
         return None
     except (OSError, ValueError) as e:
-        raise PBusy(pid) from e
+        try:                                              # file chính hỏng (mất điện, cụt): dùng bản trước đó, lần lưu sau ghi lại file chính
+            with open(ppath(pid) + '.bak', encoding='utf-8') as f:
+                p = json.load(f)
+        except (OSError, ValueError):
+            raise PBusy(pid) from e
+        if pid not in FROM_BAK:
+            FROM_BAK.add(pid)
+            sys.stderr.write('Hồ sơ %s hỏng, dùng bản sao lưu .bak\n' % pid)
+        return p
 
 
 def psave(p):
@@ -207,7 +220,15 @@ def psave(p):
         json.dump(p, f, ensure_ascii=False)
         f.flush()
         os.fsync(f.fileno())                              # mất điện giữa chừng không để lại file hồ sơ cụt
-    os.replace(tmp, ppath(p['id']))
+    path = ppath(p['id'])
+    if p['id'] in FROM_BAK:                               # file chính đang hỏng: không chép đè lên bản .bak còn tốt
+        FROM_BAK.discard(p['id'])
+    elif os.path.exists(path):                            # giữ đúng một bản trước đó để pload dùng khi file chính hỏng
+        try:
+            shutil.copyfile(path, path + '.bak')
+        except OSError:
+            pass
+    os.replace(tmp, path)
 
 
 def pall():
@@ -929,7 +950,9 @@ class H(SimpleHTTPRequestHandler):
                 psave(p)
                 return self.send_json({'ok': 1})
             if ep == 'admin/delete':
-                os.remove(ppath(p['id']))
+                for f in (ppath(p['id']), ppath(p['id']) + '.bak'):
+                    if os.path.exists(f):
+                        os.remove(f)
                 return self.send_json({'ok': 1})
         self.send_json({'err': 'Không tìm thấy'}, 404)
 

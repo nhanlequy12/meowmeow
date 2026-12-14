@@ -28,7 +28,7 @@ const VIS={
 FEATS.push({lv:VIS.lv,id:'visit',ic:'🐾',n:'Mèo ghé chơi',d:'Thỉnh thoảng một bé lạ ghé vào phòng, bị hút bởi đồ ăn trong bát, đồ chơi và nội thất bé thích. Làm quen đủ thì nhận nuôi bé.'});
 
 // số ngày theo giờ Việt Nam (UTC+7)
-const visDay=t=>Math.floor((t+7*3600000)/86400000);
+const visDay=t=>vnDayN(t);  // ngày theo giờ Việt Nam (js/game.js, nạp sau file này nhưng chỉ gọi lúc chạy)
 // đọc mã khách; trả {d, s, k} hoặc null nếu sai dạng
 function visParse(id){
   const m=/^(\d{4,6})\.(\d)\.(\d)$/.exec(typeof id==='string'?id:'');if(!m)return null;

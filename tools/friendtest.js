@@ -17,7 +17,7 @@ const call=async(ep,body,hdr)=>{const r=await fetch(BASE+ep,{method:body?'POST':
   let j={};try{j=await r.json()}catch(e){}return {code:r.status,j}};
 // bản lưu cấp lv có n mèo (bé đầu tiên là sp5 nếu có), đã xong hướng dẫn tân thủ
 function mkSave(lv,cats){
-  G.fresh();const S=G.getS();S.level=lv;S.tut={done:1,got:{},hints:{all:1}};
+  G.fresh();const S=G.getS();S.level=lv;S.tut={done:1,got:{},hints:{all:1}};S.mig5=S.mig6=S.mig7=1; // load() của game luôn đặt cờ nâng cấp trước lần đồng bộ đầu
   cats.forEach(([sp,star])=>{const c=G.newCat(G.SP[sp],star);c.room='living';S.cats.push(c);S.seen[sp]=1});
   S.rooms.bedroom={bowlAt:0};S.items.push({iid:S.nid++,fid:'box',room:'bedroom',x:200,y:150,flip:false,broken:false});
   return JSON.parse(JSON.stringify(S));

@@ -1959,10 +1959,11 @@ let lastTick=now(),sec=0;
 setInterval(()=>{
   const n=now();tick((n-lastTick)/1000);lastTick=n;sec++;
   renderTopSoft();if(fol)showFol();
+  if(sec%10===0)save();  // lưu cả khi đang mở hộp thoại (minigame, bảng dài)
   if($('modal').style.display==='flex')return;
   if((tab==='home'&&!edit)||tab==='trip')renderPanel(true);
-  if(sec%10===0)save();
 },1000);
+addEventListener('pagehide',()=>save());  // đóng tab: lưu lần cuối (save() tự bỏ qua khi SAVE_OFF)
 
 // icon ở phần đầu trang (HTML tĩnh)
 ['.hdr h1','.hdr button'].forEach(q=>{const el=document.querySelector(q);if(el)emoEl(el)});

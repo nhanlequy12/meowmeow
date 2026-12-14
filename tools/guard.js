@@ -15,16 +15,22 @@
 const fs=require('fs'),path=require('path'),readline=require('readline');
 const ROOT=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
-const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/price.js','js/game.js','js/event.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
-  '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,DAY};';
+const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/price.js','js/game.js','js/event.js','js/roomup.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
+  '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,DAY,rupPrice,RUP};';
+// mã game in gì ra console cũng không được lẫn vào stdout: server.py ghép câu trả lời theo thứ tự dòng
+console.log=console.info=console.warn=(...a)=>console.error(...a);
 (0,eval)(src);
 const {SP,FURN,ROOM,TRAITS,ALLCOAT,GACHA_COST,TICKET_COST,MAX_LV,PITY}=G;
 
 // nhịp kiếm xu, kinh nghiệm tối đa coi là chơi thật (rộng gấp vài lần bot chơi đều tay đo được: khoảng 7.000 xu mỗi giờ ở cuối game)
 const RATE_C=lv=>3000+1000*lv, BASE_C=lv=>2000+600*lv, CAP_C=lv=>BASE_C(lv)+4*RATE_C(lv);
 const RATE_X=lv=>3000+100*lv, CAP_X=lv=>500+4*RATE_X(lv);
+// tiền sự kiện nhận tối đa mỗi ngày: quà ghé 15 + 3 nhiệm vụ 75 + xong cả ba 30 + chơi thường 80 (js/event-data.js EVC), làm tròn lên
+const EV_DAY=210;
 const TUT_GIFT=6000; // quà tân thủ (xu, vé, món đồ) và vài lượt quay trong lúc hướng dẫn
 
+// chỉ nhận khóa của chính bảng dữ liệu: 'constructor', '__proto__' không phải món đồ, giống hay phòng
+const own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
 const num=(v,lo,hi)=>typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi;
 const int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
 const need=l=>Math.round(30*Math.pow(1.45,Math.min(l,MAX_LV)-1)/5)*5;
@@ -34,7 +40,7 @@ function value(sv){
   let v=sv.coins+TICKET_COST*sv.tickets+GACHA_COST*sv.cats.length;
   sv.items.forEach(i=>{v+=FURN[i.fid].price});
   for(const r in sv.rooms)v+=ROOM[r].price||0;
-  for(const r in sv.rup||{})if(sv.rooms[r])for(let n=1;n<=Math.min(3,sv.rup[r]|0);n++)v+=G.nicePrice(Math.max(3500,ROOM[r].price||0)*[.2,.4,.8][n-1]); // nâng cấp phòng (js/roomup.js: RUP.k, RUP.base0, RUP.max)
+  for(const r in sv.rup||{})if(sv.rooms[r])for(let n=1;n<=Math.min(G.RUP.max,sv.rup[r]|0);n++)v+=G.rupPrice(r,n); // nâng cấp phòng (js/roomup.js)
   const sup=(id,q)=>{const s=G.SUP[id];if(s&&q>0)v+=s.price*q};               // vật phẩm sinh tồn trong túi đồ và đang mang theo trong chuyến đi
   Object.entries(sv.inv||{}).forEach(([id,q])=>sup(id,+q||0));
   sv.trips.forEach(p=>{if(p&&p.kit)Object.entries(p.kit).forEach(([id,q])=>sup(id,+q||0))});
@@ -53,20 +59,20 @@ function bad(sv){
   const uid=new Set();
   for(const c of sv.cats){
     if(!c||!int(c.uid,0,1e9)||uid.has(c.uid))return 'Dữ liệu mèo bị lỗi';uid.add(c.uid);
-    if(!SP[c.sp])return 'Có bé thuộc giống không có trong game';
+    if(!own(SP,c.sp))return 'Có bé thuộc giống không có trong game';
     if(!int(c.star,1,5))return 'Số sao không hợp lệ';
-    if(!Array.isArray(c.traits)||c.traits.length>6||c.traits.some(t=>!TRAITS[t]))return 'Thuộc tính không hợp lệ';
-    if(c.coat!=null&&!ALLCOAT[c.coat])return 'Màu lông không có trong game';
+    if(!Array.isArray(c.traits)||c.traits.length>6||c.traits.some(t=>!own(TRAITS,t)))return 'Thuộc tính không hợp lệ';
+    if(c.coat!=null&&!own(ALLCOAT,c.coat))return 'Màu lông không có trong game';
     if(c.vq!=null&&(typeof c.vq!=='string'||c.vq.length>16))return 'Dữ liệu bé nhận nuôi bị lỗi';
     if(!num(c.full,0,100.5)||!num(c.en,0,100.5)||!num(c.hp,0,100.5))return 'Chỉ số mèo không hợp lệ';
     if((c.he!=null&&!num(c.he,0,100.5))||(c.wa!=null&&!num(c.wa,0,100.5))||(c.cf!=null&&!num(c.cf,0,100.5)))return 'Chỉ số sức khỏe, nước hoặc độ thoải mái không hợp lệ';
   }
   const iid=new Set();
-  for(const i of sv.items){if(!i||!FURN[i.fid]||iid.has(i.iid))return 'Nội thất không hợp lệ';iid.add(i.iid)}
-  for(const r in sv.rooms)if(!ROOM[r])return 'Phòng không có trong game';
-  if(sv.rup!=null&&(typeof sv.rup!=='object'||Object.entries(sv.rup).some(([r,n])=>!ROOM[r]||!int(n,0,3))))return 'Cấp phòng không hợp lệ';
-  if(sv.fdinv!=null&&(typeof sv.fdinv!=='object'||Object.entries(sv.fdinv).some(([id,q])=>!G.FOOD[id]||!int(q,0,1e5))))return 'Kho thức ăn không hợp lệ';
-  if(sv.inv!=null&&(typeof sv.inv!=='object'||Object.entries(sv.inv).some(([id,q])=>!G.SUP[id]||!int(q,0,1e5))))return 'Túi đồ không hợp lệ';
+  for(const i of sv.items){if(!i||!own(FURN,i.fid)||iid.has(i.iid))return 'Nội thất không hợp lệ';iid.add(i.iid)}
+  for(const r in sv.rooms)if(!own(ROOM,r))return 'Phòng không có trong game';
+  if(sv.rup!=null&&(typeof sv.rup!=='object'||Object.entries(sv.rup).some(([r,n])=>!own(ROOM,r)||!int(n,0,G.RUP.max))))return 'Cấp phòng không hợp lệ';
+  if(sv.fdinv!=null&&(typeof sv.fdinv!=='object'||Object.entries(sv.fdinv).some(([id,q])=>!own(G.FOOD,id)||!int(q,0,1e5))))return 'Kho thức ăn không hợp lệ';
+  if(sv.inv!=null&&(typeof sv.inv!=='object'||Object.entries(sv.inv).some(([id,q])=>!own(G.SUP,id)||!int(q,0,1e5))))return 'Túi đồ không hợp lệ';
   return '';
 }
 // chạy lại một lượt gacha bằng hạt giống, với bảo hiểm pity: trả mèo và pity sau lượt đó.
@@ -83,7 +89,7 @@ function judge(o){
   // mèo, đồ game tạm cất vào S.orph (js/game.js load: file dữ liệu lỗi) vẫn là của người chơi: tính như đang có, để cất vào rồi lấy ra không bị coi là mất hay mới
   // bỏ bản trùng mã (uid, iid) với danh sách chính hoặc trùng nhau trong S.orph: không cho nhân bản mèo, đồ qua S.orph
   const uniq=(L,X,k)=>{const s=new Set(L.map(x=>x[k]));return X.filter(x=>!s.has(x[k])&&s.add(x[k]))};
-  const unorph=sv=>{const p=sv&&sv.orph;if(!p||typeof p!=='object')return;if(Array.isArray(p.cats))sv.cats=sv.cats.concat(uniq(sv.cats,p.cats.filter(c=>c&&SP[c.sp]),'uid'));if(Array.isArray(p.items))sv.items=sv.items.concat(uniq(sv.items,p.items.filter(i=>i&&FURN[i.fid]),'iid'))};
+  const unorph=sv=>{const p=sv&&sv.orph;if(!p||typeof p!=='object')return;if(Array.isArray(p.cats))sv.cats=sv.cats.concat(uniq(sv.cats,p.cats.filter(c=>c&&own(SP,c.sp)),'uid'));if(Array.isArray(p.items))sv.items=sv.items.concat(uniq(sv.items,p.items.filter(i=>i&&own(FURN,i.fid)),'iid'))};
   if(!why){unorph(N);if(O)unorph(O)}
   // lượt gacha đã dùng (bỏ những lượt máy chủ đã ghi nhận ở lần trước) phải đúng thứ tự hàng lượt
   const used=(Array.isArray(N.rqUsed)?N.rqUsed:[]).filter(u=>u&&u.q>o.ack);
@@ -100,6 +106,7 @@ function judge(o){
   if(o.trust){res.budget=o.budget;return res}
   // ván mới (hồ sơ mới hoặc vừa bị quản trị viên đặt lại): chỉ nhận bản lưu còn non, chưa có tiến độ lớn
   if(o.first||!O){
+    if(!(N.mig5&&N.mig6&&N.mig7))return {ok:0,fresh:1,why:'Tiến độ bị sửa (thiếu dấu nâng cấp bản lưu)'};
     const n5=N.cats.filter(c=>c.star===5).length,n4=N.cats.filter(c=>c.star>=4).length,nr=Object.keys(N.rooms).length;
     if(N.level>4||N.coins+TICKET_COST*N.tickets>3000||N.cats.length>8||n5>1||n4>3||N.items.length>15||nr>2)
       return {ok:0,fresh:1,why:'Máy này đã có sẵn tiến độ (cấp '+N.level+', '+N.cats.length+' mèo) trước khi vào máy chủ'};
@@ -111,7 +118,10 @@ function judge(o){
   const lost=['mig5','mig6','mig7'].find(k=>O[k]&&!N[k]);if(lost)return {ok:0,why:'Tiến độ bị sửa (mất dấu nâng cấp bản lưu '+lost+')'};
   const mig=['mig5','mig6','mig7'].some(k=>!O[k]&&N[k]);
   const om=new Map(O.cats.map(c=>[c.uid,c])),nm=new Set(N.cats.map(c=>c.uid));
-  if(!mig)for(const c of N.cats){const p=om.get(c.uid);if(p&&(!sameCat(p,c)||(p.born||0)!==(c.born||0)||(p.q||0)!==(c.q||0)||(p.vq||'')!==(c.vq||'')))return {ok:0,why:'Mèo "'+String(c.name).slice(0,16)+'" bị đổi giống, sao, màu, giới tính hoặc thuộc tính'}}
+  // lúc game tự nâng cấp bản lưu (hồ sơ cũ trên máy chủ chưa có cờ): chỉ cho đổi đúng kiểu nâng cấp: thuộc tính đổi tối đa 1 và thêm, Goku, Naruto, Tanjiro 4★ lên 5★, Tanjiro được gán trang phục thường
+  const MIG5=['v_goku','v_naruto','v_tanjiro'];
+  const migOk=(p,c)=>mig&&p.sp===c.sp&&p.sex===c.sex&&((p.coat||'')===(c.coat||'')||(!p.coat&&c.coat===p.sp+'_0'))&&(p.star===c.star||(p.star===4&&c.star===5&&MIG5.includes(c.sp)))&&p.traits.filter(t=>!c.traits.includes(t)).length<=1;
+  for(const c of N.cats){const p=om.get(c.uid);if(p&&((!sameCat(p,c)&&!migOk(p,c))||(p.born||0)!==(c.born||0)||(p.q||0)!==(c.q||0)||(p.vq||'')!==(c.vq||'')))return {ok:0,why:'Mèo "'+String(c.name).slice(0,16)+'" bị đổi giống, sao, màu, giới tính hoặc thuộc tính'}}
   // mèo mới: gacha thì phải khớp kết quả chạy lại; ngoài gacha chỉ có quà quản trị viên và bé khởi đầu
   const gifts=(gift.cats||[]).slice();let starter=tutOpen?1:0,nfree=0;
   // mèo ghé chơi (js/visit.js): mã đã nhận nuôi trong hạn không được biến mất khỏi S.vis.ad (để không nhận nuôi lại cùng một bé)
@@ -154,18 +164,22 @@ function judge(o){
   const oi=(O.ev&&O.ev.i)||{},ni=(N.ev&&N.ev.i)||{},tn=o.now||Date.now();let evv=0;
   for(const key in oi){const ob=oi[key]&&oi[key].b;if(ob)for(const sid in ob)if(!(ni[key]&&ni[key].b&&(ni[key].b[sid]|0)>=(ob[sid]|0)))return {ok:0,why:'Dữ liệu cửa hàng sự kiện bị lùi'}}
   for(const key in ni){const nb=ni[key]&&ni[key].b,L=nb&&typeof nb==='object'&&G.evParse(key);
-    if(!L||tn<L.s||tn>L.e+14*G.DAY||(oi[key]&&oi[key].cv!=null))continue;const ob=(oi[key]&&oi[key].b)||{},shop=G.evShop(L.E.id);
+    if(!L||tn<L.s||tn>L.e+14*G.DAY||(oi[key]&&oi[key].cv!=null))continue;const ob=(oi[key]&&oi[key].b)||{},shop=G.evShop(L.E.id);let cost=0,cv=0;
     for(const sid in nb){const e=shop.find(z=>z.sid===sid),d=e?Math.min(nb[sid]|0,e.lim)-Math.min(ob[sid]|0,e.lim):0;
-      if(d>0)evv+=d*(e.k==='tk'?TICKET_COST:e.k==='food'?G.FOOD[e.fid].price:FURN[e.fid].price)}} // hộp ăn = 8 suất = giá món (value() tính kho theo giá/8)
+      if(d>0){cost+=d*e.p;cv+=d*(e.k==='tk'?TICKET_COST:e.k==='food'?G.FOOD[e.fid].price:FURN[e.fid].price)}}
+    // tiền dùng được = tiền đang có ở O + tiền nhận thêm (tối đa EV_DAY mỗi ngày đã qua, tính cả ngày đầu) − tiền còn lại ở N
+    const os=oi[key]||{},ns=ni[key]||{},earn=Math.min(Math.max(0,(+ns.tot||0)-(+os.tot||0)),EV_DAY*(Math.ceil(Math.max(0,o.dt)/86400)+1));
+    if(cost>0&&cost>(+os.c||0)+earn-(+ns.c||0))return {ok:0,why:'Tiền sự kiện không đủ cho số món đã đổi'};
+    evv+=cv} // hộp ăn = 8 suất = giá món (value() tính kho theo giá/8)
   const known=evv+(gift.coins||0)+TICKET_COST*(gift.tickets||0)+GACHA_COST*nfree+refund+newRooms*(FURN.bowl.price+water)+wxMig*water+(tutOpen?TUT_GIFT:0)+wxGift+pwGift+medGift;
   const lv=Math.min(O.level,MAX_LV),hr=Math.max(0,o.dt)/3600;
   let bc=Math.min(CAP_C(lv),(o.budget&&o.budget.c!=null?o.budget.c:CAP_C(lv))+RATE_C(lv)*hr);
   const needC=value(N)-value(O)+GACHA_COST*deaths.length-known;
-  if(needC>bc+1)return {ok:0,why:'Xu tăng nhanh bất thường'};
+  if(!(needC<=bc+1))return {ok:0,why:'Xu tăng nhanh bất thường'};
   bc-=Math.max(0,needC);
   let bx=Math.min(CAP_X(lv),(o.budget&&o.budget.x!=null?o.budget.x:CAP_X(lv))+RATE_X(lv)*hr);
   const needX=totXp(N)-totXp(O)-3*used.length-20*newRooms-(tutOpen?300:0);
-  if(needX>bx+1)return {ok:0,why:'Kinh nghiệm tăng nhanh bất thường'};
+  if(!(needX<=bx+1))return {ok:0,why:'Kinh nghiệm tăng nhanh bất thường'};
   bx-=Math.max(0,needX);
   res.budget={c:bc,x:bx};
   return res;

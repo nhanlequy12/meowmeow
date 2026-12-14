@@ -16,6 +16,8 @@ const pwaIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platfo
 const ntfCan=()=>!!PWA.reg&&'Notification' in window;
 const ntfOn=()=>ntfCan()&&Notification.permission==='granted'&&!!(S&&S.set&&S.set.ntf);
 const pwaAway=()=>document.hidden||!document.hasFocus();
+// xin lưu trữ bền để trình duyệt (Safari, Chrome) không tự xóa bản lưu và album ảnh khi thiếu chỗ; kết quả không cần dùng
+try{const p=navigator.storage&&navigator.storage.persist&&navigator.storage.persist();if(p&&p.catch)p.catch(()=>{})}catch(e){}
 const b64uDec=s=>{const r=atob((s+'==='.slice((s.length+3)%4)).replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
 const b64uEnc=b=>btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 

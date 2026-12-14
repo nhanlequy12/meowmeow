@@ -23,9 +23,18 @@ const reset=lv=>{T.fresh();const S=T.S;S.tut={done:1,hints:{},got:{}};S.level=lv
  ok('Nâng cấp hợp lệ (O chưa có mig7, N có): vẫn nhận',c.ok===1,JSON.stringify(c).slice(0,120));
  const n4=J(S);n4.cats[0].star=5;const d=q(base(old,n4));ok('Cờ giữ nguyên mà sửa sao: bị từ chối',d.ok===0,d.why);}
 
+// 1b. cờ nâng cấp bật lần đầu chỉ cho đổi đúng kiểu nâng cấp; bản lưu đầu tiên phải có đủ cờ; món đồ, giống tên thuộc tính của Object
+{const S=reset(6),o=J(S);delete o.mig7;const n=J(S);n.cats.forEach(c=>{c.sp='khaomanee';c.star=5});
+ const a=q(base(o,n));ok('Bật mig7 lần đầu rồi đổi cả đàn thành Khao Manee 5★: bị từ chối',a.ok===0,a.why);
+ const f=J(S);delete f.mig5;const b=q(Object.assign(base(null,f),{first:1}));ok('Bản lưu đầu tiên thiếu cờ nâng cấp: phải chơi lại từ đầu',b.ok===0&&b.fresh===1,b.why);
+ const s2=J(S);s2.level=2;const g=q(Object.assign(base(null,s2),{first:1}));ok('Bản lưu đầu tiên đủ cờ: nhận',g.ok===1,JSON.stringify(g).slice(0,100));
+ const old=J(S),c1=J(S);c1.coins=2e9;c1.tickets=1e6;c1.items.push({iid:99999,fid:'constructor',room:null,x:0,y:0});
+ const c=q(base(old,c1));ok('Món đồ tên "constructor" kèm 2 tỉ xu: bị từ chối',c.ok===0,c.why);
+ const c2=J(S);c2.cats[0].sp='constructor';const d=q(base(old,c2));ok('Bé giống "constructor": bị từ chối',d.ok===0,d.why);}
+
 // 2. cửa hàng sự kiện: cấp 3 đổi hết cửa hàng Giáng sinh trong một lần đồng bộ
-const S=reset(3);T.evSetDate(NOW);T.evSync();const k='noel2026';const OLD=J(S);
-T.evSt(k).c=99999;let n=0;
+const S=reset(3);T.evSetDate(NOW);T.evSync();const k='noel2026';const OLD0=J(S);
+T.evSt(k).c=T.evSt(k).tot=99999;const OLD=J(S);let n=0;  // để dành tiền sự kiện từ những lần trước
 for(const e of T.evShop('noel'))for(let i=0;i<e.lim;i++){const r=T.evBuy(k,e.sid,'living',100+i*10);if(!r.err)n++}
 const NEU=J(T.S);
 {const sh=T.evShop('noel');ok('Đổi hết cửa hàng (món bộ, độc quyền, 10 vé, hộp ăn)',n===sh.reduce((a,e)=>a+e.lim,0)&&NEU.tickets===OLD.tickets+10,n+' món');
@@ -33,6 +42,8 @@ const NEU=J(T.S);
  const bad=J(NEU);bad.coins+=50000;const b=q(base(OLD,bad));ok('Đổi hết cửa hàng kèm tự cộng 50.000 xu: bị từ chối',b.ok===0,b.why);
  const big=J(NEU);big.ev.i[k].b.tk=999999;big.tickets+=500;const c=q(base(OLD,big));ok('Khai khống số vé đã đổi (vượt lim): bị từ chối',c.ok===0,c.why);
  const old2=J(NEU),mid=J(NEU);delete mid.ev;const d=q(base(old2,mid));ok('Xóa lịch sử cửa hàng sự kiện (để khai lại lần sau): bị từ chối',d.ok===0,d.why);
+ const fk=J(NEU);fk.ev.i[k].tot=999999;const e=q(base(OLD0,fk));ok('Không có tiền sự kiện mà đổi hết cửa hàng (khai khống tổng tiền nhận): bị từ chối',e.ok===0,e.why);
+ const fk2=J(NEU);fk2.ev.i[k].c=99999;const f=q(base(OLD,fk2));ok('Đổi hết cửa hàng mà tiền sự kiện không giảm: bị từ chối',f.ok===0,f.why);
  const off=q(Object.assign(base(OLD,NEU),{now:Date.UTC(2026,5,1)}));ok('Đổi món của đợt chưa diễn ra (tháng 6): không được tính, bị từ chối',off.ok===0,off.why);}
 
 // 3. mèo, đồ tạm cất vào S.orph (file dữ liệu lỗi) rồi lấy ra: không bị coi là mất hay mới

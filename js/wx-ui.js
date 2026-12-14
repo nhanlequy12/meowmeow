@@ -407,7 +407,7 @@ function admWxCat(k){const L=homeCats(cur);L.forEach(c=>{const x=wxs(c);if(c.he=
   else{c.wxs={cx:0,hx:0,wet:0,sk:0,ex:0};c.he=100;c.wa=100;c.cf=70;if(c.en<40)c.en=60}});wxDirty();admDone(L.length+' bé ở '+ROOM[cur].n+': '+(k==='clear'?'khỏe lại hết':WXST[k].n),1)}
 function admWxDev(){let n=0;WXDEV.forEach(f=>{if(!S.items.some(i=>i.fid===f.id)){S.items.push({iid:S.nid++,fid:f.id,room:null,x:120,y:140,flip:false,broken:false});n++}});admDone(n?'Đã thêm '+n+' thiết bị vào kho (Nhà → Sắp xếp để đặt)':'Đã có đủ mọi thiết bị',1)}
 function admWxSup(){S.inv=S.inv||{};SUPPLY.forEach(s=>S.inv[s.id]=invN(s.id)+5);admDone('Mỗi vật phẩm sinh tồn +5',1)}
-function admWxWater(){let n=0;ownedRooms().forEach(r=>n+=fillWater(r.id));admDone('Đã đổ đầy '+n+' bát nước',1)}
+function admWxWater(){let n=0;ownedRooms().forEach(r=>n+=fillWater(r.id).n||0);admDone('Đã đổ đầy '+n+' bát nước',1)}
 function admWxBat(full){let n=0;S.items.forEach(i=>{const f=FURN[i.fid];if(!f.pw||!i.room)return;n++;i.currentBattery=full?f.pw.batteryCapacity:0;if(full)delete i.lw});wxDirty();admDone(n?n+' thiết bị điện: '+(full?'sạc đầy':'hết pin'):'Chưa đặt thiết bị điện nào',1)}
 function admSkip(n){for(let k=0;k<n;k++)skipTime();admDone('Đã tua '+(n*10>=60?n*10/60+' giờ':n*10+' phút'),1)}
 {const s0=critStep,d0=critDraw;critStep=dt=>{s0(dt);wxStep(dt)};critDraw=g=>{d0(g);wxDraw(g)}}

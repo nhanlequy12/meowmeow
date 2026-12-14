@@ -56,13 +56,15 @@ function load(){
   if(el>1){
     const nt=notify;notify=()=>{};AWAY.n=AWAY.coins=AWAY.cost=0;
     let left=el;TOFF=-el*1000;
-    while(left>0){const st=Math.min(600,left);TOFF+=st*1000;left-=st;tick(st,true)}
+    while(left>0){const st=Math.min(600,left);TOFF=Math.min(TOFF+st*1000,-1);left-=st;tick(st,true)} // TOFF ≤ −1 cả bước cuối: các chỗ xét TOFF vẫn biết đang bù
     TOFF=0;notify=nt;scratchTick();
   }
   if(typeof careLifeAfterLoad==='function')careLifeAfterLoad();
 }
 let SAVE_OFF=false; // net.js bật khi đang khôi phục bản lưu từ máy chủ, để trang sắp tải lại không ghi đè bản vừa khôi phục
-function save(){if(SAVE_OFF)return;S.last=now(); try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let SAVE_ERR=false; // đã báo lỗi lưu trong phiên này (chỉ báo một lần)
+function save(){if(SAVE_OFF)return;S.last=now(); try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){
+  if(!SAVE_ERR){SAVE_ERR=true;if(typeof toast==='function')toast('Không lưu được tiến độ: trình duyệt đang chặn lưu dữ liệu hoặc bộ nhớ đã đầy ('+((e&&e.name)||'lỗi')+'). Hãy cho phép lưu trữ hoặc giải phóng dung lượng.',{icon:'⚠',title:'Chưa lưu được',ms:10000})}}}
 // game mở ở hai tab: tab kia vừa lưu thì tab này thôi lưu để không ghi đè lùi tiến độ; bấm nút để chơi tiếp ở tab này (tải lại, đọc bản mới nhất)
 if(typeof addEventListener==='function')addEventListener('storage',e=>{if(e.key!==KEY||SAVE_OFF)return;SAVE_OFF=true;
   if(typeof modal==='function')modal('<h3>🐾 Game đang mở ở tab khác</h3><div class="dim">Tab này đã thôi lưu để không ghi đè tiến độ của tab kia.</div><div class="row" style="justify-content:center;margin-top:8px"><button class="sm on" onclick="location.reload()">Chơi ở tab này</button></div>',true)});
@@ -265,6 +267,8 @@ function scratchCheck(){
 const gMult=()=>S.cats.some(c=>tE(c,'allCoin'))?1.3:1;
 // giờ Việt Nam (UTC+7) dù máy đặt múi giờ nào: Date mà các hàm getHours, getDate… trả đúng giờ Việt Nam. Mọi luật theo ngày, giờ của game dùng hàm này
 const vnDate=t=>{const d=new Date(t==null?now():t);return new Date(d.getTime()+(420+d.getTimezoneOffset())*60000)};
+// số thứ tự ngày theo giờ Việt Nam (đổi lúc 0 giờ Việt Nam): dùng cho giới hạn mỗi ngày (minigame, bé lạ, thời tiết)
+const vnDayN=t=>Math.floor(((t==null?now():t)+7*3600000)/86400000);
 const isMonday=()=>vnDate().getDay()===1;
 // ban đêm theo đúng đồng hồ của bầu trời trong phòng (js/wx.js, có cả giờ Admin ghi đè)
 const isNight=()=>{const h=typeof wxHour==='function'?wxHour(wxClock()):vnDate().getHours();return h>=19||h<5};
@@ -296,8 +300,8 @@ function coinCalc(c,d,ctx,rf){
 function tripInfo(c,did,kit){
   const d=DEST[did],g=gEff(),bf=buffOf(c);
   const o={dur:d.min*60000*clamp(1-(g.speed+tE(c,'speed')+(bf.speed||0)),.4,1.6),cost:Math.round(d.en*tM(c,'cost')),why:''};
+  if(typeof medTripSlow==='function')o.dur*=medTripSlow(c); // bong gân: đi chậm hơn (trước thời tiết để các chặng 10 phút theo đúng thời gian thật)
   if(typeof wxTripInfo==='function'&&wxOpen())wxTripInfo(c,did,o,kit); // thời tiết ở điểm đến: thời gian, năng lượng, rủi ro, tỉ lệ thành công
-  if(typeof medTripSlow==='function')o.dur*=medTripSlow(c); // bong gân: đi chậm hơn
   const mw=typeof medTripWhy==='function'?medTripWhy(c):'';
   if(mw)o.why=mw; else if(onTrip(c.uid))o.why='Đang đi vắng'; else if(c.full<20)o.why='Đang đói'; else if(!o.why&&c.en<o.cost)o.why='Không đủ năng lượng (cần '+o.cost+'⚡)';
   if(!o.why&&typeof careLifeStatus==='function'&&careLifeStatus(c).level!=='well')o.why='Cần nghỉ và được chăm sóc';
@@ -426,6 +430,7 @@ function gachaCore(opt){
 const releaseGift=c=>({coins:STAR[c.star].sell,ticket:c.star===5?1:0});
 function rehome(uid){
   const c=catBy(uid); if(!c||onTrip(uid)||S.cats.length<=1)return null;
+  if(typeof mealStop==='function'&&c.meal)mealStop(c,'gone'); // đang ăn dở: phần chưa ăn trả lại bát
   S.cats=S.cats.filter(x=>x!==c); const g=releaseGift(c); S.coins+=g.coins; S.tickets+=g.ticket; S.released=(S.released||0)+1; save(); return g;
 }
 function moveCat(uid,rid){

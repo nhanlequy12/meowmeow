@@ -1,11 +1,11 @@
 "use strict";
 /* Kiểm thử nước uống, bệnh tật, thuốc, bệnh viện, chấn thương viễn chinh (chạy: node tools/medtest.js).
-   Dùng đúng mã game: data.js, wx-data.js, pw-data.js, med-data.js, game.js, wx.js, pw.js, med.js, meal.js. Thoát mã 1 nếu có phần hỏng. */
+   Dùng đúng mã game: data.js, wx-data.js, pw-data.js, med-data.js, game.js, wx.js, pw.js, med.js, meal.js, stray.js. Thoát mã 1 nếu có phần hỏng. */
 const fs=require('fs'),path=require('path'),cp=require('child_process');const R=path.join(__dirname,'..');
 let STORE=null;globalThis.localStorage={getItem(k){return k==='meoxu_v2'?STORE:null},setItem(k,v){if(k==='meoxu_v2')STORE=v},removeItem(){}};
-(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/game.js','js/wx.js','js/pw.js','js/med.js','js/meal.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
+(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/game.js','js/wx.js','js/pw.js','js/med.js','js/meal.js','js/stray.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
   `\n;globalThis.T={get S(){return S},set S(v){S=v},fresh,newCat,tick,load,save,wxs,wxFeel,wxOverride,fillWater,wxDrink,buyDrink,drinkStock,bowlList,wbowls,invN,medAdd,medCure,medUse,medCan,buyMed,medStatus,ills,inHosp,
-    hospPlan,hospAdmit,hospLeft,medTripClaim,injOdds,medTripWhy,tripInfo,startTrip,claimTrip,homeCats,onTrip,medOpen,happyTarget,medRegen,SP,FURN,DIS,MED,MEDS,DRINK,DRINKS,MEDC,INJ,WXC,DEST,MED_COMPLEX,MED_LV,
+    hospPlan,hospAdmit,hospLeft,medTripClaim,injOdds,medCat,medTripWhy,tripInfo,startTrip,claimTrip,homeCats,onTrip,medOpen,happyTarget,medRegen,SP,FURN,DIS,MED,MEDS,DRINK,DRINKS,MEDC,INJ,WXC,DEST,MED_COMPLEX,MED_LV,
     setToff:v=>{TOFF=v},get TOFF(){return TOFF},setNotify:f=>{notify=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 const MIN=60000;T.setNotify(()=>{});
@@ -173,5 +173,19 @@ const near=(a,b)=>Math.abs(a-b)<1; // trôi tự nhiên trong vài giây tua (kh
   const N2=JSON.parse(JSON.stringify(N));N2.inv.t_special=(N2.inv.t_special|0)+200;
   const out2=cp.spawnSync('node',[path.join(R,'tools/guard.js')],{input:JSON.stringify({old:N,neu:N2,dt:60,issued:[],ack:0,pity:0,gift:{coins:0,tickets:0,cats:[]},budget:{c:0,x:0}})+'\n',encoding:'utf8'}).stdout.trim().split('\n').pop();
   ok('Tự cộng 200 Thuốc đặc trị vào túi thì bị trọng tài từ chối',JSON.parse(out2).ok===0,JSON.parse(out2).why);
+}
+// 13. bé bỏ nhà đi không nhập viện được; bệnh nặng lên không làm bé quá 2 bệnh (không kể chấn thương)
+{
+  const S=reset(5),c=cat();T.medAdd(c,'sprain',1);S.stray={[c.uid]:{at:Date.now(),why:['hungry'],room:'living'}};
+  ok('Bé đang đi lạc: hospPlan báo lỗi',!!T.hospPlan(c.uid).err,T.hospPlan(c.uid).err);
+  ok('Bé đang đi lạc: không nhập viện được',!T.inHosp(c.uid)&&(T.hospAdmit(c.uid)||{}).err!=null);
+  delete S.stray[c.uid];ok('Bé về nhà thì lập được kế hoạch nhập viện',!T.hospPlan(c.uid).err);
+}
+{
+  const S=reset(5);for(let i=0;i<9;i++)cat();const c=cat();c.full=0;c.he=30;T.medAdd(c,'cold',1);T.medAdd(c,'digest',1);
+  T.ills(c).forEach(e=>e.t-=300*MIN);T.wxs(c).sk=50;
+  const nI=()=>T.ills(c).filter(e=>!T.DIS[e.k].inj).length;let mx=nI(),ks=new Set();
+  for(let i=0;i<2000;i++){T.medCat(c,60);mx=Math.max(mx,nI());T.ills(c).forEach(e=>ks.add(e.k))}
+  ok('2.000 lần medCat 60 giây: không lúc nào quá '+T.MEDC.maxIll+' bệnh',mx<=T.MEDC.maxIll,'nhiều nhất '+mx+', đã gặp '+[...ks].join(','));
 }
 console.log(fail?'\nCÓ '+fail+' PHẦN HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);

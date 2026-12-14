@@ -99,8 +99,10 @@ function medCat(c,dt,sim){
   x.dq=c.wa<=MEDC.dryAt?(x.dq||0)+m:0;
   // bệnh nặng thêm khi để lâu
   const age=k=>{const e=ills(c).find(e=>e.k===k);return e?(now()-e.t)/MIN:-1},roll=p=>p>0&&Math.random()<1-Math.pow(1-p,m);
-  if(age('cold')>120&&roll(.003))medAdd(c,'fever');
-  if(age('digest')>90&&roll(.004))medAdd(c,'diarrhea');
+  // bệnh nặng lên thay chỗ bệnh cũ (cảm → sốt, tiêu hóa → tiêu chảy) nên số bệnh không tăng; bỏ thẳng khỏi c.ill, không tính là khỏi (không miễn bệnh, không ghi sổ)
+  const up=(p,k)=>{const e=ills(c).find(e=>e.k===p);if(!e||ills(c).some(e=>e.k===k))return;c.ill=ills(c).filter(o=>o!==e);if(DIS[p].wx)x.sk=0;medAdd(c,k)};
+  if(age('cold')>120&&roll(.003))up('cold','fever');
+  if(age('digest')>90&&roll(.004))up('digest','diarrhea');
   // bệnh mới do môi trường: không khi vừa khỏi bệnh, không quá MEDC.maxIll bệnh một bé, không khi trong nhà đã nhiều bé bệnh
   if(now()<(c.imm||0)||ills(c).filter(e=>!DIS[e.k].inj).length>=MEDC.maxIll)return;
   const sickN=S.cats.filter(o=>ills(o).some(e=>!DIS[e.k].inj)).length;

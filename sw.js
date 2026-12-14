@@ -1,15 +1,18 @@
 /* Service worker của Mèo Xu (2026-11-11): cho phép cài game lên màn hình chính, chơi khi mất mạng, và nhận thông báo đẩy.
-   - File game: luôn hỏi mạng trước (bản mới nhất, như khi chưa có service worker); mất mạng hoặc mạng quá chậm thì dùng bản đã lưu.
+   - File game: luôn hỏi mạng trước (bản mới nhất, như khi chưa có service worker); mất mạng thì dùng bản đã lưu (riêng trang chính: mạng chậm quá 4 giây cũng vậy).
      Danh sách file cần lưu lấy từ chính index.html (mọi thẻ <script src> và <link href>), nên thêm file mới không phải sửa ở đây.
    - /api/ (máy chủ nhiều người chơi) và preview/ không lưu.
    - Thông báo đẩy không kèm nội dung: nhận được thì hỏi máy chủ (api/push/pull) xem cần báo gì. */
 const CACHE='meoxu-v1',ICON='icons/icon-192.png',BADGE='icons/badge-96.png';
+const key=u=>{u=new URL(u,self.location);u.search=u.hash='';return u.href};   // lưu theo đường dẫn, bỏ ?query để không đọng nhiều bản của cùng một file
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(CACHE),r=await fetch('index.html',{cache:'no-cache'}),html=await r.clone().text();
-  await c.put('index.html',r.clone());await c.put('./',r);
+  await c.put(key('index.html'),r.clone());await c.put(key('./'),r);
   const urls=[...html.matchAll(/<script[^>]+src="([^"]+)"/g),...html.matchAll(/<link[^>]+href="([^"]+)"/g)].map(m=>m[1]).filter(u=>!/^[a-z]+:/i.test(u));
   urls.push(ICON,BADGE);
-  await Promise.all(urls.map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?c.put(u,r):0).catch(()=>0)));
+  await Promise.all(urls.map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?c.put(key(u),r):0).catch(()=>0)));
+  const keep=new Set([key('index.html'),key('./'),...urls.map(key)]);
+  for(const q of await c.keys())if(!keep.has(key(q.url)))await c.delete(q);   // bỏ file không còn trong index.html (vd js/breed.js đã gỡ) và các bản có ?query cũ
   await self.skipWaiting();
 })())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
@@ -17,10 +20,12 @@ self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   await self.clients.claim();
 })())});
 async function netFirst(rq){
-  const c=await caches.open(CACHE),hit=await c.match(rq,{ignoreSearch:true});
-  const net=fetch(rq).then(r=>{if(r.ok&&r.type==='basic')c.put(rq,r.clone());return r});
+  const c=await caches.open(CACHE),k=key(rq.url),hit=await c.match(k);
+  const net=fetch(rq).then(r=>{if(r.ok&&r.type==='basic')c.put(k,r.clone());return r});
   if(!hit)return net;
-  return Promise.race([net,new Promise(res=>setTimeout(()=>res(hit),4000))]).catch(()=>hit);   // mất mạng, hoặc mạng chậm quá 4 giây: dùng bản đã lưu
+  const ok=net.then(r=>r.ok?r:hit,()=>hit);   // mạng lỗi hoặc trả lỗi: dùng bản đã lưu
+  if(rq.mode!=='navigate')return ok;          // file con không chạy đua 4 giây: tránh trộn file mới và file cũ của hai lần cập nhật
+  return Promise.race([ok,new Promise(res=>setTimeout(()=>res(hit),4000))]);   // trang chính: mạng chậm quá 4 giây thì mở bản đã lưu
 }
 self.addEventListener('fetch',e=>{
   const rq=e.request,u=new URL(rq.url);

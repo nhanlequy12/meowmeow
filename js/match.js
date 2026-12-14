@@ -24,7 +24,7 @@ const MT={
 };
 FEATS.push({lv:MT.lv,id:'match',ic:'🎴',n:'Ghép đôi mặt mèo',d:'Nút 🎮 Minigame trên cùng › Ghép đôi: lật thẻ tìm hai mặt mèo giống nhau để kiếm xu. Mỗi ngày '+MT.daily+' ván có thưởng.'});
 
-const mtDay=t=>Math.floor((t+7*3600000)/86400000);
+const mtDay=t=>vnDayN(t);  // ngày theo giờ Việt Nam (js/game.js)
 const mtOpen=()=>!!(S&&S.level>=MT.lv&&(!S.tut||S.tut.done));
 const mtPairs=m=>MT.modes[m].c*MT.modes[m].r/2;
 function mtSt(){

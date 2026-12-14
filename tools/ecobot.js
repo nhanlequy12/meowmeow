@@ -61,7 +61,7 @@ let data=rd('data.js');
 function bsrc(){
   let ev=rep(rd('event.js'),"const evNow=()=>EVO?EVO.t+(Date.now()-EVO.at):now();","const evNow=()=>BOT.evT;");
   ev=rep(ev,"if(TOFF||!evOpen())return;","if(!evOpen())return;");
-  let ct=rep(rd('contest.js'),"const ctDay=t=>{const d=new Date(t==null?now():t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};","const ctDay=t=>'2026-1-'+(1+Math.floor(BOT.min/(BOT.dayH*60)));");
+  let ct=rep(rd('contest.js'),"const ctDay=t=>{const d=vnDate(t==null?now():t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};","const ctDay=t=>'2026-1-'+(1+Math.floor(BOT.min/(BOT.dayH*60)));");
   ct=rep(ct,"const ctClosed=()=>{const c=ctS();return now()>=ctCloseAt(c.d)||!!(c.ov&&c.ov.d===c.d&&c.ov.cl)};","const ctClosed=()=>BOT.min%(BOT.dayH*60)>=BOT.dayH*60-10;");
   return [rd('garden.js'),rd('bond.js'),ev,rd('roomup.js'),ct,rd('compat.js'),rd('visit.js'),rd('play.js'),rd('acc.js'),rd('photo.js')];
 }
@@ -77,8 +77,8 @@ const toast=()=>{},render=()=>{},renderPanel=()=>{},modal=()=>{},rp=()=>{},ch=p=
 const document={hidden:false,createElement:()=>({setAttribute(){},style:{}})};\n`;
   let q=rd('quest.js');
   // "ngày" và "giờ" theo đồng hồ của bot: cứ BOT.dayH giờ chơi là một ngày
-  q=rep(q,"const qDate=()=>new Date(now()),qDay=()=>{const d=qDate();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},qHour=()=>qDay()+'-'+qDate().getHours();",
-    "const qDate=()=>new Date(now()),qDay=()=>'d'+Math.floor(BOT.min/(BOT.dayH*60)),qHour=()=>'h'+Math.floor(BOT.min/60);");
+  q=rep(q,"const qDate=()=>vnDate(now()),qDay=()=>{const d=qDate();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},qHour=()=>qDay()+'-'+qDate().getHours();",
+    "const qDate=()=>vnDate(now()),qDay=()=>'d'+Math.floor(BOT.min/(BOT.dayH*60)),qHour=()=>'h'+Math.floor(BOT.min/60);");
   q=rep(q,"const ciYest=()=>{const d=qDate();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};","const ciYest=()=>'d'+(Math.floor(BOT.min/(BOT.dayH*60))-1);");
   src+=q+'\n'+rd('achieve.js')+'\n'+rd('wish.js')+`
 ;globalThis.N={qSync,qClaim:(w,i)=>qClaim(w,i),ciClaim,ciReady,achCheck,get q(){return S.q},

@@ -19,7 +19,7 @@ const MINI=[];
 let MGADM=0;   // Admin mở trò khi chưa đủ cấp (bật trong phiên, tắt khi tải lại)
 function miniAdd(o){if(!o||!o.id||MINI.some(x=>x.id===o.id))return;MINI.push(o)}
 const mgInfo=id=>MINI.find(x=>x.id===id);
-const mgDay=t=>Math.floor((t+7*3600000)/86400000);
+const mgDay=t=>vnDayN(t);  // ngày theo giờ Việt Nam (js/game.js)
 // chỉ giống thật (BREEDS): mèo nhân vật (VARIANTS) đang khóa nên không hiện trong minigame, kể cả bé đã nuôi từ trước. k: id loài hoặc khóa ngoại hình
 const MG_REAL=new Set(BREEDS.map(b=>b.id));
 const mgReal=k=>MG_REAL.has(String(k).split('~')[0]);

@@ -1196,3 +1196,33 @@ Soát toàn repo bằng bốn agent song song, rồi sửa 15 điểm (danh sác
 - `js/med.js` `onTripReal` nay gồm cả bé đi lạc và bé đang đi tìm bạn: không chữa, không nhập viện được. `bondMerge` trả phụ kiện của bé bị gộp về kho.
 - App: `persist` gửi kèm `origin`, lõi bỏ qua lần ghi nếu khác địa chỉ hiện tại; `updAuto` có trong `APPKEYS`; mở trình duyệt ngoài tối đa một lần mỗi 2 giây.
 - `tools/medtest.js` phần 12 chập chờn khoảng 1/4 số lần chạy, có từ trước đợt này (bản HEAD cũng vậy), chưa tìm ra nguyên nhân.
+
+## 60. Sửa 20 điểm sau lần soát repo thứ hai (2026-12-14)
+Quy ước mới cần nhớ:
+- `tools/guard.js`:
+  - Tra bảng dữ liệu bằng `own(bảng, khóa)` (chặn `constructor`, `__proto__`). Phép so quỹ viết `if(!(need<=quỹ+1))` để NaN cũng bị từ chối.
+  - Bản lưu đầu tiên phải có đủ `mig5/6/7`, nếu không thì `fresh`. Cờ bật lần đầu chỉ cho đổi đúng kiểu nâng cấp (`migOk`).
+  - Món đổi ở cửa hàng sự kiện phải trả bằng tiền sự kiện đã tiêu. Tổng tiền nhận tối đa `EV_DAY` (210) mỗi ngày; đổi `EVC` thì sửa số này.
+  - Nạp `js/roomup.js` và dùng `rupPrice`, `RUP`.
+  - `console.log` của mã game đi sang stderr.
+  - Bộ kiểm thử: `tools/guardtest.js`. `tools/friendtest.js` tạo bản lưu có đủ cờ.
+- Bù giờ vắng (`load()`, `bgAway`): `TOFF` luôn ≤ −1 trong mọi bước. `TOFF` khác 0 nghĩa là đang bù.
+- `vnDayN(t)` (game.js) là số thứ tự ngày theo giờ Việt Nam. `mgDay`, `mtDay`, `visDay`, `wxDay` gọi nó. `bondDay`, `evDay` giữ dạng riêng vì giá trị đã nằm trong bản lưu.
+- Lưu:
+  - `save()` lỗi thì báo một lần mỗi phiên (`SAVE_ERR`).
+  - Tự lưu 10 giây cả khi đang mở hộp thoại; lưu thêm khi `pagehide`.
+  - `pwa.js` gọi `navigator.storage.persist()`.
+- `server.py`: `psave` giữ bản trước ở `<id>.json.bak`; `pload` gặp file hỏng thì đọc bản `.bak` (`FROM_BAK`). Xóa hồ sơ thì xóa cả `.bak`.
+- `sw.js`:
+  - Chỉ trang HTML có hạn chờ mạng 4 giây; script và CSS chỉ dùng bản đã lưu khi mất mạng.
+  - Khóa bộ đệm bỏ `?query`.
+  - Lúc cài, xóa mục không còn trong `index.html`.
+- Bệnh nặng lên (cảm → sốt, tiêu hóa → tiêu chảy) thay bệnh gốc, không cộng thêm.
+- Phóng sinh bé đang ăn thì trả phần ăn dở về bát.
+- Bong gân tính vào số chặng thời tiết của chuyến đi.
+- Tổng kết điện hiện cả sau khi máy ngủ dậy (`pwAwayShow`).
+- Kiểm thử mới:
+  - `tools/catchuptest.js`, `tools/questtest.js`.
+  - Thêm phần trong `bondtest`, `medtest`, `contesttest`.
+  - `tools/ecobot.js` chạy lại được; tham số viết dạng `--h=2`.
+- `Nang-tren-dem-meo.wav` gỡ khỏi git (`*.wav` trong `.gitignore`); file vẫn còn trên máy.

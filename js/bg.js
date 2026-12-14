@@ -36,10 +36,11 @@ function bgAway(dt,T0){
   BG.away++;
   const el=Math.min(dt,8*3600),nt=notify;notify=()=>{};AWAY.n=AWAY.coins=AWAY.cost=0;
   let left=el;BG.inStep=1;
-  try{TOFF=-el*1000;while(left>0){const st=Math.min(600,left);TOFF+=st*1000;left-=st;T0(st,true)}}
+  try{TOFF=-el*1000;while(left>0){const st=Math.min(600,left);TOFF=Math.min(TOFF+st*1000,-1);left-=st;T0(st,true)}} // TOFF ≤ −1 cả bước cuối: các chỗ xét TOFF vẫn biết đang bù
   finally{TOFF=0;notify=nt;bgSaveNow()}
   scratchTick();
   if(AWAY.n&&typeof toast==='function')toast(AWAY.n+' suất đã được các bé tự ra ăn'+(AWAY.cost?' · máy cho ăn tốn '+AWAY.cost+' xu':''),{type:'feed',title:'Lúc bạn vắng',coins:AWAY.coins,ms:5200});
+  if(typeof pwAwayShow==='function')pwAwayShow(); // điện năng lúc máy ngủ (js/pw-ui.js)
 }
 // save() gọi giữa các bước bù (bé bỏ nhà đi, về nhà...) được hoãn tới khi bù xong: một lần ghi, `last` là giờ thật (không lùi về giờ của bước)
 {const O=save;save=function(){if(BG.inStep){BG.saveP=1;return}return O.apply(this,arguments)}}

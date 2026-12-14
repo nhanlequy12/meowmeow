@@ -2,9 +2,9 @@
 /* Kiểm thử độ thân thiết và kết thân mèo trùng (chạy: node tools/bondtest.js). Dùng đúng mã game; thoát mã 1 nếu có phần hỏng. */
 const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
 let STORE=null;globalThis.localStorage={getItem(k){return k==='meoxu_v2'?STORE:null},setItem(k,v){if(k==='meoxu_v2')STORE=v},removeItem(){}};
-(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/game.js','js/wx.js','js/pw.js','js/med.js','js/meal.js','js/stray.js','js/garden.js','js/bond.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
+(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/game.js','js/wx.js','js/pw.js','js/med.js','js/meal.js','js/stray.js','js/garden.js','js/bond.js','js/acc-data.js','js/acc.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
   `\n;globalThis.T={get S(){return S},fresh,newCat,tick,load,save,homeCats,happyTarget,coinCalc,petCat,claimTrip,startTrip,tripInfo,mealGain,bondLv,bondProg,bondAdd,bondMerge,bondDups,bondPts,bondDay,BOND,SP,DEST,FURN,FOOD,favs,favDrink,
-    releaseGift,rehome,setToff:v=>{TOFF=v},get TOFF(){return TOFF},setNotify:f=>{notify=f},setUp:f=>{onBondUp=f},setAct:f=>{onAct=f}};`);
+    releaseGift,rehome,accS,accOf,setToff:v=>{TOFF=v},get TOFF(){return TOFF},setNotify:f=>{notify=f},setUp:f=>{onBondUp=f},setAct:f=>{onAct=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
 const reset=()=>{STORE=null;T.setToff(0);T.fresh();const S=T.S;S.tut={done:1,hints:{},got:{}};S.coins=100000;S.level=6;S.cats=[];return S};
@@ -64,6 +64,13 @@ const cat=(sp,star,room)=>{const c=T.newCat(T.SP[sp||'muop'],star||1);c.traits=[
   const c=cat('muop',1);S.trips=[null];T.startTrip(0,c.uid,Object.values(T.DEST)[0].id);
   ok('Bé đang viễn chinh không bị gộp',!!T.bondMerge(a.uid,c.uid).err&&T.bondDups(a).length===0);
   T.setAct(()=>{});
+}
+// 7b. kết thân với bé đang đeo phụ kiện: phụ kiện về kho
+{reset();const a=cat('muop',1),b=cat('muop',2);b.acc={h:'bow',n:'bell'};
+  const h0=T.accS().own.bow|0,n0=T.accS().own.bell|0,r=T.bondMerge(a.uid,b.uid);
+  ok('Kết thân bé đeo phụ kiện: đồ đầu về kho (+1)',!r.err&&(T.accS().own.bow|0)===h0+1,T.accS().own.bow);
+  ok('Kết thân bé đeo phụ kiện: đồ cổ về kho (+1)',(T.accS().own.bell|0)===n0+1,T.accS().own.bell);
+  ok('Bé được giữ không tự đeo đồ của bé kia',!T.accOf(a,'h')&&!T.accOf(a,'n'));
 }
 // 8. lưu và tải lại
 {const S=reset();const a=cat();T.bondAdd(a,37);T.save();const uid=a.uid;T.load();const b=T.S.cats.find(c=>c.uid===uid);

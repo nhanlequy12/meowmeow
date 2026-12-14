@@ -7,13 +7,13 @@ let STORE=null;globalThis.localStorage={getItem(k){return k==='meoxu_v2'?STORE:n
 globalThis.performance=globalThis.performance||{now:()=>Date.now()};
 const FILES=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/compat-data.js','js/game.js','js/wx.js','js/pw.js','js/med.js','js/meal.js','js/stray.js','js/garden.js','js/roomup.js','js/contest.js','js/compat.js'];
 (0,eval)(FILES.filter(f=>fs.existsSync(path.join(R,f))).map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
-  `\n;globalThis.T={get S(){return S},TRAITS,fresh,newCat,tick,load,save,catBy,FEATS,unlocksAt,SP,DAY,CT,CT_TH,CT_T,ctDay,ctThemeOf,ctOpen,ctClosed,ctS,ctCatSc,ctScore,ctBest,ctLuck,ctRivals,ctResult,ctRew,
+  `\n;globalThis.T={get S(){return S},TRAITS,fresh,newCat,tick,load,save,catBy,FEATS,unlocksAt,SP,DAY,CT,CT_TH,CT_T,ctDay,ctCloseAt,ctThemeOf,ctOpen,ctClosed,ctS,ctCatSc,ctScore,ctBest,ctLuck,ctRivals,ctResult,ctRew,
     ctEnter,ctWithdraw,ctClaim,ctSync,ctBadges,ctExport,ctCoat,startTrip,
     setToff:v=>{TOFF=v},get TOFF(){return TOFF},setNotify:f=>{notify=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
-// đặt đồng hồ game tới giờ h của ngày (y, m, d) theo giờ máy
-const at=(y,m,d,h)=>T.setToff(new Date(y,m-1,d,h,0,0).getTime()-Date.now());
+// đặt đồng hồ game tới giờ h của ngày (y, m, d) theo giờ Việt Nam
+const at=(y,m,d,h)=>T.setToff(Date.UTC(y,m-1,d,h)-7*3600000-Date.now());   // giờ Việt Nam, chạy đúng cả khi máy không ở UTC+7
 const reset=lv=>{STORE=null;T.setToff(0);at(2026,12,5,10);T.fresh();const S=T.S;S.tut={done:1,hints:{},got:{}};S.coins=1000;S.tickets=0;S.level=lv||8;S.xp=0;return S};
 const cat=(o,sp,coat)=>{const c=T.newCat(T.SP[sp||'muop'],1);c.traits=[];c.room='living';c.hp=70;c.full=80;c.en=80;c.he=90;c.wa=90;c.cf=70;if(coat)c.coat=coat;Object.assign(c,o||{});T.S.cats.push(c);return c};
 
@@ -95,4 +95,8 @@ const cat=(o,sp,coat)=>{const c=T.newCat(T.SP[sp||'muop'],1);c.traits=[];c.room=
   const NEU=JSON.parse(JSON.stringify(S)),q=o=>{const r=require('child_process').spawnSync('node',[path.join(R,'tools/guard.js')],{input:JSON.stringify(o)+'\n',encoding:'utf8'});try{return JSON.parse(r.stdout.trim().split('\n').pop())}catch(e){return {err:r.stderr.slice(0,200)}}};
   const base={old:OLD,dt:600,issued:[],ack:0,pity:0,gift:{},budget:{c:5000,x:200}},r=q(Object.assign({neu:NEU},base));
   ok('tools/guard.js nhận bản lưu sau khi nhận thưởng cuộc thi',r.ok===1,JSON.stringify(r).slice(0,160));}
+// 12. giờ chốt và ngày thi theo giờ Việt Nam, không theo múi giờ máy
+ok('ctCloseAt: 21 giờ Việt Nam (14 giờ UTC)',T.ctCloseAt('2026-12-14')===Date.UTC(2026,11,14,14),new Date(T.ctCloseAt('2026-12-14')).toISOString());
+ok('ctDay: 23:30 UTC đã là ngày hôm sau ở Việt Nam',T.ctDay(Date.UTC(2026,11,14,23,30))==='2026-12-15',T.ctDay(Date.UTC(2026,11,14,23,30)));
+ok('ctDay: 16:59 UTC vẫn là ngày cũ ở Việt Nam',T.ctDay(Date.UTC(2026,11,14,16,59))==='2026-12-14');
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);

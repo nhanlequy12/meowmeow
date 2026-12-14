@@ -15,7 +15,7 @@ const MIN=60000,BMS=WXC.block*MIN,DAYMS=86400000,TZMS=WXC.tz*3600000;
 const WXO=(()=>{try{return JSON.parse(localStorage.getItem('meoxu_wxo'))||{}}catch(e){return {}}})();
 function wxOverride(k,v){if(v===''||v==null)delete WXO[k];else WXO[k]=v;try{localStorage.setItem('meoxu_wxo',JSON.stringify(WXO))}catch(e){}Object.keys(WXE).forEach(x=>delete WXE[x]);wxDirty()}
 const wxh=(...k)=>{let h=WXC.seed|0;for(const x of k){h=Math.imul(h^(x|0),0x9E3779B1);h^=h>>>15;h=Math.imul(h,0x85EBCA77);h^=h>>>13}return ((h>>>0)%1000003)/1000003};
-const wxDay=t=>Math.floor((t+WXC.tz*3600000)/DAYMS);
+const wxDay=t=>vnDayN(t);  // ngày theo giờ Việt Nam (WXC.tz = 7)
 const wxSeason=t=>SEASONS[WXO.se!=null?WXO.se:((wxDay(t)%4)+4)%4];
 const wxHour=t=>WXO.hr!=null?WXO.hr:Math.floor(((t+TZMS)%DAYMS)/3600000);
 // chọn kiểu thời tiết cho một đợt: theo mùa; vừa xấu xong thì giảm mạnh khả năng xấu tiếp; cực đoan chỉ khi đợt trước tốt
