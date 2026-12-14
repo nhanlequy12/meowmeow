@@ -31,7 +31,8 @@ function load(){
   if(!S.tut)S.tut={done:1,old:1,hints:{all:1}};
   S.tut.hints=S.tut.hints||{};S.tut.got=S.tut.got||{};
   // mèo, đồ không còn trong dữ liệu (một file dữ liệu lỗi chưa nạp được): cất vào S.orph chứ không xóa, có lại dữ liệu thì trả về
-  {const O=S.orph||{},C=S.cats.concat(O.cats||[]),I=S.items.concat(O.items||[]),lc=C.filter(c=>!SP[c.sp]),li=I.filter(i=>!FURN[i.fid]);
+  {const O=S.orph||{},un=(L,X,k)=>{const s=new Set(L.map(x=>x[k]));return (X||[]).filter(x=>x&&!s.has(x[k])&&s.add(x[k]))}, // bỏ bản trùng mã trong S.orph
+   C=S.cats.concat(un(S.cats,O.cats,'uid')),I=S.items.concat(un(S.items,O.items,'iid')),lc=C.filter(c=>!SP[c.sp]),li=I.filter(i=>!FURN[i.fid]);
    S.cats=C.filter(c=>SP[c.sp]);S.items=I.filter(i=>FURN[i.fid]);if(lc.length||li.length)S.orph={cats:lc,items:li};else delete S.orph}
   S.cats.forEach(c=>{c.traits=c.traits.filter(t=>TRAITS[t]); if(!S.rooms[c.room])c.room='wait'});
   S.cats.forEach(c=>{if(!c.born)c.born=now()-(5+(c.uid*7)%20)*DAY}); // bản lưu cũ chưa có tuổi: coi như mèo trưởng thành 5–24 ngày

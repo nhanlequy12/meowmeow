@@ -81,7 +81,9 @@ function judge(o){
   const N=o.neu,O=o.old,gift=o.gift||{coins:0,tickets:0,cats:[]},iss=o.issued||[];
   let why=bad(N);if(why&&!o.trust)return {ok:0,why};
   // mèo, đồ game tạm cất vào S.orph (js/game.js load: file dữ liệu lỗi) vẫn là của người chơi: tính như đang có, để cất vào rồi lấy ra không bị coi là mất hay mới
-  const unorph=sv=>{const p=sv&&sv.orph;if(!p||typeof p!=='object')return;if(Array.isArray(p.cats))sv.cats=sv.cats.concat(p.cats.filter(c=>c&&SP[c.sp]));if(Array.isArray(p.items))sv.items=sv.items.concat(p.items.filter(i=>i&&FURN[i.fid]))};
+  // bỏ bản trùng mã (uid, iid) với danh sách chính hoặc trùng nhau trong S.orph: không cho nhân bản mèo, đồ qua S.orph
+  const uniq=(L,X,k)=>{const s=new Set(L.map(x=>x[k]));return X.filter(x=>!s.has(x[k])&&s.add(x[k]))};
+  const unorph=sv=>{const p=sv&&sv.orph;if(!p||typeof p!=='object')return;if(Array.isArray(p.cats))sv.cats=sv.cats.concat(uniq(sv.cats,p.cats.filter(c=>c&&SP[c.sp]),'uid'));if(Array.isArray(p.items))sv.items=sv.items.concat(uniq(sv.items,p.items.filter(i=>i&&FURN[i.fid]),'iid'))};
   if(!why){unorph(N);if(O)unorph(O)}
   // lượt gacha đã dùng (bỏ những lượt máy chủ đã ghi nhận ở lần trước) phải đúng thứ tự hàng lượt
   const used=(Array.isArray(N.rqUsed)?N.rqUsed:[]).filter(u=>u&&u.q>o.ack);

@@ -41,6 +41,8 @@ const NEU=J(T.S);
  const a=q(base(full,hid));ok('Cất mèo và đồ vào S.orph: vẫn nhận',a.ok===1,JSON.stringify(a).slice(0,120));
  const b=q(base(hid,full));ok('Lấy mèo và đồ ra khỏi S.orph: vẫn nhận',b.ok===1,JSON.stringify(b).slice(0,120));
  const fake=J(hid);fake.orph.cats[0]=Object.assign(J(c),{uid:9999,star:5});const n=J(full);n.cats.push(fake.orph.cats[0]);
- const d=q(base(hid,n));ok('Mèo lạ không có trong S.orph cũ: bị từ chối',d.ok===0,d.why);}
+ const d=q(base(hid,n));ok('Mèo lạ không có trong S.orph cũ: bị từ chối',d.ok===0,d.why);
+ const dup=J(full);dup.cats[0].star=5;const o5=J(dup);dup.orph={cats:[J(dup.cats[0]),J(dup.cats[0])],items:[]};
+ const e=q(base(o5,dup));ok('Chép bé đang có vào S.orph (cùng mã): không được tính thêm',e.ok===1&&e.budget&&e.budget.c===q(base(o5,J(o5))).budget.c,JSON.stringify(e).slice(0,100));}
 
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);

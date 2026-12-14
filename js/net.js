@@ -42,7 +42,7 @@ function netJoin(){
     .catch(e=>{$('nperr').textContent='Không vào được: '+e.message});
 }
 function netSync(){
-  if(!NET.on||!NET.pl||NET.busy||NET.moved)return Promise.resolve(null);
+  if(!NET.on||!NET.pl||NET.busy||NET.moved||SAVE_OFF)return Promise.resolve(null); // SAVE_OFF: tab đã thôi lưu (tab khác đang chơi, đang khôi phục) thì không gửi bản cũ trong bộ nhớ lên
   NET.busy=true;save();
   return api('sync',{id:NET.pl.id,tok:NET.pl.tok,cn:S.cn||0,save:JSON.stringify(S),plan:typeof ntfSyncPlan==='function'?ntfSyncPlan():[]},NET.admOk?1:0).then(j=>{
     NET.busy=false;NET.okAt=Date.now();NET.rcAt=j.rc||0;
