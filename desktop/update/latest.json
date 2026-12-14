@@ -1,11 +1,11 @@
 {
-  "version": "1.2.8",
-  "notes": "- Tắt \"tự kiểm tra bản mới\" trong Cài đặt › 🖥️ Ứng dụng nay được nhớ đúng.\n- Đổi qua lại giữa chơi một mình và chơi cùng bạn bè không còn có thể làm lẫn tiến độ của hai chế độ.\n- Kết thân hai bé cùng loài: phụ kiện bé kia đang đeo được trả về kho thay vì mất.\n- Bé đang đi lạc không còn bị nhập viện hay chữa bệnh nhầm.\n- Nhiệm vụ, điểm danh và Cuộc thi mèo sang ngày theo giờ Việt Nam; thưởng ban đêm khớp với bầu trời trong phòng.\n- Chơi cùng bạn bè: máy chủ chậm đọc hồ sơ không còn làm mất tiến độ, và tiến độ được sao lưu trước mỗi lần máy chủ khôi phục. Đổi đồ ở cửa hàng sự kiện không còn bị trả về tiến độ cũ.",
-  "pub_date": "2026-12-14T08:03:50Z",
+  "version": "1.2.9",
+  "notes": "- Chữ trong game được viết lại cho gọn và tự nhiên hơn: mô tả, thông báo, hộp thoại, Sổ tay, hướng dẫn và minigame.\n- Tiến độ được lưu đều đặn cả khi đang chơi minigame hay mở bảng lâu.\n- Mở lại game sau thời gian vắng: bữa ăn, bé đi lạc hay về nhà trong mười phút cuối nay đều có trong bảng tổng kết.\n- Một bé không còn mang quá hai bệnh cùng lúc: bệnh để lâu sẽ chuyển nặng thay cho bệnh cũ.\n- Phóng sinh bé đang ăn dở: phần chưa ăn được để lại trong bát.\n- Bé bong gân đi viễn chinh gặp đủ các chặng thời tiết của chuyến đi.\n- Máy ngủ dậy: game báo lại các lần mất điện và thiết bị hết pin trong lúc đó.\n- Chơi cùng bạn bè: máy chủ giữ thêm một bản sao lưu hồ sơ, và chặn chặt hơn các cách sửa tiến độ.",
+  "pub_date": "2026-12-14T09:46:36Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjZPY0xSQkhiWTM5NmUxODNHcUkybmNxMFFMTkZzYzRXLytWQnJ6MlBkVkU5MDIwQ0RFNjJlMlVzYWpOZTlTeEd6NndTQytaUGwzNWExWHRmM3JHSHdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjM1NDI2CWZpbGU6TcOobyBYdV8xLjIuOF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4yLjgKK3l5MCtTRWd0VnpPL05HWTlGZldYU3hpSnB0ckhBQWFuVi9wNG5weEo5OTRUUjZtR3FYeCs3a00wM3FucXlKMVJZTVgyU2p0dWJJQkNTS1R5OGRKQVE9PQo=",
-      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.8/MeoXu-Setup-1.2.8.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjczZHdGN1pXSy9WSFJIWkYwaEZHamVEZzBWS0h2WCtrTG9BMlc4RkRBK0tHU0JQUUhZWmVWQThWcVF2MndUcCtlQmIrejNBZmUrTGpjZzBBYlc4RkFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjQxNTk1CWZpbGU6TcOobyBYdV8xLjIuOV94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4yLjkKdGZrQmZEbXlMZWFMNEtCTkJxWG1JLzJhWDExbnpaaUd4NUVjdnFwL0hrTDVxd3k5NkNkR2N0Qmtkd0djd2xOSmZvdEdXdDQ5ZmFvUllLNVJtRHNKQUE9PQo=",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.9/MeoXu-Setup-1.2.9.exe"
     }
   }
 }
