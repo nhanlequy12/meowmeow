@@ -345,7 +345,7 @@ Sắp theo nhóm file. Số dòng là lúc rà (commit `b153429`). Tổng 328 d�
 | file | dòng | nhãn | hiện tại | đề xuất | lý do |
 |---|---|---|---|---|---|
 | js/acc-data.js | 34 | KH | đi mưa không ướt lông | trông thật tươi tắn ngày mưa (chỉ để đẹp) | phụ kiện không chống ướt, dễ hiểu nhầm với trạng thái Ướt |
-| js/acc-data.js | 120 | TN | f:'Tất' | f:'Chân' | ô này có cả giày, ủng, dép, guốc, patin |
+| js/acc-data.js | 120 | TN | f:'Tất' | f:'Chân' | ô này có cả giày, ủng, dép, guốc, giày trượt băng |
 | js/acc.js | 36 | TN | Mua thêm ở Cửa hàng › Phụ kiện. | Mua thêm ở 🛍 Shop đồ. | cùng chỗ mua mà gọi hai tên (Phụ kiện / Shop đồ) |
 | js/acc-ui.js | 38 | TN | vẫn cộng vui | vẫn cộng độ vui | "vui" lẫn "độ vui" |
 | js/acc-ui.js | 54 | TN | 👗 Trang phục | 👗 Tủ đồ | "Trang phục" đã là "mèo trang phục", "trang phục hiếm" |
