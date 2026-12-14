@@ -1,0 +1,46 @@
+"use strict";
+/* Kiểm thử trọng tài tools/guard.js (chạy: node tools/guardtest.js): cờ nâng cấp bản lưu không được mất, món đổi ở cửa hàng sự kiện không bị coi là xu tăng bất thường.
+   Dùng đúng mã game (data.js, price.js, game.js, event.js...) để dựng bản lưu. Thoát mã 1 nếu có phần hỏng. */
+const fs=require('fs'),path=require('path'),cp=require('child_process');const R=path.join(__dirname,'..');
+globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
+(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/price.js','js/game.js','js/event.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
+  `\n;globalThis.T={get S(){return S},fresh,newCat,SP,evSetDate,evSync,evShop,evBuy,evSt,setNotify:f=>{notify=f}};`);
+let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
+T.setNotify(()=>{});
+const J=o=>JSON.parse(JSON.stringify(o));
+const q=o=>{const r=cp.spawnSync(process.execPath,[path.join(R,'tools/guard.js')],{input:JSON.stringify(o)+'\n',encoding:'utf8'});try{return JSON.parse(r.stdout.trim().split('\n').pop())}catch(e){return {err:r.stderr.slice(0,200)}}};
+const NOW=Date.UTC(2026,11,20,3); // 20/12/2026 10 giờ giờ Việt Nam: Giáng sinh đang diễn ra
+const base=(old,neu)=>({old,neu,dt:60,issued:[],ack:0,pity:0,gift:{coins:0,tickets:0,cats:[]},now:NOW});
+const reset=lv=>{T.fresh();const S=T.S;S.tut={done:1,hints:{},got:{}};S.level=lv;S.coins=500;S.rq=[];S.mig5=S.mig6=S.mig7=1;
+  for(let i=0;i<4;i++){const c=T.newCat(T.SP.muop,1);c.room='living';S.cats.push(c)}return S};
+
+// 1. cờ nâng cấp bản lưu
+{const S=reset(6),old=J(S);
+ const neu=J(S);delete neu.mig5;neu.cats.forEach(c=>c.star=5);
+ const a=q(base(old,neu));ok('Mất cờ mig5 rồi sửa mèo 1★ thành 5★: bị từ chối',a.ok===0,a.why);
+ const n2=J(S);delete n2.mig7;const b=q(base(old,n2));ok('Mất cờ mig7 (không sửa mèo): bị từ chối',b.ok===0,b.why);
+ const o3=J(S);delete o3.mig7;const n3=J(S);n3.cats[0].traits=['lazy'];const c=q(base(o3,n3));
+ ok('Nâng cấp hợp lệ (O chưa có mig7, N có): vẫn nhận',c.ok===1,JSON.stringify(c).slice(0,120));
+ const n4=J(S);n4.cats[0].star=5;const d=q(base(old,n4));ok('Cờ giữ nguyên mà sửa sao: bị từ chối',d.ok===0,d.why);}
+
+// 2. cửa hàng sự kiện: cấp 3 đổi hết cửa hàng Giáng sinh trong một lần đồng bộ
+const S=reset(3);T.evSetDate(NOW);T.evSync();const k='noel2026';const OLD=J(S);
+T.evSt(k).c=99999;let n=0;
+for(const e of T.evShop('noel'))for(let i=0;i<e.lim;i++){const r=T.evBuy(k,e.sid,'living',100+i*10);if(!r.err)n++}
+const NEU=J(T.S);
+{const sh=T.evShop('noel');ok('Đổi hết cửa hàng (món bộ, độc quyền, 10 vé, hộp ăn)',n===sh.reduce((a,e)=>a+e.lim,0)&&NEU.tickets===OLD.tickets+10,n+' món');
+ const a=q(base(OLD,NEU));ok('Cấp 3 đổi hết cửa hàng sự kiện trong một lần: nhận',a.ok===1,JSON.stringify(a).slice(0,140));
+ const bad=J(NEU);bad.coins+=50000;const b=q(base(OLD,bad));ok('Đổi hết cửa hàng kèm tự cộng 50.000 xu: bị từ chối',b.ok===0,b.why);
+ const big=J(NEU);big.ev.i[k].b.tk=999999;big.tickets+=500;const c=q(base(OLD,big));ok('Khai khống số vé đã đổi (vượt lim): bị từ chối',c.ok===0,c.why);
+ const old2=J(NEU),mid=J(NEU);delete mid.ev;const d=q(base(old2,mid));ok('Xóa lịch sử cửa hàng sự kiện (để khai lại lần sau): bị từ chối',d.ok===0,d.why);
+ const off=q(Object.assign(base(OLD,NEU),{now:Date.UTC(2026,5,1)}));ok('Đổi món của đợt chưa diễn ra (tháng 6): không được tính, bị từ chối',off.ok===0,off.why);}
+
+// 3. mèo, đồ tạm cất vào S.orph (file dữ liệu lỗi) rồi lấy ra: không bị coi là mất hay mới
+{const S=reset(6);S.items.push({iid:900,fid:'sofa',room:'living',x:200,y:150});const full=J(S);
+ const hid=J(S),c=hid.cats.pop(),it=hid.items.pop();hid.orph={cats:[c],items:[it]};
+ const a=q(base(full,hid));ok('Cất mèo và đồ vào S.orph: vẫn nhận',a.ok===1,JSON.stringify(a).slice(0,120));
+ const b=q(base(hid,full));ok('Lấy mèo và đồ ra khỏi S.orph: vẫn nhận',b.ok===1,JSON.stringify(b).slice(0,120));
+ const fake=J(hid);fake.orph.cats[0]=Object.assign(J(c),{uid:9999,star:5});const n=J(full);n.cats.push(fake.orph.cats[0]);
+ const d=q(base(hid,n));ok('Mèo lạ không có trong S.orph cũ: bị từ chối',d.ok===0,d.why);}
+
+console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);

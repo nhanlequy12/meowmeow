@@ -56,7 +56,7 @@
   var MAX_SAVE = 8 * 1024 * 1024, PAGE = performance.timeOrigin, pN = 0;
   var BAD_URL = 'Địa chỉ máy chủ không hợp lệ. Ví dụ: 192.168.1.5 hoặc https://ten-may.trycloudflare.com';
 
-  var APPKEYS = ['close', 'autostart', 'hotkey', 'onTop', 'notify', 'bgPlay', 'hotkeyErr'];
+  var APPKEYS = ['close', 'autostart', 'hotkey', 'onTop', 'notify', 'bgPlay', 'hotkeyErr', 'updAuto'];
   var cfg = {};
   function setCfg(v) {
     if (!v || typeof v !== 'object') return;
@@ -65,7 +65,7 @@
       if (k in v) cfg[k] = v[k]; else if (k === 'hotkeyErr') delete cfg[k];
     }
   }
-  setCfg(C.app || { close: 'ask', autostart: false, hotkey: 'Ctrl+Alt+M', onTop: false, notify: true, bgPlay: false });
+  setCfg(C.app || { close: 'ask', autostart: false, hotkey: 'Ctrl+Alt+M', onTop: false, notify: true, bgPlay: false, updAuto: true });
   function cfgCopy() { var o = {}; for (var k in cfg) o[k] = cfg[k]; return o; }
   var readied = false;
   function str(v, n) { return String(v == null ? '' : v).slice(0, n); }
@@ -107,13 +107,13 @@
     },
     persist: function (json) {
       if (typeof json !== 'string' || !json || json.length > MAX_SAVE) return;
-      inv('mx_persist', { json: json, page: PAGE, n: ++pN }).catch(function () {});
+      inv('mx_persist', { json: json, origin: location.origin, page: PAGE, n: ++pN }).catch(function () {});
     },
     /* Ghi bản lưu và chờ kết quả: {ok:true} hoặc {ok:false, err:'<lý do tiếng Việt>'} (đĩa đầy, không có quyền…). */
     persistNow: function (json) {
       if (typeof json !== 'string' || !json) return Promise.resolve({ ok: false, err: 'Bản lưu trống, không có gì để ghi.' });
       if (json.length > MAX_SAVE) return Promise.resolve({ ok: false, err: 'Bản lưu quá lớn (hơn 8 MB), không ghi được.' });
-      return inv('mx_persist_now', { json: json, page: PAGE, n: ++pN }).then(function (r) {
+      return inv('mx_persist_now', { json: json, origin: location.origin, page: PAGE, n: ++pN }).then(function (r) {
         return r && r.ok ? { ok: true } : { ok: false, err: (r && r.err) || 'Không ghi được bản lưu.' };
       }, function (e) { return { ok: false, err: errText(e) }; });
     },

@@ -11,7 +11,7 @@
    Bảng xếp hạng máy chủ (sau này): ctExport() trả điểm hôm nay của người chơi, xem cuối file. */
 const CT={
   lv:6,          // mở từ cấp 6
-  close:21,      // giờ chốt (giờ máy): trước giờ này nhận bài, sau giờ này có kết quả
+  close:21,      // giờ chốt (giờ Việt Nam): trước giờ này nhận bài, sau giờ này có kết quả
   rivals:7,      // số đối thủ do máy tạo
   luck:.08,      // may rủi ±8% điểm lúc chấm
   keep:14,       // số ngày giữ trong lịch sử
@@ -49,7 +49,7 @@ const CT_TH=[
 const CT_T=Object.fromEntries(CT_TH.map(t=>[t.id,t]));
 
 /* ---------- ngày, hạt giống, chủ đề ---------- */
-const ctDay=t=>{const d=new Date(t==null?now():t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const ctDay=t=>{const d=vnDate(t==null?now():t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const ctHash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const ctSeed=d=>ctHash('meoxu-ct|'+d);
 // chủ đề của một ngày: giống nhau với mọi người chơi; không trùng chủ đề "gốc" của hôm trước
@@ -61,7 +61,7 @@ function ctThemeOf(d){
 }
 const ctOpen=()=>!!S&&S.level>=CT.lv&&!!(S.tut&&S.tut.done);
 // giờ chốt của ngày đang xem; Admin "chốt ngay" ghi ov.cl
-const ctCloseAt=d=>{const p=d.split('-').map(Number);return new Date(p[0],p[1]-1,p[2],CT.close).getTime()};
+const ctCloseAt=d=>{const p=d.split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2],CT.close)-7*3600000}; // giờ chốt theo giờ Việt Nam
 const ctClosed=()=>{const c=ctS();return now()>=ctCloseAt(c.d)||!!(c.ov&&c.ov.d===c.d&&c.ov.cl)};
 function ctS(){if(!S.ct)S.ct={h:[],bd:{},n:{}};const c=S.ct;if(!c.h)c.h=[];if(!c.bd)c.bd={};if(!c.n)c.n={};if(!c.d){c.d=ctDay();c.th=ctThemeOf(c.d)}return c}
 

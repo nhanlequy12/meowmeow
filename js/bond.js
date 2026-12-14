@@ -42,6 +42,7 @@ function bondMerge(uid,uid2){
   if(S.cats.length<2)return {err:'Phải giữ lại ít nhất một bé.'};
   if(typeof mealStop==='function'&&o.meal)mealStop(o,'gone');
   if(o.bed&&typeof kickBed==='function')kickBed(o.uid);
+  if(typeof accStrip==='function')accStrip(o); // phụ kiện bé kia đang đeo về kho, như khi phóng sinh
   const pts=BOND.dup[o.star]||0,h0=bondLv(c);
   S.cats=S.cats.filter(x=>x!==o);
   bondAdd(c,pts,1);

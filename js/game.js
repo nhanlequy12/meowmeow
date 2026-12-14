@@ -25,10 +25,15 @@ function load(){
       const c=newCat(SP.muop,1);c.name='Mướp';c.room='living';c.born=now();S.cats.push(c);markSeen(c);S.tut={done:1,old:1,hints:{all:1}}}}catch(e){}
   }
   // người chơi cũ (bản lưu có từ trước khi có hướng dẫn): không bắt chơi lại, không hiện mẹo; xem lại được trong Sổ tay
+  // bản lưu thiếu trường (file nhập tay, bản cũ): gán mặc định để các bước sau không lỗi
+  if(!Array.isArray(S.items))S.items=[];if(!Array.isArray(S.trips)||!S.trips.length)S.trips=[null];
+  if(!S.seen||typeof S.seen!=='object')S.seen={};if(!S.rooms||typeof S.rooms!=='object')S.rooms={living:{bowlAt:0}};
   if(!S.tut)S.tut={done:1,old:1,hints:{all:1}};
   S.tut.hints=S.tut.hints||{};S.tut.got=S.tut.got||{};
-  S.cats=S.cats.filter(c=>SP[c.sp]); S.cats.forEach(c=>{c.traits=c.traits.filter(t=>TRAITS[t]); if(!S.rooms[c.room])c.room='wait'});
-  S.items=S.items.filter(i=>FURN[i.fid]);
+  // mèo, đồ không còn trong dữ liệu (một file dữ liệu lỗi chưa nạp được): cất vào S.orph chứ không xóa, có lại dữ liệu thì trả về
+  {const O=S.orph||{},C=S.cats.concat(O.cats||[]),I=S.items.concat(O.items||[]),lc=C.filter(c=>!SP[c.sp]),li=I.filter(i=>!FURN[i.fid]);
+   S.cats=C.filter(c=>SP[c.sp]);S.items=I.filter(i=>FURN[i.fid]);if(lc.length||li.length)S.orph={cats:lc,items:li};else delete S.orph}
+  S.cats.forEach(c=>{c.traits=c.traits.filter(t=>TRAITS[t]); if(!S.rooms[c.room])c.room='wait'});
   S.cats.forEach(c=>{if(!c.born)c.born=now()-(5+(c.uid*7)%20)*DAY}); // bản lưu cũ chưa có tuổi: coi như mèo trưởng thành 5–24 ngày
   // Khao Manee nay luôn hai mắt hai màu: các màu cũ (trắng, trắng mắt vàng, trắng mắt hai màu) chuyển về cặp mắt mặc định
   S.cats.forEach(c=>{if(c.sp==='khaomanee'&&!RARE[c.coat]&&!/^km/.test(c.coat||''))c.coat='kmIce'});
@@ -57,6 +62,9 @@ function load(){
 }
 let SAVE_OFF=false; // net.js bật khi đang khôi phục bản lưu từ máy chủ, để trang sắp tải lại không ghi đè bản vừa khôi phục
 function save(){if(SAVE_OFF)return;S.last=now(); try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+// game mở ở hai tab: tab kia vừa lưu thì tab này thôi lưu để không ghi đè lùi tiến độ; bấm nút để chơi tiếp ở tab này (tải lại, đọc bản mới nhất)
+if(typeof addEventListener==='function')addEventListener('storage',e=>{if(e.key!==KEY||SAVE_OFF)return;SAVE_OFF=true;
+  if(typeof modal==='function')modal('<h3>🐾 Game đang mở ở tab khác</h3><div class="dim">Tab này đã thôi lưu để không ghi đè tiến độ của tab kia.</div><div class="row" style="justify-content:center;margin-top:8px"><button class="sm on" onclick="location.reload()">Chơi ở tab này</button></div>',true)});
 
 /* ---------- cấp độ ---------- */
 const slotCount=()=>Math.min(5,1+Math.floor((S.level-1)/2));
@@ -254,8 +262,11 @@ function scratchCheck(){
   });
 }
 const gMult=()=>S.cats.some(c=>tE(c,'allCoin'))?1.3:1;
-const isMonday=()=>new Date().getDay()===1;
-const isNight=()=>{const h=new Date().getHours();return h>=19||h<5};
+// giờ Việt Nam (UTC+7) dù máy đặt múi giờ nào: Date mà các hàm getHours, getDate… trả đúng giờ Việt Nam. Mọi luật theo ngày, giờ của game dùng hàm này
+const vnDate=t=>{const d=new Date(t==null?now():t);return new Date(d.getTime()+(420+d.getTimezoneOffset())*60000)};
+const isMonday=()=>vnDate().getDay()===1;
+// ban đêm theo đúng đồng hồ của bầu trời trong phòng (js/wx.js, có cả giờ Admin ghi đè)
+const isNight=()=>{const h=typeof wxHour==='function'?wxHour(wxClock()):vnDate().getHours();return h>=19||h<5};
 
 /* ---------- viễn chinh ---------- */
 const happyF=c=>tE(c,'alwaysHappy')?1.2:.8+.4*c.hp/100;

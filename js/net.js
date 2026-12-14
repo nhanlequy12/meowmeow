@@ -66,7 +66,9 @@ function netSync(){
 // máy chủ không nhận bản lưu này (sửa dữ liệu, sửa mã game, hoặc bản trên máy cũ hơn): ghi bản hợp lệ của máy chủ (raw) rồi tải lại trang;
 // raw rỗng là bắt đầu ván mới. SAVE_OFF chặn mọi lần ghi sau đó để trang đang đóng không ghi đè lại
 function netRestore(raw,why){
-  SAVE_OFF=true;try{raw?localStorage.setItem(KEY,raw):localStorage.removeItem(KEY)}catch(e){}
+  SAVE_OFF=true;try{const old=localStorage.getItem(KEY),bk=localStorage.getItem(KEY+'_bak'),nid=s=>{try{return JSON.parse(s).nid|0}catch(e){return 0}};
+    if(old&&(!bk||nid(old)>=nid(bk)))localStorage.setItem(KEY+'_bak',old); // giữ bản tiến xa nhất phòng khi máy chủ mất hồ sơ
+    raw?localStorage.setItem(KEY,raw):localStorage.removeItem(KEY)}catch(e){}
   modal('<h3>🛡 Máy chủ đã khôi phục tiến độ</h3><div class="dim">'+(raw?'Tiến độ trên máy này không khớp với máy chủ nên được trả về lần lưu hợp lệ gần nhất.':'Tiến độ trên máy này không dùng được trên máy chủ nên bạn sẽ bắt đầu ván mới.')+(why?'<br>Lý do: '+esc(why):'')+'</div><div class="dim" style="margin-top:8px">Đang tải lại…</div>',true);
   setTimeout(()=>location.reload(),2600);
 }

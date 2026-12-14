@@ -27,7 +27,7 @@ const Q_DAY=['trip','feed','pet','catch','tripcoin','gacha','fav','buy'],Q_HOUR=
 const qLv=()=>Math.min(S.level,MAX_LV);   // sau cấp 18 cấp vẫn tăng nhưng thưởng thì không
 const qRewH=()=>r10(20+8*qLv()),qRewD=()=>r10(120+70*qLv()),qRewAll=()=>({coins:r10(200+120*qLv()),tickets:2});
 const qOn=()=>!!(S&&S.tut&&S.tut.done);
-const qDate=()=>new Date(now()),qDay=()=>{const d=qDate();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},qHour=()=>qDay()+'-'+qDate().getHours();
+const qDate=()=>vnDate(now()),qDay=()=>{const d=qDate();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},qHour=()=>qDay()+'-'+qDate().getHours();
 function qRoll(pool,n,kind){
   const a=pool.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   return a.slice(0,n).map(k=>({k,n:Q_DEF[k][kind](),p:0,got:0}));

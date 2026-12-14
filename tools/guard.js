@@ -15,8 +15,8 @@
 const fs=require('fs'),path=require('path'),readline=require('readline');
 const ROOT=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
-const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/price.js','js/game.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
-  '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null};';
+const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/price.js','js/game.js','js/event.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
+  '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,DAY};';
 (0,eval)(src);
 const {SP,FURN,ROOM,TRAITS,ALLCOAT,GACHA_COST,TICKET_COST,MAX_LV,PITY}=G;
 
@@ -80,6 +80,9 @@ function replay(seed,pity,opt){
 function judge(o){
   const N=o.neu,O=o.old,gift=o.gift||{coins:0,tickets:0,cats:[]},iss=o.issued||[];
   let why=bad(N);if(why&&!o.trust)return {ok:0,why};
+  // mèo, đồ game tạm cất vào S.orph (js/game.js load: file dữ liệu lỗi) vẫn là của người chơi: tính như đang có, để cất vào rồi lấy ra không bị coi là mất hay mới
+  const unorph=sv=>{const p=sv&&sv.orph;if(!p||typeof p!=='object')return;if(Array.isArray(p.cats))sv.cats=sv.cats.concat(p.cats.filter(c=>c&&SP[c.sp]));if(Array.isArray(p.items))sv.items=sv.items.concat(p.items.filter(i=>i&&FURN[i.fid]))};
+  if(!why){unorph(N);if(O)unorph(O)}
   // lượt gacha đã dùng (bỏ những lượt máy chủ đã ghi nhận ở lần trước) phải đúng thứ tự hàng lượt
   const used=(Array.isArray(N.rqUsed)?N.rqUsed:[]).filter(u=>u&&u.q>o.ack);
   if(used.length>iss.length)return {ok:0,why:'Lượt gacha không khớp với máy chủ'};
@@ -102,7 +105,9 @@ function judge(o){
   }
   if((N.nid|0)<(O.nid|0))return {ok:0,restore:1,why:'Tiến độ trên máy này cũ hơn trên máy chủ'};
   // mèo đã có không được đổi giống, sao, màu, giới tính, thuộc tính, ngày sinh (trừ lúc game tự nâng cấp bản lưu)
-  const mig=['mig5','mig6','mig7'].some(k=>!!O[k]!==!!N[k]);
+  // cờ nâng cấp chỉ được bật thêm (load() của game); mất cờ máy chủ đã có là bản lưu bị sửa (từng dùng để lách bước kiểm mèo)
+  const lost=['mig5','mig6','mig7'].find(k=>O[k]&&!N[k]);if(lost)return {ok:0,why:'Tiến độ bị sửa (mất dấu nâng cấp bản lưu '+lost+')'};
+  const mig=['mig5','mig6','mig7'].some(k=>!O[k]&&N[k]);
   const om=new Map(O.cats.map(c=>[c.uid,c])),nm=new Set(N.cats.map(c=>c.uid));
   if(!mig)for(const c of N.cats){const p=om.get(c.uid);if(p&&(!sameCat(p,c)||(p.born||0)!==(c.born||0)||(p.q||0)!==(c.q||0)||(p.vq||'')!==(c.vq||'')))return {ok:0,why:'Mèo "'+String(c.name).slice(0,16)+'" bị đổi giống, sao, màu, giới tính hoặc thuộc tính'}}
   // mèo mới: gacha thì phải khớp kết quả chạy lại; ngoài gacha chỉ có quà quản trị viên và bé khởi đầu
@@ -142,7 +147,15 @@ function judge(o){
   const pwGift=(g1.pwgift&&!g0.pwgift?Math.max(FURN.out1.price,FURN.outwet.price)+FURN.bfan.price+50:0)+(g1.pwrw&&!g0.pwrw?150:0);
   // nước tặng một lần khi nước bắt đầu phải mua (js/med.js, cờ S.med.gw) và quà hướng dẫn Nhà thuốc (js/tut-med.js, cờ medgift): thuốc cơ bản, thuốc hô hấp, 5 chai nước lọc
   const P=id=>G.SUP[id]?G.SUP[id].price:0,medGift=(N.med&&N.med.gw&&!(O.med&&O.med.gw)?12*P('w_plain'):0)+(g1.medgift&&!g0.medgift?P('t_basic')+P('m_resp')+5*P('w_plain'):0);
-  const known=(gift.coins||0)+TICKET_COST*(gift.tickets||0)+GACHA_COST*nfree+refund+newRooms*(FURN.bowl.price+water)+wxMig*water+(tutOpen?TUT_GIFT:0)+wxGift+pwGift+medGift;
+  // cửa hàng sự kiện (js/event.js, S.ev.i[khóa].b): món đổi bằng tiền sự kiện làm V tăng mà tiền sự kiện không nằm trong V.
+  // Tính món mới đổi so với O, mỗi món tối đa lim của đợt, chỉ khi đợt đã bắt đầu, chưa quá 14 ngày sau khi hết và O chưa quy đổi (cv); số đã đổi không được lùi
+  const oi=(O.ev&&O.ev.i)||{},ni=(N.ev&&N.ev.i)||{},tn=o.now||Date.now();let evv=0;
+  for(const key in oi){const ob=oi[key]&&oi[key].b;if(ob)for(const sid in ob)if(!(ni[key]&&ni[key].b&&(ni[key].b[sid]|0)>=(ob[sid]|0)))return {ok:0,why:'Dữ liệu cửa hàng sự kiện bị lùi'}}
+  for(const key in ni){const nb=ni[key]&&ni[key].b,L=nb&&typeof nb==='object'&&G.evParse(key);
+    if(!L||tn<L.s||tn>L.e+14*G.DAY||(oi[key]&&oi[key].cv!=null))continue;const ob=(oi[key]&&oi[key].b)||{},shop=G.evShop(L.E.id);
+    for(const sid in nb){const e=shop.find(z=>z.sid===sid),d=e?Math.min(nb[sid]|0,e.lim)-Math.min(ob[sid]|0,e.lim):0;
+      if(d>0)evv+=d*(e.k==='tk'?TICKET_COST:e.k==='food'?G.FOOD[e.fid].price:FURN[e.fid].price)}} // hộp ăn = 8 suất = giá món (value() tính kho theo giá/8)
+  const known=evv+(gift.coins||0)+TICKET_COST*(gift.tickets||0)+GACHA_COST*nfree+refund+newRooms*(FURN.bowl.price+water)+wxMig*water+(tutOpen?TUT_GIFT:0)+wxGift+pwGift+medGift;
   const lv=Math.min(O.level,MAX_LV),hr=Math.max(0,o.dt)/3600;
   let bc=Math.min(CAP_C(lv),(o.budget&&o.budget.c!=null?o.budget.c:CAP_C(lv))+RATE_C(lv)*hr);
   const needC=value(N)-value(O)+GACHA_COST*deaths.length-known;

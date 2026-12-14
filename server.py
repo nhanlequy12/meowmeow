@@ -105,7 +105,7 @@ RATE = Rate()
 
 class Judge:
     """Trọng tài tools/guard.js chạy nền bằng Node; tự khởi động lại khi mã game hoặc trọng tài đổi."""
-    FILES = ('js/data.js', 'js/wx-data.js', 'js/pw-data.js', 'js/med-data.js', 'js/garden-data.js', 'js/event-data.js', 'js/visit-data.js', 'js/price.js', 'js/game.js', 'tools/guard.js')
+    FILES = ('js/data.js', 'js/wx-data.js', 'js/pw-data.js', 'js/med-data.js', 'js/garden-data.js', 'js/event-data.js', 'js/visit-data.js', 'js/price.js', 'js/game.js', 'js/event.js', 'tools/guard.js')
 
     def __init__(self):
         self.node = shutil.which('node')
@@ -170,15 +170,23 @@ def now():
 
 def admin_key():
     os.makedirs(PDIR, exist_ok=True)
-    if not os.path.exists(KEYF):
+    k = ''
+    if os.path.exists(KEYF):
+        with open(KEYF, encoding='utf-8') as f:
+            k = f.read().strip()
+    if not k:                                             # chưa có hoặc file rỗng: mã rỗng nghĩa là ai cũng vào được, phải sinh mã mới
+        k = secrets.token_hex(8)
         with open(KEYF, 'w', encoding='utf-8') as f:
-            f.write(secrets.token_hex(8))
-    with open(KEYF, encoding='utf-8') as f:
-        return f.read().strip()
+            f.write(k)
+    return k
 
 
 def ppath(pid):
     return os.path.join(PDIR, pid + '.json')
+
+
+class PBusy(Exception):
+    """File hồ sơ có mà không đọc được (đang bị khóa, hỏng dở): KHÔNG phải "không có", người chơi phải thử lại chứ không bị coi là đã xóa."""
 
 
 def pload(pid):
@@ -187,14 +195,18 @@ def pload(pid):
     try:
         with open(ppath(pid), encoding='utf-8') as f:
             return json.load(f)
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return None
+    except (OSError, ValueError) as e:
+        raise PBusy(pid) from e
 
 
 def psave(p):
     tmp = ppath(p['id']) + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(p, f, ensure_ascii=False)
+        f.flush()
+        os.fsync(f.fileno())                              # mất điện giữa chừng không để lại file hồ sơ cụt
     os.replace(tmp, ppath(p['id']))
 
 
@@ -202,7 +214,11 @@ def pall():
     out = []
     for fn in os.listdir(PDIR):
         if fn.endswith('.json'):
-            p = pload(fn[:-5])
+            try:
+                p = pload(fn[:-5])
+            except PBusy:                                 # file đọc không được thì bỏ qua lần này
+                sys.stderr.write('Không đọc được hồ sơ %s\n' % fn)
+                continue
             if p:
                 out.append(p)
     return out
@@ -330,7 +346,10 @@ def push_loop(v):
             jobs = []
             with LOCK:
                 for pid in [k for k, at in list(PLAN_AT.items()) if at <= t]:
-                    p = pload(pid)
+                    try:
+                        p = pload(pid)
+                    except PBusy:                         # để lần sau thử lại
+                        continue
                     if not p:
                         PLAN_AT.pop(pid, None)
                         continue
@@ -350,7 +369,10 @@ def push_loop(v):
                     st = push_send(v, ep)
                     if st in (404, 410):                      # trình duyệt đã hủy đăng ký này
                         with LOCK:
-                            p = pload(pid)
+                            try:
+                                p = pload(pid)
+                            except PBusy:
+                                p = None
                             if p:
                                 p['subs'] = [x for x in p.get('subs', []) if x != ep]
                                 psave(p)
@@ -482,12 +504,12 @@ def fr_int(v, d=0):
 
 
 def fr_cup(sv):
-    """Điểm bài dự thi hôm nay của Cuộc thi mèo (js/contest.js: S.ct = {d: 'năm-tháng-ngày' giờ máy, không có số 0 đầu, e: {b: điểm lúc gửi}}).
+    """Điểm bài dự thi hôm nay của Cuộc thi mèo (js/contest.js: S.ct = {d: 'năm-tháng-ngày' giờ Việt Nam, không có số 0 đầu, e: {b: điểm lúc gửi}}).
     Chưa gửi bài hôm nay thì None. Chỉ để xếp hạng cho vui, máy chủ không phát thưởng theo điểm này."""
     ct = sv.get('ct')
     if not isinstance(ct, dict) or not isinstance(ct.get('e'), dict):
         return None
-    t = time.localtime()
+    t = time.gmtime(now() + FR_TZ)                         # ngày theo giờ Việt Nam, như js/contest.js
     v = ct['e'].get('b')
     if ct.get('d') != '%d-%d-%d' % (t.tm_year, t.tm_mon, t.tm_mday) or not isinstance(v, (int, float)) or isinstance(v, bool):
         return None
@@ -615,6 +637,11 @@ def accepts_gzip(ae):
     return False
 
 
+def in_root(fp):
+    """Đường dẫn thật nằm trong thư mục game (chặn ổ đĩa khác như C:/..., liên kết trỏ ra ngoài)."""
+    return os.path.realpath(fp).startswith(os.path.realpath(ROOT) + os.sep)
+
+
 class H(SimpleHTTPRequestHandler):
     server_version = 'MeoXu'
     sys_version = ''
@@ -624,7 +651,8 @@ class H(SimpleHTTPRequestHandler):
     def ip(self):
         a = self.client_address[0]
         if a in ('127.0.0.1', '::1'):  # đi qua đường hầm HTTPS (cloudflared...) thì lấy IP thật do đường hầm ghi
-            f = self.headers.get('CF-Connecting-IP') or (self.headers.get('X-Forwarded-For') or '').split(',')[-1].strip()
+            # phần tử CUỐI của X-Forwarded-For do chính proxy nối thêm; CF-Connecting-IP người chơi tự đặt được nên chỉ dùng khi không có X-Forwarded-For
+            f = (self.headers.get('X-Forwarded-For') or '').split(',')[-1].strip() or (self.headers.get('CF-Connecting-IP') or '').strip()
             if f:
                 return f[:64]
         return a
@@ -662,6 +690,8 @@ class H(SimpleHTTPRequestHandler):
             return None
 
     def is_admin(self):
+        if not self.server.akey:                          # phòng hờ: mã rỗng thì không ai là quản trị
+            return False
         return hmac.compare_digest((self.headers.get('X-Admin-Key') or '').encode(), self.server.akey.encode())
 
     def admin_gate(self):
@@ -688,18 +718,22 @@ class H(SimpleHTTPRequestHandler):
     # ---- file tĩnh: chỉ phục vụ đúng các file của game (danh sách cho phép), không lộ data/, tools/, docs/, .git, mã nguồn máy chủ ----
     def blocked(self):
         rel = unquote(urlparse(self.path).path).lstrip('/')
-        if '\\' in rel or '\x00' in rel or any(x in ('..', '.') or x.startswith('.') for x in rel.split('/')):
+        if '\\' in rel or '\x00' in rel or ':' in rel or any(x in ('..', '.') or x.startswith('.') for x in rel.split('/')):
             return True
         if rel in STATIC_FILES:
             return False
-        return not (rel.startswith(STATIC_DIRS) and os.path.isfile(os.path.join(ROOT, *rel.split('/'))))
+        fp = os.path.join(ROOT, *rel.split('/'))
+        return not (rel.startswith(STATIC_DIRS) and in_root(fp) and os.path.isfile(fp))
 
     def do_GET(self):
         u = urlparse(self.path)
         if u.path.startswith('/api/'):
             if not RATE.hit(('api', self.ip()), LIM_API):
                 return self.send_json({'err': 'Gửi yêu cầu quá nhanh, đợi một chút'}, 429)
-            return self.api_get(u.path[5:], parse_qs(u.query))
+            try:
+                return self.api_get(u.path[5:], parse_qs(u.query))
+            except PBusy:
+                return self.send_json({'err': 'busy'}, 503)
         if self.blocked():
             return self.send_error(404)
         self.static(True)
@@ -713,6 +747,8 @@ class H(SimpleHTTPRequestHandler):
         """File tĩnh (đã qua danh sách cho phép): ETag theo mtime + cỡ, 304 khi If-None-Match khớp, gzip cho js/css/html/json."""
         rel = unquote(urlparse(self.path).path).lstrip('/') or 'index.html'
         fp = os.path.join(ROOT, *rel.split('/'))
+        if not in_root(fp):
+            return self.send_error(404)
         try:
             st = os.stat(fp)
         except OSError:
@@ -794,7 +830,10 @@ class H(SimpleHTTPRequestHandler):
         if b is None:
             self.close_connection = True   # có thể còn thân yêu cầu chưa đọc (quá lớn, độ dài sai)
             return self.send_json({'err': 'Dữ liệu gửi lên không hợp lệ'}, 400)
-        self.api_post(u.path[5:], b)
+        try:
+            self.api_post(u.path[5:], b)
+        except PBusy:                      # hồ sơ tạm không đọc được: báo bận (không phải 404), máy người chơi sẽ thử lại
+            self.send_json({'err': 'busy'}, 503)
 
     # ---- API ----
     def api_get(self, ep, q):
@@ -906,7 +945,7 @@ class H(SimpleHTTPRequestHandler):
         if 0 < gap <= 120:
             p['play'] = p.get('play', 0) + gap          # thời gian chơi: cộng dồn khoảng giữa các lần đồng bộ liền nhau
         p['last'] = t
-        p['ip'] = self.client_address[0]
+        p['ip'] = self.ip()
         p['ua'] = (self.headers.get('User-Agent') or '')[:160]
         # lệnh đã áp dụng ở máy người chơi (số thứ tự <= cn): chỉ bỏ khỏi hàng chờ khi bản lưu mang chúng được chấp nhận,
         # bản lưu bị từ chối thì máy người chơi quay về bản cũ và nhận lại các lệnh này

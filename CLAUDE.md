@@ -1186,3 +1186,13 @@ Người dùng: "có mấy minigame này rồi thì giá của mọi thứ ×1,7
 - Chữ có giá cứng: phí sạc trong Sổ tay (tut-text.js) nay tính bằng `upPrice`. Bộ test lõi không nạp price.js nên vẫn dùng giá gốc.
 - Chưa chạy lại bot kinh tế với giá mới.
 
+
+## 59. Sửa 15 lỗi sau đợt soát toàn repo (2026-12-14)
+Soát toàn repo bằng bốn agent song song, rồi sửa 15 điểm (danh sách và cách sửa ở PROJECT_PROGRESS.md cùng ngày). Những quy ước mới cần nhớ:
+- `server.py`: file tĩnh phải nằm trong thư mục game (`in_root`, chặn `/js/C:/...`); `pload` chỉ trả None khi file không tồn tại, file đọc lỗi thì ném `PBusy` và trả 503 (không bao giờ 404 "gone"); `psave` có `fsync`; mã quản trị rỗng thì sinh lại; IP sau proxy lấy phần tử cuối của `X-Forwarded-For`. Máy chủ theo dõi thêm `js/event.js` (trọng tài nạp file này).
+- `tools/guard.js`: cờ `mig5/6/7` chỉ được bật thêm, mất cờ là bị từ chối; món đổi ở cửa hàng sự kiện được tính vào phần "biết trước" (giới hạn `lim`, chỉ khi đợt đang diễn ra), số đã đổi không được lùi; mèo và đồ trong `S.orph` tính như đang có. Kiểm thử: `node tools/guardtest.js`.
+- `js/game.js`: `load()` cất mèo, đồ không còn trong dữ liệu vào `S.orph` thay vì xóa, có lại dữ liệu thì trả về; gán mặc định cho `items`, `trips`, `seen`, `rooms` thiếu. Game mở ở hai tab: tab kia lưu thì tab này thôi lưu và hiện hộp "Game đang mở ở tab khác". `vnDate(t)` là Date theo giờ Việt Nam: nhiệm vụ, điểm danh, cuộc thi (giờ chốt 21 giờ Việt Nam), `isMonday` dùng nó; `isNight` theo đồng hồ bầu trời (`wxHour(wxClock())`).
+- `js/net.js` `netRestore`: chép bản đang có sang `meoxu_v2_bak` (giữ bản có `nid` lớn nhất) trước khi ghi đè hay xóa. Chưa có nút khôi phục từ bản này trong game.
+- `js/med.js` `onTripReal` nay gồm cả bé đi lạc và bé đang đi tìm bạn: không chữa, không nhập viện được. `bondMerge` trả phụ kiện của bé bị gộp về kho.
+- App: `persist` gửi kèm `origin`, lõi bỏ qua lần ghi nếu khác địa chỉ hiện tại; `updAuto` có trong `APPKEYS`; mở trình duyệt ngoài tối đa một lần mỗi 2 giây.
+- `tools/medtest.js` phần 12 chập chờn khoảng 1/4 số lần chạy, có từ trước đợt này (bản HEAD cũng vậy), chưa tìm ra nguyên nhân.

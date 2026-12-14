@@ -612,8 +612,16 @@ fn main_win(app: &AppHandle) -> Option<WebviewWindow> {
 }
 
 fn open_external_url(s: &str) {
+    // Trang máy chủ lạ không được mở hàng loạt tab trong trình duyệt thật: tối đa 1 lần mỗi 2 giây, dư thì bỏ.
+    static LAST: Mutex<Option<Instant>> = Mutex::new(None);
     if let Ok(u) = Url::parse(s) {
         if matches!(u.scheme(), "http" | "https") {
+            let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+            if last.is_some_and(|t| t.elapsed() < Duration::from_secs(2)) {
+                return;
+            }
+            *last = Some(Instant::now());
+            drop(last);
             let _ = tauri_plugin_opener::open_url(u.as_str(), None::<&str>);
         }
     }
@@ -724,7 +732,11 @@ fn io_err_vi(e: &std::io::Error, path: &Path) -> String {
 
 /// Ghi bản lưu của trang `u` ra saves\<khóa>.json (chặn luồng; gọi trong spawn_blocking). `page` là performance.timeOrigin
 /// của trang, `n` tăng dần trong một trang: lần gọi đến trễ (cũ hơn lần đã ghi) bị bỏ và coi là thành công (file đã mới hơn).
-fn persist_blocking(ctx: &Ctx, u: &Url, json: &str, page: f64, n: u64) -> Result<(), String> {
+fn persist_blocking(ctx: &Ctx, u: &Url, origin: &str, json: &str, page: f64, n: u64) -> Result<(), String> {
+    // Trang gửi đã bị thay (đổi chế độ chơi): lần ghi muộn của nó không được rơi vào file của origin mới. Bỏ, coi như xong.
+    if !Url::parse(origin).is_ok_and(|o| same_origin(&o, u)) {
+        return Ok(());
+    }
     let ok_origin = same_origin(u, &ctx.base) || ctx.cfg().friend_server().is_some_and(|s| same_origin(u, &s));
     if !ok_origin {
         return Err("Trang này không phải trang game của Mèo Xu nên không lưu vào app được.".into());
@@ -751,10 +763,10 @@ fn persist_blocking(ctx: &Ctx, u: &Url, json: &str, page: f64, n: u64) -> Result
 
 /// MXAPP.persist(json): ghi bản lưu, không trả kết quả (sai, quá lớn, khác origin, lỗi đĩa thì lặng lẽ bỏ qua).
 #[tauri::command]
-async fn mx_persist(app: AppHandle, webview: tauri::Webview, json: String, page: f64, n: u64) {
+async fn mx_persist(app: AppHandle, webview: tauri::Webview, json: String, origin: String, page: f64, n: u64) {
     let ctx = ctx_of(&app);
     let Ok(u) = webview.url() else { return };
-    let _ = tauri::async_runtime::spawn_blocking(move || persist_blocking(&ctx, &u, &json, page, n)).await;
+    let _ = tauri::async_runtime::spawn_blocking(move || persist_blocking(&ctx, &u, &origin, &json, page, n)).await;
 }
 
 #[derive(Serialize)]
@@ -766,12 +778,12 @@ struct PersistRes {
 
 /// MXAPP.persistNow(json): như persist nhưng chờ ghi xong (file tạm, sync, đổi tên) và trả {ok, err} (err tiếng Việt).
 #[tauri::command]
-async fn mx_persist_now(app: AppHandle, webview: tauri::Webview, json: String, page: f64, n: u64) -> PersistRes {
+async fn mx_persist_now(app: AppHandle, webview: tauri::Webview, json: String, origin: String, page: f64, n: u64) -> PersistRes {
     let ctx = ctx_of(&app);
     let Ok(u) = webview.url() else {
         return PersistRes { ok: false, err: Some("Không xác định được trang đang lưu.".into()) };
     };
-    let r = tauri::async_runtime::spawn_blocking(move || persist_blocking(&ctx, &u, &json, page, n))
+    let r = tauri::async_runtime::spawn_blocking(move || persist_blocking(&ctx, &u, &origin, &json, page, n))
         .await
         .unwrap_or_else(|_| Err("Lỗi nội bộ khi ghi bản lưu.".into()));
     match r {

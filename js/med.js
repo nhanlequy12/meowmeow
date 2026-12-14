@@ -10,7 +10,8 @@ const medS=()=>S.med||(S.med={n:1,seed:(Math.random()*0x7fffffff)|0,log:[],news:
 const inHosp=uid=>!!(S.hosp&&S.hosp[uid]);
 const ills=c=>(c&&c.ill)||[];
 const illBy=(c,eid)=>ills(c).find(e=>e.eid===eid);
-const onTripReal=uid=>S.trips.some(p=>p&&p.uid===uid);
+// vắng nhà nhưng không nằm viện: viễn chinh, bỏ nhà đi, đang đi tìm bạn (js/stray.js)
+const onTripReal=uid=>S.trips.some(p=>p&&p.uid===uid)||(typeof strayAway==='function'&&strayAway(uid));
 // trạng thái ngắn của bé: ok, ill (đang ốm), inj (bị thương), sev (nghiêm trọng), hosp (đang điều trị)
 function medStatus(c){
   if(inHosp(c.uid))return 'hosp';const L=ills(c);if(!L.length)return 'ok';
@@ -119,7 +120,7 @@ function medCat(c,dt,sim){
 // lý do KHÔNG dùng được món m cho đợt bệnh e của bé c ('' là dùng được)
 function medCan(c,e,m){
   if(!m)return 'Không có món này.';if(!medOpen())return 'Nhà thuốc mở ở cấp '+MED_LV+'.';
-  if(inHosp(c.uid))return 'Bé đang nằm viện.';if(onTripReal(c.uid))return 'Bé đang đi viễn chinh.';
+  if(inHosp(c.uid))return 'Bé đang nằm viện.';if(onTripReal(c.uid))return 'Bé đang đi vắng.';
   if(m.tonic){if(ills(c).length)return 'Bé đang bệnh, cần chữa trước.';if(now()<(c.ton||0))return 'Vừa dùng, chờ '+Math.ceil((c.ton-now())/MIN)+' phút nữa.';return ''}
   if(!e)return 'Chọn một bệnh để chữa.';const D=DIS[e.k];
   if(m.kind==='sym'){if(!m.grp.includes(D.grp))return 'Không hợp với '+D.n.toLowerCase()+'.';if(now()<(e.rel||0))return 'Thuốc trước còn tác dụng '+Math.ceil((e.rel-now())/MIN)+' phút.';return ''}
@@ -155,7 +156,7 @@ function buyMed(id,n){
 /* ---------- bệnh viện ---------- */
 // xem trước một lần nhập viện: chữa mọi bệnh bé đang có. Trả {c, list:[{e, D, cost}], total, pay, min, charity, complex} hoặc {err}
 function hospPlan(uid){
-  const c=catBy(uid);if(!c)return {err:'Không tìm thấy bé.'};if(inHosp(uid))return {err:c.name+' đang nằm viện.'};if(onTripReal(uid))return {err:c.name+' đang đi viễn chinh.'};
+  const c=catBy(uid);if(!c)return {err:'Không tìm thấy bé.'};if(inHosp(uid))return {err:c.name+' đang nằm viện.'};if(onTripReal(uid))return {err:c.name+' đang đi vắng.'};
   const L=ills(c);if(!L.length)return {err:c.name+' đang khỏe mạnh.'};
   const inj=L.filter(e=>DIS[e.k].inj),complex=inj.length>=2&&inj.some(e=>DIS[e.k].sev>=3);
   const list=L.map(e=>({e,D:DIS[e.k],cost:complex&&DIS[e.k].inj?0:DIS[e.k].cost}));

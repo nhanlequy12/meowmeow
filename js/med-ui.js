@@ -105,7 +105,7 @@ function mdCare(){
   return '<div class="md-h">Mèo cần chăm sóc <small>· ca nặng xếp trước</small></div><div class="md-list">'+L.map(c=>{
     const st=medStatus(c),M=MEDST[st],h=inHosp(c.uid),trip=!h&&onTripReal(c.uid);
     return '<div class="md-row st-'+M.c+'"><div class="md-av">'+catTag(lk(c),1)+'</div><div class="g"><div>'+mdName(c)+' <span class="md-st">'+mdDot(st)+M.n+'</span></div>'+
-      '<div class="md-ills">'+(h?S.hosp[c.uid].ks.map(k=>mdIllTag({k})).join('')+'<span class="md-ill">còn <b class="md-cd" data-hl="'+c.uid+'">'+mmss(hospLeft(c.uid))+'</b></span>':ills(c).map(mdIllTag).join(''))+(trip?'<span class="md-ill dim">đang viễn chinh</span>':'')+'</div></div>'+
+      '<div class="md-ills">'+(h?S.hosp[c.uid].ks.map(k=>mdIllTag({k})).join('')+'<span class="md-ill">còn <b class="md-cd" data-hl="'+c.uid+'">'+mmss(hospLeft(c.uid))+'</b></span>':ills(c).map(mdIllTag).join(''))+(trip?'<span class="md-ill dim">đang đi vắng</span>':'')+'</div></div>'+
       '<div class="md-act">'+(h?'<button class="sm" onclick="medTab(\'hosp\')">Xem giường</button>':
         '<button class="sm go" '+(trip?'disabled':'')+' onclick="medTab(\'treat\','+c.uid+')">Điều trị</button><button class="sm" '+(trip?'disabled':'')+' onclick="medTab(\'hosp\','+c.uid+')">Bệnh viện</button>')+'</div></div>'}).join('')+'</div>';
 }
@@ -163,7 +163,7 @@ function mdRes(){
 function mdTreat(){
   const L=mdTreatable(),away=mdSick().filter(c=>onTripReal(c.uid));
   let h=mdRes();
-  if(!L.length)h+='<div class="md-empty"><div class="big">🧪</div>Không có bé nào cần điều trị.<small>'+(away.length?away.length+' bé bệnh đang đi viễn chinh, về nhà mới chữa được. ':'')+(mdInHosp().length?'Bé đang nằm viện xem ở mục Bệnh viện.':'')+'</small></div>';
+  if(!L.length)h+='<div class="md-empty"><div class="big">🧪</div>Không có bé nào cần điều trị.<small>'+(away.length?away.length+' bé bệnh đang đi vắng, về nhà mới chữa được. ':'')+(mdInHosp().length?'Bé đang nằm viện xem ở mục Bệnh viện.':'')+'</small></div>';
   else{
     let c=L.find(x=>x.uid===MU.uid);if(!c){c=L[0];MU.uid=c.uid}
     h+='<div class="md-h">Chọn bé</div><div class="md-chips">'+L.map(x=>'<button class="md-chip'+(x===c?' on':'')+'" onclick="medTab(\'treat\','+x.uid+')">'+catTag(lk(x),1)+'<span>'+mdDot(medStatus(x))+esc(x.name)+'</span></button>').join('')+'</div>'+
@@ -220,7 +220,7 @@ function mdHospPage(){
   let h='<div class="md-h">Phòng bệnh <small>· '+(H.length?H.length+' bé đang nằm viện':'đang trống')+'</small></div>';
   h+=H.length?'<div class="md-wards">'+H.map(mdBed).join('')+'</div>':'<div class="md-empty sm"><div class="big">🛏️</div>Chưa có bé nào nằm viện.</div>';
   h+='<div class="md-h">Khu tiếp nhận</div>';
-  if(!L.length)return h+'<div class="md-empty sm">Không có bé nào cần nhập viện.<small>'+(away.length?away.length+' bé bệnh đang đi viễn chinh, về nhà mới nhập viện được.':'')+'</small></div>';
+  if(!L.length)return h+'<div class="md-empty sm">Không có bé nào cần nhập viện.<small>'+(away.length?away.length+' bé bệnh đang đi vắng, về nhà mới nhập viện được.':'')+'</small></div>';
   let c=L.find(x=>x.uid===MU.uid);if(!c){c=L[0];MU.uid=c.uid}
   return h+'<div class="md-chips">'+L.map(x=>'<button class="md-chip'+(x===c?' on':'')+'" onclick="medTab(\'hosp\','+x.uid+')">'+catTag(lk(x),1)+'<span>'+mdDot(medStatus(x))+esc(x.name)+'</span></button>').join('')+'</div>'+mdAdmit(c);
 }

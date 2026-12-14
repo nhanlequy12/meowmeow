@@ -24,6 +24,7 @@ function sioCheck(txt){
   let o;try{o=JSON.parse(txt)}catch(e){return 'File không phải bản lưu hợp lệ.'}
   if(!o||typeof o!=='object'||o.v!==2)return 'File không phải bản lưu của Mèo Xu.';
   if(!Array.isArray(o.cats)||!o.rooms||typeof o.rooms!=='object'||!Number.isFinite(o.coins)||!Number.isFinite(o.level)||o.level<1)return 'Bản lưu thiếu dữ liệu bắt buộc (mèo, phòng, xu, cấp).';
+  if(!Array.isArray(o.items)||!Array.isArray(o.trips)||!o.seen||typeof o.seen!=='object')return 'Bản lưu thiếu dữ liệu bắt buộc (đồ đạc, viễn chinh, sưu tập).';
   if(!o.cats.length&&!(o.tut&&!o.tut.done))return 'Bản lưu chưa có mèo nào.';
   return o;
 }
