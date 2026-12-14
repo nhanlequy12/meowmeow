@@ -161,7 +161,7 @@ if(typeof achSer==='function')achSer('play','match',stv('match'),n=>'Thắng '+f
   const M=MT.modes;
   P.splice(i<0?P.length:i+1,0,{id:'match',ic:'🎴',t:'Ghép đôi mặt mèo',p:[
     'Từ cấp '+MT.lv+', nút 🎮 Minigame trên cùng › 🎴 Ghép đôi mở trò lật thẻ. Lật hai thẻ một lần; hai mặt mèo giống nhau thì giữ lại, khác nhau thì úp xuống. Lật hết là thắng.',
-    'Ba mức: '+Object.keys(M).map(k=>M[k].n+' '+mtPairs(k)+' cặp').join(', ')+'. Mặt thẻ là các bé bạn đang nuôi và các bé đã gặp.',
+    'Ba mức: '+Object.keys(M).map(k=>M[k].n+' '+mtPairs(k)+' cặp').join(', ')+'. Mặt thẻ là các giống mèo thật bạn đang nuôi hoặc đã gặp, chưa đủ thì thêm giống 1★ tới 3★. Mèo trang phục không có trong trò này.',
     'Mỗi ngày có '+MT.daily+' ván có thưởng (đổi lúc 0 giờ). Bắt đầu ván có thưởng là dùng một lượt; bỏ giữa chừng thì mất lượt đó. Hết lượt vẫn chơi được nhưng không có xu.',
     'Xu theo mức và cấp của bạn: lật sai không quá số cặp được 3 sao (đủ xu), không quá gấp đôi được 2 sao ('+Math.round(MT.starK[2]*100)+'%), còn lại 1 sao ('+Math.round(MT.starK[1]*100)+'%). Mỗi ván thắng có thưởng còn được 1 kinh nghiệm.']})})();
 // mẹo lần đầu và thẻ Admin: chung cho mọi minigame, ở js/mini.js

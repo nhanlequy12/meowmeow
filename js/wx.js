@@ -245,7 +245,7 @@ function wxTripClaim(p,c,res,d){
   for(let i=0;i<p.cps.length;i++){
     const type=p.cps[i],w=WX[type],h=legRisk(c,p.dest,{type},fx);if(w.coin>1)idealN++;
     if(Math.random()<h*.25){ // sự cố lớn: rút lui sớm, giữ một phần phần thưởng
-      if(use('rescuekit')){mult*=.75;L.push('🧰 '+w.ic+' '+w.n+': phải rút lui, Bộ cứu hộ đưa bé về an toàn (giữ 75% phần thưởng).')}
+      if(use('rescuekit')){mult*=.75;L.push('🧰 '+w.ic+' '+w.n+': phải rút lui, '+SUP.rescuekit.n+' đưa bé về an toàn (giữ 75% phần thưởng).')}
       else{mult*=1-(1-.45)*(1-fx.dry);inj+=20;L.push('⚠ '+w.ic+' '+w.n+': gặp sự cố, phải rút lui sớm (giữ '+Math.round((1-(1-.45)*(1-fx.dry))*100)+'% phần thưởng).')}
       out='retreat';break;
     }
@@ -259,7 +259,7 @@ function wxTripClaim(p,c,res,d){
       if((w.res==='cold'||w.res==='rain'||w.res==='storm')&&Math.random()<.15*(1-fx.sick)){if(use('coldmed'))L.push('💊 Tự dùng Thuốc chống cảm: bé không bị ốm.');else if(!x.sk){x.sk=WXC.sick.start;L.push('🤒 Bé bị cảm lạnh.')}}
     }
   }
-  if(inj){if(use('firstaid')){c.he=Math.min(100,c.he+30);L.push('🩹 Tự dùng Bộ sơ cứu: không bị thương, +30 sức khỏe.')}else{c.he=Math.max(10,c.he-inj);L.push('🤕 Bé bị thương nhẹ (-'+inj+' sức khỏe).')}}
+  if(inj){if(use('firstaid')){c.he=Math.min(100,c.he+30);L.push('🩹 Tự dùng '+SUP.firstaid.n+': không bị thương, +30 sức khỏe.')}else{c.he=Math.max(10,c.he-inj);L.push('🤕 Bé bị thương nhẹ (-'+inj+' sức khỏe).')}}
   if(idealN&&out!=='retreat'){const b=1+.15*idealN/p.cps.length;mult*=b;L.push('🌈 Thời tiết lý tưởng: +'+Math.round((b-1)*100)+'% xu.')}
   if((x.rest||0)>now()){mult*=1.05;L.push('🌙 Bé ngủ ngon trước khi đi: +5% xu.')}
   if(fx.luck){mult*=1+fx.luck*.6;if(Math.random()<fx.luck){res.ticket++;L.push('🍀 Bùa may mắn: nhặt thêm 1 vé.')}}
