@@ -1,6 +1,15 @@
-## Mèo Xu cho Windows, bản 1.2.7 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.8 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.8
+
+- Tắt "tự kiểm tra bản mới" trong Cài đặt › 🖥️ Ứng dụng nay được nhớ đúng.
+- Đổi qua lại giữa chơi một mình và chơi cùng bạn bè không còn có thể làm lẫn tiến độ của hai chế độ.
+- Kết thân hai bé cùng loài: phụ kiện bé kia đang đeo được trả về kho thay vì mất.
+- Bé đang đi lạc không còn bị nhập viện hay chữa bệnh nhầm.
+- Nhiệm vụ, điểm danh và Cuộc thi mèo sang ngày theo giờ Việt Nam; thưởng ban đêm khớp với bầu trời trong phòng.
+- Chơi cùng bạn bè: máy chủ chậm đọc hồ sơ không còn làm mất tiến độ, và tiến độ được sao lưu trước mỗi lần máy chủ khôi phục. Đổi đồ ở cửa hàng sự kiện không còn bị trả về tiến độ cũ.
 
 ### Có gì mới ở 1.2.7
 
