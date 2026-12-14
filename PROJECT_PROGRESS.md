@@ -225,3 +225,4 @@ Không có lỗi chạy nào đã biết. Các hạn chế đã biết nằm ở
   - Hồ sơ máy chủ có bản `.bak`; service worker không trộn file cũ mới và tự dọn bộ đệm.
   - Bệnh không vượt 2; thêm kiểm thử nhiệm vụ, bù giờ; bot kinh tế chạy lại; gỡ file WAV khỏi git.
   - Mọi bộ `tools/*test.js` đạt, friendtest 45/45; đã mở game trong trình duyệt của Claude, không lỗi JS.
+- 2026-12-14: viết lại chữ người chơi thấy cho tự nhiên (skill Humanizer, 9 agent song song theo vùng): sửa khoảng 130 câu trong 38 file `js/` (dữ liệu, giao diện, Sổ tay, hướng dẫn, thời tiết, điện, Nhà thuốc, phụ kiện, vườn, minigame, app), giữ bảng thuật ngữ `docs/RA-SOAT-CHU.md`, không đổi tên hay số. Sửa kèm chữ ghi sai so với mã: câu bảo hiểm 4★, 5★ ở tab Gacha và Sổ tay, phí sạc máy phát và ví dụ điện mặt trời (nay đọc giá từ mã). `game.js`, `net.js`, `friend.js`, popup viễn chinh, gacha để nguyên. Mọi bộ `tools/*test.js` đạt; xem trong trình duyệt ở 1280×800 và 844×390 không tràn, không lỗi JS.

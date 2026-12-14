@@ -39,7 +39,7 @@ const WXC={
    bad: mức xấu (0 tốt, 1 hơi xấu, 2 xấu, 3 cực đoan); risk: rủi ro mỗi 10 phút viễn chinh; dur, cost: hệ số thời gian và năng lượng chuyến đi;
    fx: hiệu ứng hình; res: loại kháng giảm rủi ro (cold, heat, rain, fog, storm); coin: hệ số xu chuyến đi */
 const WX={
-  sunny:  {n:'Nắng đẹp',ic:'☀️',t:2,h:50,r:0,w:.1,n0:0,bad:0,risk:.01,dur:1,cost:1,fx:'sun',coin:1,d:'Dễ chịu, mèo vui vẻ và hoạt động bình thường.'},
+  sunny:  {n:'Nắng đẹp',ic:'☀️',t:2,h:50,r:0,w:.1,n0:0,bad:0,risk:.01,dur:1,cost:1,fx:'sun',coin:1,d:'Trời dễ chịu, mèo sinh hoạt bình thường.'},
   hot:    {n:'Nắng nóng',ic:'🔥',t:8,h:40,r:0,w:.1,n0:0,bad:1,risk:.05,dur:1,cost:1.25,fx:'heat',res:'heat',coin:1,d:'Nóng: mèo nhanh mệt, nhanh khát.'},
   drizzle:{n:'Mưa nhẹ',ic:'🌧️',t:-3,h:85,r:.5,w:.2,n0:0,bad:1,risk:.04,dur:1.15,cost:1.05,fx:'rain',res:'rain',coin:1,d:'Mát hơn; phòng ngoài trời bị mưa tạt, mèo có thể bị ướt.'},
   storm:  {n:'Mưa giông',ic:'⛈️',t:-5,h:92,r:1,w:.7,n0:1,bad:2,risk:.1,dur:1.25,cost:1.15,fx:'storm',res:'storm',coin:1,d:'Sấm sét ồn ào làm mèo kém vui; viễn chinh dễ gặp sự cố.'},
@@ -119,7 +119,7 @@ const WXDEV=[
  WD('heatcatbed','Giường mèo có sưởi',900,'floor',36,18,'warm',5,2,{lheat:7},{anim:1,bed:{en:4,at:[[0,-5]]},use:NAPA(0,-5),d:'Có sưởi: bé nằm trên ấm thêm 7°C.'}),
  WD('heatmat','Thảm sưởi',800,'floor',56,8,'warm',5,1,{heat:2,lheat:5},{anim:1,bed:{en:3,at:[[-16,-2],[0,-2],[16,-2]]},use:NAPA(0,-2),d:'Ấm phòng thêm 2°C; bé nằm trên ấm thêm 5°C.'}),
  WD('fireplace','Lò sưởi',3200,'floor',48,44,'warm',10,3,{heat:10,comfort:8,rooms:'in'},{max:1,anim:1,use:NAPA(0,1),d:'Làm ấm phòng thêm 10°C, phòng thoải mái hơn. Mèo thích nằm sưởi trước lò.'}),
- WD('waterheater','Máy nước nóng',900,'wall',18,24,'warm',5,1,{bath:1,rooms:['bathroom']},{max:1,anim:1,d:'Tắm nước ấm, không khó chịu khi trời lạnh, lông khô nhanh gấp 3.'}),
+ WD('waterheater','Máy nước nóng',900,'wall',18,24,'warm',5,1,{bath:1,rooms:['bathroom']},{max:1,anim:1,d:'Có nước ấm: trời lạnh mèo ở phòng tắm vẫn dễ chịu, lông ướt khô nhanh gấp 3.'}),
  WD('glassdoor','Cửa kính cách nhiệt',1200,'wall',32,40,'warm',6,2,{ins:.35,wind:.5},{max:2,d:'Cách nhiệt 35%, chắn gió 50%.'}),
  WD('thermcurtain','Rèm giữ nhiệt',500,'wall',30,34,'warm',3,1,{ins:.25},{max:2,d:'Cách nhiệt 25%: phòng ít bị nóng lạnh theo ngoài trời.'}),
  WD('wintercathouse','Nhà mèo chống rét',1600,'floor',40,36,'warm',8,2,{lheat:8,lshelter:1},{bed:{en:4,at:[[-8,-2],[8,-2]]},use:NAPA(0,-2),d:'Bé nằm trong ấm thêm 8°C, không bị ướt, không bị gió.'}),
@@ -150,7 +150,7 @@ const WXDEV=[
  // tiện nghi và chăm sóc
  WD('waterbowl','Bát nước',40,'floor',16,8,'care',1,1,{},{water:{cap:8},d:'Bát nước 8 lượt uống. Rót nước bằng nút 💧 Cho uống. Mỗi phòng được tặng một bát.'}),
  WD('thermobottle','Bình nước giữ nhiệt',350,'floor',12,16,'care',3,1,{},{water:{cap:10,cool:1},d:'Giữ nước mát 10 lượt uống: trời nóng uống vào đỡ khát hơn và hạ nhiệt cho bé.'}),
- WD('waterfilter','Máy lọc nước',900,'floor',20,16,'care',4,2,{},{anim:1,water:{cap:12,auto:1,happy:3},d:'Tự rót nước có sẵn trong Túi đồ mỗi 10 phút, kể cả lúc vắng (không tự tạo ra nước); mỗi lần uống +3 độ vui.'}),
+ WD('waterfilter','Máy lọc nước',900,'floor',20,16,'care',4,2,{},{anim:1,water:{cap:12,auto:1,happy:3},d:'Mỗi 10 phút tự rót nước lấy từ Túi đồ, kể cả lúc bạn vắng. Máy không tự tạo ra nước. Mỗi lần bé uống +3 độ vui.'}),
  WD('whitenoise','Máy tạo tiếng ồn trắng',400,'floor',12,12,'care',3,1,{quiet:1},{max:1,anim:1,d:'Át tiếng sấm: mưa giông không làm mèo trong phòng kém vui; ngủ ngon hơn.'}),
  WD('premiumpad','Đệm ngủ cao cấp',1400,'floor',44,14,'care',7,2,{comfort:4},{bed:{en:4.5,at:[[-10,-5],[10,-5]]},use:NAPA(0,-5),d:'Phòng thoải mái hơn.'}),
  WD('smartbed','Giường thông minh',3000,'floor',48,22,'care',10,3,{lauto:12},{anim:1,bed:{en:5,at:[[-11,-6],[11,-6]]},use:NAPA(0,-6),d:'Tự chỉnh nhiệt độ cho bé nằm trên (tối đa ±12°C).'}),

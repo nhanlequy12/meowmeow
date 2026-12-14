@@ -39,7 +39,7 @@ achSer('coll','rel',()=>S.released||0,n=>'Phóng sinh '+fN(n)+' bé về mái �
 const furnOwned=()=>new Set(S.items.map(i=>i.fid));
 const SETS=[...new Set(FURNS.filter(f=>f.set).map(f=>f.set))];
 const setsDone=()=>{const o=furnOwned();return SETS.filter(s=>FURNS.filter(f=>f.set===s).every(f=>o.has(f.id))).length};
-achSer('home','room',()=>Object.keys(S.rooms).length,n=>n>=ROOMS.length?'Sở hữu đủ mọi phòng.':'Sở hữu '+n+' phòng.',[[3,0,'Nhà ba phòng'],[6,1,'Nhà rộng'],[10,2,'Biệt thự'],[ROOMS.length,3,'Lâu đài mèo']]);
+achSer('home','room',()=>Object.keys(S.rooms).length,n=>n>=ROOMS.length?'Có đủ mọi phòng.':'Có '+n+' phòng.',[[3,0,'Nhà ba phòng'],[6,1,'Nhà rộng'],[10,2,'Biệt thự'],[ROOMS.length,3,'Lâu đài mèo']]);
 achSer('home','buy',stv('buy'),n=>'Mua '+fN(n)+' món nội thất.',[[1,0,'Món đồ đầu tiên'],[10,0,'Thích mua sắm'],[30,1,'Tín đồ nội thất'],[75,2,'Nhà trang trí'],[150,3,'Cuồng mua sắm']]);
 achSer('home','furn',()=>furnOwned().size,n=>n>=FURNS.length?'Có đủ mọi món nội thất trong cửa hàng.':'Có '+n+' món nội thất khác nhau.',[[10,0,'Mười món khác nhau'],[40,1,'Bộ sưu tập nội thất'],[80,2,'Nhà đầy đồ'],[FURNS.length,3,'Đủ mọi món']]);
 achSer('home','set',setsDone,n=>n>=SETS.length?'Có trọn mọi bộ theo mùa và bộ chủ đề.':'Có trọn '+n+' bộ theo mùa hoặc bộ chủ đề.',[[1,1,'Trọn bộ'],[SETS.length,3,'Bậc thầy trang trí']]);

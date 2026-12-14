@@ -85,12 +85,12 @@ function evInfoHtml(x){
 }
 function evDo(k,a){
   if(!EVV)return;const key=EVV.key,x=evActive(key);if(!x){openEvent(key);return}const E=x.E;let r;
-  if(k==='gift'){r=evGift(key);if(!r.err)toast('Quà ghé thăm hôm nay',{icon:E.ic,title:E.n,key:'evgift'})}
+  if(k==='gift'){r=evGift(key);if(!r.err)toast('Quà ghé thăm hôm nay: +'+r.n+' '+E.cur.n.toLowerCase(),{icon:E.ic,title:E.n,key:'evgift'})}
   else if(k==='claim'){r=evClaim(key,a);if(!r.err)toast((a==='all'?'Xong cả ba nhiệm vụ sự kiện! ':'Nhận thưởng nhiệm vụ sự kiện. ')+'+'+r.n+' '+E.cur.n.toLowerCase(),{icon:E.cur.ic,title:E.n,key:'evq'})}
   else if(k==='buy'){r=evBuy(key,a,cur,camX+VW/2);
     if(!r.err){if(r.k==='tk')toast('+1 vé',{icon:'🎟',title:E.n,key:'evtk'});
       else if(r.k==='food')toast('+8 suất '+FOOD[r.fid].n.toLowerCase()+' vào kho thức ăn',{icon:FOOD[r.fid].ic,title:E.n,key:'evfood'});
-      else{if(typeof syncEnts==='function')syncEnts();toast(r.it.room?'Đã đặt '+FURN[r.fid].n+' vào '+ROOM[r.it.room].n+'. Bấm Sắp xếp đồ để di chuyển.':'Đã cất '+FURN[r.fid].n+' vào Kho đồ: món này không đặt được ở phòng đang xem.',{type:'shop',title:FURN[r.fid].n})}}}
+      else{if(typeof syncEnts==='function')syncEnts();toast(r.it.room?'Đã đặt '+FURN[r.fid].n+' vào '+ROOM[r.it.room].n+'. Bấm ✏️ Sắp xếp đồ ở tab Phòng để di chuyển.':'Đã cất '+FURN[r.fid].n+' vào Kho đồ: món này không đặt được ở phòng đang xem.',{type:'shop',title:FURN[r.fid].n})}}}
   if(r&&r.err)toast(r.err,{type:'warn',title:E.n});
   const y=$('mbox').scrollTop;render();openEvent(key,EVV.t);$('mbox').scrollTop=y;
 }

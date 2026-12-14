@@ -105,7 +105,7 @@ function doVisAdopt(id){
 }
 function doVisLetGo(id){
   const c=visCat(id);if(!confirmLetGo(id))return;visLetGo(id);closeModal();
-  toast('đã được thả về với thế giới bên ngoài. Bé không ghé nữa.',{icon:'👋',title:c?c.name:'Bé lạ',key:'vsbye'});render();
+  toast('đã rời đi và không ghé nữa.',{icon:'👋',title:c?c.name:'Bé lạ',key:'vsbye'});render();
 }
 // hỏi lại một lần khi bé đã muốn ở lại (tránh bấm nhầm)
 function confirmLetGo(id){const g=S.vis.g[id];if(!g||g.st!=='ready'||VLG===id){VLG=null;return true}VLG=id;toast('Bấm "Để bé đi" lần nữa để xác nhận.',{type:'warn',key:'vslg'});return false}

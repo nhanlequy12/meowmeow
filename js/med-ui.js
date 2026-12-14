@@ -101,7 +101,7 @@ setInterval(()=>{if(typeof S==='undefined'||!S||!medOn())return;if(medSig()!==MU
 /* ---------- mục 1: mèo cần chăm sóc ---------- */
 function mdCare(){
   const L=mdInHosp().concat(mdSick()).sort((a,b)=>(medSev(b)-medSev(a))||((inHosp(a.uid)?1:0)-(inHosp(b.uid)?1:0)));
-  if(!L.length)return '<div class="md-empty"><div class="big">🟢</div>Cả nhà đều khỏe mạnh 🟢<small>Bé nào ốm hay bị thương sẽ hiện ở đây.</small></div>';
+  if(!L.length)return '<div class="md-empty"><div class="big">🟢</div>Cả nhà đều khỏe mạnh<small>Bé nào ốm hay bị thương sẽ hiện ở đây.</small></div>';
   return '<div class="md-h">Mèo cần chăm sóc <small>· ca nặng xếp trước</small></div><div class="md-list">'+L.map(c=>{
     const st=medStatus(c),M=MEDST[st],h=inHosp(c.uid),trip=!h&&onTripReal(c.uid);
     return '<div class="md-row st-'+M.c+'"><div class="md-av">'+catTag(lk(c),1)+'</div><div class="g"><div>'+mdName(c)+' <span class="md-st">'+mdDot(st)+M.n+'</span></div>'+
@@ -154,7 +154,7 @@ function mdEpisode(c,e){
     '<div class="md-flags">'+(rel?'<span class="md-fl b">💊 Đang giảm triệu chứng, còn '+fmtL(e.rel-now())+'</span>':'')+(e.sp?'<span class="md-fl b">🦯 Đã nẹp cố định</span>':'')+
       (D.self>0?'<span class="md-fl g">🌿 Tự khỏi sau khoảng '+fmtL(D.self*MIN)+(e.k==='dehyd'?' khi uống đủ nước':D.inj?' khi nghỉ ở nhà':' khi nghỉ ở chỗ tốt')+'</span>':'<span class="md-fl">Không tự khỏi</span>')+'</div>'+
     (need?'<div class="md-need"><div>🚑 Cần đưa đến bệnh viện<small>'+(D.hosp?'Bệnh này phải chữa ở bệnh viện.':'Đã dùng thuốc '+MEDC.tries+' lần mà chưa khỏi.')+'</small></div><button class="sm bad" onclick="medTab(\'hosp\','+c.uid+')">Bệnh viện ›</button></div>':'')+
-    (L.length?'<div class="md-uses">'+L.map(m=>mdUseRow(c,e,m)).join('')+'</div>':need?'':'<div class="dim" style="margin-top:6px">Không có thuốc nào hợp. Hãy cho bé nghỉ hoặc đưa đến bệnh viện.</div>')+'</div>';
+    (L.length?'<div class="md-uses">'+L.map(m=>mdUseRow(c,e,m)).join('')+'</div>':need?'':'<div class="dim" style="margin-top:6px">Không có thuốc nào hợp. Cho bé nghỉ hoặc đưa đến bệnh viện.</div>')+'</div>';
 }
 function mdRes(){
   const r=MU.res;if(!r)return '';
@@ -210,9 +210,9 @@ function mdAdmit(c){
       (p.complex?'<div><span>🦴 Chấn thương phức tạp <small class="dim">(gộp các chấn thương)</small></span><span><b>'+mdXu(MED_COMPLEX)+'</b></span></div>':'')+
       '<div class="tot"><span>Tổng viện phí</span><span><b>'+mdXu(p.total)+'</b></span></div>'+
       '<div class="tot"><span>Thời gian</span><span><b>'+p.min+' phút</b></span></div></div>'+
-    (p.charity?'<div class="md-char">🤝 Quỹ cứu trợ mèo nhận ca này: bạn trả <b>'+mdXu(p.pay)+'</b> đang có, nằm viện <b>'+p.min+' phút</b>.</div>':'')+
+    (p.charity?'<div class="md-char">🤝 Quỹ cứu trợ mèo nhận ca này: bạn trả hết <b>'+mdXu(p.pay)+'</b> đang có, nằm viện <b>'+p.min+' phút</b>.</div>':'')+
     (short?'<div class="md-need"><div>'+esc(p.err)+'<small>Bạn đang có '+mdXu(mdCoins())+'. Thử thuốc ở mục Điều trị hoặc kiếm thêm xu.</small></div></div>':'')+
-    '<div class="md-note l">Trong lúc nằm viện bé không ở trong phòng và không đi viễn chinh; thời gian vẫn trôi khi bạn thoát game; ra viện năng lượng chưa hồi đủ.</div>'+
+    '<div class="md-note l">Lúc nằm viện bé không ở trong phòng, không đi viễn chinh. Thời gian vẫn trôi khi bạn tắt game. Ra viện thì năng lượng chưa hồi đủ.</div>'+
     '<div class="md-go"><button class="go md-admit" '+(short?'disabled':'')+' onclick="medAsk('+c.uid+')">🚑 Đưa đến bệnh viện</button></div></div>';
 }
 function mdHospPage(){

@@ -44,7 +44,7 @@ function qSync(){
     q.day=qDay();q.d=qRoll(Q_DAY,3,'d');q.d.forEach(x=>{if(Q_DEF[x.k].tk)x.tk=1});q.rd=qRewD();q.all=0;
   }
   if(q.hour!==qHour()){const a=qAuto(q.h,q.rh||0);c+=a.c;t+=a.t;q.hour=qHour();q.h=qRoll(Q_HOUR,2,'h');q.rh=qRewH()}
-  if(c||t){S.coins+=c;S.tickets+=t;save();if(typeof toast==='function')toast('Thưởng nhiệm vụ đã xong mà chưa nhận được cộng tự động.',{type:'coin',title:'📜 Nhiệm vụ',coins:c,icon:'📜'})}
+  if(c||t){S.coins+=c;S.tickets+=t;save();if(typeof toast==='function')toast('Nhiệm vụ đã xong mà chưa nhận thưởng: game đã tự cộng giúp bạn.',{type:'coin',title:'📜 Nhiệm vụ',coins:c,icon:'📜'})}
   return true;
 }
 /* ---------- điểm danh 7 ngày ---------- */

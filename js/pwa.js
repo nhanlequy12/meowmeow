@@ -96,7 +96,7 @@ function pwaCard(){
     else if(ntfOn()){
       B.push('<button style="flex:1" onclick="ntfTest()">🔔 Gửi thử</button><button style="flex:1" onclick="ntfDisable()">Tắt thông báo</button>');
       L.push('Thông báo đang bật: game báo khi viễn chinh xong, vào lúc bạn không nhìn game. '+
-        (PWA.push?'Tắt hẳn game vẫn nhận được, do máy chủ gửi tới.':NET.on?'Tắt hẳn game thì chưa nhận được: trình duyệt này chưa nhận được thông báo từ máy chủ.':'Tắt hẳn game thì không nhận được; muốn vậy phải chơi cùng bạn bè qua máy chủ.'));
+        (PWA.push?'Tắt hẳn game vẫn nhận được, do máy chủ gửi tới.':NET.on?'Tắt hẳn game thì chưa nhận được, vì máy chủ chưa gửi được thông báo tới trình duyệt này.':'Tắt hẳn game thì không nhận được; muốn vậy phải chơi cùng bạn bè qua máy chủ.'));
     }else{
       B.push('<button style="flex:1" class="on" onclick="ntfEnable()">🔔 Bật thông báo</button>');
       L.push('Bật thông báo để game báo khi viễn chinh xong.');

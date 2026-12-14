@@ -79,7 +79,7 @@ function openCatch(){
   mgModal(head+
     '<div class="hc-pick">'+catTag(lk(c),1.5)+'<div class="hc-pk"><label>Bé chơi cùng <select onchange="hcSel(this.value)">'+L.map(opt).join('')+'</select></label>'+
     '<small>'+(fv.length?'Món khoái khẩu được 2 điểm: '+fv.map(icoTag).join(' '):'Bé không có món khoái khẩu nào rơi trong trò này.')+'</small>'+
-    '<small>Ván có thưởng: bé được thêm độ no (1 mỗi món, tối đa '+MGH.fed+') và '+MGH.hp+' độ vui.</small></div></div>'+
+    '<small>Ván có thưởng: bé được thêm 1 độ no mỗi món (tối đa '+MGH.fed+') và '+MGH.hp+' độ vui.</small></div></div>'+
     (w?'<p class="hc-wind">🌬 Đang '+esc(w.n.toLowerCase())+': đồ rơi bị gió đẩy '+(w.k>0?'sang phải':'sang trái')+'.</p>':'')+
     '<small class="hc-note">Kéo, rê chuột hoặc chạm để di chuyển; phím ← → hoặc A D cũng được. '+(left?'Tới 🪙 '+fN(hcCoins(MGH.full))+' khi được '+MGH.full+' điểm.':'Hết ván có thưởng hôm nay, vẫn chơi vui được; lượt mới lúc 0 giờ.')+'</small>'+
     '<small class="hc-note">'+(st.b.s!=null?'Kỷ lục: '+fN(st.b.s)+' điểm':'Chưa có kỷ lục')+(st.n?' · Đã chơi '+fN(st.n)+' ván, kiếm được 🪙 '+fN(st.xu):'')+'</small>'+
@@ -219,6 +219,6 @@ function hcQuit(){
 }
 window.openCatch=openCatch;window.hcSel=hcSel;window.hcGo=hcGo;window.hcQuit=hcQuit;
 
-MINI_BOOK.push('🧺 Hứng đồ ăn: chọn một bé đang ở nhà rồi kéo, rê chuột hoặc dùng phím ← → để bé hứng đồ ăn rơi; món khoái khẩu của bé được 2 điểm, hứng phải lá khô hay rác thì mất 1 mạng (có 3 mạng, ván dài '+MGH.dur+' giây). Trời có gió hoặc mưa thì đồ rơi bị đẩy lệch. '+
-  'Ván có thưởng: tới '+MGH.full+' điểm là đủ xu, bé chơi cùng được thêm độ no (1 mỗi món, tối đa '+MGH.fed+') và '+MGH.hp+' độ vui.');
+MINI_BOOK.push('🧺 Hứng đồ ăn: chọn một bé đang ở nhà rồi kéo, rê chuột hoặc dùng phím ← → để bé hứng đồ ăn rơi. Món khoái khẩu của bé được 2 điểm. Hứng phải lá khô hay rác thì mất 1 mạng (có 3 mạng, ván dài '+MGH.dur+' giây). Trời có gió hoặc mưa thì đồ rơi bị đẩy lệch. '+
+  'Ván có thưởng: được '+MGH.full+' điểm là đủ xu; bé chơi cùng được thêm 1 độ no mỗi món (tối đa '+MGH.fed+') và '+MGH.hp+' độ vui.');
 }

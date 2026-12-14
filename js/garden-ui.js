@@ -10,7 +10,7 @@
 {const d0=doBuy;doBuy=function(fid){const f=FURN[fid];if(!f||!(f.gd||f.pond))return d0.apply(this,arguments);
   if(!f.rooms.some(r=>S.rooms[r])){toast(pwRoomWhy(fid)+' Bạn chưa có phòng nào như vậy.',{type:'warn',title:f.n});return}
   const it=buyItem(fid,cur,camX+VW/2);if(!it){toast('Không đủ xu.',{type:'warn'});return}
-  if(it.room==null)toast('Đã cất vào Kho đồ. '+pwRoomWhy(fid)+' Sang phòng đó, bấm Sắp xếp đồ rồi Đặt vào phòng.',{type:'shop',title:f.n,ms:6000});
+  if(it.room==null)toast('Đã cất vào Kho đồ. '+pwRoomWhy(fid)+' Sang phòng đó, bấm ✏️ Sắp xếp đồ rồi Đặt vào phòng.',{type:'shop',title:f.n,ms:6000});
   else toast('Đã đặt vào '+ROOM[cur].n+'. Chạm vào '+(f.pond?'hồ để cho cá ăn':'chậu để gieo hạt')+'.',{type:'shop',title:f.n});render()}}
 const GDST=['Chưa trồng','🌱 Mầm non','🌿 Đang lớn','✨ Đã chín'];
 const gdBar=(v,col)=>'<div class="gd-bar"><i style="width:'+Math.round(clamp(v,0,100))+'%;background:'+col+'"></i></div>';
@@ -45,7 +45,7 @@ function openGarden(iid){
   if(it.fp){const fp=it.fp,F=GDC.fish,t=now(),fed=fp.fed>t,ice=roomClimate(it.room).T<=0;
     h+='<div class="gd-sec"><div class="gd-name">🐟 <b>'+fp.n+' chú cá</b> <span class="gd-st'+(fed?' ok':'')+'">'+(ice?'🧊 Mặt hồ đóng băng':fed?'No tới '+fmtM(fp.fed-t)+' nữa':'Đang đói')+'</span></div>'+
       (fp.n<F.max?'<div class="gd-rows"><span>🥚 Cá con</span>'+gdBar((fp.b||0)*100,'#f2a65a')+'<b>'+Math.floor((fp.b||0)*100)+'%</b></div>':'')+
-      '<div class="dim gd-eta">'+(fp.n>=F.max?'Hồ đã đủ '+F.max+' chú cá. Bán bớt để cá tiếp tục đẻ.':ice?'Băng tan (trên 0°C) cá mới đẻ tiếp.':fed?'Được cho ăn thì cứ khoảng '+fmtM(F.breed*60000)+' hồ có thêm một chú cá con.':'Cho cá ăn để cá đẻ thêm. Cá không bao giờ chết đói.')+' Mèo trong phòng thích ngồi ngắm cá: +'+FURN[it.fid].happy+' độ vui.</div></div>'+
+      '<div class="dim gd-eta">'+(fp.n>=F.max?'Hồ đã đủ '+F.max+' chú cá. Bán bớt để cá tiếp tục đẻ.':ice?'Khi băng tan (trên 0°C), cá mới đẻ tiếp.':fed?'Được cho ăn thì cứ khoảng '+fmtM(F.breed*60000)+' hồ có thêm một chú cá con.':'Cho cá ăn để cá đẻ thêm. Cá không bao giờ chết đói.')+' Mèo trong phòng thích ngồi ngắm cá: +'+FURN[it.fid].happy+' độ vui.</div></div>'+
       '<div class="gd-act"><button class="on" '+(fed&&fp.fed-t>F.fed*30000||S.coins<F.feed?'disabled ':'')+'onclick="gdDo(\'feed\','+iid+')">🍤 Cho cá ăn · '+F.feed+' xu</button>'+
       '<button '+(fp.n<=1?'disabled ':'')+'onclick="gdDo(\'sell\','+iid+')">💰 Bán 1 chú · +'+F.sell+' xu</button>'+
       '<button class="sm" '+(fp.n>=F.max||S.coins<F.buy?'disabled ':'')+'onclick="gdDo(\'buy\','+iid+')">➕ Mua cá · '+F.buy+' xu</button></div>';
@@ -62,7 +62,7 @@ function gdDo(k,iid,x){
   else if(k==='waterall'){const it=gdIt(iid),n=it?gdWaterAll(it.room):0;toast('Đã tưới '+n+' chậu, luống.',{icon:'💧',title:'Vườn nhỏ',key:'gdwater'})}
   else if(k==='clear')e=gdClear(iid);
   else if(k==='harvest'){const r=gdHarvest(iid);if(r.err)e=r.err;else toast('Thu hoạch '+r.n+' '+GCROP[r.cid].n.toLowerCase()+' vào giỏ vườn. Nấu thành suất ăn hoặc làm bát mồi.',{icon:'🧺',title:'Vườn nhỏ',key:'gdharv'})}
-  else if(k==='feed'){e=gdFeedFish(iid);if(!e)toast('Cá đã no, sẽ đẻ thêm trong 6 giờ tới.',{icon:'🐟',title:'Hồ cá',key:'gdfish'})}
+  else if(k==='feed'){e=gdFeedFish(iid);if(!e)toast('Cá no trong 6 giờ tới và sẽ đẻ thêm trong lúc no.',{icon:'🐟',title:'Hồ cá',key:'gdfish'})}
   else if(k==='sell'){e=gdSellFish(iid);if(!e)toast('Đã bán một chú cá (+'+GDC.fish.sell+' xu).',{icon:'🐟',title:'Hồ cá',key:'gdfish',coins:GDC.fish.sell})}
   else if(k==='buy')e=gdBuyFish(iid);
   if(e)toast(e,{type:'warn',title:'Vườn nhỏ'});
@@ -74,7 +74,7 @@ function openBasket(back){
     '<div class="gd-sec"><b>🍳 Nấu thành suất ăn</b> <small class="dim">· vào kho thức ăn, đổ vào bát bằng nút Cho ăn</small><div class="gd-rec">'+
     GRECIPES.map(r=>{const okk=gdHas(r.need),F=FOOD[r.food];
       return '<div class="gd-r"><div><b>'+F.ic+' '+r.n+'</b><small>'+Object.entries(r.need).map(([k,q])=>'<span class="'+((B[k]||0)>=q?'ok':'no')+'">'+GCROP[k].ic+' '+(B[k]||0)+'/'+q+'</span>').join(' ')+' → '+F.ic+' '+r.q+' suất '+F.n.toLowerCase()+'</small></div><button class="sm'+(okk?' on':'')+'" '+(okk?'':'disabled ')+'onclick="gdDoCook(\''+r.id+'\','+(back==null?'null':back)+')">Nấu · '+r.q+' suất</button></div>'}).join('')+
-    '</div></div><div class="dim gd-eta">🗺 Bé đi lạc: rau trong giỏ đặt làm bát mồi miễn phí (cỏ mèo '+GLURE.grass+' phút, bí đỏ '+GLURE.pump+' phút, cà rốt '+GLURE.carrot+' phút), mở ở màn chi tiết của bé.</div>'+
+    '</div></div><div class="dim gd-eta">🗺 Bé đi lạc: rau trong giỏ làm được bát mồi miễn phí (cỏ mèo '+GLURE.grass+' phút, bí đỏ '+GLURE.pump+' phút, cà rốt '+GLURE.carrot+' phút). Đặt bát ở màn chi tiết mèo của bé.</div>'+
     (back!=null?'<div class="gd-foot"><button class="sm" onclick="openGarden('+back+')">‹ Quay về</button></div>':'')+'</div>';
   modal(h);
 }
@@ -101,7 +101,7 @@ setInterval(()=>{if(!GDV||$('modal').style.display!=='flex'||!$('mbox').querySel
     'Đất khô kiệt thì cây héo, không lớn và yếu dần; để khô quá lâu (khoảng 9 giờ kể từ lúc tưới, trời nóng thì nhanh hơn) cây chết khô. Tưới không tốn xu. Mái che ban công, Rèm chắn mưa che giông bão; máy sưởi đặt cùng phòng giữ ấm cho cây; Nhà kính che mưa gió nhưng phải tự tưới.',
     'Cây khỏe (sức từ 80) cho thêm một nửa sản lượng, cây yếu (dưới 40) chỉ còn một nửa. Thu hoạch vào 🧺 Giỏ vườn, +'+GDC.xp+' kinh nghiệm mỗi lần.',
     'Nấu trong Giỏ vườn thành suất ăn trong kho thức ăn (đổ vào bát bằng nút Cho ăn): '+GRECIPES.map(r=>r.n+' ('+Object.entries(r.need).map(([k,q])=>q+' '+GCROP[k].n.toLowerCase()).join(' + ')+' → '+r.q+' suất '+FOOD[r.food].n.toLowerCase()+')').join('; ')+'. Bé đi lạc: rau trong giỏ đặt làm bát mồi miễn phí.',
-    'Hồ cá có sẵn '+GDC.fish.start+' chú. Cho cá ăn ('+GDC.fish.feed+' xu, no 6 giờ) thì cứ khoảng 3 giờ có thêm một chú, tối đa '+GDC.fish.max+'. Bán bớt được '+GDC.fish.sell+' xu một chú. Cá không bao giờ chết; trời rét dưới 0°C mặt hồ đóng băng và cá thôi đẻ. Mèo thích ngồi ngắm: +'+FURN.gpond.happy+' độ vui cho phòng.']})})();
+    'Hồ cá có sẵn '+GDC.fish.start+' chú. Cho cá ăn ('+GDC.fish.feed+' xu, no 6 giờ) thì cứ khoảng 3 giờ có thêm một chú, tối đa '+GDC.fish.max+'. Bán bớt thì được '+GDC.fish.sell+' xu một chú. Cá không bao giờ chết; trời rét dưới 0°C mặt hồ đóng băng và cá thôi đẻ. Mèo thích ngồi ngắm: +'+FURN.gpond.happy+' độ vui cho phòng.']})})();
 // Admin: thử nhanh
 {const A0=openAdmin;openAdmin=function(){A0.apply(this,arguments);const mb=$('mbox');if(!mb||!$('axu'))return;const rb=mb.querySelector('button.bad'),row=rb&&rb.parentElement;
   const B=(f,n)=>'<button class="sm" onclick="'+f+'">'+n+'</button>',d=document.createElement('div'),its=gdItems();

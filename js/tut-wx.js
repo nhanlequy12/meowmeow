@@ -11,7 +11,7 @@
   const RW={coins:200,tickets:1};
   TX.wx={
     offerTitle:'🌦 Thời tiết và khí hậu phòng',
-    offer:'Trời có nắng, mưa, nóng, lạnh, mỗi phòng một kiểu. Xem hướng dẫn ngắn để nhận một máy sưởi hoặc quạt và quà nhé?',
+    offer:'Trời có nắng, mưa, nóng, lạnh, mỗi phòng một kiểu. Bạn xem hướng dẫn ngắn nhé? Xem xong được tặng một máy sưởi hoặc quạt, kèm quà.',
     offerYes:'Xem ngay',offerNo:'Để sau',
     fxTitle:'Thời tiết ảnh hưởng tới mèo thế nào?',
     fx:[['🔥','Nóng (trên 28°C)','Năng lượng hồi chậm, mau khát, độ vui giảm.'],
@@ -36,7 +36,7 @@
     wx_stab:['Ghé Cửa hàng xem đồ giữ ấm, làm mát nhé. Bấm tab Cửa hàng.'],
     wx_cat:['Máy sưởi làm phòng ấm lên, quạt và điều hòa làm phòng mát đi.'],
     wx_gift:['Tớ tặng bạn một cái máy hợp với trời lúc này. Bấm nút, tớ đặt vào phòng cho.'],
-    wx_dev:['Máy đã ở trong phòng rồi. Chạm vào máy để bật hoặc tắt.','Muốn dời chỗ thì bấm ✏ Sắp xếp đồ.'],
+    wx_dev:['Máy đã ở trong phòng rồi. Chạm vào máy để bật hoặc tắt.','Muốn dời chỗ thì bấm ✏️ Sắp xếp đồ.'],
     wx_room:['Máy vừa đặt đã làm phòng dễ chịu hơn rồi đó.'],
     wx_done:['Xong rồi! Quà nhỏ cho bạn đây.'],
     wx_bye:['Nhớ ngó ô thời tiết mỗi lần ghé nhà nhé. Chúc các bé luôn dễ chịu!']

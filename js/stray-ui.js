@@ -38,7 +38,7 @@ function straySec(c){
     '<div class="st-row"><b>🍲 Đặt bát mồi ở '+R.n+'</b> <small>· món khoái khẩu ❤️ '+STRAY.lure.fav+' phút, món khác '+STRAY.lure.other+' phút</small><div class="st-pick">'+
       foods.slice(0,5).map(f=>{const cost=f.price*STRAY.lure.mult;return '<button class="sm" '+(S.coins<cost?'disabled ':'')+'onclick="doStrayLure('+c.uid+',\''+f.id+'\')">'+(fv.includes(f.id)?'❤️ ':'')+f.ic+' '+f.n+' <small>'+cost+' xu</small></button>'}).join('')+(typeof gdLureBtns==='function'?gdLureBtns(c.uid):'')+'</div></div>';
   return '<div class="cd-sec st-box"><h4>🗺 '+esc(c.name)+' đã bỏ nhà đi</h4>'+
-    '<div class="st-why">Vì <b>'+esc(s.why.join(', '))+'</b> · đi được '+fmtM(t-s.at)+' · <b>bé vẫn an toàn</b>: đi lạc chỉ là tạm thời, đưa về được.</div>'+
+    '<div class="st-why">Vì <b>'+esc(s.why.join(', '))+'</b> · đi được '+fmtM(t-s.at)+' · bé vẫn an toàn và đưa về được.</div>'+
     hunt+lure+'<div class="dim st-self">🏠 Không làm gì thì bé tự về sau '+fmtM(s.at+STRAY.back-t)+'.</div></div>';
 }
 {const O0=openCat;openCat=function(uid){O0.apply(this,arguments);const c=catBy(uid),mb=$('mbox');if(!c||!mb)return;
@@ -68,7 +68,7 @@ setTimeout(()=>{if(!S||!S.stray)return;let n=0;
 // file này nạp ngay sau js/tut-text.js, trước tut-wx.js, tut-med.js (hai file đó bọc danh sách chương bằng getter lọc theo cấp)
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const P=TUT_TEXT.book.pages;if(P.some(p=>p.id==='stray'))return;
   const i=P.findIndex(p=>p.id==='health');P.splice(i<0?P.length:i+1,0,{id:'stray',ic:'🗺',t:'Bé giận dỗi và bỏ nhà đi',p:[
-    'Nếu bị bỏ bê lâu (từ cấp '+STRAY.lv+'), bé sẽ giận rồi bỏ nhà đi lang thang một thời gian. Bé đi lạc chỉ là tạm thời, đưa về được.',
+    'Từ cấp '+STRAY.lv+', bé bị bỏ bê lâu sẽ giận rồi bỏ nhà đi lang thang một thời gian. Bạn đưa bé về được.',
     'Bé khổ khi đói (độ no dưới 5), khát, buồn (độ vui dưới 25) hoặc yếu (sức khỏe dưới 30). Có từ hai điều khổ cùng lúc thì bé tích giận; ba điều thì giận nhanh gấp đôi; lúc bạn vắng thì giận chậm bằng một nửa. Được chăm tử tế thì bé nguôi dần.',
     'Khoảng 2,5 giờ vừa đói vừa buồn (hoặc một đêm bạn vắng mà bát trống), bé hiện nhãn 😾 Giận dỗi và game báo trước. Bị bỏ bê tổng cộng khoảng 6 giờ (hai đêm vắng liền mà bát trống) thì bé bỏ nhà đi. Nhà luôn còn ít nhất một bé, và mỗi lúc chỉ một bé đi lạc: bé đó về rồi, nếu vẫn bị bỏ bê thì mới có bé khác bỏ đi.',
     'Bé đi lạc không ở trong phòng, không đi viễn chinh được, chỉ số đứng yên. Ô 🗺 trên cùng cho biết có bao nhiêu bé đi lạc.',

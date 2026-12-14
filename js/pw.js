@@ -121,7 +121,7 @@ function pwStrike(at,sim){
   S.cats.forEach(c=>{if(onTrip(c.uid))return;c.fr=100;c.frp=0;c.hp=clamp(c.hp-PWC.fear.hit,0,100);
     if(c.bed!=null){delete c.bed;delete c.bk;delete c.bm}});   // giật mình: mất vui, bé đang ngủ bị đánh thức
   if(typeof wxDirty==='function')wxDirty();
-  if(sim)PWAWAY.strike=1;else{notify('Sét đánh! Ngôi nhà bị mất điện trong 15 phút!',{icon:'⛈',title:'Mất điện',key:'pwout',ms:9000});if(typeof pwStrikeFx==='function')pwStrikeFx()}
+  if(sim)PWAWAY.strike=1;else{notify('Sét đánh! Nhà mất điện 15 phút.',{icon:'⛈',title:'Mất điện',key:'pwout',ms:9000});if(typeof pwStrikeFx==='function')pwStrikeFx()}
   save();return true;
 }
 function pwRestore(sim){
@@ -129,7 +129,7 @@ function pwRestore(sim){
   S.items.forEach(                                            // máy đã chạy dự phòng: về 0%, cần sạc (không tự trừ xu)
     g=>{if(FURN[g.fid].gen&&g.gu){g.ge=0;delete g.gu}});
   if(typeof wxDirty==='function')wxDirty();
-  if(sim)PWAWAY.restore=1;else notify('Đã có điện lại! Đèn và ổ điện hoạt động bình thường; máy phát đã dùng cần sạc lại.',{icon:'💡',title:'Có điện',key:'pwout'});
+  if(sim)PWAWAY.restore=1;else notify('Đã có điện lại. Đèn và ổ điện chạy bình thường; máy phát vừa chạy thì nhớ sạc lại.',{icon:'💡',title:'Có điện',key:'pwout'});
 }
 // xét sét một lần mỗi đợt giông; định giờ sét đánh trong đợt đó
 function pwStorm(sim){

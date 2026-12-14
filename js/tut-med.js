@@ -15,7 +15,7 @@
   const vn=n=>Number(n).toLocaleString('vi-VN'),pct=x=>vn(Math.round(x*1000)/10)+'%';
   TX.med={
     offerTitle:'🏥 Nhà thuốc & Bệnh viện thú y',
-    offer:'Các bé có thể ốm hoặc bị thương. Xem hướng dẫn ngắn để nhận thuốc và nước nhé?',
+    offer:'Các bé có thể ốm hoặc bị thương. Bạn xem hướng dẫn ngắn nhé? Xem xong được tặng thuốc và nước.',
     offerYes:'Xem ngay',offerNo:'Để sau',
     giftTitle:'🎁 Túi thuốc đầu tiên',giftBtn:'Nhận quà',giftGot:'Đã nhận quà này',
     skip:'Bạn vẫn nhận đủ quà. Xem lại trong Sổ tay ở ⚙ Cài đặt.',
@@ -131,7 +131,7 @@
       P('<b>Bé uống thế nào.</b> Khi nước dưới '+WXC.water.drinkAt+', bé tự đi tới bát. Uống hết một lượt thì bát mới vơi và bé mới đỡ khát.')+
       (wf&&wf.water?P('<b>'+wf.n+'.</b> Cứ 10 phút máy tự rót nước đang có trong Túi đồ cho đầy '+wf.water.cap+' lượt, loại rẻ trước, kể cả lúc bạn vắng. Máy không tự tạo ra nước: Túi đồ hết nước thì bát cũng cạn.'):'')+
       P('<b>Cảnh báo.</b> Game báo khi Túi đồ còn dưới '+MEDC.lowStock+' chai nước, hoặc khi bát cạn mà có bé đang khát.')+
-      P('<b>Lúc bạn vắng mặt.</b> Các bé không bị nguy hiểm vì khát: nước của bé không tụt dưới '+WXC.away.water+' và không phát bệnh mới.');
+      P('<b>Lúc bạn vắng mặt.</b> Các bé không bị nguy hiểm vì khát: nước của bé không tụt dưới '+WXC.away.water+' và bé không mắc bệnh mới.');
   }
   function disPage(){
     const D=Object.values(DIS),sec=(t,f)=>Hd(t)+L(D.filter(f).map(d=>row(d.ic,d.n,SEV[d.sev].ic+' '+SEV[d.sev].n,'Do: '+low(d.cause)+'. '+fix(d))));
@@ -150,7 +150,7 @@
     return P('Mở bằng nút 🏥 Nhà thuốc ở thanh bên trái, từ cấp '+MED_LV+'. Thuốc mua xong nằm trong Túi đồ, dùng ở mục Điều trị.')+
       Hd('Thuốc giảm triệu chứng')+P('Trong '+MEDC.relief+' phút, triệu chứng chỉ còn '+pct(MEDC.reliefK)+'. Không chữa khỏi và không cộng dồn.')+
       L(of('sym').map(m=>row(m.ic,m.n,'<b>'+vn(m.price)+' xu</b>','Cho bệnh về '+m.grp.map(g=>GRP_N[g]).join('; ')+'.')))+
-      Hd('Thuốc điều trị')+P('Có tỉ lệ chữa khỏi. Mỗi đợt bệnh thử tối đa '+MEDC.tries+' lần; hết lượt mà chưa khỏi thì phải đến bệnh viện. Không dùng cho chấn thương và ca nghiêm trọng chỉ bệnh viện chữa được.')+
+      Hd('Thuốc điều trị')+P('Có tỉ lệ chữa khỏi. Mỗi đợt bệnh thử tối đa '+MEDC.tries+' lần; hết lượt mà chưa khỏi thì phải đến bệnh viện. Không dùng được cho chấn thương và các ca chỉ bệnh viện chữa được.')+
       L(of('cure').map(m=>row(m.ic,m.n,'<b>'+vn(m.price)+' xu</b>','Tỉ lệ khỏi '+pct(m.rate)+'.')))+
       Hd('Dụng cụ y tế')+L(of('tool').map(m=>row(m.ic,m.n,'<b>'+vn(m.price)+' xu</b>',m.d)))+
       Hd('Bệnh viện')+P('Chữa khỏi chắc chắn mọi bệnh bé đang có, mất '+MEDC.hospMin+' phút thật; thời gian vẫn trôi khi bạn thoát game. Bé nằm viện không ở trong phòng và không đi viễn chinh. Ra viện bé còn hơi mệt (năng lượng ít nhất '+MEDC.out.en+').')+
@@ -160,7 +160,7 @@
       L(GEAR.map(g=>row(g.ic,g.n,'<b>'+vn(g.price)+' xu</b>',g.d)))+
       Hd('Tai nạn khi viễn chinh')+
       P('Chuyến 40 phút, trời đẹp, không đồ bảo hộ: ở '+dn(hi)+' (nguy hiểm nhất) '+od(hi)+'; ở '+dn(lo)+' (an toàn nhất) '+od(lo)+'.')+
-      P('Trời xấu làm rủi ro tăng thêm tới '+pct(INJ.wx*maxBad)+', chuyến càng dài càng rủi ro. Đồ bảo hộ giảm tối đa '+pct(WXC.resCap)+'. Gãy chân chỉ có ở: '+dest.filter(k=>dg(k)>=INJ.fracFrom).map(dn).join(', ')+'.')+note();
+      P('Trời xấu làm rủi ro tăng thêm tới '+pct(INJ.wx*maxBad)+', chuyến càng dài càng rủi ro. Đồ bảo hộ giảm rủi ro tối đa '+pct(WXC.resCap)+'. Gãy chân chỉ có ở: '+dest.filter(k=>dg(k)>=INJ.fracFrom).map(dn).join(', ')+'.')+note();
   }
   const PAGES=[
     {id:'water',ic:'🥤',t:'Nước uống',p:[],html:waterPage,at:'feed'},

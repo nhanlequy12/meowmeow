@@ -12,7 +12,7 @@
   const canLock=!!(screen.orientation&&screen.orientation.lock&&de.requestFullscreen);
   const el=document.createElement('div');el.id='rotate';el.setAttribute('role','alertdialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Xoay ngang điện thoại');
   el.innerHTML='<div class="rt-in"><div class="rt-ph" aria-hidden="true"><i></i></div><b>Vui lòng xoay ngang điện thoại để chơi game</b>'+
-    '<small>Mèo Xu được thiết kế cho màn hình ngang. Xoay máy xong game hiện lại ngay, tiến độ vẫn giữ nguyên.</small>'+
+    '<small>Mèo Xu chơi ở màn hình ngang. Xoay máy xong là game hiện lại ngay, tiến độ vẫn giữ nguyên.</small>'+
     (canLock?'<button class="on" type="button" id="rtlock">⛶ Toàn màn hình và xoay ngang</button>':'')+'</div>';
   document.body.appendChild(el);
   const lock=async()=>{try{if(!document.fullscreenElement)await de.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){const b=document.getElementById('rtlock');if(b){b.disabled=true;b.textContent='Máy này không tự xoay được, hãy xoay tay'}}};

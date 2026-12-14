@@ -38,7 +38,7 @@
       (recent&&Date.now()-recent.at<CARE_LIFE_HOUR*24?'<br><small>'+esc(recent.name)+' đã qua đời.</small>':'')+
       '</div><button type="button" class="sm" data-care-memorial>Mở album ('+entries.length+')</button></div>';
     const empty=entries.length&&!S.cats.length?'<div class="card"><div class="g"><b>Nhà đang trống</b><br>'+
-      '<small>Bạn có thể đón bé mới bằng vé hoặc xu. Điểm danh để nhận thêm nếu cần.</small></div>'+
+      '<small>Đón bé mới ở Gacha bằng vé hoặc xu. Thiếu thì điểm danh để nhận thêm.</small></div>'+
       '<button type="button" class="sm" onclick="openQuests()">Điểm danh</button>'+
       '<button type="button" class="sm" onclick="setTab(\'gacha\')">Tới Gacha</button></div>':'';
     return warning+empty+html+remembrance;
@@ -62,8 +62,8 @@
     modal('<h3 data-care-profile="'+esc(c.uid)+'">⚠️ Cảnh báo chăm sóc · '+esc(c.name)+'</h3>'+causes(record.causes)+
       (record.deadline
         ?'<p>Hạn chăm sóc: <strong>'+esc(date(record.deadline))+'</strong>.</p>'
-        :'<p>Khi bạn bấm “Đã đọc cảnh báo”, thời hạn 24 giờ thực sẽ bắt đầu và tiếp tục kể cả khi bạn đóng game.</p>')+
-      '<p>Hãy xử lý các nguyên nhân nguy kịch trước khi hết hạn. Nếu bé vẫn nguy kịch khi hết hạn, bạn sẽ mất bé vĩnh viễn.</p>'+
+        :'<p>Bấm “Đã đọc cảnh báo” thì bắt đầu đếm 24 giờ thật, kể cả khi bạn tắt game.</p>')+
+      '<p>Xử lý các nguyên nhân trên trước khi hết hạn. Hết hạn mà bé vẫn nguy kịch thì bé sẽ qua đời, không cứu lại được.</p>'+
       '<div class="row wrap">'+(record.deadline?'':'<button type="button" class="go" data-care-ack>Đã đọc cảnh báo</button>')+
       (record.deadline&&!record.aid?'<button type="button" class="go" data-care-aid>Chăm sóc khẩn cấp miễn phí</button>':'')+
       '<button type="button" class="sm" data-care-details>Xem hồ sơ của bé</button>'+
@@ -80,7 +80,7 @@
     if(aid)aid.onclick=()=>{
       const provided=careLifeAid(c.uid);
       renderPanel();
-      const feedback=provided?'Đã cho bé ăn, uống và nghỉ ngơi. Nếu bé đang bệnh, vẫn cần chữa ở Nhà thuốc.':'Bé hiện không thể nhận thêm hỗ trợ.';
+      const feedback=provided?'Đã cho bé ăn, uống và nghỉ ngơi. Nếu bé đang bệnh, vẫn cần chữa ở Nhà thuốc.':'Lúc này không chăm sóc khẩn cấp cho bé được nữa.';
       if(!S.crisis?.[c.uid]&&catBy(c.uid))openCat(c.uid);
       if(box.querySelector('[data-care-result]'))box.querySelector('[data-care-result]').textContent=feedback;
       else if(provided)toast(feedback,{type:'info'});
@@ -115,7 +115,7 @@
         const ids=new Set(entry.photoIds||[]);
         const photos=PHDB.list().filter(photo=>photo.blob&&
           (ids.has(photo.id)||photo.uids?.some(uid=>String(uid)===String(entry.uid))));
-        if(!photos.length&&ids.size)host.textContent='Ảnh kỷ niệm chưa có trên thiết bị này.';
+        if(!photos.length&&ids.size)host.textContent='Máy này không có ảnh kỷ niệm của bé.';
         for(const photo of photos){
           const img=document.createElement('img');
           const url=URL.createObjectURL(photo.blob);

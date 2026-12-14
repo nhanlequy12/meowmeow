@@ -168,7 +168,7 @@ function bqGo(m){
     '<span class="bq-pens"><button id="bqp1" onclick="bqPen(1)">● Tô hạt</button><button id="bqp2" onclick="bqPen(2)">✕ Đánh dấu</button></span>'+
     '<button id="bqu" onclick="bqUndo()" disabled>↶ Hoàn tác</button><button onclick="bqQuit()">Bỏ ván</button>'+
     '<small class="bq-tip">Kéo để tô nhiều ô. Chuột phải hoặc nhấn giữ: đánh dấu ✕.</small></div>'+
-    '<div class="bq-board" id="bqb" tabindex="0" role="group" aria-label="Lưới '+N+'×'+N+'. Phím mũi tên để di chuyển, Cách để tô hạt, X để đánh dấu, Z để hoàn tác." style="--cs:'+cs+'px;--fs:'+fs+'px;grid-template-columns:auto repeat('+N+',var(--cs));grid-template-rows:auto repeat('+N+',var(--cs))">'+h+'</div></div>');
+    '<div class="bq-board" id="bqb" tabindex="0" role="group" aria-label="Lưới '+N+'×'+N+'. Phím mũi tên để di chuyển, Space để tô hạt, X để đánh dấu, Z để hoàn tác." style="--cs:'+cs+'px;--fs:'+fs+'px;grid-template-columns:auto repeat('+N+',var(--cs));grid-template-rows:auto repeat('+N+',var(--cs))">'+h+'</div></div>');
   const b=$('bqb');BQ.cells=[...b.querySelectorAll('.bq-c')];
   b.addEventListener('contextmenu',e=>e.preventDefault());
   b.addEventListener('pointerdown',bqDown);b.addEventListener('pointermove',bqMove);

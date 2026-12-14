@@ -52,7 +52,7 @@ const TUT_TEXT={
     wpour:['Tớ để sẵn ít nước lọc rồi. Bấm Đổ để rót vào bát nhé.'],
     wfull:['Bát nước đang đầy nên chưa cần rót. Khi bát vơi thì mở lại bảng này nhé.'],
     wdone:['Khát là bé tự ra bát uống. Hết nước thì mua thêm ngay trong bảng Cho uống.'],
-    compat:['Thấy dấu nhỏ trên mặt mèo không? Đó là cách các bé cho bạn biết bé thích phòng, món ăn hay nước uống nào.',
+    compat:['Thấy dấu nhỏ trên mặt mèo không? Dấu đó cho biết bé thích phòng, món ăn hay nước uống nào.',
       'Rê chuột hoặc nhấn giữ vào mặt bé để xem bé nghĩ gì.'],
     ticket:['Giờ tới phần vui nhất: hộp quà mèo! Tớ tặng bạn 1 vé 🎟 để mở thử.'],
     gtab:['Bấm vào tab Gacha nào.'],
@@ -71,7 +71,7 @@ const TUT_TEXT={
     rare:['Thỉnh thoảng sẽ có bé mang màu lông hiếm, nhìn là nhận ra ngay.'],
     ttab:['Xu chủ yếu đến từ viễn chinh. Bấm tab Viễn chinh nào!'],
     slot:['Bấm Chọn mèo để cử một bé lên đường.'],
-    trip:['Mỗi nơi đi mất thời gian khác nhau và mang về số xu khác nhau. Chạm vào một bé để lên đường.'],
+    trip:['Mỗi nơi đi mất thời gian và mang về số xu khác nhau. Chạm vào một bé để lên đường.'],
     tinfo:['Bé đi rồi! Khi bé về, bấm Nhận quà để lấy xu và kinh nghiệm.',
       'Lên cấp thì cử được nhiều bé đi cùng lúc hơn.'],
     tinfoWait:['Khi có bé sẵn sàng lên đường, quay lại đây chọn bé và điểm đến nhé. Hết giờ thì bấm Nhận quà.'],
@@ -168,7 +168,7 @@ const TUT_TEXT={
     '🍖 Nhớ cho các bé ăn, uống và vuốt ve thường xuyên.',
     '❤ Để ý dấu trên mặt mèo để biết bé thích gì.',
     '🎟 Dùng vé vừa nhận để mở thêm bạn mới ở tab Gacha.',
-    '🐭 Đặt Chuột đồ chơi vào phòng: bấm ✏ Sắp xếp đồ, chọn trong Kho đồ.',
+    '🐭 Đặt Chuột đồ chơi vào phòng: bấm ✏️ Sắp xếp đồ, chọn trong Kho đồ.',
     '🚪 Gom xu mua Phòng ngủ khi lên cấp 2, nhà sẽ rộng hơn.'
   ],
 
@@ -221,7 +221,7 @@ const TUT_TEXT={
         'Năng lượng ⚡: mỗi chuyến viễn chinh tốn 25 tới 60 tùy điểm đến, thiếu thì không đi được. Ở nhà bé hồi khoảng 1 điểm mỗi phút; đang đi thì không hồi. Nệm ngủ, Phòng ngủ và một vài thuộc tính giúp hồi nhanh hơn; ức gà, cá hồi, hộp cao cấp hồi ngay.',
         'Độ vui 😊: nhân xu viễn chinh từ ×0,8 (độ vui 0) qua ×1 (độ vui 50) tới ×1,2 (độ vui 100). Vuốt ve (+3), món ngon và món khoái khẩu cộng độ vui ngay.',
         'Về lâu dài, độ vui trôi dần (1 điểm mỗi phút) về một mức do phòng quyết định: nội thất, thuộc tính của bé, bạn cùng phòng. Bé đói hoặc ngồi Phòng chờ thì mức này thấp đi.',
-        'Thuộc tính, hiệu ứng thức ăn và đồ đạc có thể thay đổi các chỉ số này. Chạm vào nhãn thuộc tính để xem tác dụng.']},
+        'Thuộc tính, tác dụng của thức ăn và đồ đạc có thể thay đổi các chỉ số này. Chạm vào nhãn thuộc tính để xem tác dụng.']},
       {id:'feed',ic:'🍖',t:'Cho ăn',p:[
         'Thức ăn mua vào kho thức ăn trước, rồi mới đổ vào bát. Bấm Cho ăn và chọn món: game gợi ý số suất vừa đủ cho các bé đang cần ăn. Muốn số khác thì bấm ✎ Tùy chỉnh số lượng.',
         'Giá niêm yết là cho 8 suất; mua bao nhiêu suất trả bấy nhiêu. Lúc đổ, game lấy trong kho trước, thiếu thì mua thêm đúng số còn thiếu. Muốn mua để dành thì bấm Chỉ mua vào kho. Suất chưa đổ nằm lại trong kho, lần sau dùng tiếp.',
@@ -235,8 +235,8 @@ const TUT_TEXT={
         'Một lượt tốn '+GACHA_COST.toLocaleString('vi-VN')+' xu hoặc 1 vé; Mở ×10 tốn '+(GACHA_COST*10).toLocaleString('vi-VN')+' xu hoặc 10 vé.',
         'Tỉ lệ: 1★ Phổ thông 50%, 2★ Không phổ biến 30%, 3★ Hiếm 14%, 4★ Sử thi 5%, 5★ Huyền thoại 1%.',
         'Màu sao: 1 trắng, 2 xanh lục, 3 xanh biển, 4 tím, 5 vàng lấp lánh. Màu lông hiếm, mắt quý hiếm và trang phục hiếm có sao 7 màu.',
-        'Bảo hiểm: quá 9 lượt liên tiếp chưa ra 4★ thì lượt thứ 10 chắc chắn từ 4★ trở lên (vẫn có thể là 5★, khoảng 1 trên 6).',
-        'Bảo hiểm 5★: tối đa 40 lượt liền nhau chưa ra 5★ thì lượt thứ 40 chắc chắn 5★. Ra 5★ thì đếm lại từ 0. Tab Gacha luôn ghi còn bao nhiêu lượt.',
+        'Bảo hiểm: 9 lượt liền chưa ra 4★ thì lượt thứ 10 chắc chắn từ 4★ trở lên (có khi là 5★, khoảng 1 trên 6).',
+        'Bảo hiểm 5★: 39 lượt liền chưa ra 5★ thì lượt thứ 40 chắc chắn 5★. Ra 5★ thì đếm lại từ đầu. Tab Gacha luôn ghi còn bao nhiêu lượt.',
         'Gacha ra giống mèo thật, kể cả màu lông hiếm và mắt quý hiếm. Mèo trang phục trong Sưu tập còn khóa, chưa quay được.',
         'Sao càng nhiều, xu viễn chinh càng cao: 5★ gấp 3,2 lần 1★.']},
       {id:'trait',ic:'✨',t:'Thuộc tính',p:[
@@ -245,7 +245,7 @@ const TUT_TEXT={
         'Chạm vào nhãn để đọc tác dụng. Khi bé viễn chinh về, bảng nhận quà ghi rõ thuộc tính nào vừa cộng hay trừ xu.']},
       {id:'detail',ic:'🐱',t:'Màn chi tiết mèo',p:[
         'Chạm vào thẻ mèo để mở: ảnh, sao, bậc hiếm; Hồ sơ (giống, màu lông, tuổi, nơi ở, khoái khẩu); Chỉ số; Thuộc tính.',
-        'Nút 👗 Tủ đồ (khi đã mở phụ kiện) để đeo đồ cho bé. Tiếp theo là các khung Hợp với bé, Thân thiết, rồi Đổi tên, Chuyển phòng và Phóng sinh.']},
+        'Nút 👗 Tủ đồ (khi đã mở phụ kiện) để đeo phụ kiện cho bé. Tiếp theo là các khung Hợp với bé, Thân thiết, rồi Đổi tên, Chuyển phòng và Phóng sinh.']},
       {id:'trip',ic:'🎒',t:'Viễn chinh',p:[
         'Chọn một ô trống, chọn điểm đến rồi chạm vào bé để lên đường. Bé cần độ no trên 20 và đủ năng lượng.',
         'Điểm đến: Quanh xóm, Công viên (cấp 1), Chợ cá (cấp 2), Bờ hồ (cấp 3), Bến cảng (cấp 5), Rừng núi (cấp 7), Đồi cát (cấp 9). Chuyến dài tiện hơn, chuyến ngắn nhiều xu mỗi phút hơn.',
@@ -274,7 +274,7 @@ const TUT_TEXT={
         'Nắng đẹp, lý tưởng thì mèo vui; nắng nóng làm mèo mệt và khát; mưa, tuyết làm ướt và lạnh mèo ở phòng ngoài trời; mưa giông ồn ào; gió mạnh khó chịu; sương mù làm viễn chinh dễ lạc. Sau một đợt xấu thì trời thường đẹp trở lại, hiếm khi xấu liên tục. Thỉnh thoảng có thời tiết cực đoan.',
         'Trời sắp xấu thì game báo trước (ô thời tiết có dấu ⚠). Lắp Trạm dự báo thời tiết để xem 6 đợt tới và được báo sớm hơn. Phần lớn các phòng có cửa sổ nhìn ra ngoài (trừ tầng hầm và các phòng vốn ở ngoài trời): trời sáng tối theo giờ, mây, mưa, tuyết, sấm, cây đổi màu theo mùa.']},
       {id:'climate',ic:'🌡',t:'Khí hậu phòng và thiết bị',p:[
-        'Mỗi phòng có nhiệt độ, độ ẩm và độ thoải mái riêng (dòng 🌡 dưới nút Cho ăn, bấm vào để xem chi tiết). Ban công, sân vườn, sân thượng, hồ bơi chịu thời tiết mạnh nhất; phòng ngủ, thư viện, phòng hoàng gia kín đáo nhất.',
+        'Mỗi phòng có nhiệt độ, độ ẩm và độ thoải mái riêng (dòng 🌡 dưới nút Cho ăn, bấm vào để xem chi tiết). Ban công, sân vườn, sân thượng, hồ bơi chịu thời tiết mạnh nhất; phòng ngủ, thư viện, phòng hoàng gia kín nhất.',
         'Cửa hàng có các mục Giữ ấm, Làm mát, Chống thời tiết và Tiện nghi: máy sưởi, quạt, điều hòa, rèm, mái che, lều trú mưa, máy sấy lông, máy tạo tiếng ồn trắng… Mỗi món ghi rõ độ hiếm, phòng dùng được và số món cùng loại tối đa có tác dụng.',
         'Mùa đông phòng trong nhà vẫn lạnh (khoảng 11–15°C, ấm hơn ngoài trời nhiều) nên cần sưởi. Máy sưởi, quạt thường chạy liên tục khi bật (chạm vào món trong phòng hoặc bấm dòng 🌡 để bật tắt). Mọi thiết bị dùng điện đều chạy pin và phải sạc tay ở ổ điện (xem chương Điện năng); loại giá rẻ (máy sưởi, đèn sưởi, quạt tích điện) yếu hơn nhiều; loại cao cấp và Bộ điều chỉnh nhiệt độ thì tự bật khi cần. Chăn, thảm, giường sưởi hoặc làm mát là ổ ngủ chỉnh nhiệt riêng cho bé nằm trên.']},
       {id:'climstat',ic:'📊',t:'Đọc sách khí hậu và độ thoải mái',p:[
@@ -284,7 +284,7 @@ const TUT_TEXT={
         'Sưởi / làm mát: tổng số độ các thiết bị đang chạy cộng vào hoặc trừ đi. Máy tự động (điều hòa, máy sưởi cao cấp, hoặc có Bộ điều chỉnh nhiệt độ) chỉ chạy khi phòng dưới 21°C hoặc trên 25°C. Máy bật tay chạy liên tục: trời lạnh mà để quạt bật thì phòng lạnh thêm.',
         'Trong phòng: nhiệt độ dễ chịu là 20–26°C, độ ẩm dễ chịu là 35–65%. Độ ẩm chỉ làm giảm độ thoải mái, không gây hại gì khác.',
         'Mưa tạt ☔: phần mưa lọt vào phòng, làm mèo ướt dần (lông khô 2 điểm mỗi phút, ấm trên 24°C thì khô nhanh hơn; mưa tạt dưới khoảng 25% thì khô nhanh hơn ướt). Gió lùa 🌬: mèo thấy lạnh hơn 4°C nhân với mức gió. Sấm ⛈: mỗi bé mất khoảng 0,2–0,3 độ vui mỗi phút; Máy tạo tiếng ồn trắng át được.',
-        'Cảm thấy (ở từng bé): nhiệt độ phòng, trừ gió lùa, trừ thêm 4°C nếu bé bị ướt; bé nằm trên chăn điện, giường sưởi, thảm mát, giường thông minh thì cộng hoặc trừ theo món đó. Đây mới là con số quyết định bé có bị lạnh hay nóng.',
+        'Cảm thấy (ở từng bé): nhiệt độ phòng, trừ gió lùa, trừ thêm 4°C nếu bé bị ướt; bé nằm trên chăn điện, giường sưởi, thảm mát, giường thông minh thì cộng hoặc trừ theo món đó. Con số này quyết định bé có bị lạnh hay nóng.',
         'Dưới 16°C cảm thấy: mỗi độ thiếu làm bé mất 0,25 độ vui và 0,19 năng lượng mỗi phút, đói nhanh hơn 3,5%. Lạnh lâu thì bị Lạnh 🥶, lạnh rất lâu hoặc vừa ướt vừa lạnh có thể bị Ốm 🤒. Dưới 5°C còn mất sức khỏe.',
         'Trên 28°C cảm thấy: mỗi độ thừa làm bé mất 0,15 độ vui và 0,2 năng lượng mỗi phút, khát nhanh hơn 10%. Nóng lâu thì bị Nóng quá 🥵. Trên 36°C còn mất sức khỏe.',
         'Độ thoải mái của phòng: bắt đầu từ 100 rồi trừ 6 điểm cho mỗi độ ngoài khoảng 20–26°C, 0,5 điểm cho mỗi % độ ẩm ngoài khoảng 35–65%, tới 20 điểm khi gió lùa mạnh, tới 20 điểm khi mưa tạt mạnh, tới 10 điểm khi có sấm. Lò sưởi, quạt trần, máy lọc không khí, chăn, đệm… cộng lại, tối đa +15. Phòng thoải mái từ 40 thì các bé tự hồi sức khỏe; từ 60 thì bé ốm mới khỏi dần.',
@@ -300,41 +300,41 @@ const TUT_TEXT={
       {id:'power',ic:'🔌',t:'Điện năng: pin và sạc tay',p:[
         'Mọi thiết bị điện (quạt, máy sưởi, đèn sưởi, điều hòa, máy lọc không khí, máy hút ẩm, máy tạo độ ẩm, máy nước nóng, máy sấy lông, máy cho ăn tự động, máy lọc nước, cảm biến, trạm dự báo…) đều có pin tích hợp. Pin tụt khi máy chạy; máy tự động (điều hòa, máy sưởi cao cấp) chỉ tốn pin lúc đang thật sự sưởi hoặc làm mát; chăn điện, giường sưởi chỉ tốn pin khi có bé nằm. Hết pin thì máy ngừng chạy và mất tác dụng. Chăn, rèm, giường gỗ, mái che không dùng điện.',
         'Pin yếu (dưới 20%): game báo, ô 🔌 trên cùng hiện số 🪫, trên đầu máy hiện vạch đỏ.',
-        'Cách sạc: chạm vào thiết bị trong phòng (hoặc chọn nó trong ✏ Sắp xếp đồ, hoặc trong Sách điện) → 🔌 Sạc thiết bị → chọn một ổ còn cổng trống trong cùng phòng → xem phí → Xác nhận. Xu bị trừ một lần lúc xác nhận. Dây cắm nối ổ với máy; đầy thì tự rút. Rút sạc giữa chừng được hoàn phần xu của lượng pin chưa nạp.',
+        'Cách sạc: chạm vào thiết bị trong phòng (hoặc chọn nó trong ✏️ Sắp xếp đồ, hoặc trong Sách điện) → 🔌 Sạc thiết bị → chọn một ổ còn cổng trống trong cùng phòng → xem phí → Xác nhận. Xu bị trừ một lần lúc xác nhận. Dây cắm nối ổ với máy; đầy thì tự rút. Rút sạc giữa chừng được hoàn phần xu của lượng pin chưa nạp.',
         'Phí tính theo lượng pin nạp (làm tròn lên): pin còn một nửa thì trả khoảng nửa phí sạc đầy. Phí sạc đầy: '+(()=>{const v=[10,20,25,30,35,45,50,70,90,120].map(upPrice);return 'quạt mini '+v[0]+' xu, quạt đứng '+v[1]+', đèn sưởi '+v[2]+', máy lọc không khí '+v[3]+', máy hút ẩm '+v[4]+', máy sưởi '+v[5]+', máy nước nóng '+v[6]+', điều hòa '+v[7]+', điều hòa hai chiều '+v[8]+', thiết bị cao cấp '+v[9]})()+'. Đang cắm sạc và có điện thì máy chạy bằng điện của ổ, không tốn pin.',
         'Ổ điện gắn tường (mục 🔌 Điện năng trong Cửa hàng): đơn 1 cổng, đôi 2 cổng, 4 cổng, thông minh (hiện % và thời gian sạc ngay trên tường, báo khi xong), chống nước (bắt buộc ở phòng tắm và phòng ngoài trời), cao cấp (sạc nhanh gấp 2). Đèn cây, đèn ngủ, dây đèn… nối điện lưới của nhà nên không cần sạc.']},
       {id:'solar',ic:'☀️',t:'Điện mặt trời',p:[
         'Mở ở cấp '+SOLAR_LV+'. Tấm pin chỉ lắp ở Ban công (tối đa 2 tấm có tác dụng) hoặc Sân thượng (tối đa 4 tấm).',
         'Tấm pin tạo điện vào bộ lưu trữ tích hợp (80 đơn vị khi có ít nhất một tấm; Bộ lưu trữ nâng cấp +150 mỗi bộ, tối đa 2 bộ; Hệ mặt trời thông minh +200). Nắng đẹp giữa trưa: tấm cơ bản 20, cao cấp 45, hệ thông minh 60 đơn vị mỗi giờ. Nhiều mây (gió, sương) giảm, mưa giảm mạnh, ban đêm không tạo điện.',
-        'Khi sạc, nếu bộ lưu trữ còn đủ điện thì phí giảm 50%, làm tròn lên (45 xu còn 23 xu) và bộ lưu trữ trừ đúng phần được giảm. Không đủ thì trả giá thường. Nhiều tấm pin không giảm quá 50%, chỉ làm đầy bộ lưu trữ nhanh hơn. Sách điện ghi tổng số xu đã tiết kiệm.']},
+        'Khi sạc, nếu bộ lưu trữ còn đủ điện thì phí giảm 50%, làm tròn lên ('+upPrice(45)+' xu còn '+Math.ceil(upPrice(45)/2)+' xu) và bộ lưu trữ trừ đúng phần được giảm. Không đủ thì trả giá thường. Nhiều tấm pin không giảm quá 50%, chỉ làm đầy bộ lưu trữ nhanh hơn. Sách điện ghi tổng số xu đã tiết kiệm.']},
       {id:'outage',ic:'⛈',t:'Sét đánh, mất điện và mèo hoảng sợ',p:[
         'Khi mưa giông, mỗi đợt có khoảng 5% bị sét đánh (mỗi đợt chỉ xét một lần, không xảy ra khi đang mất điện). Trời tối lại, chớp sáng, sấm nổ và cả nhà mất điện 15 phút thật; thời gian vẫn trôi khi bạn thoát game, tải lại trang không làm sét đánh lại.',
         'Lúc mất điện: đèn điện lưới tắt, phòng tối; không sạc được bằng điện lưới (thiết bị đang cắm thì tạm dừng, có điện chạy tiếp); đồ chạy pin vẫn chạy tới khi hết pin; đồ không dùng điện vẫn bình thường. Ô 🔌 đếm ngược tới lúc có điện.',
         'Mèo ở nhà bị Hoảng sợ 😱: mất 5 độ vui lúc sét đánh, rồi khoảng 1 độ vui mỗi phút, tốn năng lượng hơn; bé đang ngủ bị đánh thức, giật mình, run, cúi rạp và trốn vào ổ, nhà mèo hoặc góc phòng. Phòng tối thì sợ lâu và mất vui nhanh hơn. Có điện lại thì nỗi sợ giảm dần. Mèo không bao giờ bị mất hay chết vì chuyện này.',
         'Làm dịu: vuốt ve từng bé (vỗ về), Đèn khẩn cấp dùng pin (tự sáng khi mất điện), soi Đèn pin (vật phẩm Sinh tồn, sáng một phòng 15 phút), cho bé nằm ổ hoặc nhà mèo, và máy phát dự phòng.']},
       {id:'generator',ic:'🔋',t:'Máy phát dự phòng',p:[
-        'Mở ở cấp '+GEN_LV+' và chỉ dùng được khi đặt trong Tầng hầm (phải mở Tầng hầm trước). Mini chạy 5 phút (sạc 80 xu), tiêu chuẩn 15 phút (150 xu), cao cấp 30 phút (250 xu); máy mini không đủ cho cả một lần mất điện 15 phút.',
+        'Mở ở cấp '+GEN_LV+' và chỉ dùng được khi đặt trong Tầng hầm (phải mở Tầng hầm trước). Mini chạy 5 phút (sạc '+FURN.gen1.gen.fee+' xu), tiêu chuẩn 15 phút ('+FURN.gen2.gen.fee+' xu), cao cấp 30 phút ('+FURN.gen3.gen.fee+' xu); máy mini không đủ cho cả một lần mất điện 15 phút.',
         'Máy có thanh điện dự trữ riêng; bạn tự sạc bằng xu khi đang có điện (bấm vào máy hoặc trong Sách điện).',
         'Khi mất điện, máy đã sạc tự cấp điện: đèn sáng lại, ổ điện sạc tiếp được, các bé hết sợ nhanh hơn. Dùng xong thì sạc lại.']},
       {id:'health',ic:'❤️',t:'Sức khỏe, nước uống và trạng thái',p:[
-        'Ngoài độ no, năng lượng và độ vui, mèo còn có Sức khỏe ❤️, Nước uống 💧 và Độ thoải mái. Mỗi phòng được tặng một bát nước, riêng với bát ăn. Nước mua vào Túi đồ rồi mới rót vào bát: bấm 💧 Cho uống cạnh nút Cho ăn, chọn loại nước (mỗi chai một lượt uống). Bé khát tự đi tới bát, uống hết một lượt thì bát mới vơi. Máy lọc nước tự rót nước đang có trong Túi đồ.',
+        'Ngoài độ no, năng lượng và độ vui, mèo còn có Sức khỏe ❤️, Nước 💧 và Độ thoải mái 😌. Mỗi phòng được tặng một bát nước, riêng với bát ăn. Nước mua vào Túi đồ rồi mới rót vào bát: bấm 💧 Cho uống cạnh nút Cho ăn, chọn loại nước (mỗi chai một lượt uống). Bé khát tự đi tới bát, uống hết một lượt thì bát mới vơi. Máy lọc nước tự rót nước đang có trong Túi đồ.',
         'Trạng thái tạm thời: Lạnh 🥶, Nóng quá 🥵, Ướt 💦, Kiệt sức 😵, Ốm 🤒, Khát 💧, Thoải mái 😌, Ngủ ngon 🌙. Màn chi tiết của bé ghi rõ lý do, cách chữa và thời gian còn lại; vật phẩm như thuốc chống cảm, súp nóng dùng được ngay ở đó.',
-        'Khi bé cạn độ no hoặc nước uống, bị bệnh hoặc bị thương khi viễn chinh, sức khỏe có thể tụt đến mức nguy kịch. Thời tiết cực đoan và phòng quá nóng, quá lạnh hoặc ẩm ướt làm nguy cơ tăng. Mèo lớn tuổi dễ suy yếu hơn; tuổi tác tự nó không làm bé qua đời.']},
+        'Khi bé cạn độ no hoặc nước uống, bị bệnh hoặc bị thương khi viễn chinh, sức khỏe có thể tụt đến mức nguy kịch. Thời tiết cực đoan và phòng quá nóng, quá lạnh hoặc ẩm ướt làm nguy cơ tăng. Mèo già dễ suy yếu hơn, nhưng tuổi già không làm bé qua đời.']},
       {id:'care',ic:'🩹',t:'Chăm sóc khi mèo nguy kịch',p:[
         'Khi tình trạng nặng kéo dài 10 phút, cảnh báo hiện ở tab Phòng. Bấm Đã đọc cảnh báo để bắt đầu 24 giờ cứu hộ theo thời gian thực. Đồng hồ vẫn chạy khi bạn thoát game.',
-        'Cho bé ăn, uống và nghỉ ở phòng khô ráo, dễ chịu. Bé nguy kịch có một lần chăm sóc cơ bản miễn phí trong mỗi đợt. Bệnh và chấn thương cần thuốc hoặc bệnh viện. Nhập viện trước hạn kết thúc đợt nguy kịch và bệnh viện có hỗ trợ khi thiếu xu.',
-        'Hết hạn mà bé vẫn nguy kịch thì bé qua đời. Album tưởng niệm giữ tên, mức gắn bó và nối với ảnh có ghi nhận bé trên máy này. Phụ kiện được trả về kho phụ kiện.',
-        'Mèo đi lạc có cách tìm về riêng. Hạn 24 giờ áp dụng cho cảnh báo sức khỏe nguy kịch.']},
+        'Cho bé ăn, uống và nghỉ ở phòng khô ráo, dễ chịu. Mỗi đợt nguy kịch có một lần Chăm sóc khẩn cấp miễn phí. Bệnh và chấn thương cần thuốc hoặc bệnh viện: nên cho bé nhập viện trước khi hết hạn, thiếu xu bệnh viện vẫn nhận.',
+        'Hết hạn mà bé vẫn nguy kịch thì bé qua đời. Album tưởng niệm giữ tên bé, số tim thân thiết và các ảnh có bé trên máy này. Phụ kiện của bé về lại kho phụ kiện.',
+        'Hạn 24 giờ chỉ dành cho bé nguy kịch. Bé đi lạc có cách đưa về riêng.']},
       {id:'supply',ic:'🎒',t:'Viễn chinh và vật phẩm sinh tồn',p:[
         'Trước khi đi, màn chọn mèo cho biết thời tiết ở điểm đến, nhiệt độ, mức nguy hiểm, thời tiết từng chặng và tỉ lệ thành công của từng bé. Rừng núi lạnh hơn, đồi cát nóng hơn thành phố.',
         'Thời tiết xấu có thể khiến bé bị lạnh, nóng, ướt, lạc đường, bị thương hoặc phải rút lui sớm. Khi rút lui, bé vẫn nhận một phần thưởng. Thời tiết lý tưởng được thưởng thêm. Xem lại ở Nhật ký viễn chinh cuối tab Viễn chinh và chăm sóc bé nếu bị thương.',
         'Mua vật phẩm sinh tồn ở Cửa hàng, mục Sinh tồn, rồi chọn mang theo (tối đa 4 loại). Loại dùng khi xuất phát bị trừ lúc đi; loại tự dùng khi cần (thuốc, sơ cứu, cứu hộ, thanh năng lượng) chỉ bị trừ khi thật sự dùng.']},
       {id:'shop',ic:'🛋',t:'Cửa hàng và nội thất',p:[
-        'Có 17 phòng; phòng sau đắt hơn nhưng chứa nhiều mèo hơn và có hiệu ứng riêng như hồi năng lượng, thêm độ vui, thêm xu.',
+        'Có 17 phòng; phòng sau đắt hơn nhưng chứa nhiều mèo hơn và có lợi ích riêng như hồi năng lượng, thêm độ vui, thêm xu.',
         'Nội thất chia nhiều mục. Mỗi loại đồ chỉ tính hiệu ứng một lần; độ vui từ nội thất trong một phòng tối đa +35. Xu và tốc độ tính cho cả nhà.',
         'Đồ mua được đặt thẳng vào phòng đang xem.']},
       {id:'edit',ic:'✏',t:'Sắp xếp đồ',p:[
-        'Ở tab Phòng, bấm ✏ Sắp xếp đồ. Kéo đồ để di chuyển, đồ bám theo lưới.',
+        'Ở tab Phòng, bấm ✏️ Sắp xếp đồ. Kéo đồ để di chuyển, đồ bám theo lưới.',
         'Chạm một món để xoay, cất vào Kho đồ hoặc xóa (hoàn 25% giá). Đồ trong Kho đồ đặt lại được vào phòng bất kỳ.',
         'Mèo có tật cào có thể làm rách sofa; sửa tốn 30% giá. Trụ cào cùng phòng giảm khả năng bị cào.']},
       {id:'cats',ic:'🐈',t:'Quản lý mèo và phóng sinh',p:[
@@ -353,7 +353,7 @@ const TUT_TEXT={
         'Thẻ Dữ liệu: nút 🗑 Chơi lại từ đầu xóa toàn bộ tiến độ để bắt đầu ván mới.']},
       {id:'net',ic:'👥',t:'Chơi qua máy chủ chung',net:1,p:[
         'Khi game chạy qua máy chủ chung, lần đầu vào bạn đặt một cái tên để quản trị viên nhận ra.',
-        'Tiến độ tự gửi lên máy chủ 30 giây một lần. Quà và thông báo của quản trị viên tới ngay sau đó.']},
+        'Tiến độ của bạn được lưu cả trên máy chủ. Quà và thông báo của quản trị viên tới trong vòng nửa phút.']},
       {id:'xfer',ic:'📱',t:'Chơi tiếp trên máy khác',net:1,p:[
         'Đổi từ điện thoại sang máy tính (hay ngược lại): ở máy cũ chọn Cài đặt › Chuyển sang máy khác để lấy mã 8 ký tự. Ở máy mới chọn Nhận tiến độ từ máy khác rồi nhập mã; máy mới tinh thì game tự hỏi ngay lúc mở. Mã dùng một lần, hết hạn sau 10 phút.',
         'Máy mới nhận đúng tiến độ máy chủ đang giữ: đủ mèo, xu, vé, phòng, đồ đạc, bảo hiểm gacha. Mỗi lúc chỉ một máy chơi được: nhận xong thì máy cũ thôi lưu tiến độ, những gì chơi thêm ở máy cũ không được giữ.',

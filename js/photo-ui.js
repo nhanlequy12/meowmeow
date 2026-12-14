@@ -237,7 +237,7 @@ setInterval(()=>{
   if((S.tut.hints||{}).photo||(S.tut.hints||{}).all||(TUT.active&&TUT.active())||(TUT.replaying&&TUT.replaying()))return;
   if($('modal').style.display==='flex'||document.querySelector('.tut-tip.on')||($('gz')&&$('gz').className)||document.hidden)return;
   const b=$('photob');if(!b||!b.offsetParent)return;
-  TUT.hint('photo',{target:()=>tab==='home'&&b.offsetParent?b.getBoundingClientRect():null,lines:['Có nút 📷 mới ở góc khung phòng! Chụp các bé để lưu vào album.','Chụp đúng khoảnh khắc đặc biệt (bé ngủ trong ổ, 3 bé cùng ăn, bé 5★ đang diễn…) để nhận sticker và xu. Nút 🖼️ ngay dưới mở album và sổ sticker.']});
+  TUT.hint('photo',{target:()=>tab==='home'&&b.offsetParent?b.getBoundingClientRect():null,lines:['Góc khung phòng có nút 📷. Chụp các bé để lưu vào album.','Chụp đúng khoảnh khắc đặc biệt (bé ngủ trong ổ, 3 bé cùng ăn, bé 5★ đang diễn…) để nhận sticker và xu. Nút 🖼️ ngay dưới mở album và sổ sticker.']});
 },2500);
 
 /* ---------- Admin ---------- */

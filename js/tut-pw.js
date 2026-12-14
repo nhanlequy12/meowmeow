@@ -11,10 +11,10 @@
   const GIFT={coins:50},RW={coins:150};
   TX.pw={
     offerTitle:'🔌 Điện năng',
-    offer:'Thiết bị điện trong nhà chạy pin, sạc ở ổ điện trên tường. Xem hướng dẫn ngắn để nhận một ổ điện và tiền sạc lần đầu nhé?',
+    offer:'Thiết bị điện trong nhà chạy pin, sạc ở ổ điện trên tường. Bạn xem hướng dẫn ngắn nhé? Xem xong được tặng một ổ điện và tiền sạc lần đầu.',
     offerYes:'Xem ngay',offerNo:'Để sau',
     ruleTitle:'Điện trong nhà hoạt động thế nào?',
-    rules:[['🔋','Máy chạy pin','Quạt, máy sưởi, điều hòa… hết pin thì ngừng chạy. Pin yếu sẽ có báo.'],
+    rules:[['🔋','Máy chạy pin','Quạt, máy sưởi, điều hòa… hết pin thì ngừng chạy. Pin yếu thì game báo.'],
       ['🔌','Sạc ở ổ điện','Mỗi cổng sạc một máy. Phòng tắm, ngoài trời dùng ổ chống nước.'],
       ['🪙','Nạp bao nhiêu trả bấy nhiêu','Còn nửa pin thì trả nửa phí. Chăn, rèm, mái che không cần điện.']],
     giftTitle:'🎁 Ổ điện đầu tiên',giftBtn:'Nhận và gắn lên tường',giftGot:'Đã nhận ổ điện',
@@ -42,7 +42,7 @@
     pw_hi:['Máy của bạn chạy pin. Hết pin thì cắm vào ổ điện trên tường để sạc bằng xu.','Tớ chỉ cách làm một lần nhé.'],
     pw_rule:['Ba điều cần nhớ về điện.'],
     pw_gift:['Tớ tặng bạn một ổ điện và chút xu sạc lần đầu. Bấm nút, tớ gắn ổ cạnh máy cho.'],
-    pw_out:['Ổ điện đây rồi. Muốn dời thì bấm ✏ Sắp xếp đồ.'],
+    pw_out:['Ổ điện đây rồi. Muốn dời thì bấm ✏️ Sắp xếp đồ.'],
     pw_dev:['Thiết bị này đã chạy một lúc nên pin còn ít. Chạm vào nó để xem pin.'],
     pw_btn:['Đây là pin, thời gian chạy còn lại và phí sạc. Bấm 🔌 Sạc thiết bị.'],
     pw_pick:['Chọn một ổ còn cổng trống.'],
@@ -131,7 +131,7 @@
   TUT.addFlow('pw',{steps:STEPS,skipText:TX.pw.skip,
     when:()=>pwOpen()&&!!st().wx&&!st().pw,
     end(){giveGift();giveRw();st().pw=1;delete S.pwOld},close:shut});
-  TUT.addFlow('pwout',{steps:OSTEPS,skipText:'Xem lại lúc nào cũng được trong Sổ tay, chương Sét đánh, mất điện.',
+  TUT.addFlow('pwout',{steps:OSTEPS,skipText:'Xem lại lúc nào cũng được trong Sổ tay, chương "Sét đánh, mất điện và mèo hoảng sợ".',
     when:()=>pwOpen()&&!!st().pw&&!!pwOut()&&!st().pwo,end(){st().pwo=1},close:shut});
   TUT.addFlow('pwgen',{steps:GSTEPS,skipText:'Xem lại lúc nào cũng được trong Sổ tay, chương Máy phát dự phòng.',
     when:()=>pwOpen()&&!!st().pw&&S.items.some(i=>FURN[i.fid].gen)&&!st().pwg,end(){st().pwg=1},close:shut});

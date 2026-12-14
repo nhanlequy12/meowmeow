@@ -57,7 +57,7 @@ function auAsk(){
   const cur=auEsc(MXAPP.version);
   mxDialog({kind:'ask',mascot:'ask',title:'🎉 Có bản mới: v'+auEsc(AU.v),
     body:'<p>Bạn đang dùng v'+cur+'.</p>'+auNotesHtml()+
-      (AU.inst?'<p>Mèo Xu sẽ lưu tiến độ, tải bản mới (vài MB), cài rồi tự mở lại. Bản lưu giữ nguyên.</p>'
+      (AU.inst?'<p>Mèo Xu sẽ lưu tiến độ, tải bản mới (vài MB), cài rồi tự mở lại. Tiến độ của bạn vẫn giữ nguyên.</p>'
               :'<p>Bạn đang dùng bản chạy luôn không cần cài, nên app không tự cập nhật được. Hãy tải bản mới về.</p>'),
     buttons:AU.inst?[{id:'go',label:'⬇️ Cập nhật ngay',kind:'primary'},{id:'later',label:'Để sau'}]
                    :[{id:'open',label:'🌐 Mở trang tải về',kind:'primary'},{id:'later',label:'Để sau'}],

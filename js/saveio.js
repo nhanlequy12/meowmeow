@@ -8,7 +8,7 @@ function saioCard(){
   return '<div class="card" style="flex-direction:column;align-items:stretch"><b>💾 Sao lưu bản lưu</b>'+
     '<div class="row wrap"><button style="flex:1" onclick="sioExport()">⬇ Xuất ra file</button><button style="flex:1" onclick="$(\'sioF\').click()">⬆ Nhập từ file</button>'+
     '<input type="file" id="sioF" accept=".json,application/json" onchange="sioPick(this)" hidden></div>'+
-    '<small>Lưu mèo, xu, phòng, đồ… của ván này thành một file để chép sang máy khác hoặc giữ phòng hờ. Nhập file sẽ THAY bản lưu hiện tại. Ảnh trong album KHÔNG đi theo file.</small></div>';
+    '<small>Lưu mèo, xu, phòng, đồ… của ván này thành một file để chép sang máy khác hoặc giữ phòng hờ. Nhập file sẽ <b>thay</b> bản lưu hiện tại. Ảnh trong album không đi theo file.</small></div>';
 }
 function sioExport(){
   if(!sioSolo())return;

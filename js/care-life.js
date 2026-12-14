@@ -98,8 +98,8 @@ function careLifeExpire(sim){
   fillWait();
   careLifeChanged(sim);
   if(!sim){
-    notify(lost.length===1?lost[0].name+' đã qua đời. Bạn có thể xem lại kỷ niệm của bé trong Album tưởng niệm.':
-      lost.length+' bé đã qua đời. Bạn có thể xem lại kỷ niệm trong Album tưởng niệm.',{title:'Album tưởng niệm',icon:'🕯️',key:'careLoss'});
+    notify(lost.length===1?lost[0].name+' đã qua đời. Kỷ niệm của bé vẫn còn trong Album tưởng niệm.':
+      lost.length+' bé đã qua đời. Kỷ niệm của các bé vẫn còn trong Album tưởng niệm.',{title:'Album tưởng niệm',icon:'🕯️',key:'careLoss'});
     if(typeof careLifeRefresh==='function')careLifeRefresh();
   }
 }

@@ -52,8 +52,8 @@ const CP_TEXT={
     indoor:'+{v} độ vui ở phòng trong nhà',
     bare:'Không lông',
     longfur:'Lông dài',
-    furCold:'{r} đang lạnh với bé ({v}°C), bé không lông mau lạnh',
-    furHot:'{r} đang nóng với bé ({v}°C), bé lông dài mau nóng',
+    furCold:'{r} đang {v}°C, bé không lông thấy lạnh',
+    furHot:'{r} đang {v}°C, bé lông dày thấy nóng',
     furWarm:'bộ lông dày chịu được cái lạnh {v}°C của {r}',
     furCool:'da trần chịu được cái nóng {v}°C của {r}',
     waterUp:'+{v} độ vui ở {r}',
@@ -79,7 +79,7 @@ const CP_TEXT={
     picky:'Kén ăn: ăn Hạt khô chỉ no một nửa',
     tired:'Đang mệt: món này +{v} năng lượng',
     sad:'Đang buồn: món này +{v} độ vui',
-    hungry:'Đang đói: món này no nhiều (+{v})',
+    hungry:'Đang đói: món này +{v} độ no',
     drain:'Đang kiệt sức: món này trừ {v} năng lượng',
     maybe:'Loài này hay có {n} (thích {f})',
     none:'Bé ăn được, không có gì đặc biệt'
@@ -107,7 +107,7 @@ const CP_TEXT={
     moveTo:'Chuyển sang {r}',
     arrange:'✨ Xếp gợi ý',
     arrangeTitle:'Xếp gợi ý',
-    arrangeSub:'Đây là cách xếp tớ tính là vui nhất cho cả đàn. Chưa có gì thay đổi cho tới khi bạn bấm Áp dụng.',
+    arrangeSub:'Cách xếp này giúp cả đàn vui nhất. Bạn bấm Áp dụng thì các bé mới chuyển phòng.',
     arrangeNone:'Cả đàn đang ở chỗ hợp rồi, không cần chuyển bé nào.',
     arrangeGo:'Áp dụng',
     arrangeNo:'Thôi',
@@ -166,7 +166,7 @@ const CPR_TX={
   grp:'{n} bé',
   gain:'{v} 😊',
   gainTip:'Độ vui của bé thay đổi {v} sau khi chuyển',
-  arrangeTip:'Xem trước cách xếp cả đàn vào các phòng cho vui nhất. Chưa đổi gì cho tới khi bạn bấm Áp dụng.'
+  arrangeTip:'Xem trước cách xếp cả đàn vào các phòng cho vui nhất. Bấm Áp dụng thì các bé mới chuyển.'
 };
 
 /* Chữ riêng của bảng Cho ăn, Cho uống (js/compat-meal.js) */
@@ -214,7 +214,7 @@ const CPA_TX={
   among:'trong {r}',
   noRoom:'Chưa có bé nào đặc biệt hợp {f}{w}.',
   noFood:'Chưa có bé nào đặc biệt thích {f}{w}.',
-  noDrink:'Không bé nào đặc biệt thích {f}{w}.',
+  noDrink:'Chưa có bé nào đặc biệt thích {f}{w}.',
   noWhere:' trong số các bé ở {r}',
   noCats:'Nhà chưa có bé nào.',
   fitBad:'{v} bé đang ở phòng không hợp',

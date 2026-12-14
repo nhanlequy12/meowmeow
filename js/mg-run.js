@@ -325,5 +325,5 @@ window.openRun=openRun;window.mrGo=mrGo;window.mrQuit=mrQuit;
 
 MINI_BOOK.push('🏃 Theo dấu viễn chinh (từ cấp '+MGR.lv+'): bé tự chạy theo dấu chuyến viễn chinh đang đi, càng về sau càng nhanh; chạm, bấm chuột hoặc phím Space để nhảy qua chướng ngại. '+
   'Vật cao như cây đèn, trụ cào thì phải giữ lâu để nhảy cao mới qua; bướm bay ngang tầm đầu thì cứ chạy dưới đất để luồn qua, bướm bay thấp thì canh lúc nhảy qua. Va ba lần là hết ván, mỗi ván dài '+MGR.dur+' giây. '+
-  'Ván có thưởng cho tới '+MGR.base+' + '+MGR.per+' × cấp xu ('+(MGR.base+MGR.per*MGC.lvCap)+' xu ở cấp '+MGC.lvCap+'), tùy số xu nhặt và quãng đường chạy. Đôi khi có một 🎟 vé trên đường: nhặt được trong ván có thưởng thì nhận thêm 1 vé.');
+  'Ván có thưởng cho tối đa '+MGR.base+' + '+MGR.per+' × cấp xu ('+(MGR.base+MGR.per*MGC.lvCap)+' xu ở cấp '+MGC.lvCap+'), tùy số xu nhặt được và quãng đường chạy. Đôi khi có một 🎟 vé trên đường: nhặt được trong ván có thưởng thì nhận thêm 1 vé.');
 }

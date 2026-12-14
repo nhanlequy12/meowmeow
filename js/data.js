@@ -27,7 +27,7 @@ const BREEDS=[
  B('amshort','American Shorthair',1,SIL,BLK,'tabby',{eye:eG},'Vằn bạc cổ điển, hậu duệ mèo bắt chuột trên tàu.','mouser sturdy','kibble'),
  B('european','European Shorthair',1,'#c9a878',DBRN,'tabby',{eye:eG,w:2},'Mèo nhà châu Âu, khỏe mạnh và độc lập.','mouser sturdy wander','kibble'),
  B('british','Anh lông ngắn',2,BLU,BLU,'solid',{eye:eO,ear:'small'},'Mặt tròn má phính, điềm tĩnh và hơi lười.','gentle lazy glutton sleeper','pate'),
- B('exotic','Exotic lông ngắn',2,ORG,DORG,'tabby',{eye:eC,flat:1,ear:'small'},'Ba Tư phiên bản lông ngắn, mặt tịt đáng yêu.','lazy sleeper charmer','pate'),
+ B('exotic','Exotic lông ngắn',2,ORG,DORG,'tabby',{eye:eC,flat:1,ear:'small'},'Ba Tư lông ngắn, mặt tịt đáng yêu.','lazy sleeper charmer','pate'),
  B('mainecoon','Maine Coon',2,BRN,DBRN,'tabby',{eye:eG,fur:1,ear:'tuft',tail:'fluff',w:1},'Gã khổng lồ hiền lành, có thể nặng 8–10 kg.','glutton sturdy swimmer hairball collector','chicken'),
  B('persian','Ba Tư',2,WHT,WHT,'solid',{eye:eC,fur:1,flat:1,tail:'fluff',ear:'small'},'Lông dài mượt, mặt tịt, thích nằm yên một chỗ.','sleeper lazy picky hairball gentle','premium'),
  B('ragdoll','Ragdoll',2,CRM,'#7a6a88','point',{eye:eB,fur:1,mit:1,tail:'fluff'},'Bế lên là mềm oặt như búp bê vải.','sleeper lapcat gentle charmer','churu'),
@@ -50,7 +50,7 @@ const BREEDS=[
  B('chartreux','Chartreux',3,BLU,BLU,'solid',{eye:eO},'Mèo xám xanh của nước Pháp, luôn như đang mỉm cười.','mouser gentle','kibble'),
  B('colorpoint','Colorpoint Shorthair',3,WHT,ORG,'point',{eye:eB,ear:'big'},'Họ hàng Xiêm với điểm màu đỏ cam.','chatty jealous','tuna'),
  B('cornish','Cornish Rex',3,'#efe6da','#efe6da','solid',{eye:eY,ear:'big'},'Lông xoăn gợn sóng, chạy như chó săn nhỏ.','fast coldfear playful','chicken'),
- B('devon','Devon Rex',3,FAWN,FAWN,'solid',{eye:eG,ear:'big'},'Tai dơi, mặt yêu tinh, cực kỳ quấn người.','playful loyal coldfear','churu'),
+ B('devon','Devon Rex',3,FAWN,FAWN,'solid',{eye:eG,ear:'big'},'Tai dơi, mặt yêu tinh, rất quấn người.','playful loyal coldfear','churu'),
  B('euburmese','European Burmese',3,'#b5653a','#b5653a','solid',{eye:eY},'Burmese dòng châu Âu, nhiều màu lông hơn.','loyal playful','chicken'),
  B('himalayan','Himalayan',3,CRM,SEAL,'point',{eye:eB,fur:1,flat:1,tail:'fluff',ear:'small'},'Ba Tư mang điểm màu của Xiêm.','sleeper lazy hairball','premium'),
  B('jbobtail','Japanese Bobtail',3,WHT,ORG,'calico',{c3:BLK,eye:eY,tail:'bob',f:.9995},'Nguyên mẫu mèo vẫy tay maneki-neko.','lucky chatty','salmon'),
@@ -74,7 +74,7 @@ const BREEDS=[
  B('mau','Egyptian Mau',4,SIL,BLK,'spot',{eye:eG},'Giống mèo nhà chạy nhanh nhất, đốm hoàn toàn tự nhiên.','fast hunter shy','chicken'),
  B('havana','Havana Brown',4,CHOC,CHOC,'solid',{eye:eG},'Nâu sô-cô-la toàn thân, cả ria cũng nâu.','loyal playful','chicken'),
  B('korat','Korat',4,'#8f9bb0','#8f9bb0','solid',{eye:eG},'Mèo may mắn của Thái Lan, lông xám ánh bạc.','smalleater shy lucky','salmon'),
- B('cymric','Cymric',4,'#c9a878',DBRN,'tabby',{eye:eY,fur:1,tail:'none'},'Manx phiên bản lông dài.','mouser sturdy','kibble'),
+ B('cymric','Cymric',4,'#c9a878',DBRN,'tabby',{eye:eY,fur:1,tail:'none'},'Manx lông dài.','mouser sturdy','kibble'),
  B('nebelung','Nebelung',4,BLU,BLU,'solid',{eye:eG,fur:1,tail:'fluff'},'“Sinh vật của sương mù”, lông dài xám xanh.','shy gentle','salmon'),
  B('orientallh','Oriental lông dài',4,CHOC,CHOC,'solid',{eye:eG,fur:1,tail:'fluff',ear:'big'},'Oriental với bộ lông dài mượt.','chatty fast','tuna'),
  B('peterbald','Peterbald',4,'#e6c3b6','#c99f93','hairless',{eye:eG,ear:'big'},'Mèo không lông thanh mảnh từ St. Petersburg.','coldfear sunbath loyal','chicken'),
@@ -94,7 +94,7 @@ const BREEDS=[
  B('lykoi','Lykoi',5,'#55505f','#b9b2c2','lykoi',{eye:eY,c3:'#8a7f8f',bt:'b_lykoi'},'Mèo sói: lông loang thưa quanh mắt và mõm.','nightowl hunter loyal','chicken'),
  B('savannah','Savannah',5,GOLD,BLK,'spot',{eye:eG,ear:'big',bt:'b_savannah'},'Lai mèo đồng cỏ serval, cao lớn và nhảy tới 2 mét.','hunter fast smart wander','chicken'),
  B('sokoke','Sokoke',5,'#b8905a',DBRN,'tiger',{eye:eG,bt:'b_sokoke'},'Giống hiếm bậc nhất, đến từ rừng Kenya.','naturekid fast climber','chicken'),
- B('suphalak','Suphalak',5,'#b5652f','#b5652f','solid',{eye:eY,bt:'b_suphalak'},'Mèo màu đồng đỏ của Thái Lan cổ, cực hiếm.','lucky loyal','salmon'),
+ B('suphalak','Suphalak',5,'#b5652f','#b5652f','solid',{eye:eY,bt:'b_suphalak'},'Mèo màu đồng đỏ của Thái Lan cổ, rất hiếm.','lucky loyal','salmon'),
 ];
 
 /* ============ MÈO TRANG PHỤC & ĐẶC BIỆT (4★–5★) ============ */
@@ -120,9 +120,9 @@ const VARIANTS=[
  V('v_sailor','Mèo Sailor Moon',4,'anime',{c:CRM,c2:CRM,eye:eB},[['twintails','#f5cf3a'],['buns','#f5cf3a'],['haircap','#f5cf3a',12,1],['tiara'],['suit','#ffffff'],['sailor','#3d5fc0'],['bow','#e0483c']],'v_sailor','Nhân danh mặt trăng, đòi thêm pate.','churu'),
  V('v_conan','Mèo Conan',4,'anime',{c:CRM,c2:CRM,eye:eB},[['haircap','#5e3d28',12,1],['glasses','#3a3448'],['suit','#3d5fc0'],['bow','#e0483c']],'v_conan','Sự thật chỉ có một: ai đã ăn vụng cá.','tuna'),
  // gói 17 mèo ngày 2026-11-11 (kit:1: chỉ có hình CatKit; phần cos chỉ là hình tạm khi thiếu module)
- V('v_fushiguro','Mèo Fushiguro',5,'anime',{c:'#b7becb',c2:'#b7becb',eye:'#19354b',kit:1},[['haircap','#171923',11,1],['suit','#202936',24,1]],'v_fushiguro','Chú thuật sư lạnh lùng sở hữu Thập Chủng Ảnh Pháp Thuật. Chập hai chân trước, thức thần hiện ra từ bóng tối.','salmon'),
- V('v_nobara','Mèo Nobara',4,'anime',{c:'#f0ddcb',c2:'#f0ddcb',eye:'#ad7754',kit:1},[['haircap','#c9793f',11,1],['suit','#243049',24,1]],'v_nobara','Mèo cá tính thích làm đẹp và sử dụng búa đinh.','churu'),
- V('v_inumaki','Mèo Inumaki',4,'anime',{c:'#e3e1dd',c2:'#e3e1dd',eye:'#a9a4c9',kit:1},[['haircap','#e9e8e7',11,1],['suit','#243049',24,1]],'v_inumaki','Mèo ít nói, dùng tên cơm nắm để giao tiếp. Thích nhất: cơm nắm cá hồi.','salmon'),
+ V('v_fushiguro','Mèo Fushiguro',5,'anime',{c:'#b7becb',c2:'#b7becb',eye:'#19354b',kit:1},[['haircap','#171923',11,1],['suit','#202936',24,1]],'v_fushiguro','Chú thuật sư lạnh lùng, dùng Thập Chủng Ảnh Pháp Thuật. Chập hai chân trước, thức thần hiện ra từ bóng tối.','salmon'),
+ V('v_nobara','Mèo Nobara',4,'anime',{c:'#f0ddcb',c2:'#f0ddcb',eye:'#ad7754',kit:1},[['haircap','#c9793f',11,1],['suit','#243049',24,1]],'v_nobara','Mèo cá tính, thích làm đẹp và giỏi dùng búa đinh.','churu'),
+ V('v_inumaki','Mèo Inumaki',4,'anime',{c:'#e3e1dd',c2:'#e3e1dd',eye:'#a9a4c9',kit:1},[['haircap','#e9e8e7',11,1],['suit','#243049',24,1]],'v_inumaki','Mèo ít nói, chỉ nói bằng tên các loại cơm nắm. Thích nhất: cơm nắm cá hồi.','salmon'),
  V('v_luna','Mèo Luna',4,'anime',{c:'#292339',c2:'#292339',eye:'#a94a50',kit:1},[['collar','#f4d56b']],'v_luna','Mèo cố vấn có trăng khuyết trên trán. Thích nhất: cá ngừ.','tuna'),
  V('v_chi','Mèo Chi',5,'anime',{c:'#f5f5ed',c2:'#f5f5ed',eye:'#292c2f',kit:1},[['collar','#f1d789']],'v_chi','Mèo con tò mò, một chiếc hộp giấy cũng đủ chơi cả ngày. Thích nhất: cá ngừ.','tuna'),
  // --- Phim ---
@@ -163,9 +163,9 @@ const VARIANTS=[
  V('v_oner','Mèo Oner',5,'esport',{c:'#c4b9af',c2:'#c4b9af',eye:'#292728',kit:1},[['haircap','#202025',11,1],['suit','#c92438',24,1]],'v_oner','Chiến thần đi rừng T1, ba lần vô địch thế giới. Thích nhất: cá hồi nướng.','salmon'),
  V('v_keria','Mèo Keria',5,'esport',{c:'#f3e6d8',c2:'#f3e6d8',eye:'#49332e',kit:1},[['haircap','#292326',11,1],['suit','#c92438',24,1]],'v_keria','Thiên tài hỗ trợ T1, luôn bảo vệ đồng đội; ba lần vô địch thế giới.','churu'),
  // --- Game ---
- V('v_hackclaw','Mèo Hackclaw',5,'game',{c:'#b0b9c5',c2:'#b0b9c5',eye:'#67e5be',kit:1},[['haircap','#1a2730',11,1],['suit','#242c35',24,1]],'v_hackclaw','Đặc vụ trinh sát, định vị mọi cá khô bị giấu. Thích nhất: cá ngừ hun khói.','tuna'),
+ V('v_hackclaw','Mèo Hackclaw',5,'game',{c:'#b0b9c5',c2:'#b0b9c5',eye:'#67e5be',kit:1},[['haircap','#1a2730',11,1],['suit','#242c35',24,1]],'v_hackclaw','Đặc vụ trinh sát, tìm ra mọi con cá khô bị giấu. Thích nhất: cá ngừ hun khói.','tuna'),
  // --- Dễ thương ---
- V('v_hellokitty','Mèo Hello Kitty',5,'cute',{c:'#fff9f4',c2:'#fff9f4',eye:'#242424',kit:1},[['suit','#377dc7',26]],'v_hellokitty','Chiếc nơ đỏ mang tình bạn và bánh táo đến căn phòng.','churu'),
+ V('v_hellokitty','Mèo Hello Kitty',5,'cute',{c:'#fff9f4',c2:'#fff9f4',eye:'#242424',kit:1},[['suit','#377dc7',26]],'v_hellokitty','Đeo nơ đỏ, tới phòng nào cũng mang theo tình bạn và bánh táo.','churu'),
  V('v_kuromi','Mèo Kuromi',5,'cute',{c:'#f8f4f5',c2:'#f8f4f5',eye:'#6e407d',kit:1},[['hood','#292234']],'v_kuromi','Nữ hoàng nghịch ngợm, bên ngoài lạnh lùng nhưng rất thích nhật ký và đồ ngọt.','churu'),
  V('v_pusheen','Mèo Pusheen',5,'cute',{c:'#a9a39f',c2:'#a9a39f',eye:'#292929',kit:1},[],'v_pusheen','Mèo ú mê bánh ngọt, ngủ thêm năm phút và ăn thêm một miếng. Thích nhất: pizza cá ngừ.','tuna'),
  V('v_stormy','Mèo Stormy',4,'cute',{c:'#aaa6b4',c2:'#aaa6b4',eye:'#28272d',kit:1},[['collar','#9cc9e8']],'v_stormy','Em gái nhỏ của Pusheen, lông xù và mê ngủ.','churu'),
@@ -207,7 +207,7 @@ const TRAITS={
  climber:{n:'Leo trèo giỏi',k:'g',d:'+12 độ vui khi phòng có tháp mèo, viễn chinh nhanh hơn 5%.',e:{like:['tree',12],speed:.05}},
  lucky:{n:'Mèo thần tài',k:'g',d:'+8% cơ hội mang vé về.',e:{ticket:.08}},
  gentle:{n:'Hiền như bụt',k:'g',d:'Mèo khác cùng phòng +5 độ vui. Không bao giờ cào đồ.',e:{aura:5,noScratch:1}},
- smart:{n:'Thông minh',k:'g',d:'Chuyến viễn chinh của bé cho +50% kinh nghiệm.',e:{xp:1.5}},
+ smart:{n:'Thông minh',k:'g',d:'+50% kinh nghiệm từ viễn chinh.',e:{xp:1.5}},
  fast:{n:'Chân chạy',k:'g',d:'Viễn chinh nhanh hơn 15%.',e:{speed:.15}},
  sturdy:{n:'Dai sức',k:'g',d:'Viễn chinh tốn ít hơn 30% năng lượng.',e:{cost:.7}},
  mouser:{n:'Diệt chuột',k:'g',d:'+6% xu và +15% cơ hội tha thêm chiến lợi phẩm.',e:{coin:.06,loot:.15}},
@@ -280,7 +280,7 @@ const TRAITS={
  v_sailor:{n:'Nhân danh mặt trăng',k:'x',d:'+40% xu nếu xuất phát ban đêm.',e:{night:.4}},
  v_conan:{n:'Thám tử lừng danh',k:'x',d:'+10% cơ hội nhặt vé, +50% kinh nghiệm.',e:{ticket:.1,xp:1.5}},
  v_harry:{n:'Phép nhân bản',k:'x',d:'30% cơ hội nhân đôi toàn bộ phần thưởng chuyến đi (xu, chiến lợi phẩm, vé).',e:{doubleAll:.3}},
- v_hermione:{n:'Mọt sách',k:'x',d:'Chuyến viễn chinh của bé cho gấp đôi kinh nghiệm.',e:{xp:2}},
+ v_hermione:{n:'Mọt sách',k:'x',d:'Gấp đôi kinh nghiệm từ viễn chinh.',e:{xp:2}},
  v_voldemort:{n:'Kẻ-mà-ai-cũng-biết',k:'x',d:'+35% xu ban đêm, nhưng mèo khác cùng phòng −8 độ vui.',e:{night:.35,aura:-8}},
  v_wednesday:{n:'Không bao giờ vui',k:'x',d:'Độ vui luôn đứng yên ở 35, bù lại độ no không bao giờ giảm.',e:{fixedHappy:35,hunger:.0001}},
  v_eleven:{n:'Siêu năng lực',k:'x',d:'Viễn chinh nhanh hơn 30%, nhưng tốn thêm 30% năng lượng.',e:{speed:.3,cost:1.3}},
@@ -351,12 +351,12 @@ const ROOMS=[
  {id:'greenhouse',n:'Nhà kính',price:17500,cap:8,happy:7,hunger:.9,outdoor:1,d:'Đầy cây xanh: +7 độ vui, đói chậm hơn 10%, tính là ngoài trời.'},
  {id:'tatami',n:'Phòng Nhật',price:24500,cap:8,regen:1.25,happy:5,d:'Chiếu tatami và cửa giấy: hồi năng lượng nhanh hơn 25%, +5 độ vui.'},
  {id:'basement',n:'Tầng hầm',price:34000,cap:10,night:.10,d:'Mèo ở đây +10% xu khi xuất phát ban đêm.'},
- {id:'pool',n:'Hồ bơi',price:48000,cap:10,happy:8,outdoor:1,water:1,d:'+8 độ vui. Mèo thích nước thêm +10, mèo sợ nước −10.'},
+ {id:'pool',n:'Hồ bơi',price:48000,cap:10,happy:8,outdoor:1,water:1,d:'+8 độ vui. Mèo thích nước thêm 10 độ vui, mèo sợ nước bị trừ 10.'},
  {id:'rooftop',n:'Sân thượng',price:67000,cap:12,happy:6,outdoor:1,ticket:.03,d:'Ngoài trời: +6 độ vui, +3% cơ hội nhặt vé.'},
  {id:'royal',n:'Phòng hoàng gia',price:90000,cap:12,happy:8,coin:.10,d:'Thảm đỏ, cột vàng: +8 độ vui, +10% xu viễn chinh.'},
 ];
 const ROOM=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
-ROOM.wait={id:'wait',n:'Phòng chờ',cap:Infinity,wait:1,d:'Nơi ở tạm của mèo chưa có phòng. Bé ở đây kém vui (−10 độ vui) và không được cho ăn.'};
+ROOM.wait={id:'wait',n:'Phòng chờ',cap:Infinity,wait:1,d:'Chỗ ở tạm của bé chưa có phòng. Bé ở đây −10 độ vui và không được cho ăn.'};
 
 /* ============ ĐIỂM VIỄN CHINH ============ */
 const DESTS=[
@@ -505,7 +505,7 @@ Object.assign(TRAITS,{
  c_cinnamon:{n:'Thơm mùi quế',k:'x',d:'Màu hiếm. +10 độ vui cho chính bé.',e:{self:10}},
  c_fawn:{n:'Nhẹ nhàng',k:'x',d:'Màu hiếm. Đói chậm hơn 25%.',e:{hunger:.75}},
  c_stortie:{n:'Đồi mồi khói',k:'x',d:'Màu hiếm. +25% cơ hội có chiến lợi phẩm.',e:{loot:.25}},
- c_mcalico:{n:'Vạn con có một',k:'x',d:'Tam thể đực cực hiếm ngoài đời. +12% cơ hội nhặt vé.',e:{ticket:.12}},
+ c_mcalico:{n:'Vạn con có một',k:'x',d:'Ngoài đời, tam thể đực rất hiếm. +12% cơ hội nhặt vé.',e:{ticket:.12}},
  c_nacre:{n:'Ánh xà cừ',k:'x',d:'Màu hiếm. +6 độ vui cho bé và cho mèo khác cùng phòng.',e:{self:6,aura:6}},
  c_sheen:{n:'Ánh xanh dưới đèn',k:'x',d:'Màu hiếm. Viễn chinh nhanh hơn 10%.',e:{speed:.10}},
  // thuộc tính riêng của năm giống thật 5★ (trường bt của giống), luôn đứng đầu danh sách trait
@@ -687,7 +687,7 @@ FURN.tree.lv=FURN.treegreen.lv=[[-6,-36],[2,-71]];
 /* ---------- nội thất bổ sung đợt 2026-11-11: 54 món cho mọi mục, thêm bộ Trung thu (cấp 8) và bộ Biển (cấp 15, đi với Hồ bơi) ---------- */
 [
  // giường & nệm
- F('feltcave','Hang mèo len',340,'floor',30,22,'bed','feltcave',[],{regen:1.1,d:'Hồi năng lượng nhanh hơn 10%. Mèo cuộn tròn trước cửa hang ngủ.',use:{dx:0,dy:-3,front:1,sleep:1,emo:'z'}}),
+ F('feltcave','Hang mèo len',340,'floor',30,22,'bed','feltcave',[],{regen:1.1,d:'Hồi năng lượng nhanh hơn 10%. Mèo cuộn tròn ngủ trước cửa hang.',use:{dx:0,dy:-3,front:1,sleep:1,emo:'z'}}),
  F('cloudbed','Nệm mây',420,'floor',44,16,'bed','cloudbed',[],{happy:2,regen:1.1,d:'+2 độ vui, hồi năng lượng nhanh hơn 10%.',use:{dx:0,dy:-6,front:1,sleep:1,emo:'z'}}),
  F('donutbed','Nệm bánh donut',300,'floor',36,16,'bed','donutbed',[],{happy:4,d:'+4 độ vui. Mèo nằm gọn trong lỗ bánh.',use:{dx:0,dy:-5,front:1,sleep:1,emo:'z'}}),
  F('heatbed','Nệm sưởi ấm',900,'floor',40,14,'bed','heatbed',[],{regen:1.2,d:'Hồi năng lượng nhanh hơn 20%. Ấm áp suốt đêm.',use:{dx:0,dy:-5,front:1,sleep:1,emo:'z'}}),
@@ -801,6 +801,6 @@ const nicePrice=p=>{const s=p<1000?10:p<10000?50:p<100000?500:1000;return Math.r
 ROOMS.filter(r=>r.price).sort((a,b)=>a.price-b.price).forEach((r,i,a)=>{r.price=nicePrice(r.price*(ROOM_K0+(ROOM_K1-ROOM_K0)*i/(a.length-1)))});
 FURNS.forEach(f=>{f.price=nicePrice(f.price*(f.bowl?BOWL_K:FURN_K0+FURN_KS*(f.ul-1)))});
 // Tính năng mở theo cấp (ngoài phòng, món ăn, nội thất có trường ul). wx: thời tiết, khí hậu phòng, sức khỏe, nước uống, thiết bị và vật phẩm sinh tồn.
-const FEATS=[{lv:2,id:'wx',ic:'🌦️',n:'Thời tiết và khí hậu phòng',d:'Thời tiết đổi vài giờ một lần, mỗi phòng có nhiệt độ và độ ẩm riêng. Mở cuốn sách khí hậu, thiết bị giữ ấm, làm mát, chống thời tiết và vật phẩm sinh tồn trong Cửa hàng.'}];
+const FEATS=[{lv:2,id:'wx',ic:'🌦️',n:'Thời tiết và khí hậu phòng',d:'Thời tiết đổi vài giờ một lần, mỗi phòng có nhiệt độ và độ ẩm riêng. Mở Sách khí hậu, cùng các thiết bị giữ ấm, làm mát, chống thời tiết và vật phẩm sinh tồn trong Cửa hàng.'}];
 const WX_LV=2;
 const unlocksAt=n=>[...FEATS.filter(f=>f.lv===n).map(f=>f.n),...ROOMS.filter(r=>r.ul===n).map(r=>r.n),...FOODS.filter(f=>f.ul===n).map(f=>f.n),...FURNS.filter(f=>f.ul===n).map(f=>f.n)]; // tên mọi thứ mở ở đúng cấp n

@@ -864,7 +864,7 @@ function ptrEnd(ev){
   const c=catBy(hit.e.uid),tn=performance.now(),dbl=lastTap&&lastTap.uid===c.uid&&tn-lastTap.t<400;lastTap=dbl?null:{uid:c.uid,t:tn};hit.e.emoT=1.5;
   if(dbl){follow(c.uid);return}
   const n=petCat(c);
-  if(n){toast('kêu grừ grừ… ❤️ +'+3*(tE(c,'petHappy')||1)+' độ vui',{type:'pet',title:c.name,coins:n,key:'pet',mtitle:'Vuốt ve'});render()}
+  if(n){toast('kêu grừ grừ… 😊 +'+3*(tE(c,'petHappy')||1)+' độ vui',{type:'pet',title:c.name,coins:n,key:'pet',mtitle:'Vuốt ve'});render()}
 }
 room.addEventListener('pointerup',ptrEnd);room.addEventListener('pointercancel',ev=>{PT.delete(ev.pointerId);if(ptr&&ptr.item)save();ptr=null});
 // Lăn chuột trên khung phòng thì cuộn trang như bình thường. Giữ Ctrl (hoặc ⌘, hoặc chụm hai ngón trên bàn di chuột) rồi lăn mới zoom quanh con trỏ.
@@ -882,7 +882,7 @@ function doFeed(fid){
   dispel(); // cho ăn thì mọi phân thân của Naruto trong phòng biến lại thành một
   closeModal();
   toast(r.n+' bé chạy ra ăn và cảm ơn bạn'+(r.loved.length?' · ❤️ món khoái khẩu của '+r.loved.join(', '):''),{type:'feed',title:FOOD[fid].n+' · '+r.bowls+' bát · '+ROOM[cur].n,coins:r.coins});
-  if(r.miss>0)toast(r.miss+' bé chưa có suất. Mỗi bát chỉ đủ cho số suất ghi trên bát, hãy mua thêm bát.',{type:'warn',title:'Thiếu bát ăn'});
+  if(r.miss>0)toast(r.miss+' bé chưa có suất. Mỗi bát chỉ chứa đúng số suất ghi trên bát, bạn mua thêm bát ở Cửa hàng nhé.',{type:'warn',title:'Thiếu bát ăn'});
   render();
 }
 /* Thuộc tính của bé có tác động tới chuyến viễn chinh đang chọn (theo điểm đến, giờ, ngày trong tuần): xu (lấy từ coinCalc),
@@ -914,7 +914,7 @@ function drawPicker(){
   const d=DEST[pk.dest],night=isNight();
   const cats=S.cats.filter(c=>!onTrip(c.uid)).map(c=>({c,inf:tripInfo(c,pk.dest,pk.kit)})).sort((a,b)=>(a.inf.why?1:0)-(b.inf.why?1:0)||b.inf.est-a.inf.est);
   modal('<h3>Điểm đến</h3><div class="row wrap" style="justify-content:center">'+
-    DESTS.map(x=>'<button class="sm '+(x.id===pk.dest?'on':'')+'" '+(x.lvl>S.level?'disabled':'')+' onclick="pk.dest=\''+x.id+'\';drawPicker()">'+x.ic+' '+x.n+(x.lvl>S.level?' 🔒 cấp '+x.lvl:'')+'</button>').join('')+
+    DESTS.map(x=>'<button class="sm '+(x.id===pk.dest?'on':'')+'" '+(x.lvl>S.level?'disabled':'')+' onclick="pk.dest=\''+x.id+'\';drawPicker()">'+x.ic+' '+x.n+(x.lvl>S.level?' 🔒 Cấp '+x.lvl:'')+'</button>').join('')+
     '</div><div class="dim" style="margin-top:6px">'+d.min+' phút · '+d.coin+' xu gốc · tốn '+d.en+'⚡'+(d.tags.length?' · '+d.tags.map(t=>TAGN[t]).join(', '):'')+' · bây giờ là '+(night?'ban đêm 🌙':'ban ngày ☀')+'</div>'+(typeof wxPrep==='function'?wxPrep():'')+'<h3>Chọn mèo</h3>'+
     (cats.length?cats.map(o=>{const c=o.c,sp=SP[c.sp];
       return '<div class="card '+(o.inf.why?'':'tap')+'" style="'+(o.inf.why?'opacity:.5':'')+'" '+(o.inf.why?'':'onclick="doTrip('+c.uid+')"')+'>'+catTag(lk(c),1)+'<div class="g">'+nm(c)+' '+sexIc(c)+' '+starsC(c)+'<br><small>'+(o.inf.why||('~'+o.inf.est+' xu · '+fmt(o.inf.dur)+' · −'+o.inf.cost+'⚡'+(typeof wxRiskTag==='function'?wxRiskTag(o.inf):'')))+'</small><div>'+tripFx(c,o.inf)+'</div>'+stats(c)+'</div></div>'}).join(''):'<div class="dim">Không còn bé nào ở nhà.</div>'));
@@ -1579,7 +1579,7 @@ function openBed(iid){
     h4('😴 Đang ngủ ('+inb.length+'/'+cap+')')+(inb.length?inb.map(c=>card(c,'đầy sau khoảng '+eta(c),'<button class="sm bad" onclick="doKick('+c.uid+','+iid+')">Đuổi ra</button>')).join('')+
       (inb.length>1?'<div style="text-align:right"><button class="sm" onclick="doKickAll('+iid+')">Đuổi hết ra</button></div>':''):'<div class="dim">Chưa có bé nào ngủ ở đây.</div>')+
     h4('Cho bé đi ngủ'+(full?' · ổ đã đủ chỗ':''))+(others.length?others.map(c=>{const b2=bedItem(c),mx=c.en>=100;
-      return card(c,b2?'đang ngủ ở '+FURN[b2.fid].n:'','<button class="sm on" '+(mx||full?'disabled':'')+' onclick="doBed('+c.uid+','+iid+')">'+(mx?'Đầy sức':b2?'Chuyển sang':'Cho ngủ')+'</button>')}).join(''):'<div class="dim">Không còn bé nào khác ở nhà trong phòng này.</div>'));
+      return card(c,b2?'đang ngủ ở '+FURN[b2.fid].n:'','<button class="sm on" '+(mx||full?'disabled':'')+' onclick="doBed('+c.uid+','+iid+')">'+(mx?'⚡ Đã đầy':b2?'Chuyển sang':'Cho ngủ')+'</button>')}).join(''):'<div class="dim">Không còn bé nào khác ở nhà trong phòng này.</div>'));
 }
 function doBed(uid,iid){const r=putBed(uid,iid,1);if(r.err)toast(r.err,{type:'warn'});openBed(iid)}
 // đuổi ra: đánh dấu bé trong phòng để bé nhảy ra hoặc chạy ra thay vì bước xuống từ từ
@@ -1596,7 +1596,7 @@ function askRelease(uids,step){
   const rare=cs.filter(c=>c.star>=4),coins=cs.reduce((a,c)=>a+releaseGift(c).coins,0),tk=cs.reduce((a,c)=>a+releaseGift(c).ticket,0);
   const row=c=>'<div class="card">'+catTag(lk(c),1)+'<div class="g">'+nm(c)+' '+sexIc(c)+' '+starsC(c)+'<br><small>'+kind(c)+'</small></div></div>';
   if(step===2){modal('<h3 style="color:var(--bad)">Chắc chắn chứ?</h3><div>'+(rare.length>1?'Trong số này có '+rare.length+' bé hiếm 4★–5★:':'Đây là bé hiếm:')+'</div>'+rare.map(row).join('')+'<div class="dim">Phóng sinh rồi không lấy lại được.</div><div class="row" style="justify-content:center;margin-top:10px"><button class="bad" onclick="doRelease()">Vẫn phóng sinh</button><button class="go" onclick="closeModal()">Giữ lại</button></div>');return}
-  modal('<h3>Phóng sinh '+(cs.length>1?cs.length+' bé':esc(cs[0].name))+'?</h3><div style="max-height:40vh;overflow:auto">'+cs.map(row).join('')+'</div><div>Bạn nhận lại 🪙 <b>'+coins+'</b>'+(tk?' và 🎟 <b>'+tk+'</b> vé':'')+'.</div><div class="dim">Bé rời nhà vĩnh viễn. Sưu tập vẫn ghi là đã từng sở hữu.</div>'+
+  modal('<h3>Phóng sinh '+(cs.length>1?cs.length+' bé':esc(cs[0].name))+'?</h3><div style="max-height:40vh;overflow:auto">'+cs.map(row).join('')+'</div><div>Bạn nhận lại 🪙 <b>'+coins+'</b>'+(tk?' và 🎟 <b>'+tk+'</b> vé':'')+'.</div><div class="dim">Bé sẽ rời nhà và không quay lại. Sưu tập vẫn ghi là bạn từng nuôi bé.</div>'+
     '<div class="row" style="justify-content:center;margin-top:10px"><button class="bad" onclick="'+(rare.length?'askRelease(relQ,2)':'doRelease()')+'">🕊 Phóng sinh</button><button onclick="closeModal()">Giữ lại</button></div>');
 }
 function doRelease(){
@@ -1649,7 +1649,7 @@ function shopImg(id,k){const d=DPR(),x=FURN[id],n=Math.max(2,k),key=id+'||'+n,sr
 function shopGrid(items,sel){
   const d=DPR(),L=shopLay(),k=shopScale(items,L),grp=[];
   items.forEach(x=>{const g=grp.find(g=>g.set===(x.set||''));g?g.l.push(x):grp.push({set:x.set||'',l:[x]})});   // đồ theo mùa và bộ chủ đề: mỗi bộ một nhóm
-  return grp.map(g=>(g.set?'<div class="shsec"><b>Bộ '+g.set+'</b> <small>· '+(g.l[0].ul>S.level?'🔒 ':'')+'cấp '+g.l[0].ul+'</small></div>':'')+'<div class="shopg">'+g.l.map((x,i,l)=>{
+  return grp.map(g=>(g.set?'<div class="shsec"><b>Bộ '+g.set+'</b> <small>· '+(g.l[0].ul>S.level?'🔒 ':'')+'Cấp '+g.l[0].ul+'</small></div>':'')+'<div class="shopg">'+g.l.map((x,i,l)=>{
     const sp=shopSpan(x.w*k/d,x.h*k/d,L);
     if(l.reduce((t,y)=>t+Math.min(shopSpan(y.w*k/d,y.h*k/d,L)[0],L.cols),0)<=L.cols)sp[1]=1;   // cả nhóm vừa một hàng: chung một hàng cao theo món cao nhất, không để ô trống bên dưới
     return '<div class="cell tap'+(x.id===sel?' sel':'')+'" style="grid-column:span '+Math.min(sp[0],L.cols)+';grid-row:span '+sp[1]+(locked(x)?';opacity:.55':'')+'" onclick="shopSel=\''+x.id+'\';renderPanel()"><div class="fi">'+shopImg(x.id,k)+'</div><div class="fn"><b>'+x.n+'</b><br>'+(locked(x)?'<span class="dim">🔒 Cấp '+x.ul+'</span>':'<span style="color:var(--gold)">🪙 '+x.price.toLocaleString('vi-VN')+'</span>')+'</div></div>'}).join('')+'</div>').join('');
@@ -1743,7 +1743,7 @@ function openSettings(){
    '<div class="card" style="flex-direction:column;align-items:stretch"><b>Giao diện</b><div class="row wrap"><button style="flex:1" class="'+(S.set.theme==='soft'?'on':'')+'" onclick="setTheme(\'soft\')">🌤 Trầm dịu</button><button style="flex:1" class="'+(S.set.theme==='dark'?'on':'')+'" onclick="setTheme(\'dark\')">🌙 Tối</button><button style="flex:1" class="'+(S.set.theme==='auto'?'on':'')+'" onclick="setTheme(\'auto\')">🖥️ '+(window.MXAPP?'Theo Windows':'Theo hệ thống')+'</button></div>'+(S.set.theme==='auto'?'<small>Đang theo máy: '+(themeEff()==='dark'?'🌙 tối':'🌤 sáng')+'. Đổi chế độ sáng tối của máy thì game đổi theo.</small>':'')+'</div>'+
    '<div class="card" style="flex-direction:column;align-items:stretch"><b>Cỡ hạt cườm trong phòng</b><div class="row"><button style="flex:1" class="'+(S.set.bead?'':'on')+'" onclick="setBead(0)">Tự động</button><button style="flex:1" class="'+(S.set.bead?'on':'')+'" onclick="setBead(1)">Hạt to, rõ</button></div><small>'+(ZMIN>=6&&!S.set.bead?'Màn hình này đã đủ nét: mỗi hạt hiện '+ZMIN/2+' điểm ảnh nên thấy rõ dạng hạt.':'Tự động: thấy được nhiều phòng nhất, nhưng trên màn hình thường mỗi hạt chỉ 2 điểm ảnh. Hạt to: mỗi hạt ít nhất 3 điểm ảnh nên thấy rõ dạng hạt cườm, bù lại phải kéo để xem hết phòng.')+'</small></div>'+
    '<div class="card" style="flex-direction:column;align-items:stretch"><b>Độ tối nền phòng</b><input type="range" min="0" max="60" value="'+Math.round(S.set.dim*100)+'" oninput="S.set.dim=this.value/100" onchange="save()"><small>Kéo sang phải để nền phòng tối hơn. Mèo và đồ đạc không bị tối theo.</small></div>'+
-   '<div class="card tut-book" style="flex-direction:column;align-items:stretch"><b>📖 Sổ tay hướng dẫn</b><div class="row wrap">'+(typeof openHandbook==='function'?'<button style="flex:1" class="on" onclick="openHandbook()">📖 Mở sổ tay</button>':'')+'<button style="flex:1" onclick="closeModal();TUT.startReplay()">▶ Chơi lại hướng dẫn</button></div><small>Xem lại cách chơi bất cứ lúc nào. Chơi lại hướng dẫn không tốn xu, vé và không phát quà lần nữa.</small></div>'+
+   '<div class="card tut-book" style="flex-direction:column;align-items:stretch"><b>📖 Sổ tay hướng dẫn</b><div class="row wrap">'+(typeof openHandbook==='function'?'<button style="flex:1" class="on" onclick="openHandbook()">📖 Mở sổ tay</button>':'')+'<button style="flex:1" onclick="closeModal();TUT.startReplay()">▶ Chơi lại hướng dẫn</button></div><small>Chơi lại hướng dẫn không tốn xu, vé, nhưng cũng không phát quà lần nữa.</small></div>'+
    (typeof pwaCard==='function'?pwaCard():'')+(typeof xferCard==='function'?xferCard():'')+(typeof creditsCard==='function'?creditsCard():'')+   // chuyển máy (js/net.js); cài ứng dụng và thông báo (js/pwa.js); đặt sau Sổ tay để mẹo lần đầu mở Cài đặt vẫn trỏ đúng chỗ cũ
    '<div class="card" style="flex-direction:column;align-items:stretch"><b>Dữ liệu</b><div class="row wrap"><button class="sm bad" onclick="closeModal();resetAll()">🗑 Chơi lại từ đầu</button></div></div>');
 }
@@ -1763,7 +1763,7 @@ const PANEL={
    (typeof wishLine==='function'?wishLine():'')+
    broken.map(i=>'<div class="card"><div class="g">😾 <b>'+FURN[i.fid].n+'</b> bị cào hỏng, mất hiệu ứng.</div><button class="sm" onclick="doRepair('+i.iid+')">🔧 Sửa '+repairCost(i)+' xu</button></div>').join('')+
    (cats.length?cats.map(catCard).join(''):'<div class="dim">Phòng này chưa có bé nào. Vào tab Mèo để chuyển bé sang.</div>')+
-   '<div class="dim">Kéo để xem phòng; giữ Ctrl rồi lăn chuột, chụm 2 ngón hoặc bấm ＋ － để phóng to thu nhỏ. Chạm một lần vào mèo để vuốt ve (mỗi bé 10 phút nhận xu một lần, bé càng nhiều sao càng nhiều xu), chạm hai lần để theo dõi bé, chạm chỗ trống để thôi theo dõi; chạm vào ổ, nệm để cho bé đi ngủ; chạm vào thẻ bên dưới để xem thông tin và chuyển phòng. 🍗 độ no · ⚡ năng lượng · 😊 độ vui.</div>';
+   '<div class="dim">Kéo để xem phòng. Giữ Ctrl rồi lăn chuột, chụm 2 ngón hoặc bấm ＋ － để phóng to, thu nhỏ. Chạm một lần vào mèo để vuốt ve: mỗi bé cho xu 10 phút một lần, bé càng nhiều sao càng nhiều xu. Chạm hai lần để theo dõi bé, chạm chỗ trống để thôi. Chạm vào ổ, nệm để cho bé đi ngủ. Chạm thẻ của bé để xem và chuyển phòng. 🍗 độ no · ⚡ năng lượng · 😊 độ vui.</div>';
  },
  trip(){
   let h='';const ready=S.trips.filter(p=>p&&now()>=p.end).length;
@@ -1775,7 +1775,7 @@ const PANEL={
     const c=catBy(p.uid),d=DEST[p.dest],left=p.end-now(),done=left<=0;
     h+='<div class="card">'+catTag(lk(c),1)+'<div class="g">'+nm(c)+' '+starsC(c)+'<br><small>'+d.ic+' '+d.n+' · '+(done?'đã về, đang ngồi chờ trước cửa!':'còn '+fmt(left))+'</small><div class="bar"><i style="width:'+Math.min(100,(1-left/p.dur)*100)+'%"></i></div></div>'+(done?'<button class="go" onclick="doClaim('+i+')">Nhận quà</button>':'')+'</div>';
   }
-  return h+'<div class="dim">Mèo cần no trên 20 và đủ năng lượng mới đi được. Ô mở thêm ở cấp 3, 5, 7, 9; điểm đến mới mở dần theo cấp.</div>';
+  return h+'<div class="dim">Bé cần độ no trên 20 và đủ năng lượng mới đi được. Ô mở thêm ở cấp 3, 5, 7, 9; điểm đến mới mở dần theo cấp.</div>';
  },
  gacha(){
   const full=S.cats.length>=totalCap();
@@ -1787,8 +1787,8 @@ const PANEL={
    '<div class="row wrap" style="justify-content:center;margin-top:6px"><button class="sm" '+(S.coins<TICKET_COST?'disabled':'')+' onclick="doBuyTk(1)">Mua 1 vé 🎟 · '+TICKET_COST+' xu</button>'+
    (S.tickets<10?'<button class="sm" '+(S.coins<(10-S.tickets)*TICKET_COST?'disabled':'')+' onclick="doBuyTk('+(10-S.tickets)+')">Mua '+(10-S.tickets)+' vé cho đủ 10 · '+((10-S.tickets)*TICKET_COST).toLocaleString('vi-VN')+' xu</button>':'')+'</div>'+
    '<small>'+[1,2,3,4,5].map(s=>'<span style="color:'+scol(s)+'">'+s+'★ '+STAR[s].n+' '+STAR[s].p+'%</span>').join(' · ')+'</small>'+
-   '<div class="pity5" data-tip="Cứ '+PITY5+' lượt liền nhau chưa ra 5★ thì lượt thứ '+PITY5+' chắc chắn ra 5★. Ra 5★ sớm hơn thì đếm lại từ đầu."><div class="row" style="justify-content:space-between"><b>🛡 Bảo hiểm 5★</b><span>'+(PITY5-(S.pity5||0)<=1?'<b style="color:'+scol(5)+'">Lượt tiếp theo chắc chắn 5★</b>':'Chắc chắn 5★ trong <b>'+(PITY5-(S.pity5||0))+'</b> lượt nữa')+'</span></div><div class="bar"><i style="width:'+Math.min(100,(S.pity5||0)/PITY5*100)+'%;background:'+STAR[5].g+'"></i></div><small>Đã mở '+(S.pity5||0)+'/'+PITY5+' lượt chưa có 5★</small></div>'+
-   '<small>Thêm: sau '+PITY+' lượt liền nhau chưa có 4★ thì lượt đó chắc chắn ra 4★ trở lên, vẫn có thể là 5★ (đã mở '+Math.min(S.pity,PITY)+'/'+PITY+'). Số thuộc tính bằng số sao. Màu lông hiếm rơi khoảng '+Math.round(RARE_P*100)+'% mỗi lượt.</small></div>';
+   '<div class="pity5" data-tip="'+PITY5+' lượt liền nhau luôn có ít nhất một bé 5★. Ra 5★ thì đếm lại từ đầu."><div class="row" style="justify-content:space-between"><b>🛡 Bảo hiểm 5★</b><span>'+(PITY5-(S.pity5||0)<=1?'<b style="color:'+scol(5)+'">Lượt tiếp theo chắc chắn 5★</b>':'Chắc chắn 5★ trong <b>'+(PITY5-(S.pity5||0))+'</b> lượt nữa')+'</span></div><div class="bar"><i style="width:'+Math.min(100,(S.pity5||0)/PITY5*100)+'%;background:'+STAR[5].g+'"></i></div><small>Đã mở '+(S.pity5||0)+'/'+PITY5+' lượt chưa có 5★</small></div>'+
+   '<small>Thêm: '+PITY+' lượt liền nhau luôn có ít nhất một bé từ 4★ trở lên, có thể là 5★ (đã mở '+Math.min(S.pity,PITY)+'/'+PITY+'). Số thuộc tính bằng số sao. Màu lông hiếm rơi khoảng '+Math.round(RARE_P*100)+'% mỗi lượt.</small></div>';
  },
  shop(){
   // .shoptabs: trên điện thoại là một hàng cuộn ngang (css/fx.css), nút đang chọn được cuộn vào tầm nhìn sau khi vẽ
@@ -1824,7 +1824,7 @@ const PANEL={
   const of=g=>g==='breed'?BREEDS:VARIANTS.filter(v=>v.g===g),sc=S.seenCoat||{},sr=S.seenRare||{};
   const nCoat=b=>b.coats.filter(k=>sc[b.id+'~'+k]).length;
   const tabs='<div class="row wrap" style="margin-bottom:8px">'+GROUPS.map(g=>'<button class="sm '+(albumG===g[0]?'on':'')+'" onclick="albumG=\''+g[0]+'\';renderPanel()">'+g[1]+' '+(g[0]==='rare'?RARES.filter(r=>sr[r.id]).length+'/'+RARES.length:of(g[0]).filter(x=>S.seen[x.id]).length+'/'+of(g[0]).length)+'</button>').join('')+'</div>';
-  if(albumG==='rare')return tabs+'<div class="dim" style="margin-bottom:8px">Màu hiếm có thể rơi vào bất kỳ giống nào từ 4★ trở xuống, khoảng '+Math.round(RARE_P*100)+'% mỗi lượt gacha, luôn là 4★.</div><div class="grid">'+RARES.map(r=>
+  if(albumG==='rare')return tabs+'<div class="dim" style="margin-bottom:8px">Màu hiếm rơi vào các giống từ 4★ trở xuống, khoảng '+Math.round(RARE_P*100)+'% mỗi lượt gacha. Bé màu hiếm luôn là 4★.</div><div class="grid">'+RARES.map(r=>
     sr[r.id]?'<div class="cell">'+catTag(sr[r.id]+'~'+r.id,1.5)+'<br><b style="color:'+scol(4)+'">'+r.n+'</b><br>'+starsOf(4,1)+'<br><span class="dim" style="font-size:11px">gặp lần đầu ở '+SP[sr[r.id]].n+'<br>'+tagOf(r.tr)+'</span></div>'
              :'<div class="cell" style="opacity:.75"><div style="font-size:44px;line-height:80px;color:var(--dim)">?</div><b style="color:'+scol(4)+'">???</b></div>').join('')+'</div>';
   const ax=typeof cpaAlbum==='function'?cpaAlbum(of(albumG)):null,all=ax&&ax.list?ax.list:of(albumG).slice().sort((a,b)=>a.r-b.r);

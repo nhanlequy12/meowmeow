@@ -159,7 +159,7 @@ function welLines(r){
     const av=bs.reduce((a,b)=>a+(typeof mAvail==='function'?Math.max(0,Math.floor(mAvail('f',b))):(b.left||0)),0);
     if(av===0&&hc.some(c=>c.full<50)&&!L.some(x=>/^Bát ăn ở /.test(x.t)))add('🍖','Bát ăn ở '+rm.n+' đã cạn, các bé đang đói','room:'+rm.id)})}catch(e){}
   try{const st=S.stray?Object.keys(S.stray).filter(u=>S.stray[u]):[];if(st.length){const c=catBy(+st[0]);
-    add('😿',st.length===1?(c?c.name:'Một bé')+' đang đi lạc, nhờ bạn đi tìm':st.length+' bé đang đi lạc','cat:'+st[0])}}catch(e){}
+    add('🗺',st.length===1?(c?c.name:'Một bé')+' đang đi lạc, nhờ bạn đi tìm':st.length+' bé đang đi lạc','cat:'+st[0])}}catch(e){}
   try{if(typeof visOpen==='function'&&visOpen()&&S.vis){const ready=S.vis.g&&Object.values(S.vis.g).some(g=>g&&g.st==='ready');
     if(ready)add('🐾','Có bé lạ muốn ở lại nhà bạn','visit');
     else if(S.vis.cur&&S.vis.cur.end>t){const rm=ROOM[S.vis.cur.rid];add('🐾','Có bé lạ đang ghé '+(rm?rm.n:'nhà bạn')+' chơi','room:'+S.vis.cur.rid)}}}catch(e){}
@@ -282,7 +282,7 @@ function welTips(){
     'Bấm ô Cấp trên cùng để xem mỗi cấp sẽ mở thêm gì.',
     'Chuột, bướm chạy qua phòng là khách lạ: chạm trúng để nhận xu.',
     'Bé ở Phòng chờ kém vui; mua phòng mới là các bé tự chuyển vào.',
-    'Có bé trùng loài? Kết thân trong màn chi tiết để bé còn lại thêm tim.',
+    'Có hai bé cùng loài? Kết thân trong màn chi tiết mèo để bé được giữ lại thêm nhiều điểm thân thiết.',
     'Sổ tay trong Cài đặt giải thích đủ mọi tính năng.',
     'Nhiệm vụ trong giờ đổi mỗi giờ, nhiệm vụ hôm nay đổi lúc nửa đêm.'];
   if(window.MXAPP){let hk='Ctrl+Alt+M';try{if(typeof awCfg==='function')hk=awCfg().hotkey||''}catch(e){}

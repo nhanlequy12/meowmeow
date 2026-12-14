@@ -147,7 +147,7 @@ function mgfGo(){
       '<span class="mgf-bob"><i></i><b>!</b></span><span class="mgf-got" id="mgfgot"></span>'+
     '</div>'+
     '<div class="mgf-bar" id="mgfbar"><span class="mgf-zone" id="mgfzone"></span><span class="mgf-ndl" id="mgfndl"></span></div>'+
-    '<div class="mgf-msg" id="mgfmsg" aria-live="polite">Bấm Thả câu (hoặc phím Cách) để bắt đầu.</div>'+
+    '<div class="mgf-msg" id="mgfmsg" aria-live="polite">Bấm Thả câu (hoặc phím Space) để bắt đầu.</div>'+
     '<button class="on mgf-btn" id="mgfbtn" onpointerdown="mgfTap(event)"></button>');
   mgfUI();
 }
@@ -206,7 +206,7 @@ function mgfFin(){
   const F=MGF.fish,food=Object.keys(r.food).map(k=>'+'+r.food[k]+' '+FOOD[k].ic+' '+FOOD[k].n).join(' · ');
   mgModal('<h3>🎣 Hết lượt thả</h3><div class="mgf-catch">'+(r.n?G.got.map(mgfIc).join(''):'<span class="dim">Chưa câu được con nào.</span>')+'</div>'+
     '<p>Câu được <b>'+r.n+' / '+MGF.casts+'</b> con'+(r.top>=0?' · hiếm nhất: '+F[r.top].n:'')+(r.bestN||r.bestR?' · <b>Kỷ lục mới!</b>':'')+'</p>'+
-    (G.rew?'<div class="mgf-win">+🪙 '+fN(r.coins)+(food?'<br>'+food:'')+'</div>'+(food?'<small class="mgf-note">Thức ăn đã vào kho, dùng khi cho ăn.</small>':''):'<p class="dim">Ván chơi vui, không có thưởng.</p>')+
+    (G.rew?'<div class="mgf-win">+🪙 '+fN(r.coins)+(food?'<br>'+food:'')+'</div>'+(food?'<small class="mgf-note">Thức ăn đã vào kho thức ăn, dùng khi cho ăn.</small>':''):'<p class="dim">Ván chơi vui, không có thưởng.</p>')+
     '<small class="mgf-note">Còn '+mgLeft('fish')+' ván có thưởng hôm nay.</small>'+
     '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mgfGo()">🔁 Chơi lại</button><button onclick="openFish()">‹ Quay về</button></div>');
   if(r.coins&&typeof renderTop==='function')renderTop();
@@ -225,5 +225,5 @@ document.addEventListener('keydown',e=>{
 });
 window.openFish=openFish;window.mgfSel=mgfSel;window.mgfGo=mgfGo;window.mgfTap=mgfTap;window.mgfQuit=mgfQuit;
 
-MINI_BOOK.push('🎣 Câu cá (từ cấp '+MGF.lv+'): mỗi ván '+MGF.casts+' lần thả. Chờ phao giật mạnh mới bấm giật cần, rồi bấm khi kim chạy vào vùng xanh nhỏ; cá càng hiếm vùng xanh càng nhỏ và kim càng nhanh, bé thích nước có vùng xanh rộng hơn 20%. Ván có thưởng cho xu theo số cá câu được, cá ngừ, cá hồi, cá vàng và cá thần còn cho thêm thức ăn vào kho.');
+MINI_BOOK.push('🎣 Câu cá (từ cấp '+MGF.lv+'): mỗi ván '+MGF.casts+' lần thả. Chờ phao giật mạnh mới bấm giật cần, rồi bấm khi kim chạy vào vùng xanh nhỏ. Cá càng hiếm thì vùng xanh càng nhỏ và kim càng nhanh; bé thích nước có vùng xanh rộng hơn 20%. Ván có thưởng cho xu theo số cá câu được. Cá ngừ, cá hồi, cá vàng và cá thần còn cho thêm thức ăn vào kho thức ăn.');
 }

@@ -129,7 +129,7 @@ function openBeat(){
     '<div class="bt-left'+(left?'':' none')+'">Ván có thưởng hôm nay: còn <b>'+left+' / '+D+'</b></div>'+
     '<div class="bt-modes">'+Object.keys(MGBT.modes).map(mode).join('')+'</div>'+
     (bVol()?'':'<small class="bt-note">🔇 Âm thanh trò chơi đang tắt trong Cài đặt nên bài nhạc sẽ im.</small>')+
-    '<small class="bt-note">'+(left?'Ván có thưởng: xu theo độ chính xác, các bé đang ở phòng bạn xem được thêm độ vui. Bỏ giữa chừng thì mất lượt.':'Hết ván có thưởng hôm nay, vẫn chơi vui được; lượt mới lúc 0 giờ.')+'</small>');
+    '<small class="bt-note">'+(left?'Ván có thưởng: xu theo độ chính xác, các bé trong phòng đang xem được thêm độ vui. Bỏ giữa chừng thì mất lượt.':'Hết ván có thưởng hôm nay, vẫn chơi vui được; lượt mới lúc 0 giờ.')+'</small>');
 }
 // chọn hình nốt cho ba làn: mặt các bé ở nhà trong phòng đang xem, thiếu thì bàn chân
 function bImgs(px){
