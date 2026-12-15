@@ -146,6 +146,10 @@ function modal(html,lock){$('mbox').innerHTML=emo(html);$('mbox').scrollTop=0;$(
   // nút có data-tip mà mở hộp thoại: bộ tooltip bật lại sau cú bấm nên ẩn ở nhịp sau, kẻo tooltip của nút nằm đè lên hộp thoại
   setTimeout(()=>{if(tipFor&&!$('mbox').contains(tipFor))hideTip()},0)}
 function closeModal(){$('modal').style.display='none'}
+// bấm đúp: cú bấm thứ hai rơi vào nút mới của hộp thoại vừa vẽ lại cùng chỗ (mua hai lần). Bỏ cú bấm thứ 2 trở đi,
+// trừ nút −/+ chỉnh số lượng và minigame (hộp .mgw) vốn cần bấm nhanh
+document.addEventListener('click',e=>{const m=$('modal'),b=e.detail>1&&e.target.closest&&e.target.closest('button');
+  if(b&&m&&m.contains(b)&&!m.classList.contains('mgw')&&!b.classList.contains('ml-pm')){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* thông báo nhỏ: trượt từ trên xuống, mỗi loại một icon và màu nhấn, số xu đếm chạy lên */
 const TT={pet:['🤚','#e88aa2'],feed:['🍖','#e39a4a'],coin:['🪙','#d1a02a'],shop:['🛋','#5fb3a1'],room:['🚪','#6fa3d6'],level:['🎉','#9a78d8'],trip:['🎒','#6fb486'],cat:['🐱','#e88aa2'],warn:['⚠️','#d97070'],fix:['🔧','#5fb3a1'],info:['🐾','#a07654']};
 function toast(msg,o){

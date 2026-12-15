@@ -190,7 +190,7 @@ function awAcc(ev){
   else if(/^Numpad\d$/.test(c))k=c;
   else if(/^Arrow(Up|Down|Left|Right)$/.test(c))k=c.slice(5);
   else if(['Space','Home','End','PageUp','PageDown','Insert','Delete','Backspace','Enter','Tab','Minus','Equal','Comma','Period','Slash','Backslash','Semicolon','Quote','Backquote','BracketLeft','BracketRight'].includes(c))k=c;
-  return {mods:m,key:k,acc:m.concat(k?[k]:[]).join('+'),ok:!!(m.length&&k)};
+  return {mods:m,key:k,acc:m.concat(k?[k]:[]).join('+'),ok:!!(k&&(m.includes('Super')||m.filter(x=>x!=='Super').length>=2))};
 }
 const awKeyTxt=a=>a?a.split('+').map(x=>'<kbd>'+esc(x==='Super'?'Win':x==='Control'?'Ctrl':x)+'</kbd>').join('<span class="aw-plus">+</span>'):'<i>đang tắt</i>';
 function awRe(){const mb=$('mbox');if(!mb||!mb.querySelector('#awcard'))return;const y=mb.scrollTop;openSettings();$('mbox').scrollTop=y}
@@ -231,7 +231,7 @@ function awCard(){
   const c=awCfg(),B=(on,f,t,x)=>'<button style="flex:1" class="'+(on?'on':'')+'" onclick="'+f+'"'+(AW.busy?' disabled':'')+(x||'')+'>'+t+'</button>';
   const cl=c.close==='tray'||c.close==='quit'?c.close:'ask',hk=c.hotkey||'';
   const cap=AW.cap?'<div class="aw-cap" role="status">'+(AW.cap.mods.length?awKeyTxt(AW.cap.mods.join('+'))+'<span class="aw-plus">+</span>…':'Nhấn tổ hợp phím mới…')+
-    '<small>Cần ít nhất một phím Ctrl, Alt, Shift hoặc Win cùng một phím khác. <kbd>Esc</kbd> để hủy.</small><button class="sm" onclick="awCap(0)">Hủy</button></div>':'';
+    '<small>Cần phím Win, hoặc hai phím trong Ctrl, Alt, Shift, cùng một phím khác. <kbd>Esc</kbd> để hủy.</small><button class="sm" onclick="awCap(0)">Hủy</button></div>':'';
   return '<div id="awcard" class="card aw-card" style="flex-direction:column;align-items:stretch"><b>🖥️ Ứng dụng</b>'+
     '<div class="aw-sec"><span class="aw-lb">Khi bấm ✕ đóng cửa sổ</span><span class="aw-v">'+(cl==='ask'?'Hỏi mỗi lần':cl==='tray'?'Thu vào khay':'Thoát hẳn')+'</span>'+
       '<div class="row wrap">'+B(cl==='ask','awSet({close:\'ask\'})','❔ Hỏi mỗi lần')+B(cl==='tray','awSet({close:\'tray\'})','📥 Thu vào khay')+B(cl==='quit','awSet({close:\'quit\'})','🚪 Thoát hẳn')+'</div>'+
@@ -270,7 +270,7 @@ if(AW.on)addEventListener('keydown',ev=>{
     const a=awAcc(ev);
     if(AW_MOD.includes(ev.key)){AW.cap.mods=a.mods;awRe();return}
     if(!a.key){AW.msg='Phím này không dùng được, chọn phím khác.';AW.bad=1;AW.cap.mods=[];awRe();return}
-    if(!a.ok){AW.msg='Cần nhấn kèm ít nhất một phím Ctrl, Alt, Shift hoặc Win.';AW.bad=1;AW.cap.mods=[];awRe();return}
+    if(!a.ok){AW.msg='Cần nhấn kèm phím Win, hoặc hai phím trong Ctrl, Alt, Shift (ví dụ Ctrl+Alt).';AW.bad=1;AW.cap.mods=[];awRe();return}
     AW.cap=null;awSet({hotkey:a.acc},'Đã đổi phím tắt thành '+awKeyTxt(a.acc)+'.');
     return;
   }

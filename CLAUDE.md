@@ -1226,3 +1226,11 @@ Quy ước mới cần nhớ:
   - Thêm phần trong `bondtest`, `medtest`, `contesttest`.
   - `tools/ecobot.js` chạy lại được; tham số viết dạng `--h=2`.
 - `Nang-tren-dem-meo.wav` gỡ khỏi git (`*.wav` trong `.gitignore`); file vẫn còn trên máy.
+
+## 61. Sửa 5 điểm sau lần soát repo thứ ba (2026-12-15)
+- `fresh()` đặt sẵn `mig5/6/7` (lệnh đặt lại của quản trị viên gọi `fresh()` không qua `load()`, trọng tài đòi đủ cờ ở bản lưu đầu).
+- `tools/guard.js`: `bad()` đòi `ev.i[*].c`, `tot` là số không âm; `tot` không được lùi và không vượt `EV_DAY × (số ngày từ lúc đợt bắt đầu + 2)`. Test có tiền sự kiện phải dựng số tiền thật đạt được và truyền `now`.
+- `js/ui.js`: bộ nghe `click` ở pha capture bỏ cú bấm thứ 2 trở đi (`e.detail>1`) trên nút trong `#modal`, trừ nút `.ml-pm` và hộp minigame `.mgw`. Thêm nút bấm nhanh mới trong hộp thoại thì thêm lớp vào ngoại lệ này.
+- `load()`: mèo thiếu `traits` được gán `[]`.
+- Phím tắt toàn cục của app: cần phím Win, hoặc hai trong Ctrl, Alt, Shift (`parse_hotkey` trong desk.rs và `awAcc` trong app-win.js phải khớp).
+- Các điểm 6–20 của lần soát (trang máy chủ bạn bè điều khiển app, `.bak` khi lỗi đọc, chữ trên canvas mỗi khung, bộ đệm sprite…) chưa sửa, danh sách trong lịch sử phiên ngày 2026-12-15.

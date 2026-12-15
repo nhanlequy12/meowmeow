@@ -114,15 +114,15 @@ const reset=(lv,t)=>{STORE=null;T.setToff(0);T.fresh();const S=T.S;S.tut={done:1
  ok('Bản lưu cũ không có S.ev: tải được, tạo trạng thái khi cần',!T.S.ev&&T.evSync().length===1&&!!T.S.ev.i.halloween2026);
  const o2=JSON.parse(JSON.stringify(T.S));o2.ev={i:{xyz2020:{c:40,tot:40}}};T.S.ev=o2.ev;const c0=T.S.coins;T.evSync();ok('Khóa sự kiện không còn trong game: quy đổi luôn, không lỗi',T.S.coins===c0+40*T.EVC.conv);}
 // 9. trọng tài máy chủ: bản lưu có món độc quyền và tiền đã quy đổi (guard nạp thêm js/event-data.js)
-{const S=reset(6,vn(2026,12,20,10)),k='noel2026';T.evSync();const OLD=JSON.parse(JSON.stringify(S));
- T.evAdd(600);T.evBuy(k,'x:evsleigh','living',100);T.evBuy(k,'f:snowman','living',200);T.evBuy(k,'tk','living',100);
+{const NOW9=vn(2026,12,20,10),S=reset(6,NOW9),k='noel2026';T.evSync();T.evAdd(600);const OLD=JSON.parse(JSON.stringify(S)); // tiền để dành từ những ngày trước
+ T.evBuy(k,'x:evsleigh','living',100);T.evBuy(k,'f:snowman','living',200);T.evBuy(k,'tk','living',100);
  const NEU=JSON.parse(JSON.stringify(S));
  let src=fs.readFileSync(path.join(R,'tools/guard.js'),'utf8');const has=/event-data\.js/.test(src);
  if(!has)src=src.replace("'js/garden-data.js',","'js/garden-data.js','js/event-data.js',");
  src=src.replace("const ROOT=path.join(__dirname,'..');","const ROOT="+JSON.stringify(R)+";");
  const g=path.join(os.tmpdir(),'meoxu_guard_ev_'+process.pid+'.js');fs.writeFileSync(g,src);
  const q=o=>{const r=cp.spawnSync('node',[g],{input:JSON.stringify(o)+'\n',encoding:'utf8'});try{return JSON.parse(r.stdout.trim().split('\n').pop())}catch(e){return {err:r.stderr.slice(0,200)}}};
- const base={old:OLD,dt:600,issued:[],ack:0,pity:0,gift:{},budget:{c:8000,x:200}},a=q(Object.assign({neu:NEU},base));
+ const base={old:OLD,dt:600,issued:[],ack:0,pity:0,gift:{},budget:{c:8000,x:200},now:NOW9},a=q(Object.assign({neu:NEU},base));
  ok('Trọng tài'+(has?'':' (bản đã thêm js/event-data.js)')+' nhận bản lưu có món đổi bằng tiền sự kiện',a.ok===1,JSON.stringify(a).slice(0,160));
  const bad=JSON.parse(JSON.stringify(NEU));bad.coins+=200000;const z=q(Object.assign({neu:bad},base));ok('Trọng tài vẫn bắt gian lận xu',z.ok===0,z.why);
  if(!has){const r=cp.spawnSync('node',[path.join(R,'tools/guard.js')],{input:JSON.stringify(Object.assign({neu:NEU},base))+'\n',encoding:'utf8'});let j={};try{j=JSON.parse(r.stdout.trim().split('\n').pop())}catch(e){}

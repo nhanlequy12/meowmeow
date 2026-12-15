@@ -11,7 +11,7 @@ const WORLD_W=480, WALL_Y=96, FLOOR_MIN=106, FLOOR_MAX=166;
 
 // Ván mới: chưa có mèo, chưa có vé. Hướng dẫn tân thủ (js/tutorial.js) cho chọn bé khởi đầu, tặng vé và quà; tiến độ lưu ở S.tut.
 function fresh(){
-  S={v:2,coins:300,tickets:0,xp:0,level:1,cats:[],trips:[null],items:[],rooms:{living:{bowlAt:0}},pity:0,seen:{},nid:1,last:now(),scratchAt:now()+600000,tut:{step:'hi',got:{},hints:{}}};
+  S={v:2,coins:300,tickets:0,xp:0,level:1,cats:[],trips:[null],items:[],rooms:{living:{bowlAt:0}},pity:0,seen:{},nid:1,last:now(),scratchAt:now()+600000,tut:{step:'hi',got:{},hints:{}},mig5:1,mig6:1,mig7:1}; // ván mới không có gì để nâng cấp; trọng tài đòi đủ cờ ở bản lưu đầu
   S.items.push({iid:S.nid++,fid:'box',room:'living',x:330,y:150,flip:false,broken:false});
   giveBowl('living');S.bowlMig=1;
 }
@@ -34,7 +34,7 @@ function load(){
   {const O=S.orph||{},un=(L,X,k)=>{const s=new Set(L.map(x=>x[k]));return (X||[]).filter(x=>x&&!s.has(x[k])&&s.add(x[k]))}, // bỏ bản trùng mã trong S.orph
    C=S.cats.concat(un(S.cats,O.cats,'uid')),I=S.items.concat(un(S.items,O.items,'iid')),lc=C.filter(c=>!SP[c.sp]),li=I.filter(i=>!FURN[i.fid]);
    S.cats=C.filter(c=>SP[c.sp]);S.items=I.filter(i=>FURN[i.fid]);if(lc.length||li.length)S.orph={cats:lc,items:li};else delete S.orph}
-  S.cats.forEach(c=>{c.traits=c.traits.filter(t=>TRAITS[t]); if(!S.rooms[c.room])c.room='wait'});
+  S.cats.forEach(c=>{c.traits=Array.isArray(c.traits)?c.traits.filter(t=>TRAITS[t]):[]; if(!S.rooms[c.room])c.room='wait'});
   S.cats.forEach(c=>{if(!c.born)c.born=now()-(5+(c.uid*7)%20)*DAY}); // bản lưu cũ chưa có tuổi: coi như mèo trưởng thành 5–24 ngày
   // Khao Manee nay luôn hai mắt hai màu: các màu cũ (trắng, trắng mắt vàng, trắng mắt hai màu) chuyển về cặp mắt mặc định
   S.cats.forEach(c=>{if(c.sp==='khaomanee'&&!RARE[c.coat]&&!/^km/.test(c.coat||''))c.coat='kmIce'});

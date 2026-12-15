@@ -552,7 +552,7 @@ const NAMED: &[(&[&str], &str, &str)] = &[
 pub fn parse_hotkey(s: &str) -> Result<(String, Shortcut), String> {
     let bad = || {
         format!(
-            "Phím tắt \"{}\" không hợp lệ. Ví dụ: Ctrl+Alt+M (cần Ctrl, Alt hoặc phím Win kèm một chữ cái, chữ số, F1–F24, phím mũi tên, Space hoặc phím số bên phải).",
+            "Phím tắt \"{}\" không hợp lệ. Ví dụ: Ctrl+Alt+M (cần phím Win, hoặc hai phím trong Ctrl, Alt, Shift, kèm một chữ cái, chữ số, F1–F24, phím mũi tên, Space hoặc phím số bên phải).",
             s.trim()
         )
     };
@@ -595,7 +595,8 @@ pub fn parse_hotkey(s: &str) -> Result<(String, Shortcut), String> {
         }
     }
     let (disp, code) = key.ok_or_else(bad)?;
-    if !(c || a || w) {
+    // một phím bổ trợ thôi (Ctrl+C, Alt+F4…) là cướp phím đó của mọi chương trình: cần Win, hoặc hai trong Ctrl, Alt, Shift
+    if !(w || (c && a) || ((c || a) && sh)) {
         return Err(bad());
     }
     let mut d = Vec::new();

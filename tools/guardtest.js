@@ -9,7 +9,7 @@ let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  
 T.setNotify(()=>{});
 const J=o=>JSON.parse(JSON.stringify(o));
 const q=o=>{const r=cp.spawnSync(process.execPath,[path.join(R,'tools/guard.js')],{input:JSON.stringify(o)+'\n',encoding:'utf8'});try{return JSON.parse(r.stdout.trim().split('\n').pop())}catch(e){return {err:r.stderr.slice(0,200)}}};
-const NOW=Date.UTC(2026,11,20,3); // 20/12/2026 10 giờ giờ Việt Nam: Giáng sinh đang diễn ra
+const NOW=Date.UTC(2026,11,31,3); // 31/12/2026 10 giờ giờ Việt Nam: Giáng sinh đang diễn ra, đã qua 16 ngày (đủ thời gian để dành tiền mua hết cửa hàng)
 const base=(old,neu)=>({old,neu,dt:60,issued:[],ack:0,pity:0,gift:{coins:0,tickets:0,cats:[]},now:NOW});
 const reset=lv=>{T.fresh();const S=T.S;S.tut={done:1,hints:{},got:{}};S.level=lv;S.coins=500;S.rq=[];S.mig5=S.mig6=S.mig7=1;
   for(let i=0;i<4;i++){const c=T.newCat(T.SP.muop,1);c.room='living';S.cats.push(c)}return S};
@@ -32,9 +32,12 @@ const reset=lv=>{T.fresh();const S=T.S;S.tut={done:1,hints:{},got:{}};S.level=lv
  const c=q(base(old,c1));ok('Món đồ tên "constructor" kèm 2 tỉ xu: bị từ chối',c.ok===0,c.why);
  const c2=J(S);c2.cats[0].sp='constructor';const d=q(base(old,c2));ok('Bé giống "constructor": bị từ chối',d.ok===0,d.why);}
 
+// lệnh đặt lại của quản trị viên gọi thẳng fresh() (không qua load()): bản lưu đó vẫn phải được nhận, kẻo game tải lại mãi
+{T.fresh();const r=q(Object.assign(base(null,J(T.S)),{first:1}));ok('Ván mới từ fresh() (quản trị viên đặt lại): bản lưu đầu được nhận',r.ok===1,JSON.stringify(r).slice(0,100))}
+
 // 2. cửa hàng sự kiện: cấp 3 đổi hết cửa hàng Giáng sinh trong một lần đồng bộ
 const S=reset(3);T.evSetDate(NOW);T.evSync();const k='noel2026';const OLD0=J(S);
-T.evSt(k).c=T.evSt(k).tot=99999;const OLD=J(S);let n=0;  // để dành tiền sự kiện từ những lần trước
+T.evSt(k).c=T.evSt(k).tot=2200;const OLD=J(S);let n=0;  // để dành tiền sự kiện từ những lần trước (cả cửa hàng Giáng sinh giá 2.145)
 for(const e of T.evShop('noel'))for(let i=0;i<e.lim;i++){const r=T.evBuy(k,e.sid,'living',100+i*10);if(!r.err)n++}
 const NEU=J(T.S);
 {const sh=T.evShop('noel');ok('Đổi hết cửa hàng (món bộ, độc quyền, 10 vé, hộp ăn)',n===sh.reduce((a,e)=>a+e.lim,0)&&NEU.tickets===OLD.tickets+10,n+' món');
@@ -44,6 +47,9 @@ const NEU=J(T.S);
  const old2=J(NEU),mid=J(NEU);delete mid.ev;const d=q(base(old2,mid));ok('Xóa lịch sử cửa hàng sự kiện (để khai lại lần sau): bị từ chối',d.ok===0,d.why);
  const fk=J(NEU);fk.ev.i[k].tot=999999;const e=q(base(OLD0,fk));ok('Không có tiền sự kiện mà đổi hết cửa hàng (khai khống tổng tiền nhận): bị từ chối',e.ok===0,e.why);
  const fk2=J(NEU);fk2.ev.i[k].c=99999;const f=q(base(OLD,fk2));ok('Đổi hết cửa hàng mà tiền sự kiện không giảm: bị từ chối',f.ok===0,f.why);
+ const neg=J(NEU);neg.ev.i[k].c=-1e9;const g=q(base(OLD,neg));ok('Tiền sự kiện âm để đổi đồ không mất tiền: bị từ chối',g.ok===0,g.why);
+ const fast=J(NEU);fast.ev.i[k].tot=9000;fast.ev.i[k].c+=6800;const h=q(base(OLD,fast));ok('Tổng tiền sự kiện vượt mức có thể nhận từ đầu đợt: bị từ chối',h.ok===0,h.why);
+ const back=J(NEU);back.ev.i[k].tot=0;const i2=q(base(OLD,back));ok('Tổng tiền sự kiện bị lùi: bị từ chối',i2.ok===0,i2.why);
  const off=q(Object.assign(base(OLD,NEU),{now:Date.UTC(2026,5,1)}));ok('Đổi món của đợt chưa diễn ra (tháng 6): không được tính, bị từ chối',off.ok===0,off.why);}
 
 // 3. mèo, đồ tạm cất vào S.orph (file dữ liệu lỗi) rồi lấy ra: không bị coi là mất hay mới

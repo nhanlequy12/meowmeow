@@ -73,6 +73,8 @@ function bad(sv){
   if(sv.rup!=null&&(typeof sv.rup!=='object'||Object.entries(sv.rup).some(([r,n])=>!own(ROOM,r)||!int(n,0,G.RUP.max))))return 'Cấp phòng không hợp lệ';
   if(sv.fdinv!=null&&(typeof sv.fdinv!=='object'||Object.entries(sv.fdinv).some(([id,q])=>!own(G.FOOD,id)||!int(q,0,1e5))))return 'Kho thức ăn không hợp lệ';
   if(sv.inv!=null&&(typeof sv.inv!=='object'||Object.entries(sv.inv).some(([id,q])=>!own(G.SUP,id)||!int(q,0,1e5))))return 'Túi đồ không hợp lệ';
+  // tiền sự kiện: phép kiểm cửa hàng sự kiện tin c, tot của bản lưu, nên chúng phải là số không âm (c âm = đổi đồ không mất tiền)
+  const evi=sv.ev&&sv.ev.i;if(evi!=null&&(typeof evi!=='object'||Object.values(evi).some(x=>!x||typeof x!=='object'||!num(x.c,0,1e7)||!num(x.tot,0,1e7))))return 'Tiền sự kiện không hợp lệ';
   return '';
 }
 // chạy lại một lượt gacha bằng hạt giống, với bảo hiểm pity: trả mèo và pity sau lượt đó.
@@ -162,7 +164,10 @@ function judge(o){
   // cửa hàng sự kiện (js/event.js, S.ev.i[khóa].b): món đổi bằng tiền sự kiện làm V tăng mà tiền sự kiện không nằm trong V.
   // Tính món mới đổi so với O, mỗi món tối đa lim của đợt, chỉ khi đợt đã bắt đầu, chưa quá 14 ngày sau khi hết và O chưa quy đổi (cv); số đã đổi không được lùi
   const oi=(O.ev&&O.ev.i)||{},ni=(N.ev&&N.ev.i)||{},tn=o.now||Date.now();let evv=0;
-  for(const key in oi){const ob=oi[key]&&oi[key].b;if(ob)for(const sid in ob)if(!(ni[key]&&ni[key].b&&(ni[key].b[sid]|0)>=(ob[sid]|0)))return {ok:0,why:'Dữ liệu cửa hàng sự kiện bị lùi'}}
+  for(const key in oi){const ob=oi[key]&&oi[key].b;if(ob)for(const sid in ob)if(!(ni[key]&&ni[key].b&&(ni[key].b[sid]|0)>=(ob[sid]|0)))return {ok:0,why:'Dữ liệu cửa hàng sự kiện bị lùi'}
+    if(ni[key]&&(+ni[key].tot||0)<(+(oi[key]&&oi[key].tot)||0))return {ok:0,why:'Dữ liệu cửa hàng sự kiện bị lùi'}}
+  // tổng tiền sự kiện đã nhận không vượt EV_DAY mỗi ngày kể từ lúc đợt bắt đầu (cộng một ngày cho lệch giờ), kẻo mỗi lần đồng bộ lại được cộng mới
+  for(const key in ni){const L=G.evParse(key);if(L&&tn>=L.s&&(+ni[key].tot||0)>EV_DAY*(Math.floor((tn-L.s)/G.DAY)+2))return {ok:0,why:'Tiền sự kiện nhận quá nhanh'}}
   for(const key in ni){const nb=ni[key]&&ni[key].b,L=nb&&typeof nb==='object'&&G.evParse(key);
     if(!L||tn<L.s||tn>L.e+14*G.DAY||(oi[key]&&oi[key].cv!=null))continue;const ob=(oi[key]&&oi[key].b)||{},shop=G.evShop(L.E.id);let cost=0,cv=0;
     for(const sid in nb){const e=shop.find(z=>z.sid===sid),d=e?Math.min(nb[sid]|0,e.lim)-Math.min(ob[sid]|0,e.lim):0;
