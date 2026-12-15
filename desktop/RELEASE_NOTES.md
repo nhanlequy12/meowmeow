@@ -1,6 +1,17 @@
-## Mèo Xu cho Windows, bản 1.2.9 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.10 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.10
+
+- Bấm đúp nút mua trong hộp thoại không còn mua hai lần.
+- Phòng vẽ nhanh gần gấp đôi khi có nhiều bé, nhất là bé 5★ có khung tên; bớt khựng khi phòng đông.
+- Nút của bé lạ ghé chơi và nút Bật/Tắt thiết bị không còn tác động nhầm khi bảng đã mở lâu.
+- Bé đang sốt không bị cảm thêm cùng lúc. Bát mồi gọi bé đi lạc chỉ dùng món đã mở khóa.
+- Phím tắt gọi game giờ cần phím Win, hoặc hai phím trong Ctrl, Alt, Shift (ví dụ Ctrl+Alt+M), để không chiếm Ctrl+C, Ctrl+V của chương trình khác.
+- Lúc thoát hay tắt máy, tiến độ được ghi xuống máy trước rồi mới gửi máy chủ.
+- Chơi cùng bạn bè: trang của máy chủ muốn đổi máy chủ, bật tự mở cùng Windows hay đặt phím tắt thì app hỏi bạn trước. Lệnh đặt lại của quản trị viên không còn làm game tải lại mãi, và máy chủ chặn thêm vài cách sửa tiến độ.
+- Cập nhật thất bại không còn làm mất biểu tượng ở khay hệ thống.
 
 ### Có gì mới ở 1.2.9
 
@@ -88,7 +99,7 @@ Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành ch
 - **Chắc hơn:** tắt đột ngột (mất điện, Task Manager) chỉ mất vài giây tiến độ thay vì gần một phút.
 - **Vui hơn:** âm bấm nhỏ (tắt được, chỉnh âm lượng trong Cài đặt › Âm thanh giao diện), chuyển tab và hộp thoại mượt hơn, linh vật Mèo Xu và thẻ "Chào mừng trở lại" tóm tắt những gì xảy ra lúc bạn vắng.
 
-Cài bản 1.2.9 đè lên bản cũ hơn giữ nguyên tiến độ.
+Cài bản 1.2.10 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 ### Yêu cầu
 
@@ -101,8 +112,8 @@ Cài bản 1.2.9 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.9.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 6,9 MB |
-| `MeoXu-1.2.9-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,1 MB |
+| `MeoXu-Setup-1.2.10.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,0 MB |
+| `MeoXu-1.2.10-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,2 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -112,14 +123,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.9.exe` | `7a0501c943fc180aa1409232a1cd2bd102ef6c833db59df46b9f3fbd989b2ba0` |
-| `MeoXu-1.2.9-portable.exe` | `57e36659575415d7f2dfa1708135df59c3e45d172b98c8d7280a91934b7e992d` |
+| `MeoXu-Setup-1.2.10.exe` | `b23d27c47b39671a8a4498419f103d24b42921ca3c638bce5601b154c072695d` |
+| `MeoXu-1.2.10-portable.exe` | `059f9ba3c665eb74c3d15a1ff007748cf4728595c24bed4b2654fb13fc611596` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.9.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.9-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.10.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.10-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.

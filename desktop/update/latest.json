@@ -1,11 +1,11 @@
 {
-  "version": "1.2.9",
-  "notes": "- Chữ trong game được viết lại cho gọn và tự nhiên hơn: mô tả, thông báo, hộp thoại, Sổ tay, hướng dẫn và minigame.\n- Tiến độ được lưu đều đặn cả khi đang chơi minigame hay mở bảng lâu.\n- Mở lại game sau thời gian vắng: bữa ăn, bé đi lạc hay về nhà trong mười phút cuối nay đều có trong bảng tổng kết.\n- Một bé không còn mang quá hai bệnh cùng lúc: bệnh để lâu sẽ chuyển nặng thay cho bệnh cũ.\n- Phóng sinh bé đang ăn dở: phần chưa ăn được để lại trong bát.\n- Bé bong gân đi viễn chinh gặp đủ các chặng thời tiết của chuyến đi.\n- Máy ngủ dậy: game báo lại các lần mất điện và thiết bị hết pin trong lúc đó.\n- Chơi cùng bạn bè: máy chủ giữ thêm một bản sao lưu hồ sơ, và chặn chặt hơn các cách sửa tiến độ.",
-  "pub_date": "2026-12-14T09:46:36Z",
+  "version": "1.2.10",
+  "notes": "- Bấm đúp nút mua trong hộp thoại không còn mua hai lần.\n- Phòng vẽ nhanh gần gấp đôi khi có nhiều bé, nhất là bé 5★ có khung tên; bớt khựng khi phòng đông.\n- Nút của bé lạ ghé chơi và nút Bật/Tắt thiết bị không còn tác động nhầm khi bảng đã mở lâu.\n- Bé đang sốt không bị cảm thêm cùng lúc. Bát mồi gọi bé đi lạc chỉ dùng món đã mở khóa.\n- Phím tắt gọi game giờ cần phím Win, hoặc hai phím trong Ctrl, Alt, Shift (ví dụ Ctrl+Alt+M), để không chiếm Ctrl+C, Ctrl+V của chương trình khác.\n- Lúc thoát hay tắt máy, tiến độ được ghi xuống máy trước rồi mới gửi máy chủ.\n- Chơi cùng bạn bè: trang của máy chủ muốn đổi máy chủ, bật tự mở cùng Windows hay đặt phím tắt thì app hỏi bạn trước. Lệnh đặt lại của quản trị viên không còn làm game tải lại mãi, và máy chủ chặn thêm vài cách sửa tiến độ.\n- Cập nhật thất bại không còn làm mất biểu tượng ở khay hệ thống.",
+  "pub_date": "2026-12-15T08:46:19Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjczZHdGN1pXSy9WSFJIWkYwaEZHamVEZzBWS0h2WCtrTG9BMlc4RkRBK0tHU0JQUUhZWmVWQThWcVF2MndUcCtlQmIrejNBZmUrTGpjZzBBYlc4RkFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjQxNTk1CWZpbGU6TcOobyBYdV8xLjIuOV94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4yLjkKdGZrQmZEbXlMZWFMNEtCTkJxWG1JLzJhWDExbnpaaUd4NUVjdnFwL0hrTDVxd3k5NkNkR2N0Qmtkd0djd2xOSmZvdEdXdDQ5ZmFvUllLNVJtRHNKQUE9PQo=",
-      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.9/MeoXu-Setup-1.2.9.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjA2cnV5OGZ6M3VNK0Q5NkRNRjJJc04yMC91Q2ZWdjYrU3cvcnNna1hLeEo2RzBYcVFwcUdXMWhTanpZWGErT0tQYkcyVitLZ056V1M5OGh4Sk5hT2drPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzI0Mzc4CWZpbGU6TcOobyBYdV8xLjIuMTBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4xMAova0hHKys2clFXYzMrY1oxTUllcngxNEJBUTFuY1MyNVVyMXBlc2NBUmFjdyt2UlJQTUViUlFZRTZhNG9jMHluR0Y1RWNlNjVSTUdCUHdOekVLNHdCUT09Cg==",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.10/MeoXu-Setup-1.2.10.exe"
     }
   }
 }
