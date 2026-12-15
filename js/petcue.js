@@ -28,7 +28,7 @@ function pcueCv(){
     const wishHere=typeof wish!=='undefined'&&wish&&wish.uid===e.uid&&wish.rid===cur;
     if(!pcueReady(c)||wishHere){PCUE.a[e.uid]=0;continue}
     const a=PCUE.a[e.uid]=Math.min(1,(PCUE.a[e.uid]||0)+dt*2.5);
-    const p=entPos(e),ph=(e.uid%7)*.9;   // lệch pha để cả đàn không nhún cùng lúc
+    const p=e.ppN===RFN?e.pp:entPos(e),ph=(e.uid%7)*.9;   // vị trí drawRoom vừa tính trong khung này (js/ui.js); ph: lệch pha để cả đàn không nhún cùng lúc
     const x=Math.round((p.x-sz/2+2)*ZC)/ZC,y=Math.round((p.y-51-(1-a)*4+Math.sin(t*2.2+ph)*1.2)*ZC)/ZC;
     g.save();g.globalAlpha=a*.95;g.drawImage(cv,x,y,sz,sz);g.restore();
   }

@@ -67,7 +67,7 @@ function openPw(iid){
     (pwPct(i)<PWC.low&&!i.charge?'<div class="pw-warn">🔋 Pin dưới '+Math.round(PWC.low*100)+'%: sạc sớm để máy không ngừng chạy.</div>':'')+
     '<div class="row wrap" style="justify-content:center;margin-top:8px">'+
       (i.charge?'<button class="sm" onclick="doPwUnplug('+iid+')">⏏ Rút sạc</button>':'<button class="go pw-chg" '+(q.need?'':'disabled')+' onclick="pwPick('+iid+')">🔌 Sạc thiết bị'+(q.need?' · '+q.cost+' xu':' (đầy)')+'</button>')+
-      (man&&!i.broken&&!pwDead(i)?'<button class="sm '+(i.off?'on':'')+'" onclick="wxToggle('+iid+',1)">'+(i.off?'▶ Bật':'⏸ Tắt')+'</button>':'')+
+      (man&&!i.broken&&!pwDead(i)?'<button class="sm '+(i.off?'on':'')+'" onclick="wxToggle('+iid+',1,'+(i.off?0:1)+')">'+(i.off?'▶ Bật':'⏸ Tắt')+'</button>':'')+
       (f.wx&&Object.keys(f.wx).length?'<button class="sm" onclick="openClimate(\''+i.room+'\')">🌡 Khí hậu</button>':'')+
       '<button class="sm" onclick="openPower()">🔌 Sách điện</button></div>'+
     '<div class="dim" style="margin-top:6px">'+furnDesc(f)+'</div>');
@@ -189,11 +189,11 @@ function pwDrawRoom(g){
     if(powerOn()&&Math.floor(t*3+i.iid)%2){g.fillStyle='#ffe066';const k=(t*.8+i.iid*.3)%1,px=o.x+(ex-o.x)*k;g.fillRect(Math.round(px),Math.round(WALL_Y+1+(ey-WALL_Y)*k+Math.sin(k*Math.PI)*4),1,1)}});
   // vạch pin: thiết bị đang sạc, pin yếu hoặc hết pin
   its.forEach(i=>{const f=FURN[i.fid];if(!f.pw||i.broken)return;const p=pwPct(i);if(!(i.charge||p<PWC.low))return;pwDrawPip(g,i.x,i.y-f.h-6-(f.bowl?8:0),p,!!i.charge&&powerOn());
-    if(p<=0){g.fillStyle='#d94a4a';g.font='bold 5px system-ui,sans-serif';g.textBaseline='top';g.fillText('!',i.x+7,i.y-f.h-8)}});
+    if(p<=0)txtAt(g,'!','bold 5px system-ui,sans-serif','#d94a4a',i.x+7,i.y-f.h-8)});
   // ổ thông minh: nhãn % và thời gian sạc còn lại
   its.filter(o=>FURN[o.fid].outlet&&FURN[o.fid].outlet.smart).forEach(o=>{const L=pwPlugged(o.iid);if(!L.length)return;const i=L[0],tx=Math.round(pwPct(i)*100)+'% '+(powerOn()?Math.ceil(pwChargeLeft(i)/60000)+'p':'⏸');
-    g.font='bold 4.5px system-ui,sans-serif';const tw=Math.ceil(g.measureText(tx).width)+3,nx=Math.round(o.x-tw/2),ny=Math.round(o.y-FURN[o.fid].h)-8;
-    g.fillStyle='#1f6b66';g.fillRect(nx-.5,ny-.5,tw+1,7);g.fillStyle='#e6fffb';g.fillRect(nx,ny,tw,6);g.fillStyle='#1f6b66';g.textBaseline='top';g.fillText(tx,nx+1.5,ny+.6)});
+    const FT='bold 4.5px system-ui,sans-serif',tw=Math.ceil(txtW(tx,FT))+3,nx=Math.round(o.x-tw/2),ny=Math.round(o.y-FURN[o.fid].h)-8;
+    g.fillStyle='#1f6b66';g.fillRect(nx-.5,ny-.5,tw+1,7);txtAt(g,tx,FT,'#1f6b66',nx+1.5,ny+.6,['#e6fffb',nx,ny,tw,6])});
   // tia sét lớn lúc sét đánh
   if(PWU.bolt>0){const a=Math.min(1,PWU.bolt*2.5),x0=PWU.bx;g.globalAlpha=a;
     for(const [col,w] of [['rgba(255,250,200,.55)',5],['#fff6c0',2.4],['#ffffff',1]]){g.strokeStyle=col;g.lineWidth=w;g.lineJoin='miter';g.beginPath();

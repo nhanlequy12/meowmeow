@@ -51,8 +51,11 @@ const mPart=(k,b)=>mParts(k,b)[0]||null;
 const mPartN=(k,b)=>mParts(k,b).length;
 function mSetParts(k,b,L){const P=MK[k].part;L=L.filter(p=>p&&p.r>MEALC.minPart);if(L[0])b[P]=L[0];else delete b[P];if(L.length>1)b[P+'x']=L.slice(1);else delete b[P+'x']}
 const mealOf=c=>c.meal&&MK[c.meal.k]?c.meal:null;
-const mealRes=b=>S.cats.filter(c=>{const m=mealOf(c);return m&&m.iid===b.iid&&(m.st==='go'||m.st==='wait')}).length;
-const mealEaters=b=>S.cats.filter(c=>{const m=mealOf(c);return m&&m.iid===b.iid&&m.st==='eat'});
+// trong một khung vẽ (drawRoom của js/ui.js đặt MEIX={m:null}, xong thì null) dựng chỉ mục bát -> bé có bữa một lần, thay cho lọc cả S.cats mỗi bát mỗi lần gọi
+let MEIX=null;
+const mCatsAt=b=>{if(!MEIX)return S.cats;if(!MEIX.m){const m=MEIX.m=new Map();S.cats.forEach(c=>{const ml=mealOf(c);if(ml){const L=m.get(ml.iid);if(L)L.push(c);else m.set(ml.iid,[c])}})}return MEIX.m.get(b.iid)||[]};
+const mealRes=b=>mCatsAt(b).filter(c=>{const m=mealOf(c);return m&&m.iid===b.iid&&(m.st==='go'||m.st==='wait')}).length;
+const mealEaters=b=>mCatsAt(b).filter(c=>{const m=mealOf(c);return m&&m.iid===b.iid&&m.st==='eat'});
 // suất còn có thể giao cho bé mới: suất nguyên + phần ăn dở − số bé đang giữ chỗ
 const mAvail=(k,b)=>mHave(k,b)+mPartN(k,b)-mealRes(b);
 // chỗ trống để đổ thêm: phần ăn dở chiếm một chỗ, không bao giờ ghi đè hay làm mất lượng còn trong bát

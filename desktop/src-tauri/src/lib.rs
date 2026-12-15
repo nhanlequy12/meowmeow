@@ -191,7 +191,8 @@ fn app_dir() -> PathBuf {
     let roaming = std::env::var_os("APPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    roaming.join("Mèo Xu")
+    // tauri dev không đụng bản lưu thật của người chơi
+    roaming.join(if cfg!(debug_assertions) { "Mèo Xu (dev)" } else { "Mèo Xu" })
 }
 
 fn load_cfg(dir: &Path) -> Config {
@@ -668,13 +669,41 @@ struct Legal {
     privacy: String,
 }
 
+/// Trang gọi lệnh là trang nội bộ của app (game chơi một mình, trang lỗi), không phải trang của máy chủ bạn bè.
+fn is_local(ctx: &Ctx, wv: &tauri::Webview) -> bool {
+    wv.url().is_ok_and(|u| same_origin(&u, &ctx.base))
+}
+
+/// Trang máy chủ xin đổi một cài đặt quan trọng của app: hỏi người chơi bằng hộp thoại của Windows.
+/// Mỗi lúc chỉ một hộp; đang hỏi thì từ chối luôn. Không đồng ý thì trả câu lỗi cho trang hiện.
+async fn remote_ok(app: &AppHandle, wv: &tauri::Webview, what: String) -> Result<(), String> {
+    static ASKING: AtomicBool = AtomicBool::new(false);
+    if ASKING.swap(true, Ordering::SeqCst) {
+        return Err("Mèo Xu đang chờ bạn trả lời một yêu cầu khác.".into());
+    }
+    let from = wv.url().map(|u| u.origin().ascii_serialization()).unwrap_or_default();
+    let owner = main_win(app).and_then(|w| w.hwnd().ok()).map(|h| h.0 as isize).unwrap_or(0);
+    let body = format!("Trang của máy chủ {from} muốn {what}.\n\nChỉ bấm Cho phép nếu chính bạn vừa yêu cầu việc này.");
+    let ok = tauri::async_runtime::spawn_blocking(move || {
+        winx::ask_yes_no(owner, "Cho máy chủ đổi cài đặt của app?", &body, "Cho phép", "Không", false, winx::DLG_ASK)
+    })
+    .await
+    .unwrap_or(false);
+    ASKING.store(false, Ordering::SeqCst);
+    if ok {
+        Ok(())
+    } else {
+        Err("Bạn đã không cho phép thay đổi này.".into())
+    }
+}
+
 #[tauri::command]
 async fn mx_ping(url: String) -> PingRes {
     ping_async(url).await
 }
 
 #[tauri::command]
-async fn mx_set_mode(app: AppHandle, mode: String, url: Option<String>) -> ModeRes {
+async fn mx_set_mode(app: AppHandle, webview: tauri::Webview, mode: String, url: Option<String>) -> ModeRes {
     let ctx = ctx_of(&app);
     let bad = |e: String| ModeRes { ok: false, err: Some(e) };
     let (target, server) = match mode.as_str() {
@@ -684,10 +713,15 @@ async fn mx_set_mode(app: AppHandle, mode: String, url: Option<String>) -> ModeR
             if !r.ok {
                 return bad(r.err.unwrap_or_else(|| "Không kết nối được tới máy chủ.".into()));
             }
-            match Url::parse(&format!("{}/", r.url)) {
-                Ok(u) => (u, Some(r.url)),
-                Err(_) => return bad("Địa chỉ máy chủ sai.".into()),
+            let Ok(u) = Url::parse(&format!("{}/", r.url)) else { return bad("Địa chỉ máy chủ sai.".into()) };
+            // trang máy chủ chỉ được tự chuyển về chế độ chơi một mình; sang máy chủ khác phải hỏi người chơi
+            let same = ctx.cfg().friend_server().is_some_and(|s| clean_base(&s) == r.url);
+            if !is_local(&ctx, &webview) && !same {
+                if let Err(e) = remote_ok(&app, &webview, format!("chuyển app sang chơi với máy chủ {}", r.url)).await {
+                    return bad(e);
+                }
             }
+            (u, Some(r.url))
         }
         _ => return bad("Chế độ chơi không hợp lệ.".into()),
     };
@@ -706,8 +740,11 @@ async fn mx_set_mode(app: AppHandle, mode: String, url: Option<String>) -> ModeR
 }
 
 #[tauri::command]
-async fn mx_accept_terms(app: AppHandle) -> Result<u32, String> {
+async fn mx_accept_terms(app: AppHandle, webview: tauri::Webview) -> Result<u32, String> {
     let ctx = ctx_of(&app);
+    if !is_local(&ctx, &webview) && ctx.cfg().terms != TERMS_VER {
+        remote_ok(&app, &webview, "ghi là bạn đã đồng ý Điều khoản sử dụng và Chính sách quyền riêng tư của Mèo Xu".into()).await?;
+    }
     ctx.update(|c| c.terms = TERMS_VER)?;
     if let Some(win) = main_win(&app) {
         apply_patch(&win, ctx, None);
@@ -809,7 +846,28 @@ fn mx_app_get(app: AppHandle) -> desk::AppCfg {
 }
 
 #[tauri::command]
-async fn mx_app_set(app: AppHandle, patch: serde_json::Value) -> desk::SetRes {
+async fn mx_app_set(app: AppHandle, webview: tauri::Webview, patch: serde_json::Value) -> desk::SetRes {
+    let ctx = ctx_of(&app);
+    if !is_local(&ctx, &webview) {
+        // bật khởi động cùng Windows và đặt phím tắt mới phải hỏi người chơi; các cài đặt khác (và tắt hai thứ này) thì không
+        let cur = ctx.cfg();
+        let mut ask = Vec::new();
+        if patch.get("autostart") == Some(&serde_json::Value::Bool(true)) && !cur.autostart {
+            ask.push("bật tự mở Mèo Xu khi khởi động Windows".to_string());
+        }
+        if let Some(h) = patch.get("hotkey").and_then(|v| v.as_str()).filter(|h| !h.trim().is_empty()) {
+            if let Ok((n, _)) = desk::parse_hotkey(h) {
+                if n != cur.hotkey {
+                    ask.push(format!("đặt phím tắt toàn cục thành {n}"));
+                }
+            }
+        }
+        if !ask.is_empty() {
+            if let Err(e) = remote_ok(&app, &webview, ask.join(" và ")).await {
+                return desk::set_refused(&app, e);
+            }
+        }
+    }
     desk::app_set(&app, &patch)
 }
 

@@ -207,18 +207,28 @@ async function dlgSaveAll(){
       if(ls!==j){errs.push(dlgLsErr(le));lsBad=true}
     }
   }
-  // chơi cùng bạn bè: gửi máy chủ tối đa 2 giây; mạng lỗi không phải lỗi lưu vì bản cục bộ đã ghi
-  try{if(typeof NET!=='undefined'&&NET.on&&typeof netSync==='function')await dlgWait(netSync(),2000,null)}catch(e){}
-  let s=null;try{s=localStorage.getItem(KEY)}catch(e){}
-  if(SAVE_OFF){if(s==null)s=JSON.stringify({v:0,last:Date.now(),wiped:1})}   // net.js vừa khôi phục / xóa bản lưu: gửi đúng bản đó
-  else if(lsBad||s==null){try{s=JSON.stringify(S)}catch(e){s=null}}          // bộ nhớ trình duyệt hỏng: vẫn ghi bản mới nhất xuống file
-  if(dlgHas('persistNow')){
-    if(!s)errs.push('Không có bản lưu để ghi xuống file.');
-    else{
-      const r=await dlgWait(dlgX().persistNow(s),DLG.QT,{ok:false,err:'Ghi file quá lâu (hơn '+DLG.QT/1000+' giây).'});
-      if(r&&r.ok)DLG.dkOk=Date.now();else errs.push('Ghi bản lưu xuống file của app thất bại: '+((r&&r.err)||'không rõ lỗi')+'.');
-    }
-  }else{try{if(typeof APP!=='undefined'&&APP.persist)APP.persist.flush()}catch(e){}}
+  const fileSave=()=>{
+    let s=null;try{s=localStorage.getItem(KEY)}catch(e){}
+    if(SAVE_OFF){if(s==null)s=JSON.stringify({v:0,last:Date.now(),wiped:1})}   // net.js vừa khôi phục / xóa bản lưu: gửi đúng bản đó
+    else if(lsBad||s==null){try{s=JSON.stringify(S)}catch(e){s=null}}          // bộ nhớ trình duyệt hỏng: vẫn ghi bản mới nhất xuống file
+    return s;
+  };
+  // trả '' khi ghi được, không thì câu báo lỗi
+  const toFile=async s=>{
+    if(!dlgHas('persistNow'))return '';
+    if(!s)return 'Không có bản lưu để ghi xuống file.';
+    const r=await dlgWait(dlgX().persistNow(s),DLG.QT,{ok:false,err:'Ghi file quá lâu (hơn '+DLG.QT/1000+' giây).'});
+    if(r&&r.ok){DLG.dkOk=Date.now();return ''}
+    return 'Ghi bản lưu xuống file của app thất bại: '+((r&&r.err)||'không rõ lỗi')+'.';
+  };
+  // ghi file trước: lúc tắt máy Windows chỉ chờ khoảng 2 giây
+  const off0=SAVE_OFF;let s=fileSave(),fe=await toFile(s);
+  // chơi cùng bạn bè: gửi máy chủ tối đa 2 giây (bỏ qua khi tắt máy); mạng lỗi không phải lỗi lưu vì bản cục bộ đã ghi
+  const down=!!(DLG.quit&&DLG.quit.reason==='shutdown');
+  try{if(!down&&typeof NET!=='undefined'&&NET.on&&typeof netSync==='function')await dlgWait(netSync(),2000,null)}catch(e){}
+  if(SAVE_OFF!==off0||fileSave()!==s){s=fileSave();fe=await toFile(s)}   // máy chủ vừa đổi bản lưu: ghi lại
+  if(fe)errs.push(fe);
+  if(!dlgHas('persistNow')){try{if(typeof APP!=='undefined'&&APP.persist)APP.persist.flush()}catch(e){}}
   if(!errs.length&&!SAVE_OFF)DLG.lsOk=Date.now();
   return errs.length?{ok:false,err:errs.join(' '),list:errs}:{ok:true};
 }

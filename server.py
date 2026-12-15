@@ -202,7 +202,9 @@ def pload(pid):
         return p
     except FileNotFoundError:
         return None
-    except (OSError, ValueError) as e:
+    except OSError as e:                                  # đọc lỗi tạm thời (khóa, quyền): báo bận, KHÔNG dùng .bak (lần lưu sau sẽ chép bản cũ đè lên file chính còn tốt)
+        raise PBusy(pid) from e
+    except ValueError as e:
         try:                                              # file chính hỏng (mất điện, cụt): dùng bản trước đó, lần lưu sau ghi lại file chính
             with open(ppath(pid) + '.bak', encoding='utf-8') as f:
                 p = json.load(f)

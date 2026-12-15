@@ -108,6 +108,13 @@ pub async fn mx_upd_install(app: AppHandle) -> Result<(), String> {
     // Trên Windows install() chạy bộ cài rồi thoát tiến trình; trả về tức là lỗi.
     u.install(bytes).map_err(|e| {
         ctx.desk.quitting.store(false, Ordering::SeqCst);
+        // cài lỗi, app chạy tiếp: dựng lại khay (chế độ đóng "thu vào khay" cần nó)
+        let a = app.clone();
+        let _ = app.run_on_main_thread(move || {
+            if a.tray_by_id("meoxu").is_none() {
+                let _ = crate::desk::build_tray(&a);
+            }
+        });
         vi_err(e)
     })
 }

@@ -180,13 +180,13 @@ drawItem=function(i){
 // (2026-11-20) Nhãn chỉ đổi khi số suất đổi: vẽ một lần vào canvas phụ (theo chữ, màu, mức zoom và phần lẻ điểm ảnh của vị trí) rồi drawImage
 // đúng điểm ảnh, thay cho measureText + fillText mỗi khung (chữ có 💧 là emoji màu, vẽ rất tốn). Canvas phụ dùng cùng phép biến đổi, cùng phông
 // và cùng phần lẻ toạ độ như khi vẽ thẳng nên nhìn y hệt. Bộ đệm tối đa MELC.max nhãn, đầy thì xóa hết làm lại.
-const MELC={m:new Map(),w:new Map(),max:160};
+const MELC={m:new Map(),max:160};
 function meLabelRaw(g,k,n,tx,tw,nx,ny){const L=MEL[k];g.fillStyle=n>0?L.bd:MEL.no;g.fillRect(nx-.5,ny-.5,tw+1,7);g.fillStyle=L.bg;g.fillRect(nx,ny,tw,6);g.fillStyle=n>0?L.ok:MEL.no;g.textBaseline='top';g.fillText(tx,nx+1.5,ny+.6)}
 function meLabel(i){
   const k=mbOf(i);if(!k||i.broken)return;
   const n=meCount(k,i),tx=(k==='w'?'💧':'')+n+'/'+MK[k].cap(i),FT='bold 4.5px system-ui,sans-serif';
-  const T=RX.getTransform(),z=T.a,wk=tx+'|'+z;
-  let tw=MELC.w.get(wk);if(tw==null){RX.font=FT;tw=Math.ceil(RX.measureText(tx).width)+3;if(MELC.w.size>MELC.max)MELC.w.clear();MELC.w.set(wk,tw)}
+  const T=RX.getTransform(),z=T.a;
+  const tw=Math.ceil(txtW(tx,FT))+3;   // đo bằng canvas rời (js/ui.js): không đặt font trên canvas phòng
   const nx=Math.round(i.x-tw/2),ny=Math.round(i.y)+2;
   if(T.b||T.c||T.a!==T.d){RX.font=FT;meLabelRaw(RX,k,n,tx,tw,nx,ny);return}   // canvas bị xoay, méo: vẽ thẳng như cũ
   // điểm ảnh thật của góc nhãn (nx-.5, ny-.5): phần nguyên để đặt ảnh, phần lẻ đưa vào canvas phụ

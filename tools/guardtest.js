@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path'),cp=require('child_process');const R=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 (0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/price.js','js/game.js','js/event.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
-  `\n;globalThis.T={get S(){return S},fresh,newCat,SP,evSetDate,evSync,evShop,evBuy,evSt,setNotify:f=>{notify=f}};`);
+  `\n;globalThis.T={get S(){return S},TRAITS,fresh,newCat,SP,evSetDate,evSync,evShop,evBuy,evSt,setNotify:f=>{notify=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
 const J=o=>JSON.parse(JSON.stringify(o));
@@ -26,6 +26,7 @@ const reset=lv=>{T.fresh();const S=T.S;S.tut={done:1,hints:{},got:{}};S.level=lv
 // 1b. cờ nâng cấp bật lần đầu chỉ cho đổi đúng kiểu nâng cấp; bản lưu đầu tiên phải có đủ cờ; món đồ, giống tên thuộc tính của Object
 {const S=reset(6),o=J(S);delete o.mig7;const n=J(S);n.cats.forEach(c=>{c.sp='khaomanee';c.star=5});
  const a=q(base(o,n));ok('Bật mig7 lần đầu rồi đổi cả đàn thành Khao Manee 5★: bị từ chối',a.ok===0,a.why);
+ const n3=J(S),c3=n3.cats[0],add=Object.keys(T.TRAITS).filter(t=>T.TRAITS[t].k==='g'&&!c3.traits.includes(t)).slice(0,3);c3.traits=c3.traits.concat(add);const a3=q(base(o,n3));ok('Bật mig7 lần đầu rồi thêm 3 thuộc tính cho một bé: bị từ chối',a3.ok===0,a3.why);
  const f=J(S);delete f.mig5;const b=q(Object.assign(base(null,f),{first:1}));ok('Bản lưu đầu tiên thiếu cờ nâng cấp: phải chơi lại từ đầu',b.ok===0&&b.fresh===1,b.why);
  const s2=J(S);s2.level=2;const g=q(Object.assign(base(null,s2),{first:1}));ok('Bản lưu đầu tiên đủ cờ: nhận',g.ok===1,JSON.stringify(g).slice(0,100));
  const old=J(S),c1=J(S);c1.coins=2e9;c1.tickets=1e6;c1.items.push({iid:99999,fid:'constructor',room:null,x:0,y:0});

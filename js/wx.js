@@ -116,6 +116,7 @@ function wxCat(c,dt,sim){ // sim: đang bù thời gian vắng mặt (load() g�
   // ốm: phơi lạnh lâu, hoặc ướt mà lạnh; nghỉ chỗ ấm, khô, thoải mái thì khỏi dần
   if(!x.sk){
     let p=x.cx>W.sickAt?W.sickP*(x.cx-W.sickAt)/100:0;if(x.wet>=W.wetSt&&feel<16)p+=.002;
+    if(c.ill&&c.ill.some(e=>e.k==='fever'))p=0; // cảm đã nặng thành sốt (js/med.js): không bị cảm thêm cùng lúc
     if(!away&&p&&Math.random()<1-Math.pow(1-p,m)){x.sk=W.sick.start;notify('bị cảm vì lạnh. Cho bé nghỉ chỗ ấm, khô để bé mau khỏi.',{icon:'🤒',title:c.name,key:'wxsick'})}
   }else{
     const good=feel>=19&&feel<=28&&x.wet<W.wetSt&&rc.comfort>=60;

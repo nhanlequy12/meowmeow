@@ -218,6 +218,7 @@ pub enum CloseAsk {
 }
 
 /// Loại hộp thoại TaskDialog đang mở (để đóng hộ đúng hộp khi trang trả lời muộn).
+pub const DLG_ASK: isize = 0;
 pub const DLG_CLOSE: isize = 1;
 pub const DLG_QUIT: isize = 2;
 
@@ -358,17 +359,22 @@ pub fn ask_close(_owner: isize) -> (CloseAsk, bool) {
 }
 
 /// Hỏi "thoát dù chưa xác nhận lưu được?" [Thoát] [Ở lại]. true: thoát. Esc hoặc bị đóng hộ: ở lại.
-#[cfg(windows)]
 pub fn ask_quit_unsaved(owner: isize, head: &str, body: &str) -> bool {
+    ask_yes_no(owner, head, body, "Thoát", "Ở lại", true, DLG_QUIT)
+}
+
+/// Hộp [yes] [no] có biểu tượng cảnh báo. true: bấm yes. Esc hoặc bị đóng hộ: false. Chặn luồng đang gọi (không gọi trên luồng chính).
+#[cfg(windows)]
+pub fn ask_yes_no(owner: isize, head: &str, body: &str, yes: &str, no: &str, def_yes: bool, kind: isize) -> bool {
     use windows::core::PCWSTR;
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::Controls::*;
-    use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, IDYES, MB_ICONWARNING, MB_YESNO};
+    use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, IDYES, MB_DEFBUTTON2, MB_ICONWARNING, MB_YESNO};
     let title = wz("Mèo Xu");
     let head_w = wz(head);
     let body_w = wz(body);
-    let b1 = wz("Thoát");
-    let b2 = wz("Ở lại");
+    let b1 = wz(yes);
+    let b2 = wz(no);
     let buttons = [
         TASKDIALOG_BUTTON { nButtonID: 200, pszButtonText: PCWSTR(b1.as_ptr()) },
         TASKDIALOG_BUTTON { nButtonID: 201, pszButtonText: PCWSTR(b2.as_ptr()) },
@@ -382,9 +388,9 @@ pub fn ask_quit_unsaved(owner: isize, head: &str, body: &str) -> bool {
         pszContent: PCWSTR(body_w.as_ptr()),
         cButtons: buttons.len() as u32,
         pButtons: buttons.as_ptr(),
-        nDefaultButton: 200,
+        nDefaultButton: if def_yes { 200 } else { 201 },
         pfCallback: Some(td_cb),
-        lpCallbackData: DLG_QUIT,
+        lpCallbackData: kind,
         ..Default::default()
     };
     cfg.Anonymous1.pszMainIcon = TD_WARNING_ICON;
@@ -393,15 +399,16 @@ pub fn ask_quit_unsaved(owner: isize, head: &str, body: &str) -> bool {
         Ok(()) => pressed == 200,
         Err(_) => {
             let txt = wz(&format!("{head}\n\n{body}"));
-            let r = unsafe { MessageBoxW(Some(HWND(owner as *mut _)), PCWSTR(txt.as_ptr()), PCWSTR(title.as_ptr()), MB_YESNO | MB_ICONWARNING) };
+            let def = if def_yes { MB_YESNO } else { MB_YESNO | MB_DEFBUTTON2 };
+            let r = unsafe { MessageBoxW(Some(HWND(owner as *mut _)), PCWSTR(txt.as_ptr()), PCWSTR(title.as_ptr()), def | MB_ICONWARNING) };
             r == IDYES
         }
     }
 }
 
 #[cfg(not(windows))]
-pub fn ask_quit_unsaved(_owner: isize, _head: &str, _body: &str) -> bool {
-    true
+pub fn ask_yes_no(_owner: isize, _head: &str, _body: &str, _yes: &str, _no: &str, def_yes: bool, _kind: isize) -> bool {
+    def_yes
 }
 
 /* ---------------- giờ địa phương ---------------- */

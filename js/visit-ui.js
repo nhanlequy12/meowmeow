@@ -34,17 +34,17 @@ function vsEntSync(){
   RX.save();RX.globalAlpha=.8;try{D0.apply(this,arguments)}finally{RX.restore()}
   if(e.state==='bye')return;
   const g=S.vis&&S.vis.g&&S.vis.g[e.guest];if(!g)return;
-  const tx='Bé lạ',ready=g.st==='ready';RX.font='bold 5px system-ui,sans-serif';
-  const tw=Math.max(18,Math.ceil(RX.measureText(tx).width)+4),nx=Math.round(p.x-tw/2),ny=Math.round(p.y-39)-8;
-  RX.fillStyle=ready?'#d0607a':'#9c7a5c';RX.fillRect(nx-1,ny-1,tw+2,10);RX.fillStyle=ready?'#ffe6ee':'#fff6e8';RX.fillRect(nx,ny,tw,8);
-  RX.fillStyle=ready?'#8a2440':'#5a3a20';RX.textBaseline='top';RX.fillText(tx,nx+Math.round((tw-RX.measureText(tx).width)/2),ny+.3);
+  const tx='Bé lạ',ready=g.st==='ready',FT='bold 5px system-ui,sans-serif',w=txtW(tx,FT);
+  const tw=Math.max(18,Math.ceil(w)+4),nx=Math.round(p.x-tw/2),ny=Math.round(p.y-39)-8;
+  RX.fillStyle=ready?'#d0607a':'#9c7a5c';RX.fillRect(nx-1,ny-1,tw+2,10);
+  txtAt(RX,tx,FT,ready?'#8a2440':'#5a3a20',nx+Math.round((tw-w)/2),ny+.3,[ready?'#ffe6ee':'#fff6e8',nx,ny,tw,8]);
   RX.fillStyle='#e8d8c8';RX.fillRect(nx+2,ny+6,tw-4,1.2);RX.fillStyle='#f0708a';RX.fillRect(nx+2,ny+6,(tw-4)*clamp(g.pts/VIS.need,0,1),1.2); // thanh làm quen
 }}
 {const h0=critHit;critHit=function(wx,wy){
   if(h0.apply(this,arguments))return true;
   const hit=ents.filter(e=>e.guest&&!e.dead&&e.state!=='bye').map(e=>({e,p:entPos(e)})).find(o=>wx>=o.p.x-12&&wx<=o.p.x+12&&wy>=o.p.y-35&&wy<=o.p.y+1);
   if(!hit)return false;
-  hit.e.emoT=1.5;const n=visPet();
+  hit.e.emoT=1.5;const n=visPet(hit.e.guest);
   if(n){const c=visCat(hit.e.guest);toast('rụt rè dụi đầu vào tay bạn ❤️ +'+n+' làm quen',{type:'pet',icon:'🐾',title:c.name+' (bé lạ)',key:'vspet'})}
   openGuest(hit.e.guest);return true;
 }}
@@ -79,9 +79,9 @@ function openGuest(id){
     '<div class="dim">Nhận nuôi: bé thành mèo của bạn, vào phòng còn chỗ (hết chỗ thì vào Phòng chờ). Để bé đi: bé không ghé nữa.</div></div>';
   else if(here){
     const fv=favs(c),foods=FOODS.filter(f=>f.full>0&&(!locked(f)||(S.fdinv&&S.fdinv[f.id]>0))).sort((a,b)=>(fv.includes(b.id)?1:0)-(fv.includes(a.id)?1:0)||visFoodCost(a.id)-visFoodCost(b.id)).slice(0,5);
-    act='<div class="vs-act"><div class="vs-row"><b>🤚 Vuốt ve</b> '+(cu.pet?'<span class="dim">✓ đã vuốt lần ghé này</span>':'<button class="sm" onclick="doVisPet()">Vuốt ve +'+VIS.pts.pet+'</button>')+'</div>'+
+    act='<div class="vs-act"><div class="vs-row"><b>🤚 Vuốt ve</b> '+(cu.pet?'<span class="dim">✓ đã vuốt lần ghé này</span>':'<button class="sm" onclick="doVisPet(\''+id+'\')">Vuốt ve +'+VIS.pts.pet+'</button>')+'</div>'+
       '<div class="vs-row"><b>🍽️ Mời ăn</b> '+(cu.fed?'<span class="dim">✓ bé đã ăn lần ghé này</span>':'<span class="dim">món khoái khẩu ❤️ +'+VIS.pts.fav+', món khác +'+VIS.pts.feed+'</span><div class="vs-pick">'+
-        foods.map(f=>{const k=visFoodCost(f.id),n=(S.fdinv&&S.fdinv[f.id])||0;return '<button class="sm" '+(k&&S.coins<k?'disabled ':'')+'onclick="doVisFeed(\''+f.id+'\')">'+(fv.includes(f.id)?'❤️ ':'')+f.ic+' '+f.n+' <small>'+(k?k+' xu':'còn '+n)+'</small></button>'}).join('')+'</div>')+'</div>'+
+        foods.map(f=>{const k=visFoodCost(f.id),n=(S.fdinv&&S.fdinv[f.id])||0;return '<button class="sm" '+(k&&S.coins<k?'disabled ':'')+'onclick="doVisFeed(\''+f.id+'\',\''+id+'\')">'+(fv.includes(f.id)?'❤️ ':'')+f.ic+' '+f.n+' <small>'+(k?k+' xu':'còn '+n)+'</small></button>'}).join('')+'</div>')+'</div>'+
       '<div class="dim">Còn ở đây '+vsMin(cu.end-now())+' nữa.</div></div>';
   }else act='<div class="dim vs-away">Bé không ở đây lúc này. Bé có thể ghé lại trước khi đi xa nếu nhà bạn có thứ bé thích.</div>';
   const lk=vsLikes(c);
@@ -94,8 +94,10 @@ function openGuest(id){
 }
 // lk0 (khóa ngoại hình gốc, không có hậu tố phụ kiện) nay khai báo trong js/game.js
 function vsGo(){const cu=vsCur();if(!cu)return;closeModal();if(tab!=='home')setTab('home');if(cur!==cu.rid)setRoom(cu.rid)}
-function doVisPet(){const n=visPet(),cu=vsCur();if(n){const e=ents.find(x=>x.guest===cu.id);if(e)e.emoT=1.5;toast('rụt rè dụi đầu vào tay bạn ❤️ +'+n+' làm quen',{type:'pet',icon:'🐾',title:visCat(cu.id).name+' (bé lạ)',key:'vspet'})}render();if(cu)openGuest(cu.id)}
-function doVisFeed(fid){const cu=vsCur();const r=visFeed(fid);if(r.err){toast(r.err,{type:'warn'});return}
+// id: bé mà thẻ đang hiện; bé khác đã tới thay thì báo, không vuốt hay mời nhầm bé
+const vsGone=id=>{const cu=vsCur();if(cu&&cu.id===id)return false;toast('Bé không còn ở đây.',{type:'warn',key:'vsgone'});openGuest(id);return true};
+function doVisPet(id){if(vsGone(id))return;const n=visPet(id),cu=vsCur();if(n){const e=ents.find(x=>x.guest===cu.id);if(e)e.emoT=1.5;toast('rụt rè dụi đầu vào tay bạn ❤️ +'+n+' làm quen',{type:'pet',icon:'🐾',title:visCat(cu.id).name+' (bé lạ)',key:'vspet'})}render();if(cu)openGuest(cu.id)}
+function doVisFeed(fid,id){if(vsGone(id))return;const cu=vsCur();const r=visFeed(fid,id);if(r.err){toast(r.err,{type:'warn'});return}
   toast((r.fav?'ăn ngon lành món khoái khẩu ❤️':'ăn hết sạch')+' +'+r.n+' làm quen'+(r.cost?' (−'+r.cost+' xu)':''),{type:'feed',icon:'🍽️',title:visCat(cu.id).name+' (bé lạ)',key:'vsfeed'});render();openGuest(cu.id)}
 function doVisAdopt(id){
   const c0=visCat(id),r=visAdopt(id);if(r.err){toast(r.err,{type:'warn'});return}

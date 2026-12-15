@@ -33,15 +33,18 @@ const fk=k=>Math.max(1,Math.round(k/2)); // điểm ảnh mỗi ô gốc -> đi�
 // giữ 79 MB). Chỉ bỏ canvas đã quá CV_OLD (3 giây) không dùng tới: hình của phòng đang xem được chạm mỗi khung nên không bao giờ bị bỏ rồi vẽ lại
 // (màn DPR 2 một phòng đã có thể hơn 40 MB; khi đó bộ đệm tạm vượt trần, không "đẩy ra vẽ lại" từng khung).
 // Canvas bị bỏ chỉ mất khỏi bộ đệm, lần sau cần thì vẽ lại; nơi khác đang giữ tham chiếu vẫn dùng được bình thường.
-const CV_MAX=40*1048576/4,CV_OLD=3000,CVL={m:new Map(),px:0,ev:0};
-function cvTouch(store,key,cv){const m=CVL.m,id=(store===CC?'c':'f')+key,e=m.get(id),t=Date.now();
+// (2026-12-15) Trần thật là CVL.max: drawRoom nới theo số bé trong phòng (một bé khoảng 45 dáng × ~128 KB ở f=2), vì 40 MB nhỏ hơn bộ hình
+// của một phòng đông nên từng bỏ rồi vẽ lại 5–19 hình mỗi giây. Đổi mức zoom hoặc phòng thì bỏ hình của mức zoom khác (cvDropF).
+const CV_MAX=40*1048576/4,CV_OLD=3000,CVL={m:new Map(),px:0,ev:0,max:CV_MAX,rf:''};
+function cvTouch(store,key,cv,f){const m=CVL.m,id=(store===CC?'c':'f')+key,e=m.get(id),t=Date.now();
   if(e){e.t=t;m.delete(id);m.set(id,e);return}
-  const px=cv.width*cv.height;m.set(id,{store,key,px,t});CVL.px+=px;
-  for(const [k,v] of m){if(CVL.px<=CV_MAX||m.size<=1||t-v.t<CV_OLD)break;m.delete(k);CVL.px-=v.px;CVL.ev++;if(v.store[v.key])delete v.store[v.key]}}
+  const px=cv.width*cv.height;m.set(id,{store,key,px,t,f});CVL.px+=px;
+  for(const [k,v] of m){if(CVL.px<=CVL.max||m.size<=1||t-v.t<CV_OLD)break;m.delete(k);CVL.px-=v.px;CVL.ev++;if(v.store[v.key])delete v.store[v.key]}}
+function cvDropF(f){for(const [k,v] of CVL.m)if(v.f!==f){CVL.m.delete(k);CVL.px-=v.px;if(v.store[v.key])delete v.store[v.key]}}
 // old=1: vẽ kiểu cũ (không qua CatKit). Chỉ hoạt ảnh gacha dùng, để các cảnh intro giữ nguyên như trước
 const KITONLY=key=>{const s=SP[String(key).split(/[~!]/)[0]];return !!(s&&s.kit)}; // mèo mới (không có hình kiểu cũ): gacha cũng dùng hình CatKit
-const catCv=(sp,pose,k,old)=>{if(old&&KITONLY(sp))old=0;const f=fk(k||BS),key=sp+'|'+(pose||'sit')+'|'+f+(old?'|old':'');const cv=CC[key]||(CC[key]=bufCanvas(Art.cat(look(sp),pose,old),f));cvTouch(CC,key,cv);return cv};
-const furnCv=(id,v,k)=>{const f=fk(k||BS),key=id+'|'+(v||'')+'|'+f;const cv=FC[key]||(FC[key]=bufCanvas(Art.furn(id,v),f));cvTouch(FC,key,cv);return cv};
+const catCv=(sp,pose,k,old)=>{if(old&&KITONLY(sp))old=0;const f=fk(k||BS),key=sp+'|'+(pose||'sit')+'|'+f+(old?'|old':'');const cv=CC[key]||(CC[key]=bufCanvas(Art.cat(look(sp),pose,old),f));cvTouch(CC,key,cv,f);return cv};
+const furnCv=(id,v,k)=>{const f=fk(k||BS),key=id+'|'+(v||'')+'|'+f;const cv=FC[key]||(FC[key]=bufCanvas(Art.furn(id,v),f));cvTouch(FC,key,cv,f);return cv};
 // ảnh trong giao diện: phóng đúng bội số nguyên rồi hiển thị 1:1 với điểm ảnh màn hình
 const kk=k=>2*fk(k*DPR());
 // ảnh dựng từ canvas đưa vào thẻ <img> bằng đường dẫn blob ngắn thay cho chuỗi data URL dài: tab có hàng trăm biểu tượng (tab Mèo 150 bé)
@@ -665,9 +668,11 @@ function stepEnt(e,dt){
 // vị trí vẽ, thứ tự trước sau và tư thế của một bé
 // độ lơ lửng giảm/tăng mượt về đích t (để nhảy hoặc trèo không bị giật xuống sàn)
 function hvSm(e,t){const n=performance.now(),dt=Math.min(.1,(n-(e.hvT||n))/1000);e.hvT=n;return e.hv=e.hv==null?t:e.hv+(t-e.hv)*(1-Math.exp(-dt*14))}
+// thông số sprite vẽ sẵn theo khóa ngoại hình (cố định): đệm lại vì look() và sheetOf tạo chuỗi, đối tượng mới mỗi lần gọi
+const SHC=new Map(),sheetK=k=>{let v=SHC.get(k);if(v===undefined){v=Art.sheetOf(look(k));SHC.set(k,v)}return v};
 function entPos(e){
   if(e.state==='use'||e.state==='bed')e.hv=0;
-  if(e.state==='bed'){const cc=entCat(e),sh=cc&&Art.sheetOf(look((e.fm&&e.fm.key)||lk(cc)));return {x:e.bx,y:e.by,sy:e.bsy,pose:sh?'sleep'+Math.floor(e.wt*1.6)%4+'s':'sleep'+(Math.floor(e.wt*.8)%2)}}
+  if(e.state==='bed'){const cc=entCat(e),sh=cc&&sheetK((e.fm&&e.fm.key)||lk(cc));return {x:e.bx,y:e.by,sy:e.bsy,pose:sh?'sleep'+Math.floor(e.wt*1.6)%4+'s':'sleep'+(Math.floor(e.wt*.8)%2)}}
   if(e.state==='jump'){
     const j=e.j,t=e.jt,hv=e.hv>.05?hvSm(e,0):0;
     if(t<JP)return {x:j.fx,y:j.fy-hv,sy:j.sy,pose:'crouch'+Math.floor(t*11)%4};   // chuẩn bị: hạ người, ngoáy mông
@@ -684,7 +689,7 @@ function entPos(e){
   }
   if(e.state==='bye')return {x:e.x,y:e.y-Math.abs(Math.sin(e.wt*9))*3,gy:e.y,sy:e.y,pose:'sitt'};
   if(e.state==='sig'){const c5=entCat(e),sg=c5&&sigOf(e,c5);if(sg){const k=1-clamp(e.t/sg.dur,0,1);return {x:e.x,y:e.y-(sg.hover?sg.hover(k):0),gy:sg.hover?e.y:0,sy:e.y,pose:typeof sg.pose==='function'?sg.pose(k):sg.pose,look:typeof sg.look==='function'?sg.look(k,e):sg.look,k,sg}}}
-  const cc=entCat(e),lo=cc&&SP[cc.sp].short,moving=e.state==='walk'||e.state==='run',sh=cc&&Art.sheetOf(look((e.fm&&e.fm.key)||lk(cc)));
+  const cc=entCat(e),lo=cc&&SP[cc.sp].short,moving=e.state==='walk'||e.state==='run',sh=cc&&sheetK((e.fm&&e.fm.key)||lk(cc));
   // một chu kỳ bước đi được đúng 10 ô (chân ngắn: 6 ô) nên bàn chân không trượt trên sàn
   // đi 12 khung và chạy 8 khung mỗi chu kỳ, tính theo quãng đường nên chân khớp với sàn ở mọi tốc độ và mọi máy
   const pose=(moving&&e.pre>0)||(e.post>0&&(e.state==='idle'||e.state==='use'))?'stand':e.state==='nap'?(sh?'sleep'+Math.floor(e.wt*1.6)%4+'s':'sleep'+(Math.floor(e.wt*.8)%2)):e.state==='groom'?(sh?'groom'+Math.floor(e.wt*7.5)%6+'s':'groom'+Math.floor(e.wt*5)%4) // sprite vẽ sẵn: đủ 4 khung ngủ và 6 khung liếm lông, tổng thời lượng một vòng như cũ
@@ -701,6 +706,23 @@ function entPos(e){
 const EMO={z:["###","..#",".#.","#..","###"],heart:[".#.#.","#####","#####",".###.","..#.."],note:["..##","..#.","..#.","###.","###."],excl:["#","#","#",".","#"]};
 const EMOC={z:'#a58e7a',heart:'#f0708a',note:'#e0a020',excl:'#e0a020'};
 function drawEmo(n,x,y,col){RX.fillStyle=col||EMOC[n];EMO[n].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')RX.fillRect(x+i,y+j,1,1)})}
+// Chữ trên canvas phòng: font/measureText/fillText thẳng trên canvas trong trang bắt trình duyệt tính lại style mỗi khung (1–2,5 ms).
+// Đo bằng canvas rời; vẽ chữ một lần vào canvas phụ (cùng phép biến đổi, cùng phần lẻ điểm ảnh như vẽ thẳng) rồi drawImage đúng điểm ảnh.
+const TXM=document.createElement('canvas').getContext('2d'),TXC={w:new Map(),m:new Map(),max:300};
+function txtW(tx,ft){const k=ft+'|'+tx;let w=TXC.w.get(k);if(w==null){TXM.font=ft;w=TXM.measureText(tx).width;if(TXC.w.size>TXC.max)TXC.w.clear();TXC.w.set(k,w)}return w}
+// bg=[màu,x,y,w,h]: nền chữ (fillRect) vẽ cùng vào canvas phụ, để chữ trên nền ra đúng từng điểm ảnh như vẽ thẳng
+function txtAt(g,tx,ft,col,x,y,bg){ // như (bg: g.fillRect) g.font=ft;g.fillStyle=col;g.textBaseline='top';g.fillText(tx,x,y)
+  const T=g.getTransform(),z=T.a;
+  if(T.b||T.c||T.a!==T.d){if(bg){g.fillStyle=bg[0];g.fillRect(bg[1],bg[2],bg[3],bg[4])}g.font=ft;g.fillStyle=col;g.textBaseline='top';g.fillText(tx,x,y);return}   // canvas xoay, méo: vẽ thẳng
+  const sz=parseFloat(/([\d.]+)px/.exec(ft)[1]),w=txtW(tx,ft);let x0=x-2,y0=y-2,x1=x+w+2,y1=y+sz*1.6+2;
+  if(bg){x0=Math.min(x0,bg[1]);y0=Math.min(y0,bg[2]);x1=Math.max(x1,bg[1]+bg[3]);y1=Math.max(y1,bg[2]+bg[4])}
+  const dx=x0*z+T.e,dy=y0*z+T.f,bx=Math.floor(dx+1e-6),by=Math.floor(dy+1e-6),fx=+(dx-bx).toFixed(3),fy=+(dy-by).toFixed(3);
+  const key=ft+'|'+col+'|'+tx+'|'+z+'|'+fx+'|'+fy+(bg?'|'+bg[0]+'|'+(bg[1]-x)+'|'+(bg[2]-y)+'|'+bg[3]+'|'+bg[4]:'');let cv=TXC.m.get(key);
+  if(!cv){cv=document.createElement('canvas');cv.width=Math.ceil((x1-x0)*z+fx)+1;cv.height=Math.ceil((y1-y0)*z+fy)+1;
+    const c=cv.getContext('2d');c.setTransform(z,0,0,z,fx-x0*z,fy-y0*z);if(bg){c.fillStyle=bg[0];c.fillRect(bg[1],bg[2],bg[3],bg[4])}c.font=ft;c.fillStyle=col;c.textBaseline='top';c.fillText(tx,x,y);
+    if(TXC.m.size>TXC.max)TXC.m.clear();TXC.m.set(key,cv)}
+  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(cv,bx,by);g.restore();
+}
 /* nền phòng: tông trầm, mỗi phòng một kiểu tường và sàn riêng */
 const THEMES={
   living:{w:['#b5a086','#aa947a','#8f7558'],wp:'stripe',f:['#a07d58','#8f6e4b'],fp:'plank'},
@@ -804,22 +826,33 @@ function drawEnt(e,p){
   if(c.star===5){
     if(on(4))rp(p.x+rnd(-13,13),p.y-rnd(4,36),pick(['#ffd24a','#fff3b0']),{vy:-7,life:.7});   // hào quang vàng nhẹ
     if(p.sg&&p.sg.fx)p.sg.fx(e,p,p.k);
-    if(!e.clone){RX.font='bold 5px system-ui,sans-serif';const tw=Math.ceil(RX.measureText(c.name).width)+4,nx=Math.round(p.x-tw/2),ny=Math.round(py)-5;
-    const rf=formOf(c);RX.fillStyle=rf?'hsl('+Math.floor(t*90+c.uid*40)%360+',85%,58%)':'#c9961c';RX.fillRect(nx-1,ny-1,tw+2,8);RX.fillStyle=rf?'#fff0ff':'#fff3c4';RX.fillRect(nx,ny,tw,6);RX.fillStyle='#5a3a04';RX.textBaseline='top';RX.fillText(c.name,nx+2,ny+.4)} // khung tên vàng kim (phân thân không có khung tên)
+    if(!e.clone){const FT='bold 5px system-ui,sans-serif',tw=Math.ceil(txtW(c.name,FT))+4,nx=Math.round(p.x-tw/2),ny=Math.round(py)-5;
+    const rf=formOf(c);RX.fillStyle=rf?'hsl('+Math.floor(t*90+c.uid*40)%360+',85%,58%)':'#c9961c';RX.fillRect(nx-1,ny-1,tw+2,8);txtAt(RX,c.name,FT,'#5a3a04',nx+2,ny+.4,[rf?'#fff0ff':'#fff3c4',nx,ny,tw,6])} // khung tên vàng kim (phân thân không có khung tên)
   }
   if(e.emoT>0)drawEmo('heart',ex+8,by);
   else if(c.full<20&&!e.clone)drawEmo('excl',ex+10,by,'#d95a5a');
   else if(e.emo&&e.state!=='jump')drawEmo(e.emo,ex+8,by);
 }
+// (2026-12-15) Mỗi khung: entPos tính một lần cho mọi bé (e.pp, khung RFN; js/petcue.js dùng lại); chỉ VẼ đồ và bé nằm gần khung nhìn
+// (bước trạng thái vẫn chạy cho mọi bé). Lề rộng hơn cho bé 5★ và bé đang biến hình vì hiệu ứng của chúng vươn xa khỏi hình.
+let RFN=0;
 function drawRoom(){
+  if(typeof MEIX!=='undefined')MEIX={m:null};   // chỉ mục bát -> bé ăn dựng một lần trong khung (js/meal.js)
+  try{drawRoom0()}finally{if(typeof MEIX!=='undefined')MEIX=null}
+}
+function drawRoom0(){
+  const f0=fk(BS),rf=f0+'|'+cur;if(CVL.rf!==rf){if(CVL.rf)cvDropF(f0);CVL.rf=rf}
+  CVL.max=Math.min(128*1048576/4,Math.max(CV_MAX,ents.length*6*1048576/4*f0*f0/4));   // ~6 MB mỗi bé ở f=2; trần 128 MB cho máy ít RAM
   const g=RX;g.imageSmoothingEnabled=false;g.setTransform(ZC,0,0,ZC,0,0);g.clearRect(0,0,VW+1,VHV+1);g.translate(-Math.round(camX*ZC)/ZC,-Math.round(camY*ZC)/ZC);
   drawBg(g,cur);
   if(edit){g.fillStyle='rgba(50,30,18,.22)';for(let x=0;x<WORLD_W;x+=8)g.fillRect(x,0,1/ZC,VH);for(let y=0;y<VH;y+=8)g.fillRect(0,y,WORLD_W,1/ZC)} // lưới hỗ trợ xếp đồ
-  const its=itemsIn(cur);
+  const lo=camX-30,hi=camX+VW+30,its=itemsIn(cur).filter(i=>{const w=FURN[i.fid].w/2;return i.x+w>=lo&&i.x-w<=hi});
   its.filter(i=>FURN[i.fid].kind==='rug').forEach(drawItem);
   its.filter(i=>FURN[i.fid].kind==='wall').forEach(drawItem);
   const list=its.filter(i=>FURN[i.fid].kind==='floor').map(i=>({y:i.y,f:()=>drawItem(i)}));
-  ents.forEach(e=>{const p=entPos(e);list.push({y:p.sy,f:()=>drawEnt(e,p)})});
+  RFN++;
+  ents.forEach(e=>{const p=entPos(e);e.pp=p;e.ppN=RFN;const c=entCat(e),w=(c&&c.star===5)||e.fm||p.sg?90:25;
+    if(p.x+w>=lo&&p.x-w<=hi)list.push({y:p.sy,f:()=>drawEnt(e,p)})});
   list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
   critDraw(g);
   drawParts(g);

@@ -108,7 +108,7 @@ function appWelClick(ev){
     Promise.resolve().then(()=>appX().acceptTerms()).then(()=>{
       APP.busy=false;appX().terms=appX().termsVer;   // preload có thể giữ bản sao cũ: cập nhật tại chỗ để không hỏi lại trong trang này
       if(appX().mode==null){APP.st='mode';appWelDraw()}else appWelClose();
-    }).catch(()=>{APP.busy=false;appWelDraw();typeof toast==='function'&&toast('Chưa lưu được lựa chọn, thử lại nhé.',{type:'warn'})});
+    }).catch(e=>{APP.busy=false;appWelDraw();const m=e&&(e.message||(typeof e==='string'&&e));typeof toast==='function'&&toast(m?String(m):'Chưa lưu được lựa chọn, thử lại nhé.',{type:'warn'})});
     return;
   }
   if(a==='solo'){

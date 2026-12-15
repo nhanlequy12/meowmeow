@@ -122,7 +122,7 @@ function judge(o){
   const om=new Map(O.cats.map(c=>[c.uid,c])),nm=new Set(N.cats.map(c=>c.uid));
   // lúc game tự nâng cấp bản lưu (hồ sơ cũ trên máy chủ chưa có cờ): chỉ cho đổi đúng kiểu nâng cấp: thuộc tính đổi tối đa 1 và thêm, Goku, Naruto, Tanjiro 4★ lên 5★, Tanjiro được gán trang phục thường
   const MIG5=['v_goku','v_naruto','v_tanjiro'];
-  const migOk=(p,c)=>mig&&p.sp===c.sp&&p.sex===c.sex&&((p.coat||'')===(c.coat||'')||(!p.coat&&c.coat===p.sp+'_0'))&&(p.star===c.star||(p.star===4&&c.star===5&&MIG5.includes(c.sp)))&&p.traits.filter(t=>!c.traits.includes(t)).length<=1;
+  const migOk=(p,c)=>mig&&p.sp===c.sp&&p.sex===c.sex&&((p.coat||'')===(c.coat||'')||(!p.coat&&c.coat===p.sp+'_0'))&&(p.star===c.star||(p.star===4&&c.star===5&&MIG5.includes(c.sp)))&&p.traits.filter(t=>!c.traits.includes(t)).length<=1&&c.traits.length<=p.traits.length+1; // nâng cấp chỉ đổi hoặc thêm đúng một thuộc tính
   for(const c of N.cats){const p=om.get(c.uid);if(p&&((!sameCat(p,c)&&!migOk(p,c))||(p.born||0)!==(c.born||0)||(p.q||0)!==(c.q||0)||(p.vq||'')!==(c.vq||'')))return {ok:0,why:'Mèo "'+String(c.name).slice(0,16)+'" bị đổi giống, sao, màu, giới tính hoặc thuộc tính'}}
   // mèo mới: gacha thì phải khớp kết quả chạy lại; ngoài gacha chỉ có quà quản trị viên và bé khởi đầu
   const gifts=(gift.cats||[]).slice();let starter=tutOpen?1:0,nfree=0;

@@ -87,16 +87,16 @@ function visStart(id,rid,sim,force){
 }
 // kết thúc lượt ghé (bé về)
 function visEnd(){const V=visS();if(!V.cur)return;V.cur=null;V.next=now()+rnd(VIS.gap[0],VIS.gap[1])*VMIN;save()}
-// vuốt ve bé lạ đang ghé: một lần mỗi lượt ghé; trả số điểm làm quen được thêm
-function visPet(){
-  const V=visS(),cu=V.cur;if(!cu||cu.pet||!V.g[cu.id])return 0;cu.pet=1;const n=visAddPts(cu.id,VIS.pts.pet);save();return n||0;
+// vuốt ve bé lạ đang ghé: một lần mỗi lượt ghé; trả số điểm làm quen được thêm. id: chỉ vuốt nếu bé đang ghé đúng là bé này
+function visPet(id){
+  const V=visS(),cu=V.cur;if(!cu||cu.pet||!V.g[cu.id]||(id!=null&&cu.id!==id))return 0;cu.pet=1;const n=visAddPts(cu.id,VIS.pts.pet);save();return n||0;
 }
 // giá mời một suất (lấy từ kho thức ăn nếu có)
 const visFoodCost=fid=>(S.fdinv&&S.fdinv[fid]>0)?0:(typeof mPrice==='function'?mPrice('f',fid,1):Math.max(1,Math.round(FOOD[fid].price/8)));
 // mời bé lạ ăn một suất: một lần mỗi lượt ghé; món khoái khẩu được nhiều điểm hơn
-function visFeed(fid){
+function visFeed(fid,id){
   const V=visS(),cu=V.cur,f=FOOD[fid];
-  if(!cu||!V.g[cu.id])return {err:'Bé không còn ở đây.'};
+  if(!cu||!V.g[cu.id]||(id!=null&&cu.id!==id))return {err:'Bé không còn ở đây.'};
   if(cu.fed)return {err:'Bé vừa ăn rồi, lần ghé sau mời tiếp nhé.'};
   if(!f||!(f.full>0))return {err:'Món này không mời được.'};
   if(locked(f)&&!(S.fdinv&&S.fdinv[fid]>0))return {err:'Món này chưa mở khóa.'};

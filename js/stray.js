@@ -92,6 +92,7 @@ function strayHunt(uid,uid2){
 function strayLure(uid,food){
   const s=strayOf(uid),c=catBy(uid),f=FOOD[food];if(!s||!c||!f)return {err:'Không đặt được.'};
   if(s.lure)return {err:'Đã đặt bát mồi rồi.'};
+  if(locked(f))return {err:f.n+' mở ở cấp '+f.ul+'.'};
   const cost=f.price*STRAY.lure.mult;if(S.coins<cost)return {err:'Không đủ xu (cần '+cost+').'};
   const min=favs(c).includes(food)?STRAY.lure.fav:STRAY.lure.other;
   S.coins-=cost;s.lure={food,end:now()+min*60000};save();return {cost,min};

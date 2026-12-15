@@ -35,6 +35,8 @@ const REVEAL_MAX: Duration = Duration::from_secs(8);
 /// Mục lịch thông báo đã quá giờ hơn chừng này thì bỏ.
 const LATE_MAX_MS: f64 = 10.0 * 60_000.0;
 const PLAN_MAX: usize = 64;
+/// Toast theo lịch cách nhau ít nhất chừng này; mục tới sớm hơn bị bỏ (trang gọi notifyPlan liên tục không spam được).
+const PLAN_GAP: Duration = Duration::from_secs(60);
 
 pub const BG_LIGHT: (u8, u8, u8) = (0xe6, 0xda, 0xc8); // --bg chủ đề sáng (index.html)
 pub const BG_DARK: (u8, u8, u8) = (0x27, 0x20, 0x1b); // --bg chủ đề tối (index.html, html[data-theme=dark])
@@ -456,6 +458,7 @@ pub fn start_scheduler(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
         let ctx = ctx_of(&app);
+        let mut last: Option<Instant> = None;
         loop {
             let due: Vec<NItem> = {
                 let mut g = ctx.desk.plan.lock().unwrap();
@@ -480,9 +483,13 @@ pub fn start_scheduler(app: &AppHandle) {
             if fresh.is_empty() || !ctx.cfg().notify || ctx.desk.quitting.load(Ordering::SeqCst) || !away(&app) {
                 continue;
             }
-            // Nhiều mục cùng tới một lúc: tối đa 3 toast.
-            for it in fresh.into_iter().take(3) {
+            if last.is_some_and(|t| t.elapsed() < PLAN_GAP) {
+                continue;
+            }
+            // Nhiều mục cùng tới một lúc: chỉ hiện mục đầu.
+            if let Some(it) = fresh.into_iter().next() {
                 let _ = show_toast(&app, &it.title, &it.body, it.tab.clone(), 60, None);
+                last = Some(Instant::now());
             }
         }
     });
@@ -762,6 +769,11 @@ pub struct SetRes {
     #[serde(skip_serializing_if = "Option::is_none")]
     err: Option<String>,
     cfg: AppCfg,
+}
+
+/// Từ chối cả lần đổi (người chơi không cho phép): không đổi gì, trả cấu hình hiện tại.
+pub fn set_refused(app: &AppHandle, err: String) -> SetRes {
+    SetRes { ok: false, err: Some(err), cfg: app_cfg(&ctx_of(app)) }
 }
 
 /// Áp dụng một phần cấu hình. Lỗi ở bất kỳ trường nào thì không đổi gì (phím tắt cũ vẫn giữ).

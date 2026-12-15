@@ -43,7 +43,7 @@ const wxLine=rid=>{if(!wxOpen())return '';const rc=roomClimate(rid),n=rc.D.on.le
   return '<div class="wxline"><div class="g tap" onclick="openClimate()">🌡 <b>'+fmtT(rc.T)+'</b> <span class="dim">(ngoài '+fmtT(rc.o.temp)+' '+rc.o.w.ic+')</span> · 💦 '+rc.hum+'% · 😌 <b style="color:'+(rc.comfort>=60?'var(--good)':rc.comfort>=35?'var(--gold)':'var(--bad)')+'">'+rc.comfort+'</b>'+(rc.rain>.2?' · ☔':'')+(rc.wind>.3?' · 🌬':'')+(rc.noise?' · ⛈':'')+' · '+(n?n+' thiết bị':'chưa có thiết bị')+' <span class="dim">›</span></div></div>'};
 {const H0=PANEL.home;PANEL.home=function(){const h=H0.apply(this,arguments);if(edit)return h;const k='Sắp xếp đồ</button></div></div>',i=h.indexOf(k);return i<0?wxLine(cur)+h:h.slice(0,i+k.length)+wxLine(cur)+h.slice(i+k.length)}}
 function doWater(){openWater()} // water-ui.js, meal-ui.js gán lại doWater thành bảng Cho uống
-function wxToggle(iid,dev){const it=S.items.find(i=>i.iid===iid);if(!it)return;it.off=!it.off;wxDirty();save();if(dev)openDev(iid);else openClimate()}
+function wxToggle(iid,dev,off){const it=S.items.find(i=>i.iid===iid);if(!it)return;it.off=off==null?!it.off:!!off;/* off: trạng thái đích, không đảo */wxDirty();save();if(dev)openDev(iid);else openClimate()}
 // thiết bị bật tắt tay (máy sưởi, quạt thường và loại chạy pin): chạm vào món trong phòng mở bảng nhỏ (ui.js ptrEnd gọi wxDevTap)
 const batTxt=i=>typeof pwBatTxt==='function'?pwBatTxt(i):''; // pin sạc tay: js/pw-ui.js
 function wxDevTap(it){const f=FURN[it.fid],w=f.wx;if((f.pw||f.pwx)&&typeof openPw==='function'){openPw(it.iid);return true}if(!w||!((w.heat||w.cool)&&!w.auto))return false;openDev(it.iid);return true} // đồ điện: bảng pin và nút Sạc thiết bị (js/pw-ui.js)
@@ -58,7 +58,7 @@ function openDev(iid){
     (f.pw?'<div class="k">🔋 Pin</div><div>'+batTxt(i)+wxBar(pct,pct<20?'#ff6b6b':'#5fd08a')+'</div>':'')+
     '<div class="k">Phòng</div><div>'+ROOM[i.room].n+' · '+fmtT(rc.T)+'</div></div></div>'+
     '<div class="dim" style="margin-top:6px">'+furnDesc(f)+'</div>'+
-    '<div class="row" style="justify-content:center;margin-top:8px">'+(i.broken||dead?'':'<button class="sm '+(i.off?'on':'')+'" onclick="wxToggle('+iid+',1)">'+(i.off?'▶ Bật':'⏸ Tắt')+'</button>')+'<button class="sm" onclick="openClimate(\''+i.room+'\')">🌡 Khí hậu phòng</button></div>');
+    '<div class="row" style="justify-content:center;margin-top:8px">'+(i.broken||dead?'':'<button class="sm '+(i.off?'on':'')+'" onclick="wxToggle('+iid+',1,'+(i.off?0:1)+')">'+(i.off?'▶ Bật':'⏸ Tắt')+'</button>')+'<button class="sm" onclick="openClimate(\''+i.room+'\')">🌡 Khí hậu phòng</button></div>');
 }
 
 // climHtml (trang chi tiết phòng trong sách) nằm ở js/wx-guide.js cùng trang Giải thích nhanh

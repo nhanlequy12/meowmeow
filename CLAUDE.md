@@ -1233,4 +1233,11 @@ Quy ước mới cần nhớ:
 - `js/ui.js`: bộ nghe `click` ở pha capture bỏ cú bấm thứ 2 trở đi (`e.detail>1`) trên nút trong `#modal`, trừ nút `.ml-pm` và hộp minigame `.mgw`. Thêm nút bấm nhanh mới trong hộp thoại thì thêm lớp vào ngoại lệ này.
 - `load()`: mèo thiếu `traits` được gán `[]`.
 - Phím tắt toàn cục của app: cần phím Win, hoặc hai trong Ctrl, Alt, Shift (`parse_hotkey` trong desk.rs và `awAcc` trong app-win.js phải khớp).
-- Các điểm 6–20 của lần soát (trang máy chủ bạn bè điều khiển app, `.bak` khi lỗi đọc, chữ trên canvas mỗi khung, bộ đệm sprite…) chưa sửa, danh sách trong lịch sử phiên ngày 2026-12-15.
+- Điểm 6–20 (sửa cùng ngày, hai agent song song):
+  - App: lệnh `mx_set_mode` (sang máy chủ khác), `mx_accept_terms`, `mx_app_set` (bật tự khởi động, đổi phím tắt) gọi từ trang KHÔNG phải của app (`is_local` trong lib.rs) phải qua hộp hỏi của Windows (`remote_ok`, `winx::ask_yes_no`). Về chế độ chơi một mình thì không hỏi. Ở chế độ bạn bè, chính trang game cũng là trang máy chủ nên các thao tác này hiện hai hộp hỏi.
+  - App: lúc thoát `dlgSaveAll` ghi file trước rồi mới gửi máy chủ, tắt máy thì không gửi; cập nhật lỗi thì dựng lại biểu tượng khay; thông báo hẹn giờ cách nhau ít nhất 60 giây (`PLAN_GAP`); bản dev dùng thư mục `%APPDATA%\Mèo Xu (dev)`.
+  - `server.py` `pload`: chỉ JSON hỏng mới dùng `.bak`; lỗi đọc (`OSError`) báo bận.
+  - Trọng tài: lúc bật cờ nâng cấp, mỗi bé chỉ được thêm tối đa một thuộc tính.
+  - Bé đang sốt không bị cảm thêm (`js/wx.js`); bát mồi chỉ cho món đã mở khóa.
+  - Vẽ phòng: chữ trên canvas phòng vẽ qua `txtAt`/`txtW` (đệm canvas chữ, không gọi `font` trên canvas trong trang mỗi khung, vì mỗi lần như vậy Chrome tính lại kiểu cả trang); bộ đệm sprite có trần theo số bé trong phòng (40–128 MB) và bỏ hình của mức zoom khác khi đổi zoom, đổi phòng; đồ và mèo ngoài khung nhìn không vẽ; vị trí mèo tính một lần mỗi khung (`e.pp`), chỉ mục bé ăn theo bát dựng một lần mỗi khung (`MEIX`). Thêm chữ vẽ mỗi khung lên phòng thì dùng `txtAt`.
+  - Nút của khách lạ và nút Bật/Tắt thiết bị mang theo mã khách và trạng thái đích, không tác động nhầm khi hộp thoại đã cũ.

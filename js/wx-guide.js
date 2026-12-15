@@ -59,7 +59,7 @@ function wgAct(id,rid){
   const D=roomClimate(rid).D,mine=S.items.filter(i=>i.fid===id),here=[...D.on,...D.off].filter(d=>d.i.fid===id);
   const on=here.find(d=>!d.why),dead=here.find(d=>d.why==='hết pin'),off=here.find(d=>d.why==='đang tắt'),brk=here.find(d=>d.why==='đang hỏng');
   if(on)return {pri:9,h:wl('g','Đang chạy')};
-  if(off)return {pri:1,h:'<button class="sm on" onclick="wgToggle('+off.i.iid+')">▶ Bật</button>'};
+  if(off)return {pri:1,h:'<button class="sm on" onclick="wgToggle('+off.i.iid+',0)">▶ Bật</button>'};
   if(dead)return {pri:2,h:'<button class="sm" onclick="openPw('+dead.i.iid+')">🔌 Sạc</button>'};
   if(brk)return {pri:8,h:wl('y','Đang hỏng')};
   if(mine.some(i=>i.room==null))return {pri:3,h:'<button class="sm" onclick="wgPlace(\''+rid+'\')">📦 Đặt từ kho</button>'};
@@ -68,7 +68,7 @@ function wgAct(id,rid){
 }
 // các dòng gợi ý cho vấn đề k ở phòng rid: món làm nặng thêm (tắt), rồi món sẵn có, mua được, cuối cùng một món còn khóa
 function wgRows(k,rid){
-  const R=wgBad(k,rid).map(d=>({id:d.f.id,pri:0,note:'đang làm phòng '+(k==='cold'?'lạnh':'nóng')+' thêm',h:'<button class="sm" onclick="wgToggle('+d.i.iid+')">⏸ Tắt</button>'}));
+  const R=wgBad(k,rid).map(d=>({id:d.f.id,pri:0,note:'đang làm phòng '+(k==='cold'?'lạnh':'nóng')+' thêm',h:'<button class="sm" onclick="wgToggle('+d.i.iid+',1)">⏸ Tắt</button>'}));
   if(k==='bat')roomClimate(rid).D.off.filter(d=>d.why==='hết pin').forEach(d=>R.push({id:d.f.id,pri:2,note:'hết pin',h:'<button class="sm on" onclick="openPw('+d.i.iid+')">🔌 Sạc</button>'}));
   let nl=0;(WG_DEV[k]||[]).forEach(id=>{const a=wgAct(id,rid);if(!a)return;if(a.pri===7){if(nl++)return}R.push({id,...a})});
   return R.sort((a,b)=>a.pri-b.pri);
@@ -88,7 +88,7 @@ function climHtml(rid){
       '<button class="sm wg-more" onclick="bookGuide(\'fix\',\''+rid+'\',\''+x.k+'\')">💡 Xem cách xử lý ›</button></div></div>'};
   const dv=d=>{const w=d.f.wx,man=(w.heat||w.cool)&&!w.auto&&!th,dead=typeof pwDead==='function'&&pwDead(d.i);
     return '<div class="wg-dev">'+furnTag(d.f.id,'',34,26)+'<div class="g"><b>'+d.f.n+'</b>'+(d.why?' '+wl(d.why==='hết pin'||d.why==='đang hỏng'?'r':'y',d.why):'')+'<br><small>'+dvFx(d.f)+(d.f.pw?' · '+batTxt(d.i):'')+'</small></div>'+
-      (d.why==='hết pin'?'<button class="sm on" onclick="openPw('+d.i.iid+')">🔌 Sạc</button>':man&&!d.i.broken&&!dead?'<button class="sm'+(d.i.off?'':' on')+'" onclick="wxToggle('+d.i.iid+')">'+(d.i.off?'▶ Bật':'⏸ Tắt')+'</button>':'')+'</div>'};
+      (d.why==='hết pin'?'<button class="sm on" onclick="openPw('+d.i.iid+')">🔌 Sạc</button>':man&&!d.i.broken&&!dead?'<button class="sm'+(d.i.off?'':' on')+'" onclick="wxToggle('+d.i.iid+',0,'+(d.i.off?0:1)+')">'+(d.i.off?'▶ Bật':'⏸ Tắt')+'</button>':'')+'</div>'};
   return '<h3>🌡 '+ROOM[rid].n+'</h3>'+
     '<div class="wg-sts">'+
       sRow('🌡','Nhiệt độ','Dễ chịu '+WXC.ideal[0]+'–'+WXC.ideal[1]+'°C. Bé thấy lạnh dưới '+WXC.coldAt+'°C, nóng trên '+WXC.hotAt+'°C (tính cả lúc ướt, gió lùa, ổ nằm).','<b>'+fmtT(rc.T)+'</b>',stTemp(rc.T),'temp')+
@@ -171,6 +171,7 @@ function bookGuide(t,rid,k){
 function bookGuideTab(t){if(!WB.g)return;WB.g.t=t;WB.g.k=null;bookDraw('r');const b=document.querySelector('#wxbook .wg-body');if(b)b.classList.add('wg-in')}
 function bookGuideBack(){const g=WB.g;WB.g=null;WB.rid=g&&g.rid&&S.rooms[g.rid]?g.rid:null;WB.dir='fr';if(!WB.rid)WB.fit=0;bookDraw('r')}
 const wgFocus=()=>setTimeout(()=>{const e=document.querySelector('#wxbook .wg-fix.cur');if(e)e.scrollIntoView({block:'nearest'})},60);
-function wgToggle(iid){const it=S.items.find(i=>i.iid===iid);if(!it)return;it.off=!it.off;wxDirty();save();bookDraw('r');if(tab==='home')renderPanel()}
+// off: trạng thái đích (0 bật, 1 tắt) để bấm đúp hay bấm nút cũ không đảo ngược lại
+function wgToggle(iid,off){const it=S.items.find(i=>i.iid===iid);if(!it)return;it.off=off==null?!it.off:!!off;wxDirty();save();bookDraw('r');if(tab==='home')renderPanel()}
 function wgBuy(id){const f=FURN[id];if(!f)return;closeBook();shopT=f.cat;shopSel=id;setTab('shop')}
 function wgPlace(rid){closeBook();if(tab!=='home')setTab('home');if(cur!==rid)setRoom(rid);if(!edit)toggleEdit();toast('Chọn món trong Kho đồ bên dưới rồi đặt vào '+ROOM[rid].n+'.',{icon:'📦',title:'Đặt thiết bị',key:'wgplace'})}
