@@ -63,5 +63,5 @@ function wishCv(name){
 }}
 // làm đúng ước muốn
 {const pc=petCat;petCat=function(c){const n=pc.apply(this,arguments);if(n&&wish&&wish.k==='pet'&&c&&c.uid===wish.uid&&wishOn())wishDone();return n}}
-{const fr=feedRoom;feedRoom=function(rid,fid){const r=fr.apply(this,arguments);if(r&&wish&&wish.k==='food'&&wish.food===fid&&wish.rid===rid&&wishOn())setTimeout(wishDone,600);return r}}
+{const mp=mealPour;mealPour=function(k,rid,id){const r=mp.apply(this,arguments);if(k==='f'&&r.n&&wish&&wish.k==='food'&&wish.food===id&&wish.rid===rid&&wishOn())setTimeout(wishDone,600);return r}} // mọi cách cho ăn (bảng Cho ăn, cho ăn nhanh) đều đi qua mealPour
 {const oa=onAct;onAct=(k,v)=>{oa(k,v);if(k==='catch'&&wish&&wish.k==='catch'&&wish.rid===cur&&wishOn())setTimeout(wishDone,400)}}

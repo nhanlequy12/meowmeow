@@ -40,8 +40,9 @@ function careLifeStatus(c){
   return {level:risk.score>=2?'weak':'well',causes:risk.causes};
 }
 
+// Phòng chờ không có bát, không đặt được thiết bị: người chơi không chăm được bé ở đó nên bé không bị tính nguy kịch
 function careLifeEligible(c){
-  return !!(S.tut&&S.tut.done)&&!onTrip(c.uid);
+  return !!(S.tut&&S.tut.done)&&!onTrip(c.uid)&&c.room!=='wait';
 }
 
 function careLifeAcknowledge(uid){
@@ -110,7 +111,11 @@ function careLifeTick(dt,sim){
     if(!catBy(+uid)){delete S.crisis[uid];changed=true}
   }
   for(const c of S.cats){
-    if(!careLifeEligible(c)){delete c.careRisk;continue}
+    if(!careLifeEligible(c)){
+      delete c.careRisk;
+      if(c.room==='wait'&&S.crisis&&S.crisis[c.uid]){delete S.crisis[c.uid];changed=true} // kẻo hạn cũ trôi qua rồi bé mất ngay khi được chuyển vào phòng
+      continue;
+    }
     const {score,causes}=careLifeRisk(c);
     const record=S.crisis&&S.crisis[c.uid];
     if(record){

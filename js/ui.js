@@ -1643,7 +1643,7 @@ function doRelease(){
   syncEnts();render();
   // hoạt ảnh chào tạm biệt: vẫy rồi chạy ra khỏi màn hình
   modal('<h3>Tạm biệt nhé!</h3><div style="overflow:hidden;white-space:nowrap;padding:14px 0">'+done.slice(0,6).map((c,i)=>'<span class="bye" style="animation-delay:'+i*.12+'s">'+catTag(lk(c),2)+'</span>').join('')+'</div><div class="dim">'+done.map(c=>esc(c.name)).join(', ')+' đã lên đường tìm cuộc sống mới.</div>');
-  setTimeout(()=>{closeModal();toast((done.length>1?done.length+' bé':done[0].name)+' đã được phóng sinh'+(tk?' · +'+tk+' vé':''),{type:'coin',title:'Phóng sinh',coins})},2100);
+  setTimeout(()=>{if($('mbox').querySelector('.bye'))closeModal();toast((done.length>1?done.length+' bé':done[0].name)+' đã được phóng sinh'+(tk?' · +'+tk+' vé':''),{type:'coin',title:'Phóng sinh',coins})},2100);
 }
 function mgSel(uid){if(mg.sel[uid])delete mg.sel[uid];else mg.sel[uid]=1;renderPanel()}
 function toggleEdit(){edit=!edit;sel=null;room.classList.toggle('edit',edit);render()}

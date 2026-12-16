@@ -431,7 +431,7 @@ const releaseGift=c=>({coins:STAR[c.star].sell,ticket:c.star===5?1:0});
 function rehome(uid){
   const c=catBy(uid); if(!c||onTrip(uid)||S.cats.length<=1)return null;
   if(typeof mealStop==='function'&&c.meal)mealStop(c,'gone'); // đang ăn dở: phần chưa ăn trả lại bát
-  S.cats=S.cats.filter(x=>x!==c); const g=releaseGift(c); S.coins+=g.coins; S.tickets+=g.ticket; S.released=(S.released||0)+1; save(); return g;
+  S.cats=S.cats.filter(x=>x!==c); const g=releaseGift(c); S.coins+=g.coins; S.tickets+=g.ticket; S.released=(S.released||0)+1; fillWait(); save(); return g;
 }
 function moveCat(uid,rid){
   const c=catBy(uid); if(!c||!(S.rooms[rid]||rid==='wait')||onTrip(uid)||catsIn(rid).length>=ROOM[rid].cap)return false;

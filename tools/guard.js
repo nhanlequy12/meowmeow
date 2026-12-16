@@ -109,8 +109,11 @@ function judge(o){
   // ván mới (hồ sơ mới hoặc vừa bị quản trị viên đặt lại): chỉ nhận bản lưu còn non, chưa có tiến độ lớn
   if(o.first||!O){
     if(!(N.mig5&&N.mig6&&N.mig7))return {ok:0,fresh:1,why:'Tiến độ bị sửa (thiếu dấu nâng cấp bản lưu)'};
-    const n5=N.cats.filter(c=>c.star===5).length,n4=N.cats.filter(c=>c.star>=4).length,nr=Object.keys(N.rooms).length;
-    if(N.level>4||N.coins+TICKET_COST*N.tickets>3000||N.cats.length>8||n5>1||n4>3||N.items.length>15||nr>2)
+    // quà của quản trị viên đến cùng lúc với lệnh đặt lại không phải tiến độ có sẵn: bỏ ra trước khi so giới hạn, kẻo từ chối rồi tặng lại mãi
+    const gs=(gift.cats||[]).slice(),own0=N.cats.filter(c=>{const i=gs.findIndex(g=>g.sp===c.sp&&(!g.star||g.star===c.star));if(i<0)return true;gs.splice(i,1);return false});
+    const wealth=N.coins+TICKET_COST*N.tickets-Math.max(0,gift.coins||0)-TICKET_COST*Math.max(0,gift.tickets||0);
+    const n5=own0.filter(c=>c.star===5).length,n4=own0.filter(c=>c.star>=4).length,nr=Object.keys(N.rooms).length;
+    if(N.level>4||wealth>3000||own0.length>8||n5>1||n4>3||N.items.length>15||nr>2)
       return {ok:0,fresh:1,why:'Máy này đã có sẵn tiến độ (cấp '+N.level+', '+N.cats.length+' mèo) trước khi vào máy chủ'};
     res.budget={c:BASE_C(N.level),x:500};return res;
   }

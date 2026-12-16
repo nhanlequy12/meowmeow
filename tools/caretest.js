@@ -107,6 +107,18 @@ vm.runInContext(code+`
     load();
     assert.equal(S.memorial.length,1);
   }
+  { // Phòng chờ: không bao giờ nguy kịch; bé đang nguy kịch mà vào Phòng chờ thì hết hạn cứu
+    const c=setup();c.room='wait';c.full=0;c.wa=0;
+    for(let i=0;i<6;i++)careLifeTick(CARE_LIFE_DELAY,false);
+    assert.equal(S.crisis?.[c.uid],undefined);
+    const d=setup(),record=critical(d);
+    careLifeAcknowledge(d.uid);
+    d.room='wait';clock=record.deadline+DAY;
+    careLifeExpire(false);careLifeTick(1,false);
+    assert.equal(S.cats.length,1);
+    d.room='living';careLifeExpire(false);
+    assert.equal(S.cats.length,1);
+  }
 `,context);
 
 console.log('Đạt các phép thử nguy kịch, hạn cứu, hồi phục và bản lưu tưởng niệm.');

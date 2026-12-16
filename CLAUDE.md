@@ -1241,3 +1241,12 @@ Quy ước mới cần nhớ:
   - Bé đang sốt không bị cảm thêm (`js/wx.js`); bát mồi chỉ cho món đã mở khóa.
   - Vẽ phòng: chữ trên canvas phòng vẽ qua `txtAt`/`txtW` (đệm canvas chữ, không gọi `font` trên canvas trong trang mỗi khung, vì mỗi lần như vậy Chrome tính lại kiểu cả trang); bộ đệm sprite có trần theo số bé trong phòng (40–128 MB) và bỏ hình của mức zoom khác khi đổi zoom, đổi phòng; đồ và mèo ngoài khung nhìn không vẽ; vị trí mèo tính một lần mỗi khung (`e.pp`), chỉ mục bé ăn theo bát dựng một lần mỗi khung (`MEIX`). Thêm chữ vẽ mỗi khung lên phòng thì dùng `txtAt`.
   - Nút của khách lạ và nút Bật/Tắt thiết bị mang theo mã khách và trạng thái đích, không tác động nhầm khi hộp thoại đã cũ.
+
+## 62. Sửa 9 điểm sau lần soát repo thứ tư (2026-12-16)
+- `tools/guard.js`: ở bản lưu đầu (hồ sơ mới, vừa bị đặt lại), quà của quản trị viên (xu, vé, mèo) được bỏ ra trước khi so giới hạn "ván còn non"; trước đây đặt lại rồi tặng hơn 3.000 xu làm game tải lại mãi.
+- Phòng chờ: bé ở đó không bị tính nguy kịch và không mất (`careLifeEligible`); bé đang nguy kịch vào Phòng chờ thì hạn cứu bị xóa. `rehome`, `bondMerge` gọi `fillWait()` như mua phòng, xuất viện.
+- Ước muốn "thèm món" bọc `mealPour` (mọi cách cho ăn đều đi qua đó), không bọc `feedRoom`.
+- `huntWhy(h)` (stray.js) là luật chung "bé này đi tìm bạn được không", dùng cho cả nút trong màn chi tiết; đau, bệnh, yếu thì từ chối như viễn chinh.
+- App: gọi `set_text`, `set_checked` của menu khay qua `tray_items()` (bản sao, đã nhả khóa), không giữ khóa `desk.tray` lúc gọi; `mx_set_mode` xét `is_local` trước khi chờ ping.
+- Album ảnh: lần bấm Xóa thứ hai trong 0,5 giây bị bỏ qua. Hộp "Tạm biệt nhé!" chỉ tự đóng khi chính nó còn đang mở.
+- `tools/medtest.js` phần 12 chập chờn vì test không nạp `js/price.js` còn trọng tài thì có (giá lệch 1,7 lần); lúc bé khỏi nhờ thuốc, không nằm viện, thì trọng tài từ chối. Không phải lỗi game, chưa sửa.

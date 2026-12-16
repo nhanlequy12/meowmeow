@@ -79,12 +79,14 @@ function strayHome(c,how){
   if(typeof wxDirty==='function')wxDirty();
   save();
 }
+// vì sao bé h (đang ở nhà) chưa đi tìm bạn được, hoặc ''; đau, bệnh thì theo đúng luật viễn chinh (tripInfo)
+const huntWhy=h=>h.full<STRAY.hunt.full?'Đang đói':h.en<STRAY.hunt.en?'Không đủ năng lượng (cần '+STRAY.hunt.en+'⚡)':
+  (typeof medTripWhy==='function'&&medTripWhy(h))||(typeof careLifeStatus==='function'&&careLifeStatus(h).level!=='well'?'Cần nghỉ và được chăm sóc':'');
 // nhờ bé uid2 đi tìm bé uid: trả lý do không được, hoặc '' nếu đã đi
 function strayHunt(uid,uid2){
   const s=strayOf(uid),h=catBy(uid2);if(!s)return 'Bé không đi lạc.';if(s.hunt)return 'Đang có bé đi tìm rồi.';
   if(!h||strayCat(h)||onTrip(uid2))return 'Bé này đang không ở nhà.';
-  if(h.full<STRAY.hunt.full)return h.name+' đang đói, cho bé ăn trước đã.';
-  if(h.en<STRAY.hunt.en)return h.name+' không đủ năng lượng (cần '+STRAY.hunt.en+'⚡).';
+  const w=huntWhy(h);if(w)return h.name+' '+w[0].toLowerCase()+w.slice(1)+'.';
   h.en-=STRAY.hunt.en;if(h.bed!=null){delete h.bed;delete h.bk;delete h.bm}
   s.hunt={by:uid2,end:now()+STRAY.hunt.min*60000};save();return '';
 }

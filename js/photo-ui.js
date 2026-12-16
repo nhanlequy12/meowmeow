@@ -166,7 +166,8 @@ function phView(){
 function phFav(){const r=phCur();if(!r||PA.v==='tmp')return;PHDB.patch(r.id,{fav:r.fav?0:1}).then(phDraw,phDraw)}
 function phDel(){
   const r=phCur();if(!r||PA.v==='tmp')return;
-  if(!PA.del){PA.del=1;phDraw();setTimeout(()=>{if(PA.del&&PA.v===r.id){PA.del=0;if(phOn())phDraw()}},4000);return}
+  if(Date.now()-PA.del<500)return;   // bấm đúp: cú thứ hai không tính là xác nhận
+  if(!PA.del){PA.del=Date.now();phDraw();setTimeout(()=>{if(PA.del&&PA.v===r.id){PA.del=0;if(phOn())phDraw()}},4000);return}
   const L=phShown(),i=L.findIndex(x=>x.id===r.id),nx=L[i+1]||L[i-1];
   PHDB.del(r.id).then(()=>{const u=PH_URL.get(r.id);if(u){URL.revokeObjectURL(u);PH_URL.delete(r.id)}phUnlink(r.id);save();PA.v=nx?nx.id:null;PA.del=0;phDraw();toast('Đã xóa ảnh. Sticker đã nhận vẫn giữ.',{icon:'🗑',title:'Album',key:'phdel'})},()=>toast('Không xóa được ảnh.',{type:'warn'}));
 }

@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
 let STORE=null;globalThis.localStorage={getItem(k){return k==='meoxu_v2'?STORE:null},setItem(k,v){if(k==='meoxu_v2')STORE=v},removeItem(){}};
 (0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/game.js','js/wx.js','js/pw.js','js/med.js','js/meal.js','js/stray.js','js/garden.js','js/bond.js','js/acc-data.js','js/acc.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
-  `\n;globalThis.T={get S(){return S},fresh,newCat,tick,load,save,homeCats,happyTarget,coinCalc,petCat,claimTrip,startTrip,tripInfo,mealGain,bondLv,bondProg,bondAdd,bondMerge,bondDups,bondPts,bondDay,BOND,SP,DEST,FURN,FOOD,favs,favDrink,
+  `\n;globalThis.T={get S(){return S},fresh,newCat,tick,load,save,homeCats,happyTarget,coinCalc,petCat,claimTrip,startTrip,tripInfo,mealGain,bondLv,bondProg,bondAdd,bondMerge,rehome,bondDups,bondPts,bondDay,BOND,SP,DEST,FURN,FOOD,favs,favDrink,
     releaseGift,rehome,accS,accOf,setToff:v=>{TOFF=v},get TOFF(){return TOFF},setNotify:f=>{notify=f},setUp:f=>{onBondUp=f},setAct:f=>{onAct=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
@@ -85,4 +85,7 @@ const cat=(sp,star,room)=>{const c=T.newCat(T.SP[sp||'muop'],star||1);c.traits=[
   neu.coins+=50000;const out2=G.spawnSync(process.execPath,[path.join(R,'tools/guard.js')],{input:JSON.stringify({old,neu,dt:60,issued:[],ack:0,pity:0,gift:{coins:0,tickets:0,cats:[]}})+'\n',encoding:'utf8'});
   const l2=out2.stdout.trim().split('\n');ok('Kết thân rồi tự cộng xu vẫn bị bắt',JSON.parse(l2[l2.length-1]).ok===0);
 }
+// phóng sinh hoặc kết thân xong thì bé ở Phòng chờ vào ngay chỗ vừa trống
+for(const how of ['rehome','bondMerge']){const S=reset();while(S.cats.length<8)cat('muop',1);S.cats.forEach(c=>c.room='living');const w=cat('muop',1);w.room='wait';
+  how==='rehome'?T.rehome(S.cats[0].uid):T.bondMerge(S.cats[0].uid,S.cats[1].uid);ok(how+': bé ở Phòng chờ được vào phòng',w.room==='living',w.room)}
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);

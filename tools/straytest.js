@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
 let STORE=null;globalThis.localStorage={getItem(k){return k==='meoxu_v2'?STORE:null},setItem(k,v){if(k==='meoxu_v2')STORE=v},removeItem(){}};
 (0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/game.js','js/wx.js','js/pw.js','js/med.js','js/meal.js','js/stray.js'].filter(f=>fs.existsSync(path.join(R,f))).map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
-  `\n;globalThis.T={get S(){return S},set S(v){S=v},fresh,newCat,tick,load,save,wxOverride,homeCats,onTrip,tripInfo,strayWhy,strayMood,strayOf,strayHunt,strayLure,strayLeave,strayList,STRAY,FOOD,favs,SP,
+  `\n;globalThis.T={get S(){return S},set S(v){S=v},fresh,newCat,tick,load,save,wxOverride,homeCats,onTrip,tripInfo,strayWhy,strayMood,strayOf,strayHunt,medAdd,strayLure,strayLeave,strayList,STRAY,FOOD,favs,SP,
     setToff:v=>{TOFF=v},get TOFF(){return TOFF},setNotify:f=>{notify=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 const MIN=60000,N=[];T.setNotify((m,o)=>N.push((o&&o.mtitle||'')+': '+m));
@@ -96,4 +96,8 @@ const ng=c=>Math.round(c.ng||0);
   T.save();const st3=JSON.parse(STORE);st3.last-=8*3600000;STORE=JSON.stringify(st3);T.load();
   ok('Vắng đêm thứ hai vẫn bát trống: một bé bỏ nhà đi, bé kia ở lại',T.S.cats.filter(c=>T.S.stray[c.uid]).length===1,'giận '+T.S.cats.map(c=>Math.round(c.ng||0)).join('/'));
 }
+// 9. bé gãy chân không đi tìm bạn được, như không đi viễn chinh được
+{const S=reset(),a=cat('living','A'),b=cat('living','B');T.strayLeave(a);T.medAdd(b,'fracF');
+  const e=T.strayHunt(a.uid,b.uid);ok('Bé gãy chân: không nhờ đi tìm được',/gãy chân/.test(e)&&!T.strayOf(a.uid).hunt,e);
+  b.ill=[];ok('Bé khỏe thì đi được',T.strayHunt(a.uid,b.uid)==='');}
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều ĐẠT');process.exit(fail?1:0);

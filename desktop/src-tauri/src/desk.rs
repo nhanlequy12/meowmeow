@@ -65,6 +65,7 @@ pub struct NItem {
     pub tab: Option<String>,
 }
 
+#[derive(Clone)]
 struct TrayItems {
     toggle: MenuItem<Wry>,
     notify: CheckMenuItem<Wry>,
@@ -346,18 +347,24 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-fn tray_label(app: &AppHandle, shown: bool) {
+/// Bản sao các mục menu khay, đã nhả khóa: set_text, set_checked gọi từ luồng phụ phải chờ luồng chính,
+/// nên không được giữ khóa lúc gọi (luồng chính có thể đang chờ đúng khóa này, app treo).
+fn tray_items(app: &AppHandle) -> Option<TrayItems> {
     let ctx = ctx_of(app);
-    if let Some(t) = ctx.desk.tray.lock().unwrap().as_ref() {
+    let items = ctx.desk.tray.lock().unwrap().clone();
+    items
+}
+
+fn tray_label(app: &AppHandle, shown: bool) {
+    if let Some(t) = tray_items(app) {
         let _ = t.toggle.set_text(if shown { "📥 Thu vào khay" } else { "Mở Mèo Xu" });
     };
 }
 
 /// Ô đánh dấu của menu khay theo cấu hình (CheckMenuItem tự đảo khi bấm: đặt lại cho chắc).
 fn sync_checks(app: &AppHandle) {
-    let ctx = ctx_of(app);
-    let c = ctx.cfg();
-    if let Some(t) = ctx.desk.tray.lock().unwrap().as_ref() {
+    let c = ctx_of(app).cfg();
+    if let Some(t) = tray_items(app) {
         let _ = t.notify.set_checked(c.notify);
         let _ = t.top.set_checked(c.on_top);
     };

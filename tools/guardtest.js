@@ -34,7 +34,12 @@ const reset=lv=>{T.fresh();const S=T.S;S.tut={done:1,hints:{},got:{}};S.level=lv
  const c2=J(S);c2.cats[0].sp='constructor';const d=q(base(old,c2));ok('Bé giống "constructor": bị từ chối',d.ok===0,d.why);}
 
 // lệnh đặt lại của quản trị viên gọi thẳng fresh() (không qua load()): bản lưu đó vẫn phải được nhận, kẻo game tải lại mãi
-{T.fresh();const r=q(Object.assign(base(null,J(T.S)),{first:1}));ok('Ván mới từ fresh() (quản trị viên đặt lại): bản lưu đầu được nhận',r.ok===1,JSON.stringify(r).slice(0,100))}
+{T.fresh();const r=q(Object.assign(base(null,J(T.S)),{first:1}));ok('Ván mới từ fresh() (quản trị viên đặt lại): bản lưu đầu được nhận',r.ok===1,JSON.stringify(r).slice(0,100));
+ const n=J(T.S);n.coins+=50000;n.tickets+=20;for(let i=0;i<2;i++)n.cats.push(J(T.newCat(T.SP.khaomanee,5)));
+ const gift={coins:50000,tickets:20,cats:[{sp:'khaomanee',star:5},{sp:'khaomanee',star:5}]};
+ const a=q(Object.assign(base(null,n),{first:1,gift}));ok('Đặt lại rồi tặng xu, vé, hai bé 5★ cùng lúc: nhận',a.ok===1,JSON.stringify(a).slice(0,100));
+ const b=q(Object.assign(base(null,n),{first:1}));ok('Cũng bản đó mà không có quà: phải chơi lại từ đầu',b.ok===0&&b.fresh===1,b.why);
+ const n2=J(n);n2.coins+=5000;const c=q(Object.assign(base(null,n2),{first:1,gift}));ok('Có quà nhưng tự cộng thêm 5.000 xu: bị từ chối',c.ok===0,c.why)}
 
 // 2. cửa hàng sự kiện: cấp 3 đổi hết cửa hàng Giáng sinh trong một lần đồng bộ
 const S=reset(3);T.evSetDate(NOW);T.evSync();const k='noel2026';const OLD0=J(S);

@@ -709,6 +709,8 @@ async fn mx_set_mode(app: AppHandle, webview: tauri::Webview, mode: String, url:
     let (target, server) = match mode.as_str() {
         "solo" => (ctx.index_url(), None),
         "friend" => {
+            // xét trang gọi lệnh TRƯỚC khi chờ ping: trong lúc chờ, trang máy chủ có thể tự chuyển app về trang nội bộ để né hộp hỏi
+            let local = is_local(&ctx, &webview);
             let r = ping_async(url.unwrap_or_default()).await;
             if !r.ok {
                 return bad(r.err.unwrap_or_else(|| "Không kết nối được tới máy chủ.".into()));
@@ -716,7 +718,7 @@ async fn mx_set_mode(app: AppHandle, webview: tauri::Webview, mode: String, url:
             let Ok(u) = Url::parse(&format!("{}/", r.url)) else { return bad("Địa chỉ máy chủ sai.".into()) };
             // trang máy chủ chỉ được tự chuyển về chế độ chơi một mình; sang máy chủ khác phải hỏi người chơi
             let same = ctx.cfg().friend_server().is_some_and(|s| clean_base(&s) == r.url);
-            if !is_local(&ctx, &webview) && !same {
+            if !local && !same {
                 if let Err(e) = remote_ok(&app, &webview, format!("chuyển app sang chơi với máy chủ {}", r.url)).await {
                     return bad(e);
                 }

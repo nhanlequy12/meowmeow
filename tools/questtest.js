@@ -4,13 +4,13 @@
 process.env.TZ='UTC';   // đặt trước khi dùng Date
 const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
 let STORE=null;globalThis.localStorage={getItem(k){return k==='meoxu_v2'?STORE:null},setItem(k,v){if(k==='meoxu_v2')STORE=v},removeItem(){}};
-globalThis.setTimeout=()=>0;globalThis.setInterval=()=>0;globalThis.clearTimeout=()=>{};
+const TQ=[];globalThis.setTimeout=f=>{TQ.push(f);return 0};globalThis.setInterval=()=>0;globalThis.clearTimeout=()=>{};
 // những thứ của ui.js mà quest.js đụng tới (như tools/ecobot.js)
 const STUB=`let renderTop=()=>{},critStep=()=>{},critDraw=()=>{},critHit=()=>false,tab='home',cur='living',ents=[],edit=false;
 const toast=()=>{},render=()=>{},renderPanel=()=>{},modal=()=>{},rp=()=>{},ch=p=>Math.random()<p,emo=x=>x,$=()=>({style:{},classList:{contains:()=>false},appendChild(){}});
 const document={hidden:false,createElement:()=>({setAttribute(){},style:{}})};\n`;
-(0,eval)(['js/data.js','js/price.js','js/game.js','js/meal.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+'\n;'+STUB+fs.readFileSync(path.join(R,'js/quest.js'),'utf8')+
-  `\n;globalThis.T={get S(){return S},fresh,newCat,load,save,qSync,qDay,qHour,qRewAll,ciClaim,ciReady,ciDone,ciRew,SP,FURN,setToff:v=>{TOFF=v},setNotify:f=>{notify=f}};`);
+(0,eval)(['js/data.js','js/price.js','js/game.js','js/meal.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+'\n;'+STUB+fs.readFileSync(path.join(R,'js/quest.js'),'utf8')+'\n;'+fs.readFileSync(path.join(R,'js/wish.js'),'utf8')+
+  `\n;globalThis.T={get S(){return S},fresh,newCat,load,save,qSync,qDay,qHour,qRewAll,ciClaim,ciReady,ciDone,ciRew,SP,FURN,feedRoom,mealBuy,mealPour,mealPlan,setWish:w=>{wish=w},getWish:()=>wish,setToff:v=>{TOFF=v},setNotify:f=>{notify=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
 // đặt đồng hồ game tới giờ Việt Nam (UTC+7)
@@ -75,4 +75,10 @@ ok('Máy đang chạy múi giờ UTC',new Date(0).getTimezoneOffset()===0);
   ok('Bản trong S.orph trùng mã đồ chính bị bỏ',L.items.length===ni&&!(L.orph.items||[]).some(i=>i.iid===dupI.iid));
   ok('Hai bản trùng nhau trong S.orph chỉ giữ một',L.orph.cats.length===1&&L.orph.cats[0].uid===o1.uid,L.orph.cats.length);
 }
+// ước muốn thèm món (js/wish.js): đổ đúng món vào đúng phòng bằng cách nào cũng thành, món khác thì không
+{const go=f=>{const S=reset(),c=S.cats[0];S.coins=5000;T.setWish({uid:c.uid,rid:'living',k:'food',food:'pate',end:Date.now()+60000});TQ.length=0;f();TQ.splice(0).forEach(f=>f());return !T.getWish()};
+ const dlg=id=>{T.mealBuy('f',id,1);T.mealPour('f','living',id,T.mealPlan('f','living',1,'even').plan)};
+ ok('Ước muốn thèm món: đổ qua bảng Cho ăn thì thành',go(()=>dlg('pate')));
+ ok('Ước muốn thèm món: cho ăn nhanh thì thành',go(()=>T.feedRoom('living','pate')));
+ ok('Ước muốn thèm món: đổ món khác thì chưa thành',!go(()=>dlg('kibble')));}
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);

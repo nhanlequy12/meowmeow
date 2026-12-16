@@ -46,7 +46,7 @@ function bondMerge(uid,uid2){
   const pts=BOND.dup[o.star]||0,h0=bondLv(c);
   S.cats=S.cats.filter(x=>x!==o);
   bondAdd(c,pts,1);
-  S.bondN=(S.bondN||0)+1;onAct('bond',1);save();
+  S.bondN=(S.bondN||0)+1;onAct('bond',1);fillWait();save();
   return {pts,h0,h1:bondLv(c)};
 }
 
