@@ -1,11 +1,11 @@
 {
-  "version": "1.2.11",
-  "notes": "- Minigame: thắng rồi đóng bảng ngay vẫn nhận đủ thưởng. Bấm \"Bỏ ván\" thì trò dừng hẳn trong lúc hỏi, câu cá không còn mất lần thả.\n- Đoán bóng mèo không còn câu có hai đáp án cùng một bóng.\n- Bé ở Phòng chờ không còn bị mất vì đói hay khát. Phòng vừa trống chỗ là bé ở Phòng chờ vào ngay.\n- Ước muốn \"thèm món\" thành sự thật cả khi bạn đổ món đó từ bảng Cho ăn.\n- Bé gãy chân, đang yếu hay nguy kịch không còn bị nhờ đi tìm bạn.\n- Cửa hàng ghi đúng phí sạc của các thiết bị chạy pin.\n- Bấm đúp nút Xóa trong album không còn xóa luôn ảnh. Nút trong tab Viễn chinh không còn thỉnh thoảng bấm không ăn.\n- App không còn mất cài đặt khi phần mềm khác đang giữ file cấu hình. Mở bản chạy luôn không còn làm hỏng tự khởi động của bản đã cài. Mỗi bản mới chỉ hỏi cập nhật một lần.\n- Chơi cùng bạn bè: quản trị viên đặt lại rồi tặng quà không còn làm game tải lại mãi.",
-  "pub_date": "2026-12-16T03:11:27Z",
+  "version": "1.2.12",
+  "notes": "- 📖 Cốt truyện: \"Ngôi nhà có đèn vàng\" gồm 12 chương, mở dần từ cấp 1 đến cấp 18. Xong mỗi chương có thưởng, và tám kỷ vật để bày trong nhà.\n- Tình huống giữa chuyến viễn chinh: bé có thể gặp chuyện trên đường, bạn chọn an toàn hay liều. Không chọn cũng không sao, bé tự chọn an toàn.\n- Chuyến ngắn Sân sau: 3 phút là về, đi được từ cấp 1.\n- 🔁 Nhận và gửi lại: một nút nhận hết quà viễn chinh rồi gửi các bé đi tiếp. 🍽️ Cho cả nhà ăn uống: một nút đổ đầy bát ăn, bát nước ở mọi phòng.\n- Giá giảm: phòng, nội thất, thức ăn và các món mua khác rẻ hơn khoảng một phần tư. Gacha còn 650 xu một lượt, vé cũng 650 xu.\n- 🤝 Việc chung hằng tuần (khi chơi cùng bạn bè, từ cấp 3): cả nhóm góp sức để mở ba mốc thưởng.",
+  "pub_date": "2026-12-16T11:07:28Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVnlhMVYwR3p5RnNoMWVpYVdEQ0hBRG1sK2tLY004OFVYVFJ4dklwem9tNnM1Zmt1K1F6U3ZYZ2VJUm1pVW5SL2hzUURzb2FLV0VGdktReUU1YlQyQXdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzkwNjg2CWZpbGU6TcOobyBYdV8xLjIuMTFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4xMQpmUDJiOHMrQ0RBSWh1ZitzdGFmRUc4REhOaXVtclVnVDd1ZGo2TkpjSGVVaHEvdC9Nb3pyUGZkS2d0RW8rUVJxZ2lmT1V4NWl6WHVnamR1UkJBQWJCQT09Cg==",
-      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.11/MeoXu-Setup-1.2.11.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVno2U3pCU244UmF2QzRvci9JeEVubVdzQVpvWWxvU0dwZnVjVVFBUVY1VnE1Zm9aRDdrNXdFSHRlTFJxaVpjMmw3VG5RTEtETy9Cdms4b2IxZFZOQWdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDE5MjQ4CWZpbGU6TcOobyBYdV8xLjIuMTJfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4xMgpPZ2VsM3F2NE80bjhPcG1xUzFXbVhwTjZzOHhwZC9aeVZac3k3cEdRbjRSVVlQaE5SNkJXRW95V3VHYVh6TUdwQ2R6MVFPNG1kVmJ5OUd3ajVxTDBCUT09Cg==",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.12/MeoXu-Setup-1.2.12.exe"
     }
   }
 }
