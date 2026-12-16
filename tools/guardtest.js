@@ -56,7 +56,7 @@ const NEU=J(T.S);
  const neg=J(NEU);neg.ev.i[k].c=-1e9;const g=q(base(OLD,neg));ok('Tiền sự kiện âm để đổi đồ không mất tiền: bị từ chối',g.ok===0,g.why);
  const fast=J(NEU);fast.ev.i[k].tot=9000;fast.ev.i[k].c+=6800;const h=q(base(OLD,fast));ok('Tổng tiền sự kiện vượt mức có thể nhận từ đầu đợt: bị từ chối',h.ok===0,h.why);
  const back=J(NEU);back.ev.i[k].tot=0;const i2=q(base(OLD,back));ok('Tổng tiền sự kiện bị lùi: bị từ chối',i2.ok===0,i2.why);
- const off=q(Object.assign(base(OLD,NEU),{now:Date.UTC(2026,5,1)}));ok('Đổi món của đợt chưa diễn ra (tháng 6): không được tính, bị từ chối',off.ok===0,off.why);}
+ const off=q(Object.assign(base(OLD,NEU),{now:Date.UTC(2026,5,1),budget:{c:2000,x:5000}}));ok('Đổi món của đợt chưa diễn ra (tháng 6): không được tính, bị từ chối',off.ok===0,off.why);}
 
 // 3. mèo, đồ tạm cất vào S.orph (file dữ liệu lỗi) rồi lấy ra: không bị coi là mất hay mới
 {const S=reset(6);S.items.push({iid:900,fid:'sofa',room:'living',x:200,y:150});const full=J(S);

@@ -187,7 +187,7 @@ function injOdds(did,cps,min,kit){
 }
 // gọi trong claimTrip sau wxTripClaim: tai nạn ngẫu nhiên theo điểm đến, thời tiết, thời gian và đồ bảo hộ
 function medTripClaim(p,c,res,d){
-  if(!medOpen()||ills(c).some(e=>DIS[e.k].sev>=3))return;
+  if(!medOpen()||d.min<5||ills(c).some(e=>DIS[e.k].sev>=3))return; // chuyến ngắn quanh nhà không bị thương
   const o=injOdds(p.dest,p.cps,d.min,p.kit),r=Math.random(),L=res.wx?res.wx.lines:[];
   let lv=r<o.frac?3:r<o.frac+o.sprain?2:r<o.frac+o.sprain+o.minor?(Math.random()<.5?1:0):-1;if(lv<0)return;
   if(lv>0&&o.soft&&Math.random()<o.soft){lv--;L.push('🛡️ Bộ đệm chống va đập đỡ cho bé: chấn thương nhẹ đi một bậc.')}

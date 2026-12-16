@@ -7,6 +7,7 @@ Chạy:   python server.py            (cổng 8765, mọi máy trong mạng LAN 
 Dữ liệu nằm trong thư mục data/ cạnh file này (không commit):
     data/admin_key.txt      mã quản trị, tự sinh lần đầu, in ra màn hình khi khởi động
     data/players/<id>.json  hồ sơ, bản lưu, hàng lệnh chờ và nhật ký của từng người chơi
+    data/coop.json          việc chung hằng tuần: loại việc, số người, tổng đã góp, phần của từng người
     data/vapid.json         cặp khóa của máy chủ để gửi thông báo đẩy (Web Push), tự sinh lần đầu
 Đặt biến môi trường MEOXU_DATA để dùng thư mục dữ liệu khác (tiện khi thử).
 Thông báo đẩy: game (js/pwa.js) gửi lên "kế hoạch" các việc sắp xong (viễn chinh về, bát đổ lại được, mèo con chào đời);
@@ -20,7 +21,7 @@ Bảo mật: chỉ phục vụ file game (index.html, manifest.json, sw.js, js/,
 và chặn nội dung lạ (CSP), giới hạn số yêu cầu, số lần tạo hồ sơ và số lần nhập sai mã quản trị theo từng địa chỉ IP.
 Chỉ dùng thư viện chuẩn của Python 3.8+ (và Node cho trọng tài).
 """
-import base64, gzip, hashlib, hmac, http.client, json, os, queue, re, secrets, shutil, subprocess, sys, threading, time
+import base64, gzip, hashlib, hmac, http.client, json, math, os, queue, re, secrets, shutil, subprocess, sys, threading, time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
@@ -29,6 +30,7 @@ DATA = os.environ.get('MEOXU_DATA') or os.path.join(ROOT, 'data')
 PDIR = os.path.join(DATA, 'players')
 KEYF = os.path.join(DATA, 'admin_key.txt')
 VAPF = os.path.join(DATA, 'vapid.json')
+COF = os.path.join(DATA, 'coop.json')
 WXF = os.path.join(DATA, 'wx_seed.txt')   # hạt giống thời tiết chung của nhóm (tự sinh lần đầu)
 LOCK = threading.Lock()
 ID_RE = re.compile(r'^[0-9a-f]{12}$')
@@ -72,6 +74,16 @@ FR_TZ = 7 * 3600           # ngày thăm tính theo giờ Việt Nam
 fr_guest_xu = lambda lv: 15 + 5 * min(max(lv, 1), 18)        # khách: 30 xu ở cấp 3, 105 xu ở cấp 18, mỗi nhà một lần mỗi ngày
 fr_host_xu = lambda lv: 10 + 3 * min(max(lv, 1), 18)         # chủ nhà mỗi lượt khách: 19 xu ở cấp 3, 64 xu ở cấp 18
 FR_SWAP = {'mix': {'xu': 50, 've': 1, 'n': 'Bộ 5 tem bất kỳ'}, 'set': {'xu': 100, 've': 2, 'n': 'Bộ 5 tem của 5 nhà khác nhau'}}
+# ---- việc chung hằng tuần (js/coop.js; tên và câu chuyện của từng loại nằm ở đó) ----
+# loại việc -> (các bộ đếm trong S.st được tính, mức một người mỗi tuần). Mức này cũng là trần góp MỖI NGÀY của một người:
+# chơi chăm cả ngày thường chưa tới một nửa, còn người sửa S.st (trọng tài không kiểm) cũng chỉ góp thêm được chừng đó.
+CO_KIND = {'trip': (('trip',), 40), 'feed': (('feed',), 30), 'pet': (('pet',), 150), 'catch': (('catch',), 35),
+           'mini': (('mini', 'match'), 20), 'wish': (('wish',), 15), 'tripcoin': (('tripcoin',), 5000)}
+CO_MARK = (30, 60, 100)    # ba mốc, phần trăm mục tiêu chung
+CO_MIN = 10                # phải góp ít nhất 10% mức một người mới nhận được quà mốc
+CO_PPL = 30                # mục tiêu tính cho tối đa 30 người
+CO_TOP = 10
+co_rew = lambda m, lv: ((50, 100, 300)[m] + (20, 40, 100)[m] * min(max(lv, 1), 18), m + 1)   # (xu, vé); cả ba mốc ở cấp 18: 3.330 xu, 6 vé
 
 
 class Rate:
@@ -105,7 +117,7 @@ RATE = Rate()
 
 class Judge:
     """Trọng tài tools/guard.js chạy nền bằng Node; tự khởi động lại khi mã game hoặc trọng tài đổi."""
-    FILES = ('js/data.js', 'js/wx-data.js', 'js/pw-data.js', 'js/med-data.js', 'js/garden-data.js', 'js/event-data.js', 'js/visit-data.js', 'js/price.js', 'js/game.js', 'js/event.js', 'js/roomup.js', 'tools/guard.js')
+    FILES = ('js/data.js', 'js/wx-data.js', 'js/pw-data.js', 'js/med-data.js', 'js/garden-data.js', 'js/event-data.js', 'js/visit-data.js', 'js/story-data.js', 'js/price.js', 'js/game.js', 'js/event.js', 'js/roomup.js', 'tools/guard.js')
 
     def __init__(self):
         self.node = shutil.which('node')
@@ -622,6 +634,168 @@ def fr_cmd(p, typ, amt, text):
     p.setdefault('cmds', []).append({'type': typ, 'amt': int(amt), 'src': 'fr', 'text': text[:120], 'n': p['nn']})
 
 
+# ---- việc chung hằng tuần ----
+CO = None                  # trạng thái tuần, nạp một lần từ data/coop.json rồi giữ trong bộ nhớ (chỉ đụng tới khi đang giữ LOCK):
+#   {w: số tuần, sh: số tuần quản trị đã cho qua sớm, k: loại việc, n: số người tính mục tiêu, tot: tổng đã góp,
+#    who: {id: {n: đã góp, d: ngày, dn: góp trong ngày d}}, due: {id: [[tuần, số mốc đạt], ...]} quà tuần cũ chưa trao, prev: {k, tot, goal}}
+#   Mốc đã nhận nằm trong hồ sơ người chơi, p['co'] = {w: tuần, got: [mốc]}, ghi cùng lúc với lệnh quà nên không bao giờ trao hai lần.
+
+
+def co_week():
+    """Số thứ tự tuần, sang tuần lúc 0 giờ thứ Hai giờ Việt Nam (1/1/1970 là thứ Năm)."""
+    return ((now() + FR_TZ) // 86400 + 3) // 7
+
+
+def co_start(w):
+    return (w * 7 - 3) * 86400 - FR_TZ
+
+
+def co_ok(c):
+    nat = lambda v: fr_int(v, -1) >= 0
+    return (isinstance(c, dict) and nat(c.get('w')) and nat(c.get('sh')) and isinstance(c.get('k'), str) and c['k'] in CO_KIND and fr_int(c.get('n')) > 0 and nat(c.get('tot'))
+            and isinstance(c.get('who'), dict) and all(isinstance(e, dict) and nat(e.get('n')) and nat(e.get('dn')) for e in c['who'].values())
+            and isinstance(c.get('due'), dict) and all(isinstance(L, list) and all(isinstance(x, list) and len(x) == 2 and all(map(nat, x)) for x in L) for L in c['due'].values())
+            and (c.get('prev') is None or isinstance(c['prev'], dict)))
+
+
+def co_save():
+    with open(COF + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(CO, f, ensure_ascii=False)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(COF + '.tmp', COF)
+
+
+def co_goal(c):
+    return CO_KIND[c['k']][1] * c['n']
+
+
+def co_hit(c):
+    """Số mốc cả nhóm đã đạt."""
+    return sum(1 for m in CO_MARK if c['tot'] * 100 >= co_goal(c) * m)
+
+
+def co_min(k):
+    return math.ceil(CO_KIND[k][1] * CO_MIN / 100)
+
+
+def co_get():
+    """Trạng thái tuần này; sang tuần mới thì chốt tuần cũ (ghi quà chưa trao vào due) và mở việc mới."""
+    global CO
+    if CO is None:
+        try:
+            with open(COF, encoding='utf-8') as f:
+                c = json.load(f)
+        except FileNotFoundError:
+            c = {}
+        except OSError as e:
+            raise PBusy('coop') from e
+        except ValueError:
+            c = None
+        if c != {} and not co_ok(c):
+            sys.stderr.write('data/coop.json hỏng, bắt đầu lại việc chung của tuần này\n')
+            c = {}
+        CO = c
+    w = co_week() + CO.get('sh', 0)
+    if CO.get('w') == w:
+        return CO
+    old, due = CO, CO.get('due', {})
+    if old:
+        hit = co_hit(old)
+        for pid, e in old['who'].items():
+            if hit and e['n'] >= co_min(old['k']):
+                due.setdefault(pid, []).append([old['w'], hit])
+    since = co_start(co_week()) - 7 * 86400
+    n = sum(1 for p in pall() if fr_int((p.get('sum') or {}).get('level')) >= FR_LV and p.get('last', 0) >= since)
+    CO = {'w': w, 'sh': old.get('sh', 0), 'k': list(CO_KIND)[w % len(CO_KIND)], 'n': max(1, min(n, CO_PPL)), 'tot': 0, 'who': {}, 'due': due,
+          'prev': {'k': old['k'], 'tot': old['tot'], 'goal': co_goal(old)} if old else None}
+    co_save()
+    return CO
+
+
+def co_num(sv, k):
+    """Một bộ đếm trong S.st: chưa có thì 0, giá trị lạ (chữ, NaN, âm, quá lớn) thì None."""
+    st = sv.get('st')
+    v = st.get(k, 0) if isinstance(st, dict) else 0 if st is None else None
+    return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 1e12 else None
+
+
+def co_put(c, pid, add):
+    e = c['who'].setdefault(pid, {'n': 0, 'd': fr_day(), 'dn': 0})
+    if e.get('d') != fr_day():
+        e['d'], e['dn'] = fr_day(), 0
+    e['n'] += add
+    e['dn'] += add
+    c['tot'] += add
+
+
+def co_add(p, old, sv):
+    """Cộng phần tăng của bộ đếm giữa hai bản lưu hợp lệ liền nhau. Trả True nếu có góp."""
+    if not old or fr_int(sv.get('level'), 1) < FR_LV:            # bản lưu đầu tiên chỉ làm mốc
+        return False
+    c = co_get()
+    keys, cap = CO_KIND[c['k']]
+    add = 0
+    for k in keys:
+        a, b = co_num(old, k), co_num(sv, k)
+        if a is not None and b is not None:
+            add += max(0, b - a)
+    e = c['who'].get(p['id'], {})
+    add = min(add, cap - (e.get('dn', 0) if e.get('d') == fr_day() else 0))
+    if add <= 0:
+        return False
+    co_put(c, p['id'], add)
+    return True
+
+
+def co_give(p, ms, text):
+    lv = fr_int((p.get('sum') or {}).get('level'), 1)
+    r = [co_rew(m, lv) for m in ms]
+    xu, ve = sum(x[0] for x in r), sum(x[1] for x in r)
+    for typ, amt, u in (('coins', xu, 'xu'), ('tickets', ve, 'vé')):
+        fr_cmd(p, typ, amt, '%s: +%d %s' % (text, amt, u))
+        p['cmds'][-1]['co'] = 1                                  # để máy người chơi hiện đúng tiêu đề "Việc chung"
+    log(p, '%s: +%d xu, %d vé' % (text, xu, ve))
+    return {'xu': xu, 've': ve}
+
+
+def co_due(p):
+    """Trao quà các mốc tuần cũ mà người chơi quên nhận. Trả True nếu có gì phải lưu (p trước, coop.json sau)."""
+    L = co_get()['due'].get(p['id'])
+    if not L:
+        return False
+    for w, hit in L:
+        co = p.get('co') or {}
+        if w < co.get('w', 0):                                   # đã trao rồi (máy chủ tắt trước khi kịp xóa khỏi due)
+            continue
+        got = co.get('got', []) if co.get('w') == w else []
+        ms = [m for m in range(min(hit, len(CO_MARK))) if m not in got]
+        if ms:
+            co_give(p, ms, 'Quà việc chung tuần trước')
+        p['co'] = {'w': w, 'got': got + ms}
+    del CO['due'][p['id']]
+    return True
+
+
+def co_view(p):
+    c, lv = co_get(), fr_int((p.get('sum') or {}).get('level'), 1)
+    goal, hit, per = co_goal(c), co_hit(c), CO_KIND[c['k']][1]
+    e = c['who'].get(p['id'], {'n': 0})
+    co = p.get('co') or {}
+    got = co.get('got', []) if co.get('w') == c['w'] else []
+    marks = []
+    for m, pc in enumerate(CO_MARK):
+        xu, ve = co_rew(m, lv)
+        marks.append({'p': pc, 'at': math.ceil(goal * pc / 100), 'xu': xu, 've': ve,
+                      's': 'got' if m in got else 'lock' if m >= hit else 'few' if e['n'] < co_min(c['k']) else 'ready'})
+    rows = {r['id']: r for r in fr_rows()}
+    top = sorted(((v['n'], i) for i, v in c['who'].items() if v['n'] > 0 and i in rows), key=lambda x: (-x[0], x[1]))
+    return {'ok': 1, 'w': c['w'], 'k': c['k'], 'goal': goal, 'tot': c['tot'], 'hit': hit, 'marks': marks, 'now': now(), 'end': co_start(co_week() + 1),
+            'me': e['n'], 'today': e.get('dn', 0) if e.get('d') == fr_day() else 0, 'cap': per, 'min': co_min(c['k']), 'ppl': c['n'], 'n': len(top),
+            'top': [{'id': i, 'name': rows[i]['name'], 'lv': rows[i]['lv'], 'sp': rows[i]['sp'], 'coat': rows[i]['coat'], 'v': v} for v, i in top[:CO_TOP]],
+            'prev': c.get('prev')}
+
+
 GZ_EXT = ('.js', '.css', '.html', '.json')   # file tĩnh được nén gzip khi trình duyệt nhận
 GZ_MIN = 512                                 # file nhỏ hơn thì gửi nguyên
 GZ_CACHE = {}                                # đường dẫn -> (mtime_ns, cỡ, bản nén): nén một lần, file đổi thì nén lại
@@ -946,15 +1120,25 @@ class H(SimpleHTTPRequestHandler):
                     for i in range(5):
                         k = 'thu%d' % i
                         tm.setdefault(k, {'n': 0, 'nm': 'Nhà thử %d' % (i + 1), 'sp': '', 'coat': ''})['n'] += 1
+                elif b.get('op') == 'coop':     # thử việc chung: góp thêm một mức cho người này (không tính trần ngày)
+                    c = co_get()
+                    co_put(c, p['id'], CO_KIND[c['k']][1])
+                    co_save()
+                elif b.get('op') == 'coopend':  # thử việc chung: sang việc của tuần kế tiếp ngay
+                    co_get()['sh'] += 1
+                    co_get()
                 else:
                     return self.send_json({'err': 'Lệnh không hợp lệ'}, 400)
-                log(p, 'Quản trị ' + ('đặt lại ngày thăm nhà bạn' if b.get('op') == 'reset' else 'tặng 5 tem thử'))
+                log(p, 'Quản trị ' + {'reset': 'đặt lại ngày thăm nhà bạn', 'stamps': 'tặng 5 tem thử', 'coop': 'góp thử vào việc chung', 'coopend': 'kết thúc sớm tuần việc chung'}[b['op']])
                 psave(p)
                 return self.send_json({'ok': 1})
             if ep == 'admin/delete':
                 for f in (ppath(p['id']), ppath(p['id']) + '.bak'):
                     if os.path.exists(f):
                         os.remove(f)
+                c = co_get()
+                if [k for k in ('who', 'due') if c[k].pop(p['id'], None)]:   # phần đã góp vẫn tính cho cả nhóm
+                    co_save()
                 return self.send_json({'ok': 1})
         self.send_json({'err': 'Không tìm thấy'}, 404)
 
@@ -980,6 +1164,7 @@ class H(SimpleHTTPRequestHandler):
         out = {'ok': 1, 'name': p['name'], 'rc': (p.get('rc') or {}).get('t', 0)}
         raw = b.get('save')
         sv = None
+        dirty = False                             # việc chung có thay đổi cần ghi
         if isinstance(raw, str) and raw:
             try:
                 sv = json.loads(raw)
@@ -1000,6 +1185,10 @@ class H(SimpleHTTPRequestHandler):
                 new = summarize(sv)
                 diff_log(p, p.get('sum'), new)
                 p['sum'] = new
+                try:
+                    dirty = co_add(p, fr_load(p), sv)
+                except (PBusy, OSError) as e:             # việc chung lỗi thì bỏ qua, không được làm hỏng việc lưu tiến độ
+                    sys.stderr.write('Việc chung: %r\n' % e)
                 p['save'] = raw
             elif v.get('busy'):
                 out['busy'] = 1
@@ -1023,8 +1212,17 @@ class H(SimpleHTTPRequestHandler):
                 p['rqn'] = p.get('rqn', 0) + 1
                 rq.append({'q': p['rqn'], 's': secrets.randbits(32)})
             out.update(rq=rq, ack=p.get('rqack', 0), pity=p.get('gpity', 0))
+        try:
+            dirty = co_due(p) or dirty
+        except (PBusy, OSError) as e:
+            sys.stderr.write('Việc chung: %r\n' % e)
         out['cmds'] = p['cmds']
         psave(p)
+        if dirty:
+            try:
+                co_save()
+            except OSError as e:                  # còn trong bộ nhớ, lần góp sau ghi lại
+                sys.stderr.write('Việc chung: %r\n' % e)
         self.send_json(out)
 
     def tok_fail(self, p, k):
@@ -1251,6 +1449,25 @@ class H(SimpleHTTPRequestHandler):
             log(p, 'Đổi %s lấy %d xu, %d vé' % (r['n'].lower(), r['xu'], r['ve']))
             psave(p)
             return self.send_json({'ok': 1, 'rew': {'xu': r['xu'], 've': r['ve']}, 'stamps': self.fr_stamps(fr)})
+        if ep in ('coop', 'coop-claim'):          # việc chung hằng tuần
+            if co_due(p):
+                psave(p)
+                co_save()
+            v, rew = co_view(p), None
+            if ep == 'coop-claim':
+                m = fr_int(b.get('m'), -1)
+                if not 0 <= m < len(CO_MARK):
+                    return self.send_json({'err': 'Mốc không hợp lệ'}, 400)
+                st = v['marks'][m]['s']
+                if st != 'ready':
+                    return self.send_json({'err': {'got': 'Bạn đã nhận quà mốc này rồi', 'lock': 'Cả nhóm chưa đạt mốc này',
+                                                   'few': 'Bạn cần góp ít nhất %d để nhận' % v['min']}[st]}, 400)
+                co = p.get('co') or {}
+                p['co'] = {'w': v['w'], 'got': (co.get('got', []) if co.get('w') == v['w'] else []) + [m]}
+                rew = co_give(p, [m], 'Việc chung đạt %d%%' % CO_MARK[m])
+                psave(p)
+                v = co_view(p)
+            return self.send_json(dict(v, rew=rew))
         self.send_json({'err': 'Không tìm thấy'}, 404)
 
     @staticmethod

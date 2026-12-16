@@ -6,7 +6,7 @@
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
 const R=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){}};
-const files=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/sprites.js','js/art.js'];
+const files=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/story-data.js','js/sprites.js','js/art.js'];
 (0,eval)(files.map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+'\n;globalThis.__G={Art,FURN,GCROPS};');
 const {Art,FURN,GCROPS}=__G;globalThis.Art=Art;globalThis.FURN=FURN;
 const arg=process.argv[2]||'all';
@@ -16,10 +16,10 @@ let ids=process.argv.slice(3);
 if(!ids.length)ids=arg==='all'?['gpot','gbed','gpond']:[...new Set((fs.readFileSync(path.join(R,arg),'utf8').match(/^\s{2,}(\w+)\(b,v,a\)/gm)||[]).map(s=>s.trim().split('(')[0]))];
 // mọi biến thể: chậu và luống: '' đất ẩm trống, 'dry' đất khô trống, <cây><1|2|3> (mầm, đang lớn, chín) và thêm 'd' (khát, héo rũ), 'dead' cây chết khô;
 // hồ cá: f<số cá 0..6> và f<n>a (khung hoạt ảnh thứ hai), 'ice' mặt hồ đóng băng
-const GDV=f=>f.pond?[...[0,1,2,3,4,5,6].flatMap(n=>['f'+n,'f'+n+'a']),'ice']:['','dry',...GCROPS.flatMap(c=>[1,2,3].flatMap(s=>[c.id+s,c.id+s+'d'])),'dead'];
+const GDV=(f,id)=>id.startsWith('stbg')?['','lit']:f.pond?[...[0,1,2,3,4,5,6].flatMap(n=>['f'+n,'f'+n+'a']),'ice']:f.cat!=='garden'?['']:['','dry',...GCROPS.flatMap(c=>[1,2,3].flatMap(s=>[c.id+s,c.id+s+'d'])),'dead'];
 const K=+process.env.K||4,PAD=8,rows=[];
 for(const id of ids){
-  const f=FURN[id]||{},vs=GDV(f),row=[];
+  const f=FURN[id]||{},vs=GDV(f,id),row=[];
   if(!Art.hasFurn(id)){console.log('THIẾU hình: '+id);continue}
   for(const v of vs){try{const b=Art.furn(id,v);row.push({b,px:b.rgba(),v})}catch(e){console.log('LỖI vẽ '+id+(v?' ('+v+')':'')+': '+e.message)}}
   if(row.length)rows.push({id,row});

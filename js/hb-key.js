@@ -11,7 +11,7 @@ const HB_KEY={
   start:{g:'start',h:'Vòng chơi 10 phút',k:['Khoảng **10 phút** ghé một lần: nhận viễn chinh, cho ăn, vuốt ve.','Xu 🪙 mua mọi thứ; vé 🎟 quay một lượt gacha.','Game **tự lưu**, không cần bấm lưu.']},
   room:{g:'start',h:'Xem phòng, vuốt ve',k:['Chạm **một lần** vào mèo: vuốt ve (10 phút/bé, xu = số sao).','Chạm **hai lần** liền: khung nhìn đi theo bé.','Kéo để xem khắp phòng; ＋ － hoặc Ctrl + lăn để phóng to.']},
   stats:{g:'start',h:'Độ no, năng lượng, độ vui',k:['**Độ no dưới 20**: bé đói, không đi viễn chinh được.','Mỗi chuyến viễn chinh tốn **năng lượng**; ở nhà hồi khoảng 1 điểm/phút.','**Độ vui** nhân xu viễn chinh từ ×0,8 tới ×1,2.']},
-  feed:{g:'start',h:'Mua vào kho thức ăn, đổ vào bát',k:['Bấm **Cho ăn** → chọn món → game gợi ý số suất vừa đủ.','Bé ăn xong một suất thì **cảm ơn 4 xu**.','Thiếu suất thì có bé nhịn: **mua thêm bát**.']},
+  feed:{g:'start',h:'Mua vào kho thức ăn, đổ vào bát',k:['Bấm **Cho ăn** → chọn món → game gợi ý số suất vừa đủ.','Nhà nhiều phòng: bấm **🍽️ Cho cả nhà ăn uống** là xong mọi phòng.','Bé ăn xong một suất thì **cảm ơn 4 xu**.','Thiếu suất thì có bé nhịn: **mua thêm bát**.']},
   water:{g:'start',h:'Rót nước cho bát nước',k:['Bấm **💧 Cho uống** cạnh nút Cho ăn; nước phải mua, mỗi chai một lượt.','Bé tự đi uống khi nước **dưới 60**.','Máy lọc nước chỉ rót nước **có sẵn trong Túi đồ**.']},
   mini:{g:'start',h:'Sảnh các trò chơi nhỏ kiếm xu',k:['Nút **🎮 Minigame** trên cùng mở sảnh mọi trò chơi nhỏ.','Mỗi trò có **vài ván có thưởng** mỗi ngày, đổi lúc 0 giờ; bỏ ván giữa chừng thì mất lượt.','Hết lượt vẫn chơi vui được, chỉ không có thưởng.']},
   match:{g:'start',h:'Minigame lật thẻ kiếm xu',k:['Từ **cấp 2**, nút 🎮 Minigame › 🎴 Ghép đôi: lật hai thẻ, tìm hai mặt mèo giống nhau.','Mỗi ngày **10 ván có thưởng**; bỏ ván giữa chừng thì mất lượt.','Càng ít lần lật sai càng nhiều sao và xu.']},
@@ -26,7 +26,9 @@ const HB_KEY={
   compat:{g:'cats',h:'Bé nào hợp phòng, món nào',k:['**♥ Rất hợp**, **✓ Hợp**, không dấu là bình thường, **! Không hợp**.','Nút **✨ Xếp gợi ý** ở tab Mèo xếp cả đàn cho vui nhất.','Tab Phòng ghi sẵn **nên cho phòng này ăn, uống gì**.']},
   album:{g:'cats',h:'Mọi bé từng gặp',k:['Mọi giống và mèo trang phục đã gặp.','Chạm để xem các màu lông, trang phục.','Bé 5★ có nút **xem lại màn xuất hiện**.']},
   acc:{g:'cats',h:'Mũ, khăn, áo, giày tất',k:['Từ **cấp 4**, mua ở **🛍 Shop đồ**, đeo ở màn chi tiết mèo › **👗 Tủ đồ**.','Mỗi bé đeo một món ở mỗi ô **đầu, cổ, áo, chân**; tổng tối đa **+3 độ vui**.','Tháo ra thì món về kho phụ kiện, đeo cho bé khác được.']},
-  trip:{g:'trip',h:'Nguồn xu chính',k:['Chọn ô → điểm đến → chạm vào bé; bé cần **độ no trên 20** và đủ năng lượng.','Chuyến ngắn **nhiều xu mỗi phút**, chuyến dài đỡ phải ghé.','Ô viễn chinh mở thêm ở **cấp 3, 5, 7, 9**.']},
+  trip:{g:'trip',h:'Nguồn xu chính',k:['Chọn ô → điểm đến → chạm vào bé; bé cần **độ no trên 20** và đủ năng lượng.','Đang rảnh thì đi **Sân sau 3 phút**; bận thì chọn chuyến dài.','Bấm **🔁 Nhận và gửi lại** để cho mọi bé đi tiếp một lượt.','Ô viễn chinh mở thêm ở **cấp 3, 5, 7, 9**.']},
+  story:{g:'trip',h:'Chuyện về ngôi nhà có đèn vàng',k:['Bấm dòng **📖** trên đầu tab Phòng để mở sách truyện.','Mỗi chương có **3 mục tiêu**; xem cảnh kết rồi bấm **Nhận thưởng**.','**8 kỷ vật** của bà vào Kho đồ, đặt trong phòng như nội thất.']},
+  tripev:{g:'trip',h:'Bé nhắn tin hỏi ý bạn',k:['Chuyến **từ 10 phút** đôi khi có tin nhắn 💬: chọn **an toàn** hoặc **liều**.','Thuộc tính hợp tình huống **+15%** cơ hội khi liều; không hợp −15%.','Không chọn thì bé **tự chọn cách an toàn**.']},
   supply:{g:'trip',h:'Chuẩn bị trước chuyến đi',k:['Màn chọn mèo ghi **thời tiết điểm đến** và tỉ lệ thành công.','Trời xấu thì bé có thể **rút lui sớm** hoặc bị thương nhẹ, nhưng luôn về nhà.','Mang **vật phẩm sinh tồn** (tối đa 4 loại) để giảm rủi ro.']},
   level:{g:'trip',h:'Lộ trình mở khóa',k:['Mọi việc đều cho kinh nghiệm; cấp tối đa **18**.','**Bấm ô Cấp** trên cùng để xem mỗi cấp mở gì.','Thứ đã mở thì không khóa lại.']},
   quest:{g:'trip',h:'Việc mỗi giờ, mỗi ngày',k:['**2 nhiệm vụ mỗi giờ**, **3 nhiệm vụ mỗi ngày**.','Quên nhận vẫn được **cộng tự động**.','Chạm **khách lạ** chạy qua phòng để lấy xu, có khi có vé.']},
@@ -56,7 +58,7 @@ const HB_KEY={
   visit:{g:'fun',h:'Nhận nuôi miễn phí',k:['Từ **cấp 5**, bé lạ ghé tối đa **4 lượt mỗi ngày**.','**Vuốt ve, mời ăn** để làm quen (đủ 100 điểm).','Bé muốn ở lại: **Nhận nuôi** hoặc để bé đi.']},
   net:{g:'net',h:'Máy chủ chung',k:['Lần đầu vào đặt **tên**.','Tiến độ được lưu cả trên **máy chủ**.','Quà của quản trị viên tới trong vòng **nửa phút**.']},
   xfer:{g:'net',h:'Đổi máy giữ tiến độ',k:['Máy cũ: Cài đặt › **Chuyển sang máy khác** → mã 8 ký tự.','Mã **dùng một lần**, hết hạn sau **10 phút**.','Tạo sẵn **mã khôi phục** phòng khi mất máy.']},
-  friend:{g:'net',h:'Ghé nhà, sổ tem',k:['Từ **cấp 3**, ô 👥 Bạn bè trên cùng.','Ghé mỗi nhà **một lần mỗi ngày**: xu và một tem.','**5 tem** đổi được vé và xu.']},
+  friend:{g:'net',h:'Ghé nhà, việc chung, sổ tem',k:['Từ **cấp 3**, ô 👥 Bạn bè trên cùng.','Ghé mỗi nhà **một lần mỗi ngày**: xu và một tem; **5 tem** đổi được vé và xu.','**Việc chung** mỗi tuần: cứ chơi là góp được, cả nhóm đạt mốc thì cùng nhận xu và vé.']},
   settings:{g:'set',h:'Giao diện, nhạc nền',k:['Giao diện **Trầm dịu**, **Tối** hoặc **Theo hệ thống**; **cỡ hạt cườm**.','**Nhạc nền** bật sẵn; tắt bằng nút 🎵 hoặc trong Cài đặt.','Chuyển máy, Sổ tay, thông báo cũng ở đây.']}
 };
 (()=>{

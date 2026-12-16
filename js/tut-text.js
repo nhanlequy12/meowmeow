@@ -218,12 +218,13 @@ const TUT_TEXT={
       {id:'stats',ic:'😊',t:'Chỉ số của mèo',p:[
         'Để đi viễn chinh, bé cần đủ no và đủ năng lượng. Bé càng vui thì chuyến đi càng mang về nhiều xu.',
         'Độ no 🍗: tụt dần, từ đầy tới cạn mất khoảng 3 giờ 20 phút. Dưới 20 là bé đói: không đi viễn chinh được và bị trừ 25 độ vui. Đói hẳn về 0 thì năng lượng chỉ hồi 30% tốc độ thường. Cho ăn để làm đầy lại.',
-        'Năng lượng ⚡: mỗi chuyến viễn chinh tốn 25 tới 60 tùy điểm đến, thiếu thì không đi được. Ở nhà bé hồi khoảng 1 điểm mỗi phút; đang đi thì không hồi. Nệm ngủ, Phòng ngủ và một vài thuộc tính giúp hồi nhanh hơn; ức gà, cá hồi, hộp cao cấp hồi ngay.',
+        'Năng lượng ⚡: mỗi chuyến viễn chinh tốn 8 tới 60 tùy điểm đến, thiếu thì không đi được. Ở nhà bé hồi khoảng 1 điểm mỗi phút; đang đi thì không hồi. Nệm ngủ, Phòng ngủ và một vài thuộc tính giúp hồi nhanh hơn; ức gà, cá hồi, hộp cao cấp hồi ngay.',
         'Độ vui 😊: nhân xu viễn chinh từ ×0,8 (độ vui 0) qua ×1 (độ vui 50) tới ×1,2 (độ vui 100). Vuốt ve (+3), món ngon và món khoái khẩu cộng độ vui ngay.',
         'Về lâu dài, độ vui trôi dần (1 điểm mỗi phút) về một mức do phòng quyết định: nội thất, thuộc tính của bé, bạn cùng phòng. Bé đói hoặc ngồi Phòng chờ thì mức này thấp đi.',
         'Thuộc tính, tác dụng của thức ăn và đồ đạc có thể thay đổi các chỉ số này. Chạm vào nhãn thuộc tính để xem tác dụng.']},
       {id:'feed',ic:'🍖',t:'Cho ăn',p:[
         'Thức ăn mua vào kho thức ăn trước, rồi mới đổ vào bát. Bấm Cho ăn và chọn món: game gợi ý số suất vừa đủ cho các bé đang cần ăn. Muốn số khác thì bấm ✎ Tùy chỉnh số lượng.',
+        'Nhà có từ hai phòng có mèo thì thêm nút 🍽️ Cho cả nhà ăn uống: mọi phòng được đổ vừa đủ thức ăn và nước bạn dùng lần trước, nút ghi sẵn số xu phải trả.',
         'Giá niêm yết là cho 8 suất; mua bao nhiêu suất trả bấy nhiêu. Lúc đổ, game lấy trong kho trước, thiếu thì mua thêm đúng số còn thiếu. Muốn mua để dành thì bấm Chỉ mua vào kho. Suất chưa đổ nằm lại trong kho, lần sau dùng tiếp.',
         'Phòng có nhiều bát thì chọn cách chia: Chia đều (bát nào cũng có), Ưu tiên bát 1 (đổ đầy bát đầu rồi mới tới bát sau) hoặc Tự chọn (tự đặt số suất cho từng bát). Chạm vào một bát trong phòng để đổ riêng cho bát đó.',
         'Đổ xong, các bé tự đi tới bát. Bé ăn hết một suất thì bát mới vơi đi, rồi bé cảm ơn bạn 4 xu. Mỗi bát cho 2 bé ăn cùng lúc, bé tới sau đứng chờ.',
@@ -248,9 +249,10 @@ const TUT_TEXT={
         'Nút 👗 Tủ đồ (khi đã mở phụ kiện) để đeo phụ kiện cho bé. Tiếp theo là các khung Hợp với bé, Thân thiết, rồi Đổi tên, Chuyển phòng và Phóng sinh.']},
       {id:'trip',ic:'🎒',t:'Viễn chinh',p:[
         'Chọn một ô trống, chọn điểm đến rồi chạm vào bé để lên đường. Bé cần độ no trên 20 và đủ năng lượng.',
-        'Điểm đến: Quanh xóm, Công viên (cấp 1), Chợ cá (cấp 2), Bờ hồ (cấp 3), Bến cảng (cấp 5), Rừng núi (cấp 7), Đồi cát (cấp 9). Chuyến dài tiện hơn, chuyến ngắn nhiều xu mỗi phút hơn.',
+        'Điểm đến: Sân sau (3 phút), Quanh xóm, Công viên (cấp 1), Chợ cá (cấp 2), Bờ hồ (cấp 3), Bến cảng (cấp 5), Rừng núi (cấp 7), Đồi cát (cấp 9). Chuyến dài tiện hơn, chuyến ngắn nhiều xu mỗi phút hơn.',
         'Thẻ đông người, gần nước, thiên nhiên và giờ ban đêm (19h–5h) làm thuộc tính của bé cộng hoặc trừ xu.',
-        'Hết giờ bấm Nhận quà: xu, kinh nghiệm, món đồ ngậm về, đôi khi có vé. Ô viễn chinh mở thêm ở cấp 3, 5, 7, 9.']},
+        'Hết giờ bấm Nhận quà: xu, kinh nghiệm, món đồ ngậm về, đôi khi có vé. Ô viễn chinh mở thêm ở cấp 3, 5, 7, 9.',
+        'Nút 🔁 Nhận và gửi lại: nhận quà mọi bé đã về rồi cho đi tiếp đúng điểm đến cũ. Bé nào mệt thì bé khỏe khác đi thay; trời bão tuyết hay nắng như đổ lửa thì ô đó nghỉ. Lúc này bé không mang theo vật phẩm sinh tồn.']},
       {id:'level',ic:'⭐',t:'Cấp và mở khóa',p:[
         'Viễn chinh, cho ăn, vuốt ve, gacha và mua sắm đều cho kinh nghiệm. Cấp cao nhất là 18.',
         'Lên cấp mở thêm ô viễn chinh, điểm đến, phòng, món ăn và nội thất. Cửa hàng luôn ghi cấp kế tiếp sẽ mở gì.',

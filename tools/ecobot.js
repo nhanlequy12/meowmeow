@@ -97,7 +97,7 @@ const G=globalThis.G,N=globalThis.N;G.setNotify(()=>{});
 const CRIT_GAP=115;                                   // giây giữa hai vị khách khi đang nhìn tab Phòng: 70–150 giây chờ, cộng lúc khách còn trên màn hình
 const WISH_GAP=225+A.wish*45+(1-A.wish)*240;          // giây cho một vòng ước muốn: 150–300 giây chờ, cộng lúc làm (hoặc lúc chờ hết giờ nếu không kịp)
 const rndN=x=>Math.floor(x+Math.random());            // làm tròn ngẫu nhiên để số lần trung bình đúng bằng x
-const FALL=G.FURNS.filter(f=>!f.bowl&&f.cat!=='event'); // món độc quyền của sự kiện chỉ đổi bằng tiền sự kiện
+const FALL=G.FURNS.filter(f=>!f.bowl&&f.cat!=='event'&&f.cat!=='story'); // món độc quyền của sự kiện chỉ đổi bằng tiền sự kiện
 
 function run(){
   G.fresh();const S=G.S;let off=0,cyc=0;globalThis.BOT.dis={};

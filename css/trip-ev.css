@@ -1,0 +1,38 @@
+/* Tình huống giữa chuyến viễn chinh (js/trip-ev-ui.js) */
+.tev-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px;margin-bottom:10px}
+.tev-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px;background:var(--panel);border:3px solid var(--gold);border-radius:14px}
+.tev-hd{display:flex;align-items:flex-start;gap:10px;text-align:left}
+.tev-hd img{flex:none}
+.tev-hd .g{flex:1;min-width:0}
+.tev-say{margin-top:4px;padding:7px 10px;background:var(--panel2);border:2px solid var(--soft);border-radius:4px 12px 12px;line-height:1.45;overflow-wrap:anywhere}
+.tev-odds{font-size:13px;line-height:1.5;text-align:left}
+.tev-odds .hi,.tev-odds .ok{color:var(--good)}.tev-odds .mid{color:var(--gold)}.tev-odds .lo{color:var(--bad)}
+.tev-btns{display:flex;gap:8px;margin-top:auto}
+.tev-btns button{flex:1 1 0;min-width:0;min-height:44px;white-space:normal}
+.tev-line{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 8px;padding:6px 10px;text-align:left;font-size:13.5px;background:var(--panel);color:var(--ink);border:3px dotted var(--gold);border-radius:12px}
+.tev-line span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tev-more{flex:none;color:var(--gold)}
+.tev-dlg{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+.tev-dlg .tev-hd{padding-right:40px}
+.tev-note{text-align:center}
+.tev-res{text-align:center;align-items:center}
+.tev-res h3{margin:0}
+.tev-res .tev-say{margin:0;border-radius:12px}
+.tev-pic{position:relative;display:inline-block}
+.tev-ic{position:absolute;right:-18px;top:-4px;font-size:26px}
+.tev-gain{padding:8px 14px;border-radius:12px;background:var(--panel2);border:2px solid var(--good);line-height:1.5}
+.tev-gain b{color:var(--good);font-size:16px}
+.tev-res.bad .tev-gain{border-color:var(--bad)}.tev-res.bad .tev-gain b{color:var(--bad)}
+.tev-next{min-height:44px}
+@media (prefers-reduced-motion:no-preference){
+  .tev-res.good .tev-pic{animation:tevHop .6s cubic-bezier(.3,1.4,.5,1) both}
+  .tev-res.bad .tev-pic{animation:tevShake .5s ease-out both}
+  .tev-ic{animation:tevPop .35s .25s cubic-bezier(.3,1.5,.5,1) both}
+  .tev-gain{animation:tevUp .3s .3s ease-out both}
+}
+@keyframes tevHop{0%{transform:translateY(10px)}45%{transform:translateY(-14px)}100%{transform:none}}
+@keyframes tevShake{20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}100%{transform:none}}
+@keyframes tevPop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tevUp{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
+/* điện thoại ngang: hộp thoại gọn để hai nút không phải cuộn */
+@media (max-height:520px){.tev-dlg{gap:6px}.tev-res .tev-pic img{transform:scale(.8)}}

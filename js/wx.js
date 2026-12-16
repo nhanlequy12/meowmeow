@@ -216,7 +216,7 @@ function legRisk(c,did,cp,fx){
   const w=WX[cp.type],x=wxs(c),res=w.res?(fx.res[w.res]||0)+(w.res==='storm'?(fx.res.rain||0)*.5:0):0;
   let mod=1;if(x.sk>0)mod+=.5;if((c.he==null?100:c.he)<50)mod+=.3;if(x.ex)mod+=.3;
   if(w.res==='cold'&&has(c,'coldfear'))mod+=.3;if(w.res==='rain'&&tE(c,'water')<0)mod+=.3;if(w.res==='rain'&&tE(c,'water')>0)mod-=.2;
-  return clamp((w.risk+((DEST_CLIMATE[did]||{}).danger||0))*(1-Math.min(WXC.resCap,res))*mod,0,.6);
+  return clamp((w.risk+((DEST_CLIMATE[did]||{}).danger||0))*(1-Math.min(WXC.resCap,res))*mod*((DEST_CLIMATE[did]||{}).risk||1),0,.6);
 }
 // gọi trong tripInfo: dự báo theo chặng, chỉnh thời gian và năng lượng theo thời tiết lúc xuất phát, tỉ lệ thành công, vật phẩm nên mang
 function wxTripInfo(c,did,o,kit){

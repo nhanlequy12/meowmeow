@@ -315,6 +315,7 @@ function startTrip(slot,uid,did,kit){
   c.en-=inf.cost;
   S.trips[slot]=Object.assign({uid,dest:did,start:now(),end:now()+inf.dur,dur:inf.dur,cost:inf.cost},inf.ctx);
   if(typeof wxTripStart==='function'&&wxOpen())wxTripStart(S.trips[slot],c,kit,inf); // giữ vật phẩm mang theo, ghi dự báo từng chặng
+  if(typeof tripEvStart==='function')tripEvStart(S.trips[slot],c,d); // tình huống giữa chuyến (js/trip-ev.js)
   save(); return true;
 }
 function claimTrip(slot){
@@ -322,20 +323,21 @@ function claimTrip(slot){
   const c=catBy(p.uid),d=DEST[p.dest];
   S.trips[slot]=null; if(!c){save();return null}
   if(c.room==='wait')fillWait(); // bé ở Phòng chờ đi viễn chinh về: vào phòng còn chỗ, phòng mua trước trước
-  const r=coinCalc(c,d,p,rnd(.92,1.12)),g=gEff();let m2=1,dbl=false;
+  const r=coinCalc(c,d,p,rnd(.92,1.12)),g=gEff(),sk=Math.min(1,d.min/10);let m2=1,dbl=false; // sk: chuyến dưới 10 phút có cơ hội vé, quà nhỏ theo đúng số phút
   const res={cat:c,dest:d,coins:0,acts:r.acts,item:pick(LOOT),ticket:0,bonus:0,happy:Math.round(c.hp)};
   c.traits.forEach(t=>{const e=TRAITS[t].e;
     if(e.doubleCoin&&Math.random()<e.doubleCoin){m2*=2;res.acts.push({t,txt:'xu ×2'})}
     if(e.gamble){const k=rnd(e.gamble[0],e.gamble[1]);m2*=k;res.acts.push({t,txt:'xu ×'+k.toFixed(1).replace('.',',')})}
-    if(e.jackpot&&Math.random()<.0456){res.bonus+=456;res.acts.push({t,txt:'trúng 456 xu!'})}
+    if(e.jackpot&&Math.random()<.0456*sk){res.bonus+=456;res.acts.push({t,txt:'trúng 456 xu!'})}
     if(e.doubleAll&&Math.random()<e.doubleAll){dbl=true;res.acts.push({t,txt:'nhân đôi phần thưởng'})}
   });
-  if(Math.random()<.08+g.ticket+tE(c,'ticket')+(ROOM[c.room].ticket||0)){res.ticket=1;c.traits.forEach(t=>{if(TRAITS[t].e.ticket)res.acts.push({t,txt:'nhặt được vé'})})}
-  if(Math.random()<tE(c,'loot')){res.bonus+=15;c.traits.forEach(t=>{if(TRAITS[t].e.loot)res.acts.push({t,txt:'+15 xu chiến lợi phẩm'})})}
+  if(Math.random()<(.08+g.ticket+tE(c,'ticket')+(ROOM[c.room].ticket||0))*sk){res.ticket=1;c.traits.forEach(t=>{if(TRAITS[t].e.ticket)res.acts.push({t,txt:'nhặt được vé'})})}
+  if(Math.random()<tE(c,'loot')*sk){res.bonus+=15;c.traits.forEach(t=>{if(TRAITS[t].e.loot)res.acts.push({t,txt:'+15 xu chiến lợi phẩm'})})}
   res.coins=Math.round(r.coins*m2);
   if(dbl){res.coins*=2;res.bonus*=2;res.ticket*=2}
   if(typeof wxTripClaim==='function'&&wxOpen())wxTripClaim(p,c,res,d); // sự cố do thời tiết, vật phẩm tự kích hoạt, nhật ký viễn chinh
   if(typeof medTripClaim==='function')medTripClaim(p,c,res,d); // tai nạn, chấn thương khi viễn chinh
+  if(typeof tripEvClaim==='function')tripEvClaim(p,c,res,d); // kết quả tình huống giữa chuyến (js/trip-ev.js)
   S.tickets+=res.ticket;
   S.coins+=res.coins+res.bonus;
   res.xp=Math.round(10*Math.pow(d.min/10,.8)*tM(c,'xp'));
@@ -442,7 +444,7 @@ function buyItem(fid,rid,x){
   const it={iid:S.nid++,fid,room:rid,x:clamp(x,f.w/2,WORLD_W-f.w/2),y:f.kind==='wall'?70:rnd(125,160),flip:false,broken:false};
   S.items.push(it); addXp(8); onAct('buy',1); save(); return it;
 }
-function sellItem(iid){const it=S.items.find(i=>i.iid===iid);if(!it)return 0;S.items=S.items.filter(i=>i!==it);const v=Math.round(FURN[it.fid].price*.25);S.coins+=v;save();return v}
+function sellItem(iid){const it=S.items.find(i=>i.iid===iid);if(!it||FURN[it.fid].cat==='story')return 0;S.items=S.items.filter(i=>i!==it);const v=Math.round(FURN[it.fid].price*.25);S.coins+=v;save();return v}
 function repairCost(it){return Math.round(FURN[it.fid].price*.3)}
 function repairItem(iid){const it=S.items.find(i=>i.iid===iid);if(!it||!it.broken||S.coins<repairCost(it))return false;S.coins-=repairCost(it);it.broken=false;save();return true}
 // phòng theo thứ tự mua (S.rooms[id].at); phòng chưa ghi lúc mua (Phòng khách, bản lưu cũ) đứng trước, giữa chúng theo thứ tự ROOMS

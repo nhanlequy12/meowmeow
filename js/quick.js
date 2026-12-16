@@ -1,0 +1,90 @@
+"use strict";
+/* ============ LÀM NHANH CẢ NHÀ (2026-12-16) ============
+   Bỏ việc lặp tay: hai nút dưới hàng Cho ăn ở tab Phòng (nút viễn chinh có cả ở đầu tab Viễn chinh).
+   - 🔁 Nhận và gửi lại (qkTripGo): nhận quà mọi bé đã về rồi cho đi tiếp đúng điểm đến cũ của từng ô (S.lt[ô]={u,d}, ghi mỗi lần xuất phát).
+     Bé cũ mệt, đói, đau thì cử bé khỏe kiếm nhiều xu nhất đi thay (không lấy bé người chơi đã cho đi ngủ). Trời ở điểm đến cực đoan (bão tuyết, nắng như đổ lửa) thì ô đó nghỉ.
+     Không mang vật phẩm sinh tồn. Báo một thông báo tổng, không mở popup từng bé.
+   - 🍽️ Cho cả nhà ăn uống (qkFeedGo): mọi phòng có bé ở nhà, chỉ đổ đúng số suất các bé đang cần, món và nước dùng lần trước (S.mealPick), kho trước, thiếu thì mua.
+     Không đủ xu thì lo phòng có bé đói nhất trước.
+   Luật ở trên chạy được trong Node (tools/quicktest.js); phần giao diện trong khối typeof document. */
+
+/* ---------- viễn chinh ---------- */
+{const s0=startTrip;startTrip=function(slot,uid,did){const r=s0.apply(this,arguments);if(r){(S.lt=S.lt||[])[slot]={u:uid,d:did};save()}return r}}
+// các ô làm được ngay: {slot, u, d, ready: đang có bé về chờ nhận}
+function qkTripPlan(){
+  const L=[];for(let i=0;i<slotCount();i++){const p=S.trips[i],m=p?{u:p.uid,d:p.dest}:(S.lt||[])[i];
+    if((p&&now()<p.end)||!m||!DEST[m.d]||DEST[m.d].lvl>S.level)continue;L.push({slot:i,u:m.u,d:m.d,ready:!!p})}
+  return L;
+}
+function qkTripGo(){
+  const P=qkTripPlan(),out={coins:0,tickets:0,back:[],go:[],bad:[],none:0};
+  P.forEach(o=>{if(!o.ready)return;const r=claimTrip(o.slot);if(r){out.coins+=r.coins+r.bonus;out.tickets+=r.ticket;out.back.push(r)}});
+  // giữ chỗ cho bé cũ của mọi ô trước, kẻo ô đầu lấy mất bé quen của ô sau
+  const keep=new Set(P.map(o=>o.u));
+  P.forEach(o=>{
+    const ok=c=>{const inf=tripInfo(c,o.d);return inf.why?null:{c,inf}},old=catBy(o.u);
+    let x=old&&ok(old);
+    if(!x)x=S.cats.filter(c=>!keep.has(c.uid)&&!c.bm&&!onTrip(c.uid)).map(ok).filter(Boolean).sort((a,b)=>b.inf.est-a.inf.est)[0];
+    if(!x){out.none++;return}
+    if(x.inf.wx&&x.inf.wx.danger>=3){out.bad.push(o.d);return}
+    if(startTrip(o.slot,x.c.uid,o.d))out.go.push({c:x.c,d:o.d,sub:x.c.uid!==o.u});
+  });
+  return out;
+}
+
+/* ---------- ăn uống ---------- */
+const qkItem=k=>{const id=(S.mealPick||{})[k];
+  return k==='f'?(FOOD[id]&&!locked(FOOD[id])?id:'kibble'):DRINK[id]?id:typeof medS==='function'&&DRINK[medS().wd]?medS().wd:'w_plain'};
+// {f:{id, rooms:[{rid,n}], n, cost}, w:{…}, cost, short: thiếu xu}
+function qkFeedPlan(){
+  const o={cost:0,short:false};
+  ['f','w'].forEach(k=>{
+    const id=qkItem(k),low=rid=>Math.min(...homeCats(rid).map(c=>k==='f'?c.full:c.wa==null?100:c.wa));
+    const rooms=ownedRooms().filter(r=>homeCats(r.id).length).map(r=>{const bs=mBowls(k,r.id);
+      return {rid:r.id,n:Math.min(bs.reduce((a,b)=>a+mFree(k,b),0),mNeedy(k,r.id).length-bs.reduce((a,b)=>a+Math.max(0,mAvail(k,b)),0))}}).filter(x=>x.n>0).sort((a,b)=>low(a.rid)-low(b.rid));
+    const price=n=>mPrice(k,id,Math.max(0,n-mInvN(k,id)));
+    let n=rooms.reduce((a,x)=>a+x.n,0),left;while(n>0&&price(n)>S.coins-o.cost){n--;o.short=true}
+    left=n;rooms.forEach(x=>{x.n=Math.min(x.n,left);left-=x.n});
+    const cost=price(n);o.cost+=cost;o[k]={id,rooms:rooms.filter(x=>x.n>0),n,cost};
+  });
+  return o;
+}
+function qkFeedGo(){
+  const P=qkFeedPlan();
+  ['f','w'].forEach(k=>{const o=P[k],lack=o.n-mInvN(k,o.id);if(!o.n)return;
+    if(lack>0&&mealBuy(k,o.id,lack).err){o.n=0;return}
+    o.n=0;o.rooms.forEach(x=>{const r=mealPour(k,x.rid,o.id,mealPlan(k,x.rid,x.n,'even').plan);if(r.n)o.n+=r.n})});
+  return P;
+}
+
+/* ============ GIAO DIỆN ============ */
+if(typeof document!=='undefined')(()=>{
+  const on=()=>S.tut&&S.tut.done&&!(typeof TUT!=='undefined'&&TUT.active&&TUT.active());
+  const tripBtn=()=>{const P=qkTripPlan();if(!P.length)return '';const r=P.filter(o=>o.ready).length;
+    return '<button class="'+(r?'go':'')+'" onclick="qkTrip()" data-tk="qkt" data-tip="Cho đi tiếp đúng điểm đến cũ của từng ô. Bé nào mệt thì bé khỏe khác đi thay.">🔁 '+(r?'Nhận và gửi lại ('+r+')':'Gửi lại như cũ ('+P.length+')')+'</button>'};
+  const feedBtn=()=>{if(ownedRooms().filter(r=>homeCats(r.id).length).length<2)return '';
+    const P=qkFeedPlan(),n=P.f.n+P.w.n;
+    return '<button class="'+(n?'go':'')+'" '+(n?'':'disabled')+' onclick="qkFeed()" data-tk="qkf" data-tip="Mọi phòng, vừa đủ cho bé nào đang cần: '+FOOD[P.f.id].n+' và '+DRINK[P.w.id].n+' (món bạn dùng lần trước).">🍽️ '+
+      (n?'Cho cả nhà ăn uống'+(P.cost?' · 🪙 '+P.cost.toLocaleString('vi-VN'):''):P.short?'Không đủ xu cho cả nhà ăn':'Cả nhà đã no nê')+'</button>'};
+  window.qkTrip=function(){
+    const o=qkTripGo();syncEnts();render();
+    const sub=o.go.filter(x=>x.sub).map(x=>x.c.name),T=[];
+    if(o.tickets)T.push('Nhặt được '+o.tickets+' vé 🎟.');
+    if(o.go.length)T.push(o.go.length+' bé lên đường'+(sub.length?' ('+sub.join(', ')+' đi thay)':'')+'.');
+    if(o.bad.length)T.push('Trời ở '+[...new Set(o.bad)].map(d=>DEST[d].n).join(', ')+' đang xấu nên chưa đi.');
+    if(o.none)T.push(o.none+' ô chưa có bé nào đủ sức đi.');
+    toast(T.join(' '),{type:'trip',title:o.back.length?o.back.length+' bé đã về':'Viễn chinh',coins:o.coins||undefined});
+  };
+  window.qkFeed=function(){
+    if(typeof dispel==='function')dispel(); // như Cho ăn: phân thân trong phòng biến lại thành một
+    const P=qkFeedGo();render();if(!P.f.n&&!P.w.n)return;
+    toast([P.f.n?P.f.n+' suất '+FOOD[P.f.id].n:'',P.w.n?P.w.n+' chai '+DRINK[P.w.id].n:''].filter(Boolean).join(' và ')+(P.cost?', hết '+P.cost.toLocaleString('vi-VN')+' xu':', lấy từ kho')+'.'+(P.short?' Xu chưa đủ cho mọi phòng.':''),{type:'feed',title:'Cho cả nhà ăn uống'});
+  };
+  const H0=PANEL.home,T0=PANEL.trip;
+  // đặt ngay sau khối .feedbar (kết thúc bằng nút Sắp xếp đồ), như js/compat-room.js
+  PANEL.home=function(){const h=H0.apply(this,arguments);if(edit||!on())return h;const b=feedBtn()+tripBtn();if(!b)return h;
+    const i=h.indexOf('class="feedbar"');if(i<0)return h;const j=h.indexOf('</div></div>',h.indexOf('class="fdbtns"',i));
+    return j<0?h:h.slice(0,j+12)+'<div class="qkbar">'+b+'</div>'+h.slice(j+12)};
+  PANEL.trip=function(){const h=T0.apply(this,arguments),b=on()?tripBtn():'';return b?'<div class="qkbar">'+b+'</div>'+h:h};
+  document.head.insertAdjacentHTML('beforeend','<style>.qkbar{display:flex;gap:6px;margin-bottom:8px}.qkbar>button{flex:1 1 0;min-width:0;min-height:44px}</style>');
+})();

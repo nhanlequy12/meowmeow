@@ -15,7 +15,7 @@
 const fs=require('fs'),path=require('path'),readline=require('readline');
 const ROOT=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
-const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/price.js','js/game.js','js/event.js','js/roomup.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
+const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/roomup.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
   '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,DAY,rupPrice,RUP};';
 // mã game in gì ra console cũng không được lẫn vào stdout: server.py ghép câu trả lời theo thứ tự dòng
 console.log=console.info=console.warn=(...a)=>console.error(...a);

@@ -5,7 +5,7 @@
    server.py). Máy chủ đọc bản lưu hợp lệ nó đang giữ (đã qua trọng tài), giữ ngày thăm từng nhà và sổ tem, nên sửa máy mình cũng không
    cày được. Xu, vé thưởng đi qua hàng lệnh chờ như quà quản trị viên (lệnh coins/tickets có thêm src:'fr', text), máy người chơi nhận ở
    lần đồng bộ kế tiếp; trọng tài tính đó là phần biết trước nên không từ chối bản lưu.
-   File này chỉ là giao diện: ô 👥 Bạn bè trên cùng (bọc renderTop), hộp thoại ba mục Thăm nhà, Xếp hạng, Sổ tem; màn xem nhà bạn vẽ
+   File này chỉ là giao diện: ô 👥 Bạn bè trên cùng (bọc renderTop), hộp thoại bốn mục Thăm nhà, Việc chung (js/coop.js), Xếp hạng, Sổ tem; màn xem nhà bạn vẽ
    trên canvas riêng bằng drawBg, furnCv, catCv có sẵn (không đụng S, ents, camera của nhà mình); chương Sổ tay (net:1), mẹo lần đầu,
    thẻ Admin. Bọc netApply để quà thăm nhà có thông báo riêng thay cho "Quản trị viên". Nạp sau js/garden-ui.js, trước js/tutorial.js.
    CSS: css/friend.css. */
@@ -21,21 +21,22 @@ const frAgo=t=>{const s=Math.max(0,Date.now()/1000-t);return s<90?'vừa xong':s
 
 // mở khóa: chỉ có trên máy chủ chung nên chỉ thêm vào lộ trình khi biết đang chơi qua máy chủ
 {const t=setInterval(()=>{if(typeof NET==='undefined'||typeof FEATS==='undefined')return;if(!NET.on)return;clearInterval(t);
-  if(!FEATS.some(f=>f.id==='friend'))FEATS.push({lv:FR.lv,id:'friend',ic:'👥',n:'Thăm nhà bạn',d:'Ghé xem nhà và đàn mèo của bạn bè trên máy chủ chung, sưu tầm tem, đua bảng xếp hạng.'});
+  if(!FEATS.some(f=>f.id==='friend'))FEATS.push({lv:FR.lv,id:'friend',ic:'👥',n:'Thăm nhà bạn',d:'Ghé xem nhà và đàn mèo của bạn bè trên máy chủ chung, sưu tầm tem, góp việc chung hằng tuần, đua bảng xếp hạng.'});
   if(typeof render==='function')renderTop()},1000)}
 
 /* ---------- ô trên cùng ---------- */
 {const R0=renderTop;renderTop=function(){R0.apply(this,arguments);if(!frOpen())return;
-  const L=FR.list&&FR.list.players,n=L?L.filter(p=>!p.vis).length:0,el=document.createElement('div');
+  const L=FR.list&&FR.list.players,h=L?L.filter(p=>!p.vis).length:0,w=typeof coRdy==='function'?coRdy():0,n=h+w,el=document.createElement('div');
   el.className='chip tap frchip'+(n?' new':'');el.setAttribute('onclick','openFriends()');el.setAttribute('role','button');
-  el.setAttribute('aria-label','Bạn bè'+(n?' ('+n+' nhà chưa ghé hôm nay)':''));
+  el.setAttribute('aria-label','Bạn bè'+(h?', '+h+' nhà chưa ghé hôm nay':'')+(w?', '+w+' quà việc chung chờ nhận':''));
   el.innerHTML='👥 <b>Bạn bè</b>'+(n?' <span class="qbadge">'+n+'</span>':'');$('top').appendChild(el)}}
 
 /* ---------- quà thăm nhà tới máy người chơi ---------- */
 {const A0=netApply;netApply=function(c){
   if(!c||c.src!=='fr')return A0.apply(this,arguments);
-  if(c.type==='coins'){S.coins=clamp(S.coins+(+c.amt||0),0,MAXC);toast(c.text||'Quà thăm nhà',{icon:'👥',title:'Bạn bè',coins:c.amt>0?c.amt:0,key:'fr'+c.n,ms:7000})}
-  else if(c.type==='tickets'){S.tickets=Math.max(0,S.tickets+(+c.amt||0));toast(c.text||'Quà đổi tem',{icon:'📮',title:'Sổ tem',key:'fr'+c.n,ms:7000})}
+  const co=c.co&&{icon:'🤝',title:'Việc chung'};
+  if(c.type==='coins'){S.coins=clamp(S.coins+(+c.amt||0),0,MAXC);toast(c.text||'Quà thăm nhà',Object.assign({icon:'👥',title:'Bạn bè',coins:c.amt>0?c.amt:0,key:'fr'+c.n,ms:7000},co))}
+  else if(c.type==='tickets'){S.tickets=Math.max(0,S.tickets+(+c.amt||0));toast(c.text||'Quà đổi tem',Object.assign({icon:'📮',title:'Sổ tem',key:'fr'+c.n,ms:7000},co))}
   else return A0.apply(this,arguments);
 }}
 
@@ -46,7 +47,7 @@ const frAgo=t=>{const s=Math.max(0,Date.now()/1000-t);return s<90?'vừa xong':s
 function frModal(h){modal(h);$('modal').classList.add('frw')}
 function frTabs(){
   const B=(k,t)=>'<button class="sm'+(FR.tab===k?' on':'')+'" onclick="openFriends(\''+k+'\')">'+t+'</button>';
-  return '<div class="fr-tabs">'+B('home','🏠 Thăm nhà')+B('rank','🏆 Xếp hạng')+B('stamp','📮 Sổ tem')+'</div>';
+  return '<div class="fr-tabs">'+B('home','🏠 Thăm nhà')+B('coop','🤝 Việc chung'+(coRdy()?' <span class="qbadge">'+coRdy()+'</span>':''))+B('rank','🏆 Xếp hạng')+B('stamp','📮 Sổ tem')+'</div>';
 }
 function frErr(e,again){
   if(e&&e.code===403&&e.j&&e.j.err==='lv')return 'Máy chủ chưa nhận cấp mới của bạn. Đợi vài giây rồi mở lại.';
@@ -61,11 +62,11 @@ function openFriends(t){
   if(!frOn())return;
   if(t)FR.tab=t;
   if(S.level<FR.lv){toast('Thăm nhà bạn mở ở cấp '+FR.lv+'.',{icon:'🔒',title:'Bạn bè'});return}
-  const head='<h3>👥 Bạn bè</h3>'+frTabs();
-  frModal(head+'<div class="dim fr-wait">Đang tải…</div>');
-  const p=FR.tab==='rank'?frCall('board').then(j=>{FR.board=j}):frCall('list').then(j=>{FR.list=j;renderTop()});
-  p.then(()=>{if(!$('modal').classList.contains('frw'))return;frModal(head+(FR.tab==='rank'?frRank():FR.tab==='stamp'?frStamps():frHome()))})
-   .catch(e=>{if($('modal').classList.contains('frw'))frModal(head+'<div class="fr-err">'+frErr(e,"openFriends()")+'</div>')});
+  const head=()=>'<h3>👥 Bạn bè</h3>'+frTabs();
+  frModal(head()+'<div class="dim fr-wait">Đang tải…</div>');
+  const T=FR.tab,p=T==='coop'?coLoad():FR.tab==='rank'?frCall('board').then(j=>{FR.board=j}):frCall('list').then(j=>{FR.list=j;renderTop()});
+  p.then(()=>{if(FR.tab!==T||!$('modal').classList.contains('frw'))return;frModal(head()+(FR.tab==='coop'?coPage():FR.tab==='rank'?frRank():FR.tab==='stamp'?frStamps():frHome()))})
+   .catch(e=>{if(FR.tab===T&&$('modal').classList.contains('frw'))frModal(head()+'<div class="fr-err">'+frErr(e,"openFriends()")+'</div>')});
 }
 
 /* ---------- mục Thăm nhà ---------- */
@@ -201,6 +202,7 @@ function frSwap(kind){
     'Bấm Ghé thăm để xem nhà của bạn: các phòng, nội thất và đàn mèo, đúng như nhà của họ. Chỉ xem được, không chạm hay cho ăn được.',
     'Mỗi ngày ghé mỗi nhà một lần thì bạn được ít xu và một tem in hình bé đại diện của nhà đó; chủ nhà cũng được ít xu (tối đa 8 lượt khách mỗi ngày). Xu tới sau vài giây.',
     'Gom 5 tem bất kỳ đổi được 1 vé và 50 xu; bộ 5 tem của 5 nhà khác nhau đổi được 2 vé và 100 xu.',
+    'Việc chung: mỗi tuần (từ thứ Hai) cả nhóm có một việc cùng làm, ví dụ đi viễn chinh hay cho mèo ăn. Cứ chơi như thường là góp được, mỗi người mỗi ngày góp có giới hạn. Cả nhóm đạt mốc 30%, 60%, 100% thì ai đã góp đủ phần nhỏ được nhận xu và vé; quên nhận thì sang tuần quà tự tới.',
     'Bảng xếp hạng so cấp, số loài mèo đã gặp, số bé 5★, số thành tựu và điểm cuộc thi hôm nay của mọi người.']})})();
 
 /* ---------- mẹo lần đầu ---------- */

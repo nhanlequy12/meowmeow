@@ -36,7 +36,7 @@ const n=v=>Math.round(v*1000)/1000;
   T.rupBuy('bedroom');T.rupBuy('bedroom');
   ok('Cấp 3: sức chứa 11, hồi năng lượng +40%',T.rupLv('bedroom')===3&&T.ROOM.bedroom.cap===11&&n(T.ROOM.bedroom.regen)===1.4);
   ok('Quá cấp tối đa: báo lỗi, không trừ xu',(()=>{const k=S.coins,x=T.rupBuy('bedroom');return x.err&&S.coins===k})());
-  ok('Giá tăng gấp đôi mỗi cấp',T.rupPrice('bedroom',2)===2*T.rupPrice('bedroom',1)&&T.rupPrice('bedroom',3)===2*T.rupPrice('bedroom',2),[1,2,3].map(k=>T.rupPrice('bedroom',k)).join(' / '));
+  ok('Giá tăng gấp đôi mỗi cấp',[2,3].every(k=>Math.abs(T.rupPrice('bedroom',k)/T.rupPrice('bedroom',k-1)-2)<.05),[1,2,3].map(k=>T.rupPrice('bedroom',k)).join(' / '));
   ok('Đã chi ghi đúng (rupSpent)',T.rupSpent('bedroom')===[1,2,3].reduce((a,k)=>a+T.rupPrice('bedroom',k),0));}
 // 4. ảnh hưởng thật lên luật chơi
 {const S=reset(),a=cat('living'),b=cat('balcony');

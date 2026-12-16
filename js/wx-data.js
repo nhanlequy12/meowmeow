@@ -188,7 +188,8 @@ const SUP=Object.fromEntries(SUPPLY.map(s=>[s.id,s]));
 
 /* ---------- khí hậu điểm đến viễn chinh: lệch nhiệt độ, nguy hiểm nền, đổi kiểu thời tiết ---------- */
 const DEST_CLIMATE={
-  alley:{t:1,danger:0,n:'Phố xá'},park:{t:0,danger:0,n:'Đồng bằng'},market:{t:2,danger:.01,n:'Phố chợ'},
+  yard:{t:0,danger:0,risk:.3,n:'Sát nhà'},alley:{t:1,danger:0,n:'Phố xá'}, // risk: nhân rủi ro thời tiết (chuyến 3 phút)
+  park:{t:0,danger:0,n:'Đồng bằng'},market:{t:2,danger:.01,n:'Phố chợ'},
   lake:{t:-2,danger:.02,n:'Ven hồ ẩm',fog:1.5},harbor:{t:-1,danger:.03,n:'Cảng biển lộng gió',wind:1.5},
   mountain:{t:-8,danger:.05,n:'Rừng núi lạnh',snowAt:2},desert:{t:9,danger:.05,n:'Đồi cát nóng',dry:1},
 };

@@ -39,6 +39,7 @@ const MGR={
   tall:['lamppink','lampblue','postpink','cactuspost'], // hình nội thất cho vật cao (cao 42–46 ô)
   // nền theo điểm đến: màu đất, cảnh xa, cảnh gần, có mặt nước
   scenes:{
+    yard:{g:'#a6d48a',g2:'#80b468',far:['tree','town'],near:['tree','leaf','bird']},
     alley:{g:'#c4b29a',g2:'#a48f74',far:['town','town','tree'],near:['tree','town']},
     park:{g:'#9ccf84',g2:'#77ad60',far:['tree','tree','town'],near:['tree','tree','bird']},
     market:{g:'#cdb48c',g2:'#a98f66',far:['town','town'],near:['town','fish']},

@@ -449,7 +449,7 @@ const SIDE=matchMedia('(min-width:1024px),(orientation:landscape) and (max-heigh
 function clampCam(){camX=clamp(camX,0,Math.max(0,WORLD_W-VW));camY=clamp(camY,0,Math.max(0,VH-VHV))}
 function fitCanvas(){
   if(!room.clientWidth)return;
-  const d=DPR(),top=room.getBoundingClientRect().top+scrollY,below=SIDE.matches?86:$('tabs').offsetHeight+78;
+  const d=DPR(),top=room.getBoundingClientRect().top+scrollY,below=(SIDE.matches?86:$('tabs').offsetHeight+78)+(typeof storyOn==='function'&&storyOn()?52:0);
   const bw=Math.max(240,Math.round(room.clientWidth*d)),bh0=Math.round(Math.max(170,innerHeight-top-below)*d);
   // mức nhỏ nhất: vừa phủ kín khung (máy tính), nhưng không to quá mức thấy được khoảng 200 ô theo chiều ngang (điện thoại dọc)
   let zm=Math.max(2,Math.min(2*Math.ceil(Math.max(bw/WORLD_W,bh0/VH)/2),2*Math.max(1,Math.round(bw/400))));
@@ -1758,6 +1758,7 @@ function mgMove(uid,rid){
 }
 function doDelete(){
   const it=S.items.find(i=>i.iid===sel); if(!it)return;
+  if(FURN[it.fid].cat==='story'){toast('Đây là kỷ vật của bà, không xóa được. Bạn cất vào Kho đồ nhé.',{type:'warn',title:FURN[it.fid].n});return}
   askYes('Xóa hẳn '+FURN[it.fid].n+'? Bạn được hoàn 25% giá mua.',{title:'🗑 Xóa món đồ?',ok:'🗑 Xóa',danger:1}).then(ok=>{
     if(!ok||!S.items.includes(it))return;
     const v=sellItem(it.iid);if(sel===it.iid)sel=null;render();toast('Đã xóa món đồ',{type:'coin',title:FURN[it.fid].n,coins:v});

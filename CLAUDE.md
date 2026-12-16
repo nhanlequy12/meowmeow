@@ -57,7 +57,7 @@ Mèo Xu là game nuôi mèo chạy trên trình duyệt, kiểu idle. Vòng chơ
 
 ## 3. Luật chơi và số liệu hiện tại
 
-Lưu ý: từ 2026-12-04 mọi giá mua trong game nhân 1,7 lúc tải (`js/price.js`, mục 58). Giá trong các bảng của mục này và các mục cũ là giá TRƯỚC hệ số đó.
+Lưu ý: mọi giá mua trong game được nhân lúc tải (`js/price.js`): ×1,7 từ 2026-12-04, ×1,3 từ 2026-12-16 (mục 64). Giá trong các bảng của mục này và các mục cũ là giá TRƯỚC hệ số đó.
 
 ### Mèo
 - Mỗi mèo có: tên, giới tính, giống hoặc trang phục (`sp`), màu lông (`coat`), số sao, danh sách trait, độ no `full`, năng lượng `en`, độ vui `hp` (đều 0–100), phòng đang ở, thời điểm sinh `born`.
@@ -88,7 +88,7 @@ Lưu ý: từ 2026-12-04 mọi giá mua trong game nhân 1,7 lúc tải (`js/pri
 Xu phóng sinh giảm một nửa ngày 2026-11-13 (trước là 20, 40, 100, 300, 1.000), xem mục 41.
 
 ### Gacha
-- 850 xu hoặc 1 vé một lượt (`GACHA_COST`; trước 2026-12-03 là 100, có lúc 1.000; 500 tới 2026-12-04, xem mục 58). Bảo hiểm 10 lượt (`PITY=10`, đổi từ 30 ngày 2026-11-10 theo yêu cầu người dùng): sau 9 lượt liên tiếp không ra 4★ trở lên thì lượt thứ 10 chắc chắn từ 4★. Bản lưu cũ đang đếm quá 10 thì lượt kế tiếp được bảo đảm.
+- 650 xu hoặc 1 vé một lượt (`GACHA_COST`, 850 tới 2026-12-16; trước 2026-12-03 là 100, có lúc 1.000; 500 tới 2026-12-04, xem mục 58). Bảo hiểm 10 lượt (`PITY=10`, đổi từ 30 ngày 2026-11-10 theo yêu cầu người dùng): sau 9 lượt liên tiếp không ra 4★ trở lên thì lượt thứ 10 chắc chắn từ 4★. Bản lưu cũ đang đếm quá 10 thì lượt kế tiếp được bảo đảm.
 - Khi đã chọn được sao, 45% là mèo trang phục của bậc đó (nếu có), còn lại là giống thật.
 - Mỗi bậc sao có hoạt ảnh mở hộp riêng, bỏ qua được. Mọi 5★ có intro riêng 2,7–5,2 giây (bảng `INTRO`), thẻ câu thoại (`QUOTE`) và xem lại được trong Bộ sưu tập.
 - Mèo mới vào phòng còn chỗ đầu tiên; hết chỗ thì vào Phòng chờ (không giới hạn, bị trừ 10 độ vui).
@@ -1177,6 +1177,7 @@ Người dùng bảo "Thêm các minigame khác" (danh sách gợi ý ở mục 
 - Nút quay lại trong toàn game ghi "‹ Quay về" (trừ nút chuyển chương trong Sổ tay).
 
 ## 58. Mọi giá ×1,7 (2026-12-04)
+(Từ 2026-12-16 hệ số là ×1,3 và gacha 650 xu, `RUP.base0` 2.600: xem mục 64. Số ví dụ dưới đây là của ×1,7.)
 Người dùng: "có mấy minigame này rồi thì giá của mọi thứ ×1,7". 
 - `js/price.js` (nạp ngay sau `js/photo-data.js`, trước mọi file luật; `tools/guard.js`, `tools/ecobot.js` cũng nạp, `server.py` theo dõi): `PRICE_K=1.7`, `upPrice(p)` (dưới 20 làm tròn đơn vị, dưới 100 làm tròn 5, còn lại `nicePrice`). Nhân giá phòng, món ăn, nội thất (kể cả thiết bị thời tiết, điện, vườn; giá gốc giữ ở `f.p0`), phí sạc đầy `pw.chargingCost`, phí máy phát `gen.fee`, vật phẩm sinh tồn, nước uống, thuốc, đồ bảo hộ, phụ kiện, viện phí `DIS.cost` và `MED_COMPLEX` (nay là `let`), hạt giống, thức ăn và giá mua cá.
 - Sửa thẳng: `GACHA_COST` và `TICKET_COST` 850 (data.js), `RUP.base0` 3.500 (roomup.js) và số 3.500 tương ứng trong `tools/guard.js`.
@@ -1259,3 +1260,29 @@ Quy ước mới cần nhớ:
 - "Để bé đi": lượt xác nhận hết hạn sau 8 giây, bằng thời gian thông báo hiện.
 - App: cập nhật xong mở lại không kèm `--tray` (`restart_after_install(false)` + `/R`); `config.json` đang bị chương trình khác giữ thì đọc lại tới 2 giây, vẫn lỗi thì cất sang `config.json.bad`; bản portable và bản dev không giành đường dẫn khởi động cùng Windows của bản đã cài; hộp hỏi cập nhật nhớ theo phiên bản đã hỏi. Test Rust: `cargo test --lib` trong `desktop/src-tauri`.
 - Đã xóa mã chết: `bowlNext`, `bowlNeed`, `bowlCost`, `pwGenFee`, `coinRain`, `accTry`, `accSolo`, `doWater`, `wxDrink` trong `med.js` (bản dùng thật ở `meal.js`), loài của đối thủ cuộc thi; công cụ `accjitter.js`, `run_remaining.sh`, `run_tut_codex.sh`.
+
+## 64. Nhanh hơn và có chuyện để theo: năm phần (2026-12-16)
+Người dùng thấy game "chậm với chán quá" và bảo làm cả năm đề xuất. "Chậm" được hiểu là tiến độ chậm, không phải giật hình.
+
+### 64a. Nút làm nhanh (`js/quick.js`, nạp sau mọi file giao diện; test `tools/quicktest.js`)
+- "🔁 Nhận và gửi lại": `startTrip` được bọc để nhớ `S.lt[ô]={u,d}`. Bé mệt thì bé khỏe nhất chưa có việc đi thay; điểm đến đang có thời tiết `danger>=3` thì ô đó nghỉ. Không mang vật phẩm sinh tồn. Không hiện `#pop`, chỉ một thông báo tổng.
+- "🍽️ Cho cả nhà ăn uống": hiện khi có từ hai phòng có mèo, đổ vừa đủ món và nước dùng lần trước (`S.mealPick`), phòng đói nhất trước.
+
+### 64b. Nhịp chơi
+- `PRICE_K=1.3`, gacha và vé 650 xu, `RUP.base0=2600`. Điểm đến mới Sân sau `yard` (3 phút, 17 xu, 8⚡, cấp 1). Chuyến dưới 10 phút thì cơ hội vé, trúng lớn, chiến lợi phẩm nhân `phút/10`, không có tai nạn, rủi ro thời tiết ×0,3.
+- Bot (3 lượt, 4 giờ chơi mỗi ngày): phòng thứ 5 từ 8,3 còn 7,5 giờ; phòng thứ 9 từ 30,5 còn 25,2 giờ; cấp 18 khoảng 58 giờ như cũ. Bot chưa tính xu của cốt truyện (33.350 xu cả 12 chương), tình huống viễn chinh và việc chung.
+
+### 64c. Tình huống giữa chuyến viễn chinh (`js/trip-ev.js`, `js/trip-ev-ui.js`, `css/trip-ev.css`; test `tools/tripevtest.js`)
+- Chuyến từ 10 phút có 65% gặp một trong 35 tình huống (`TEVS`), chọn an toàn hoặc liều; không chọn thì lúc nhận quà bé tự chọn an toàn. Cơ hội khi liều 50%, mỗi thuộc tính hợp +15%, không hợp −15%, kẹp 20–90%. Không làm bé bệnh, đau hay mất.
+- Kết quả bốc sẵn ở `p.ev.r` nên tải lại không đổi. `game.js` gọi `tripEvStart` (cuối `startTrip`) và `tripEvClaim` (trong `claimTrip`). `S.tev={n,b,last}`.
+
+### 64d. Cốt truyện "Ngôi nhà có đèn vàng" (`js/story-data.js`, `js/story.js`, `js/story-ui.js`, `css/story.css`; test `tools/storytest.js`)
+- 12 chương ở cấp 1–18, mỗi chương ba mục tiêu, cảnh mở đầu và cảnh kết; sau đó là Nhật ký Mèo Xu không có trang cuối. `S.story={ch, st, base, g, got, seen}`. Mục tiêu `cnt` đếm từ lúc bắt đầu chương; mục tiêu trạng thái đạt rồi thì giữ.
+- Xoài trong truyện là mèo vện xám (`venxam`), xưng "tớ", gọi người chơi là "bạn", giống hướng dẫn tân thủ. Lời thoại ở mảng `STORY`.
+- 8 kỷ vật (`cat:'story'`): chỉ từ phần thưởng, không bán, không xóa, không bị nhân giá, không tính vào thành tựu số loại nội thất. Trọng tài và `server.py` nạp `js/story-data.js`.
+- Hình do Codex vẽ: kỷ vật ở `js/furn/st-01.js`, `st-02.js`; nền bốn cảnh ngoài trời ở `js/furn/st-03.js` (`stbg<tên>`, biến thể `lit` là đèn hiên sáng), phòng khách và bến cảng ở `st-04.js`. Đang là HÌNH NHÁP (2026-12-16, OpenAI quá tải): lỗi từng hình ghi ở `docs/tasks/st-NN-rerun.md`. Vẽ lại: `PRE=st MODEL=<model> tools/run_codex_gd.sh NN rerun`; `V=b` ra bản thứ hai ở `preview/cmp/b/` để so sánh, `CODEX_HOME=~/.codex2` là tài khoản thứ hai. Xem bằng `node tools/gdprev.js js/furn/st-03.js`.
+- Dòng 📖 trên đầu tab Phòng chiếm thêm chỗ nên `fitCanvas` trừ 52px khi `storyOn()`.
+
+### 64e. Việc chung hằng tuần (`server.py` phần `CO_*`, `js/coop.js`, `css/coop.css`; test `tools/cooptest.js`)
+- Chỉ khi chơi qua máy chủ, từ cấp 3, trong 👥 Bạn bè › 🤝 Việc chung. Bảy loại việc xoay theo tuần, mục tiêu theo số người chơi gần đây; mốc 30, 60, 100% có xu và vé; phải góp ít nhất 10% mức một người. Quên nhận thì máy chủ tự trao tuần sau.
+- Phần góp tính từ hiệu hai bản lưu hợp lệ liền nhau, có trần mỗi ngày. Lưu ở `data/coop.json`. Đổi loại việc thì sửa `CO_KIND` (server.py), `CO_TX` (js/coop.js), `KIND` (cooptest).

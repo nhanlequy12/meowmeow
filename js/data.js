@@ -6,7 +6,7 @@ const STAR=[null,
  {n:'Hiếm',c:'#2464aa',g:'#5aa9ff',m:1.7,p:14,good:.65,sell:50},
  {n:'Sử thi',c:'#7a4ccc',g:'#b98bff',m:2.3,p:5,good:.75,sell:150},
  {n:'Huyền thoại',c:'#855a05',g:'#ffd24a',m:3.2,p:1,good:.88,sell:500}]; // sell: xu khi phóng sinh (giảm một nửa ngày 2026-11-13 để quay gacha rồi phóng sinh không còn quá rẻ; 5★ thêm 1 vé, xem releaseGift)
-const GACHA_COST=850, PITY=10, PITY5=40, TICKET_COST=850; // TICKET_COST: giá mua một vé gacha bằng xu (bằng giá một lượt nên không lời lỗ)
+const GACHA_COST=650, PITY=10, PITY5=40, TICKET_COST=650; // TICKET_COST: giá mua một vé gacha bằng xu (bằng giá một lượt nên không lời lỗ)
 
 /* ============ GIỐNG MÈO ============ */
 const BLK='#3a3448',WHT='#fbf7f0',ORG='#f0a050',DORG='#c96f28',CRM='#f6dfb8',GRY='#9aa3b5',DGRY='#646c80',BLU='#8794ad',BRN='#a8754a',DBRN='#5e3d28',SEAL='#5a4032',CHOC='#7a5238',SIL='#cfd4dc',GOLD='#e0b060',PNK='#f1c3b8',RUD='#c9783c',FAWN='#d9b48a',SAB='#6b4630';
@@ -361,6 +361,7 @@ ROOM.wait={id:'wait',n:'Phòng chờ',cap:Infinity,wait:1,d:'Chỗ ở tạm c�
 /* ============ ĐIỂM VIỄN CHINH ============ */
 const DESTS=[
  {id:'alley',n:'Quanh xóm',ic:'🏘',min:10,coin:50,en:25,lvl:1,tags:[],d:'Gần nhà, an toàn.'},
+ {id:'yard',n:'Sân sau',ic:'🍃',min:3,coin:17,en:8,lvl:1,tags:[],d:'Chuyến ngắn 3 phút, an toàn.'},
  {id:'park',n:'Công viên',ic:'🌳',min:10,coin:55,en:25,lvl:1,tags:['nature'],d:'Thiên nhiên.'},
  {id:'market',n:'Chợ cá',ic:'🐟',min:10,coin:65,en:30,lvl:2,tags:['crowd'],d:'Đông người.'},
  {id:'lake',n:'Bờ hồ',ic:'🎣',min:20,coin:115,en:40,lvl:3,tags:['water','nature'],d:'Gần nước, thiên nhiên.'},
