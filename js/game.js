@@ -348,9 +348,6 @@ const bowlsIn=rid=>S.items.filter(i=>i.room===rid&&FURN[i.fid].bowl);
 const bowlCap=rid=>bowlsIn(rid).reduce((a,b)=>a+FURN[b.fid].bowl.cap,0);
 // bát còn chỗ để đổ thêm (không còn thời gian chờ 10 phút giữa hai lần đổ: kho và suất trong bát giờ tính riêng, js/meal.js)
 const bowlReady=rid=>bowlsIn(rid).some(b=>!b.broken&&mFree('f',b)>0);
-const bowlNext=rid=>now();
-const bowlNeed=(b,fid)=>mFree('f',b);
-const bowlCost=(b,fid)=>mPrice('f',fid,mFree('f',b));
 function giveBowl(rid,at){S.items.push({iid:S.nid++,fid:'bowl',room:rid,x:70,y:158,flip:false,broken:false,left:0,fl:[],at:at||0})}
 let pickBowl=(c,bs)=>bs[0]; // giao diện thay bằng hàm chọn bát gần bé nhất
 // Cho ăn nhanh (nút gợi ý, hướng dẫn tân thủ, bot cân bằng): mua đúng số suất gợi ý còn thiếu trong kho rồi chia đều vào các bát.

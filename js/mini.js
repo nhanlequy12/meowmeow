@@ -67,6 +67,13 @@ function mgModal(h){MGS.own=1;try{modal(h)}finally{MGS.own=0}$('modal').classLis
 {const M0=modal;modal=function(){if(!MGS.own){$('modal').classList.remove('mgw');mgStopAll()}return M0.apply(this,arguments)}}
 {const C0=closeModal;closeModal=function(){$('modal').classList.remove('mgw');mgStopAll();return C0.apply(this,arguments)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)MGS.stop.forEach(f=>{try{f(1)}catch(e){}})});
+// hỏi trước khi bỏ ván có thưởng. get(): ván đang chơi; open(): về màn đầu của trò (tự dừng ván); pause/resume: ngừng trò trong lúc hỏi
+function mgQuit(ic,get,open,pause,resume){
+  const G=get();if(!G||!G.rew||G.done||typeof mxConfirm!=='function')return open();
+  if(pause)pause();
+  mxConfirm('Bỏ ván này? Lượt có thưởng của ván này sẽ mất.',{title:ic+' Bỏ ván',ok:'Bỏ ván',cancel:'Chơi tiếp',danger:1,safe:1})
+    .then(y=>{if(get()!==G)return;if(y)open();else if(resume)resume()});
+}
 const mgBackBtn=()=>'<button class="sm mg-back" onclick="openMini()">‹ Quay về</button>';
 
 function openMini(){
@@ -83,7 +90,7 @@ function openMini(){
 }
 function mgGo(id){const o=mgInfo(id);if(!o||!mgOpen(id))return;const f=typeof o.open==='function'?o.open:window[o.open];if(f)f()}
 window.openMini=openMini;window.mgGo=mgGo;
-window.mgModal=mgModal;window.mgOnStop=mgOnStop;window.mgBackBtn=mgBackBtn;
+window.mgModal=mgModal;window.mgOnStop=mgOnStop;window.mgQuit=mgQuit;window.mgBackBtn=mgBackBtn;
 
 /* ---------- nút trên cùng ---------- */
 {const R0=renderTop;renderTop=function(){R0.apply(this,arguments);if(!mgAny())return;

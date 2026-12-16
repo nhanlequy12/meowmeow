@@ -97,7 +97,7 @@ Một khái niệm một tên, một biểu tượng. Cột "Không dùng" là c
 - `js/tut-hints.js:67–68`: mẹo "thử Mở ×10" hiện khi có 1.000 xu, trong khi 10 lượt tốn 5.000 xu.
 - `js/game.js:325`: dòng "+50% kinh nghiệm" trong popup luôn ghi 50% dù thuộc tính là ×2 hay ×1,3.
 - `js/wish.js`: ước muốn "thèm món" chỉ tính khi cho ăn nhanh (`feedRoom`), đổ bát từ bảng Cho ăn (`mealPour`) không được tính. Mới đọc mã, chưa chạy thử.
-- Mã chết còn chữ cũ: `openFeed` cũ trong `js/ui.js:878–887`, nhánh "Bát đổ lại được sau…" `js/ui.js:1770`, `openWater`/`doPour` cũ `js/water-ui.js:13–36`, nút "💧 Đổ nước"/`doWater` `js/wx-ui.js:43–45`, bốn chuỗi gốc trong `js/wx-data.js` bị `js/med-data.js` ghi đè lúc chạy. Đề xuất xóa để chỉ còn một bản chữ.
+- Mã chết còn chữ cũ: `openFeed` cũ trong `js/ui.js:878–887`, nhánh "Bát đổ lại được sau…" `js/ui.js:1770`, `openWater`/`doPour` cũ `js/water-ui.js:13–36`, nút "💧 Đổ nước"/`doWater` `js/wx-ui.js:43–45` (đã xóa 2026-12-16), bốn chuỗi gốc trong `js/wx-data.js` bị `js/med-data.js` ghi đè lúc chạy. Đề xuất xóa để chỉ còn một bản chữ.
 - Chương Sổ tay `care` không có dòng trong `HB_KEY` nên rơi vào nhóm "Khác", không có khung Điều cần nhớ.
 
 ## 4. Bảng chi tiết

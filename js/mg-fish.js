@@ -101,13 +101,19 @@ function mgfT(ms,f){const G=MF.G;MF.tm.push(setTimeout(()=>{if(MF.G!==G)return;i
 // lõi gọi khi hộp đóng, hộp khác mở (hid trống) hoặc trang bị ẩn (hid=1)
 function mgfStop(hid){
   mgfClr();
-  if(hid&&MF.G&&!MF.G.done&&$('mgfbtn')){
-    if(MF.st==='wait'){MF.st='idle';mgfUI('Đã tạm dừng. Bấm Thả câu để câu tiếp.')}
+  if(hid&&MF.G&&$('mgfbtn')){
+    if(MF.G.done)mgfFin();
+    else if(MF.st==='wait')mgfPause();
     else if(MF.st==='bite'||MF.st==='reel')mgfRes(-1,'Cá chạy mất lúc bạn rời đi.');
-    else if(MF.st==='show'){if(MF.G.k>=MGF.casts)mgfFin();else{MF.st='idle';mgfUI()}}
+    else if(MF.st==='show'){MF.st='idle';mgfUI()}
     return;
   }
   MF.G=null;MF.st='';
+}
+// ngừng câu, không mất lần thả: chưa giật cần thì thu dây về, đang kéo thì kim đứng yên (mgfQuit cho chạy tiếp)
+function mgfPause(){
+  if(MF.st==='wait'||MF.st==='bite'){mgfClr();MF.st='idle';mgfUI('Đã tạm dừng. Bấm Thả câu để câu tiếp.')}
+  else if(MF.st==='reel')cancelAnimationFrame(MF.raf);
 }
 mgOnStop(mgfStop);
 
@@ -192,16 +198,17 @@ function mgfReel(){
     if(!t0)t0=t;const s=(t-t0)/1000,p=.7*Math.sin(w*s+ph)+.3*Math.sin(2.7*w*s+1+ph);
     mgfPose(Math.max(40,Math.min(92,66+A*p)),p,s,calm);
     MF.t=t;nd.style.left=MF.x*100+'%';MF.raf=requestAnimationFrame(step)};
-  MF.raf=requestAnimationFrame(step);
+  MF.step=step;MF.raf=requestAnimationFrame(step);
 }
 // kết quả một lần thả; hết lượt thả thì sang màn kết thúc
 function mgfRes(i,msg){
   const G=MF.G;mgfClr();const last=mgfCast(G,i);
+  if(last)G.r=mgfEnd(G);   // trả thưởng ngay, chỉ hoãn màn kết quả: đóng hộp sớm không mất thưởng
   MF.res.push(i);MF.last=i;MF.st='show';mgfSfx(i>=0?'ok':'err');mgfUI(msg);
   mgfT(last?1000:500,()=>{if(last)mgfFin();else{MF.st='idle';mgfUI()}});
 }
 function mgfFin(){
-  const G=MF.G;if(!G)return;mgfClr();const r=mgfEnd(G);MF.G=null;MF.st='';if(!r)return;
+  const G=MF.G;if(!G)return;mgfClr();const r=G.r;MF.G=null;MF.st='';if(!r)return;
   mgfSfx(r.coins?'coin':'ok');
   const F=MGF.fish,food=Object.keys(r.food).map(k=>'+'+r.food[k]+' '+FOOD[k].ic+' '+FOOD[k].n).join(' · ');
   mgModal('<h3>🎣 Hết lượt thả</h3><div class="mgf-catch">'+(r.n?G.got.map(mgfIc).join(''):'<span class="dim">Chưa câu được con nào.</span>')+'</div>'+
@@ -211,12 +218,7 @@ function mgfFin(){
     '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mgfGo()">🔁 Chơi lại</button><button onclick="openFish()">‹ Quay về</button></div>');
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
-function mgfQuit(){
-  const G=MF.G;if(!G)return openFish();
-  const go=()=>{mgfStop();openFish()};
-  if(!G.rew||typeof mxConfirm!=='function'){go();return}
-  mxConfirm('Bỏ ván này? Lượt có thưởng của ván này sẽ mất.',{title:'🎣 Bỏ ván',ok:'Bỏ ván',cancel:'Chơi tiếp',danger:1,safe:1}).then(y=>{if(y&&MF.G===G)go()});
-}
+const mgfQuit=()=>mgQuit('🎣',()=>MF.G,openFish,mgfPause,()=>{if(MF.st==='reel'){MF.t=0;MF.raf=requestAnimationFrame(MF.step)}});
 // phím Cách, Enter: thả, giật, kéo. Nút chính chỉ nghe pointerdown nên phím không kích hoạt hai lần
 document.addEventListener('keydown',e=>{
   if(!MF.G||e.repeat||(e.key!==' '&&e.key!=='Enter')||!$('mgfbtn')||document.querySelector('.mxd-ov'))return;

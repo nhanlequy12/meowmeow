@@ -211,12 +211,7 @@ function hcFinish(){
     '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="hcGo()">🔁 Chơi lại</button><button onclick="openCatch()">‹ Quay về</button></div>');
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
-function hcQuit(){
-  const G=HC.G;if(!G)return openCatch();
-  if(!G.rew||typeof mxConfirm!=='function'){openCatch();return}
-  hcPause();
-  mxConfirm('Bỏ ván này? Lượt có thưởng của ván này sẽ mất.',{title:'🧺 Bỏ ván',ok:'Bỏ ván',cancel:'Chơi tiếp',danger:1,safe:1}).then(y=>{if(HC.G!==G)return;if(y)openCatch();else hcResume()});
-}
+const hcQuit=()=>mgQuit('🧺',()=>HC.G,openCatch,hcPause,hcResume);
 window.openCatch=openCatch;window.hcSel=hcSel;window.hcGo=hcGo;window.hcQuit=hcQuit;
 
 MINI_BOOK.push('🧺 Hứng đồ ăn: chọn một bé đang ở nhà rồi kéo, rê chuột hoặc dùng phím ← → để bé hứng đồ ăn rơi. Món khoái khẩu của bé được 2 điểm. Hứng phải lá khô hay rác thì mất 1 mạng (có 3 mạng, ván dài '+MGH.dur+' giây). Trời có gió hoặc mưa thì đồ rơi bị đẩy lệch. '+

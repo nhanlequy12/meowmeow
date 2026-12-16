@@ -102,7 +102,6 @@ const pwChargeLeft=it=>{const c=it.charge,o=c&&S.items.find(i=>i.iid===c.o);if(!
 const pwRunLeft=it=>{const P=FURN[it.fid].pw;return pwCur(it)/P.powerConsumption*3600000};
 
 /* ---------- máy phát dự phòng ---------- */
-const pwGenFee=i=>FURN[i.fid].gen.fee;
 function pwGenCharge(iid){
   const g=S.items.find(i=>i.iid===iid),f=g&&FURN[g.fid];
   if(!g||!f.gen)return {err:'Không phải máy phát.'};

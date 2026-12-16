@@ -10,7 +10,8 @@ const upPrice=p=>{if(!(p>0))return p;const v=p*PRICE_K;return v<20?Math.round(v)
   ROOMS.forEach(r=>up(r,'price'));
   FOODS.forEach(f=>up(f,'price'));
   FURNS.forEach(f=>{if(f.cat==='event')return;f.p0=f.price;up(f,'price');
-    if(f.pw)f.pw.chargingCost=upPrice(f.pw.chargingCost);if(f.gen)f.gen.fee=upPrice(f.gen.fee)});
+    if(f.pw){const a=f.pw.chargingCost,b=f.pw.chargingCost=upPrice(a);(f.dl||[]).forEach(l=>{l[1]=l[1].replace('sạc đầy '+a+' xu','sạc đầy '+b+' xu')})}   // chữ ở cửa hàng (pw-data.js) theo giá mới
+    if(f.gen)f.gen.fee=upPrice(f.gen.fee)});
   [typeof SUPPLY!=='undefined'&&SUPPLY,typeof DRINKS!=='undefined'&&DRINKS,typeof MEDS!=='undefined'&&MEDS,typeof GEAR!=='undefined'&&GEAR,typeof ACCS!=='undefined'&&ACCS]
     .forEach(L=>L&&L.forEach(x=>up(x,'price')));
   if(typeof DIS!=='undefined')Object.values(DIS).forEach(d=>{if(d.cost>0)d.cost=upPrice(d.cost)});

@@ -42,7 +42,6 @@ setInterval(()=>{
 const wxLine=rid=>{if(!wxOpen())return '';const rc=roomClimate(rid),n=rc.D.on.length;
   return '<div class="wxline"><div class="g tap" onclick="openClimate()">🌡 <b>'+fmtT(rc.T)+'</b> <span class="dim">(ngoài '+fmtT(rc.o.temp)+' '+rc.o.w.ic+')</span> · 💦 '+rc.hum+'% · 😌 <b style="color:'+(rc.comfort>=60?'var(--good)':rc.comfort>=35?'var(--gold)':'var(--bad)')+'">'+rc.comfort+'</b>'+(rc.rain>.2?' · ☔':'')+(rc.wind>.3?' · 🌬':'')+(rc.noise?' · ⛈':'')+' · '+(n?n+' thiết bị':'chưa có thiết bị')+' <span class="dim">›</span></div></div>'};
 {const H0=PANEL.home;PANEL.home=function(){const h=H0.apply(this,arguments);if(edit)return h;const k='Sắp xếp đồ</button></div></div>',i=h.indexOf(k);return i<0?wxLine(cur)+h:h.slice(0,i+k.length)+wxLine(cur)+h.slice(i+k.length)}}
-function doWater(){openWater()} // water-ui.js, meal-ui.js gán lại doWater thành bảng Cho uống
 function wxToggle(iid,dev,off){const it=S.items.find(i=>i.iid===iid);if(!it)return;it.off=off==null?!it.off:!!off;/* off: trạng thái đích, không đảo */wxDirty();save();if(dev)openDev(iid);else openClimate()}
 // thiết bị bật tắt tay (máy sưởi, quạt thường và loại chạy pin): chạm vào món trong phòng mở bảng nhỏ (ui.js ptrEnd gọi wxDevTap)
 const batTxt=i=>typeof pwBatTxt==='function'?pwBatTxt(i):''; // pin sạc tay: js/pw-ui.js

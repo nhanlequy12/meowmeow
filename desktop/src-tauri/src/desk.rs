@@ -693,7 +693,9 @@ fn sync_autostart(ctx: &Ctx) {
     if on != ctx.cfg().autostart {
         let _ = ctx.update(|c| c.autostart = on);
     }
-    if on && cmd != run_cmd() {
+    // Bản chạy luôn (portable) và bản dev không giành chỗ của bản đã cài còn nằm nguyên ở đường dẫn cũ.
+    let gone = cmd.as_deref().and_then(|c| c.split('"').nth(1)).map_or(true, |p| !std::path::Path::new(p).is_file());
+    if on && cmd != run_cmd() && !cfg!(debug_assertions) && (gone || crate::upd::installed()) {
         let _ = set_autostart(true);
     }
 }

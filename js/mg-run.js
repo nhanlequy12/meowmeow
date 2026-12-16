@@ -314,13 +314,7 @@ function mrFin(full){
     '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mrGo()">🔁 Chơi lại</button><button onclick="openRun()">‹ Quay về</button></div>');
   if((r.coins||r.tk)&&typeof renderTop==='function')renderTop();
 }
-function mrQuit(){
-  const G=R.G;if(!G)return openRun();
-  const go=()=>{mrStop();openRun()};
-  if(!G.rew||typeof mxConfirm!=='function'){go();return}
-  R.pause=1;R.hold=0;
-  mxConfirm('Bỏ ván này? Lượt có thưởng của ván này sẽ mất.',{title:'🏃 Bỏ ván',ok:'Bỏ ván',cancel:'Chơi tiếp',danger:1,safe:1}).then(y=>{if(R.G!==G)return;if(y)go();else{R.pause=0;R.last=0}});
-}
+const mrQuit=()=>mgQuit('🏃',()=>R.G,openRun,()=>{R.pause=1;R.hold=0},()=>{R.pause=0;R.last=0;mrOv('')});
 window.openRun=openRun;window.mrGo=mrGo;window.mrQuit=mrQuit;
 
 MINI_BOOK.push('🏃 Theo dấu viễn chinh (từ cấp '+MGR.lv+'): bé tự chạy theo dấu chuyến viễn chinh đang đi, càng về sau càng nhanh; chạm, bấm chuột hoặc phím Space để nhảy qua chướng ngại. '+

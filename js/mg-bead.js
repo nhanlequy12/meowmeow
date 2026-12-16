@@ -252,12 +252,7 @@ function bqEnd(){
   BQ.G=null;
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
-function bqQuit(){
-  const G=BQ.G;if(!G)return openBead();
-  const go=()=>{bqStop();openBead()};
-  if(!G.rew||typeof mxConfirm!=='function'){go();return}
-  mxConfirm('Bỏ ván này? Lượt có thưởng của ván này sẽ mất.',{title:'🧩 Bỏ ván',ok:'Bỏ ván',cancel:'Chơi tiếp',danger:1,safe:1}).then(y=>{if(y&&BQ.G===G)go()});
-}
+const bqQuit=()=>mgQuit('🧩',()=>BQ.G,openBead,bqPause,()=>{if(!BQ.t0)BQ.t0=performance.now()});
 window.openBead=openBead;window.bqGo=bqGo;window.bqPen=bqPen;window.bqUndo=bqUndo;window.bqQuit=bqQuit;
 
 MINI_BOOK.push('🧩 Xếp hạt cườm (từ cấp '+MGB.lv+'): số bên trái mỗi hàng và trên mỗi cột là độ dài các đoạn hạt liền nhau, theo đúng thứ tự; tô đủ hạt thì hiện mặt một bé. Dùng ✕ (chuột phải hoặc nhấn giữ) để đánh dấu ô chắc chắn trống. '+

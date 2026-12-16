@@ -27,7 +27,7 @@ pub struct CheckRes {
     installed: bool,
 }
 
-fn installed() -> bool {
+pub fn installed() -> bool {
     std::env::current_exe()
         .ok()
         .and_then(|p| p.parent().map(|d| d.join("uninstall.exe").is_file()))
@@ -49,7 +49,9 @@ fn vi_err(e: impl std::fmt::Display) -> String {
 #[tauri::command]
 pub async fn mx_upd_check(app: AppHandle) -> CheckRes {
     let mut r = CheckRes { cur: app.package_info().version.to_string(), installed: installed(), ..Default::default() };
-    let up = match app.updater_builder().timeout(Duration::from_secs(15)).build() {
+    // Mở lại app không kèm tham số của lần chạy này: bản được Windows khởi động bằng --tray mà giữ tham số thì cập nhật xong không hiện cửa sổ.
+    let b = app.updater_builder().timeout(Duration::from_secs(15)).restart_after_install(false).installer_arg("/R");
+    let up = match b.build() {
         Ok(u) => u,
         Err(e) => {
             r.err = Some(vi_err(e));

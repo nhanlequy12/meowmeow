@@ -64,7 +64,6 @@ function openMeal(k,iid){
 }
 openFeed=function(){openMeal('f')};
 openWater=function(){openMeal('w')};
-doWater=openWater;
 
 /* ---------- vẽ ---------- */
 function mlHtml(){

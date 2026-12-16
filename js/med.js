@@ -2,7 +2,7 @@
 /* ============ NƯỚC UỐNG, BỆNH TẬT, THUỐC, BỆNH VIỆN: LUẬT (không đụng DOM) ============
    Nạp sau js/pw.js, trước js/ui.js. Cấu hình ở js/med-data.js. game.js gọi: medCat (mỗi bé, sau wxCat), medTick (cuối tick), medHappy, medRegen,
    medTripWhy, medTripSlow (tripInfo), medTripClaim (claimTrip). Bé đang nằm viện được onTrip() coi như đi vắng nên không ở trong phòng, không đi viễn chinh.
-   - Nước: bát nước giữ danh sách loại nước b.wl (b.w là số lượt còn lại); fillWater rót từ túi đồ; wxDrink cho bé uống đúng loại nước trong bát.
+   - Nước: bát nước giữ danh sách loại nước b.wl (b.w là số lượt còn lại); fillWater rót từ túi đồ; wxDrink (js/meal.js) cho bé uống đúng loại nước trong bát.
    - Bệnh: medAdd, medCure; triệu chứng mỗi phút trong medCat; bệnh nhẹ tự khỏi khi nghỉ ở chỗ tốt; lúc vắng mặt không phát bệnh mới và có mức sàn WXC.away.
    - Thuốc: medCan (dùng được không, vì sao), medUse (trừ đúng một món, lưu ngay). Bệnh viện: hospPlan (xem trước), hospAdmit, ra viện trong medTick. */
 const medOpen=()=>!!(S&&(S.medU||S.level>=MED_LV));
@@ -41,17 +41,6 @@ fillWater=function(rid,did){
   if(!waterNeed(rid))return {err:'Các bát nước đều đang đầy.',full:1};
   did=did&&DRINK[did]?did:drinkDefault();if(!did||invN(did)<1)return {err:'Hết nước trong Túi đồ. Mua ở Cửa hàng, mục 🥤 Nước uống.',empty:1};
   let n=0;bs.forEach(b=>{n+=pourBowl(b,did)});if(n){medS().wd=did;save()}return {n,id:did};
-};
-wxDrink=function(rid){
-  const bs=wbowls(rid).filter(b=>!b.broken);if(!bs.length)return;S.inv=S.inv||{};
-  // máy lọc nước: 10 phút một lần rót nước đang có trong kho cho đầy, loại rẻ trước; kho hết thì thôi (không tự tạo nước)
-  bs.forEach(b=>{const W=FURN[b.fid].water;if(W.auto&&!(typeof pwOff==='function'&&pwOff(b))&&now()>=(b.wat||0)){b.wat=now()+600000;for(const w of DRINKS){if((b.w|0)>=W.cap)break;pourBowl(b,w.id)}}});
-  homeCats(rid).filter(c=>(c.wa==null?100:c.wa)<WXC.water.drinkAt).sort((a,b)=>a.wa-b.wa).forEach(c=>{
-    const b=bs.find(b=>(b.w||0)>0);if(!b)return;const W=FURN[b.fid].water,l=bowlList(b),w=DRINK[l.pop()]||DRINK.w_plain,hotNow=wxOpen()&&roomClimate(rid).T>WXC.hotAt;
-    b.w=l.length;c.wa=Math.min(100,c.wa+w.wa+(W.cool&&hotNow?10:0));const x=wxs(c);x.hx=Math.max(0,x.hx-(W.cool?40:20)-(w.cool||0));
-    if(w.he)c.he=clamp((c.he==null?100:c.he)+w.he,0,100);if(w.cf)c.cf=clamp((c.cf==null?60:c.cf)+w.cf,0,100);if(W.happy)c.hp=clamp(c.hp+W.happy,0,100);
-    c.drink={iid:b.iid,t:now()};
-  });
 };
 
 /* ---------- bệnh ---------- */

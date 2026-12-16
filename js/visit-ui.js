@@ -110,7 +110,7 @@ function doVisLetGo(id){
   toast('đã rời đi và không ghé nữa.',{icon:'👋',title:c?c.name:'Bé lạ',key:'vsbye'});render();
 }
 // hỏi lại một lần khi bé đã muốn ở lại (tránh bấm nhầm)
-function confirmLetGo(id){const g=S.vis.g[id];if(!g||g.st!=='ready'||VLG===id){VLG=null;return true}VLG=id;toast('Bấm "Để bé đi" lần nữa để xác nhận.',{type:'warn',key:'vslg'});return false}
+function confirmLetGo(id){const g=S.vis.g[id];if(!g||g.st!=='ready'||VLG===id){VLG=null;return true}VLG=id;setTimeout(()=>{if(VLG===id)VLG=null},8000);/* bằng lúc thông báo tự ẩn */toast('Bấm "Để bé đi" lần nữa để xác nhận.',{type:'warn',key:'vslg'});return false}
 let VLG=null;
 
 /* ---------- danh sách mèo ghé chơi ---------- */

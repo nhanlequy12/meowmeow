@@ -8,10 +8,6 @@
 // lk() của game.js đã gồm hậu tố phụ kiện chưa (sửa đổi đề xuất ở acc.md). Chưa thì file này tự lo phòng và màn chi tiết.
 let ACC_HK=null;const accHooked=()=>ACC_HK!==null?ACC_HK:(ACC_HK=(()=>{try{return String(lk({sp:BREEDS[0].id,coat:'',acc:{h:ACCS[0].id}})).includes('~@')}catch(e){return false}})());
 const accCnt=n=>n.toLocaleString('vi-VN');
-// ảnh một bé đeo thử món id (thay món cùng ô)
-function accTry(c,id){const a=ACC[id];return accBase(c)+'~@'+ACC_SLOTS.map(sl=>sl===a.sl?id:accOf(c,sl)).join('.')}
-// ảnh xem thử trong cửa hàng: chỉ món đó, không đồ khác
-const accSolo=(m,a)=>accBase(m)+'~@'+ACC_SLOTS.map(sl=>sl===a.sl?a.id:'').join('.');
 /* ảnh MÓN ĐỒ không có mèo: vẽ bé mẫu (mướp) có và không có món, giữ lại đúng các điểm ảnh khác nhau rồi cắt sát.
    Mũ, khăn vẽ ở dáng ngồi (nhìn thẳng); áo, tất ở dáng đứng nhìn ngang (thấy cả bốn chân và cả thân). Có đệm theo id. */
 const ACC_ICO={};

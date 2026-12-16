@@ -1067,7 +1067,6 @@ const part=o=>gz.parts.push(Object.assign({x:innerWidth/2,y:innerHeight/2,vx:0,v
 const rain=(cols,n)=>{for(let k=0;k<(n||4);k++)part({x:rnd(0,innerWidth),y:-10,vx:rnd(-1.2,1.2),vy:rnd(2,5),g:.08,life:170,col:pick(cols)})};
 const fount=(cols,n)=>{for(let k=0;k<(n||4);k++){const a=rnd(0,6.283),v=rnd(1.5,6);part({vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(30,60),col:pick(cols),sz:Math.random()<.5?4:8})}};
 const stars=n=>{for(let k=0;k<n;k++)part({x:rnd(0,innerWidth),y:rnd(0,innerHeight),life:rnd(15,40),sz:Math.random()<.6?4:8,col:pick(['#fff','#bcd0ff','#e6c8ff'])})};
-function coinRain(){rain(['#f2c230','#f2c230','#fff3b0'],5)}
 const every=(T,t0,t1,step,f)=>{for(let t=t0;t<t1;t+=step)T(t,f)};
 /* --- dựng cảnh cho intro: sprite của bé ở tư thế bất kỳ, chữ lớn --- */
 const sprSrc=(key,pose,k)=>{const n=kk(k),id=key+'|'+pose+'|'+n+'|old';return CI[id]||(CI[id]=catCv(key,pose,n,1).toDataURL())};
@@ -1744,7 +1743,7 @@ function openRooms(){
 }
 // soft (nhịp vẽ lại mỗi giây): nội dung không đổi thì giữ nguyên DOM, để tooltip, focus và cú bấm đang dở không bị mất
 let panelKey='';
-function renderPanel(soft){const h=emo(PANEL[tab]()),k=tab+'|'+h.replace(/--d:-\d+ms/g,'');if(soft===true&&k===panelKey)return;panelKey=k;$('panel').innerHTML=h}
+function renderPanel(soft){const h=emo(PANEL[tab]()),k=tab+'|'+h.replace(/--d:-\d+ms/g,'');if(soft===true&&(k===panelKey||$('panel').matches(':active')))return;/* :active: đang nhấn một nút, vẽ lại lúc này là mất cú bấm */panelKey=k;$('panel').innerHTML=h}
 function render(){renderTop();renderPanel()}
 const nm=c=>c.star===5?'<b class="n5">'+esc(c.name)+'</b>':'<b>'+esc(c.name)+'</b>'; // mèo 5★ có khung tên vàng kim
 const catCard=c=>'<div class="card tap" onclick="openCat('+c.uid+')">'+catTag(lk(c),1)+'<div class="g">'+nm(c)+' '+sexIc(c)+' '+starsC(c)+' <small>'+kind(c)+(onTrip(c.uid)?' · '+awayTxt(c):'')+'</small><br>'+stats(c)+'</div><div class="dim" style="font-size:20px">›</div></div>';

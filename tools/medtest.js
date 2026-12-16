@@ -1,14 +1,14 @@
 "use strict";
 /* Kiểm thử nước uống, bệnh tật, thuốc, bệnh viện, chấn thương viễn chinh (chạy: node tools/medtest.js).
-   Dùng đúng mã game: data.js, wx-data.js, pw-data.js, med-data.js, game.js, wx.js, pw.js, med.js, meal.js, stray.js. Thoát mã 1 nếu có phần hỏng. */
+   Dùng đúng mã game: data.js, wx-data.js, pw-data.js, med-data.js, price.js, game.js, wx.js, pw.js, med.js, meal.js, stray.js. Thoát mã 1 nếu có phần hỏng. */
 const fs=require('fs'),path=require('path'),cp=require('child_process');const R=path.join(__dirname,'..');
 let STORE=null;globalThis.localStorage={getItem(k){return k==='meoxu_v2'?STORE:null},setItem(k,v){if(k==='meoxu_v2')STORE=v},removeItem(){}};
-(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/game.js','js/wx.js','js/pw.js','js/med.js','js/meal.js','js/stray.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
+(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/price.js','js/game.js','js/wx.js','js/pw.js','js/med.js','js/meal.js','js/stray.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
   `\n;globalThis.T={get S(){return S},set S(v){S=v},fresh,newCat,tick,load,save,wxs,wxFeel,wxOverride,fillWater,wxDrink,buyDrink,drinkStock,bowlList,wbowls,invN,medAdd,medCure,medUse,medCan,buyMed,medStatus,ills,inHosp,
-    hospPlan,hospAdmit,hospLeft,medTripClaim,injOdds,medCat,medTripWhy,tripInfo,startTrip,claimTrip,homeCats,onTrip,medOpen,happyTarget,medRegen,SP,FURN,DIS,MED,MEDS,DRINK,DRINKS,MEDC,INJ,WXC,DEST,MED_COMPLEX,MED_LV,
+    hospPlan,hospAdmit,hospLeft,medTripClaim,injOdds,medCat,medTripWhy,tripInfo,startTrip,claimTrip,homeCats,onTrip,medOpen,happyTarget,medRegen,SP,FURN,DIS,MED,MEDS,DRINK,DRINKS,MEDC,INJ,WXC,DEST,MED_COMPLEX,MED_LV,upPrice,
     setToff:v=>{TOFF=v},get TOFF(){return TOFF},setNotify:f=>{notify=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
-const MIN=60000;T.setNotify(()=>{});
+const MIN=60000,P=T.upPrice;/* số trong test là giá gốc, trước hệ số của js/price.js */T.setNotify(()=>{});
 const reset=lv=>{STORE=null;T.setToff(0);T.fresh();const S=T.S;S.tut={done:1,hints:{},got:{}};S.coins=100000;S.level=lv||5;if(S.level>=2)S.wxU=1;T.wxOverride('ty','sunny');T.wxOverride('se',0);T.wxOverride('hr',12);T.tick(0);return S};
 const cat=(room)=>{const c=T.newCat(T.SP.muop,1);c.room=room||'living';c.en=80;c.hp=70;c.full=90;T.S.cats.push(c);return c};
 const run=(min,step)=>{for(let i=0;i<min;i+=(step||1)){T.setToff(T.TOFF+(step||1)*MIN);T.tick((step||1)*60)}};
@@ -30,14 +30,14 @@ const near=(a,b)=>Math.abs(a-b)<1; // trôi tự nhiên trong vài giây tua (kh
   ok('Đổ nước trừ đúng số chai trong kho',r.n===8&&T.invN('w_plain')===st-8&&bowl().w===8,'rót '+r.n+', kho '+st+' → '+T.invN('w_plain'));
   ok('Bát đầy thì không rót thêm, không trừ kho',T.fillWater('living').full===1&&T.invN('w_plain')===st-8);
   bowl().w=0;bowl().wl=[];S.inv={};const r2=T.fillWater('living');ok('Hết nước trong kho thì không đổ được (nước không còn miễn phí)',r2.empty===1&&bowl().w===0);
-  const b=T.buyDrink('w_mineral',3);ok('Mua nước theo số lượng, trừ đúng xu',b.cost===36&&T.invN('w_mineral')===3&&S.coins===100000-36);
+  const b=T.buyDrink('w_mineral',3);ok('Mua nước theo số lượng, trừ đúng xu',b.cost===P(12)*3&&T.invN('w_mineral')===3&&S.coins===100000-b.cost);
   S.coins=3;ok('Thiếu xu thì không mua được',!!T.buyDrink('w_plain',1).err&&S.coins===3);
   c.wa=10;const hp=T.happyTarget(c);c.wa=90;ok('Cấp 1: khát thì kém vui và hồi năng lượng chậm',T.happyTarget(c)-hp===15&&(c.wa=10,T.medRegen(c))===.7);
 }
 // 2. hiệu ứng từng loại nước, máy lọc nước
 {
   const S=reset(5),c=cat();
-  ok('6 loại nước đúng giá và lượng nước',JSON.stringify(T.DRINKS.map(d=>[d.price,d.wa]))==='[[5,20],[12,35],[25,50],[40,50],[60,40],[100,60]]');
+  ok('6 loại nước đúng giá và lượng nước',JSON.stringify(T.DRINKS.map(d=>[d.price,d.wa]))===JSON.stringify([[P(5),20],[P(12),35],[P(25),50],[P(40),50],[P(60),40],[P(100),60]]));
   c.wa=40;c.he=50;T.wxs(c).hx=100;bowl().w=1;bowl().wl=['w_electro'];T.wxDrink('living');
   ok('Gọi uống chỉ giao bát, chưa cộng nước',c.meal&&c.meal.k==='w'&&c.wa===40&&bowl().wl.length===1);sip(c);
   ok('Nước điện giải: +50 nước, hạ nhiệt',near(c.wa,90)&&T.wxs(c).hx<=40&&!bowl().wl.length,'nước '+c.wa.toFixed(1)+', phơi nóng '+T.wxs(c).hx.toFixed(0));
@@ -77,7 +77,7 @@ const near=(a,b)=>Math.abs(a-b)<1; // trôi tự nhiên trong vài giây tua (kh
   for(const m of T.MEDS.filter(m=>m.kind==='cure')){let cured=0,N=6000;const S=reset(5),c=cat();S.inv[m.id]=N;
     for(let i=0;i<N;i++){delete c.ill;const e=T.medAdd(c,'fever',1);if(T.medUse(c.uid,e.eid,m.id).cured)cured++}rates[m.id]=cured/N;
     ok(m.n+': tỉ lệ khỏi khoảng '+Math.round(m.rate*100)+'%, mỗi lần trừ đúng 1 món',Math.abs(cured/N-m.rate)<.025&&T.invN(m.id)===0,(cured/N*100).toFixed(1)+'%')}
-  ok('Bảng giá và tỉ lệ thuốc đúng yêu cầu',JSON.stringify(T.MEDS.filter(m=>m.kind==='cure').map(m=>[m.price,m.rate]))==='[[50,0.3],[120,0.5],[250,0.7],[500,0.9]]');
+  ok('Bảng giá và tỉ lệ thuốc đúng yêu cầu',JSON.stringify(T.MEDS.filter(m=>m.kind==='cure').map(m=>[m.price,m.rate]))===JSON.stringify([[P(50),.3],[P(120),.5],[P(250),.7],[P(500),.9]]));
   const S=reset(5),c=cat();S.inv.t_basic=50;let e,tries=0;
   for(let k=0;k<200&&!(e&&e.fail);k++){delete c.ill;e=T.medAdd(c,'derm',1);T.medUse(c.uid,e.eid,'t_basic');if(c.ill)T.medUse(c.uid,e.eid,'t_basic');e=c.ill&&c.ill[0]}
   const n0=T.invN('t_basic'),r=T.medUse(c.uid,e.eid,'t_basic');
@@ -110,18 +110,18 @@ const near=(a,b)=>Math.abs(a-b)<1; // trôi tự nhiên trong vài giây tua (kh
 {
   const S=reset(5),c=cat(),o=cat();
   const want={cold:300,digest:350,diarrhea:350,derm:400,allergy:400,fever:450,dehyd:500,hypo:600,heatex:600,heatstroke:900,sprain:700,fracH:1200,fracF:1200};
-  ok('Viện phí từng bệnh đúng bảng',Object.entries(want).every(([k,v])=>T.DIS[k].cost===v)&&T.MED_COMPLEX===1800);
+  ok('Viện phí từng bệnh đúng bảng',Object.entries(want).every(([k,v])=>T.DIS[k].cost===P(v))&&T.MED_COMPLEX===P(1800));
   ok('Bé khỏe thì không nhập viện',!!T.hospPlan(c.uid).err);
   T.medAdd(c,'fever',1);T.medAdd(c,'derm',1);const p=T.hospPlan(c.uid);
-  ok('Nhiều bệnh: liệt kê từng bệnh và tổng viện phí',p.list.length===2&&p.total===850&&p.min===60,p.list.map(x=>x.D.n+' '+x.cost).join(', ')+' = '+p.total);
+  ok('Nhiều bệnh: liệt kê từng bệnh và tổng viện phí',p.list.length===2&&p.total===P(450)+P(400)&&p.min===60,p.list.map(x=>x.D.n+' '+x.cost).join(', ')+' = '+p.total);
   const coins=S.coins;T.hospAdmit(c.uid);
-  ok('Nhập viện: trừ đúng viện phí một lần',S.coins===coins-850&&T.inHosp(c.uid)&&S.hosp[c.uid].until-S.hosp[c.uid].t0===60*MIN);
-  ok('Không nhập viện hai lần, không trừ xu lần hai',!!T.hospAdmit(c.uid).err&&S.coins===coins-850);
+  ok('Nhập viện: trừ đúng viện phí một lần',S.coins===coins-P(450)-P(400)&&T.inHosp(c.uid)&&S.hosp[c.uid].until-S.hosp[c.uid].t0===60*MIN);
+  ok('Không nhập viện hai lần, không trừ xu lần hai',!!T.hospAdmit(c.uid).err&&S.coins===coins-P(450)-P(400));
   ok('Đang nằm viện: không ở trong phòng, không đi viễn chinh, không dùng thuốc',T.homeCats('living').length===1&&T.tripInfo(c,'alley').why==='Đang nằm viện'&&!T.startTrip(0,c.uid,'alley')&&!!T.medCan(c,c.ill[0],T.MED.t_basic));
   ok('Bé khác vẫn đi viễn chinh bình thường',T.startTrip(0,o.uid,'alley')===true);
   c.en=10;run(59);ok('Sau 59 phút vẫn đang điều trị',T.inHosp(c.uid)&&T.hospLeft(c.uid)>0);
   run(2);ok('Sau 60 phút: ra viện, khỏi các bệnh đã nhập viện, năng lượng chưa đầy',!T.inHosp(c.uid)&&!T.ills(c).length&&c.en>=40&&c.en<100&&T.homeCats('living').includes(c),'năng lượng '+c.en.toFixed(0));
-  ok('Hồ sơ ghi nhập viện và ra viện',S.med.log.some(l=>l.ev==='hosp'&&l.cost===850)&&S.med.log.some(l=>l.ev==='out'));
+  ok('Hồ sơ ghi nhập viện và ra viện',S.med.log.some(l=>l.ev==='hosp'&&l.cost===P(450)+P(400))&&S.med.log.some(l=>l.ev==='out'));
   // offline
   const S2=reset(5),c2=cat();T.medAdd(c2,'fracF',1);T.hospAdmit(c2.uid);T.save();let sv=JSON.parse(STORE);
   sv.last=Date.now()-30*MIN;sv.hosp[c2.uid].t0-=30*MIN;sv.hosp[c2.uid].until-=30*MIN;STORE=JSON.stringify(sv);T.load();
@@ -130,7 +130,7 @@ const near=(a,b)=>Math.abs(a-b)<1; // trôi tự nhiên trong vài giây tua (kh
   ok('Thoát game 3 giờ: đã ra viện và khỏi lúc quay lại',!T.inHosp(c2.uid)&&!T.ills(T.S.cats[0]).length&&T.S.med.news.length===1);
   // phức tạp, cứu trợ
   const S3=reset(5),c3=cat();T.medAdd(c3,'fracH',1);T.medAdd(c3,'sprain',1);T.medAdd(c3,'cold',1);const p3=T.hospPlan(c3.uid);
-  ok('Chấn thương phức tạp: gộp 1.800 xu, bệnh khác tính riêng',p3.complex&&p3.total===2100,p3.total);
+  ok('Chấn thương phức tạp: gộp một giá, bệnh khác tính riêng',p3.complex&&p3.total===P(1800)+P(300),p3.total);
   S3.coins=200;const p4=T.hospPlan(c3.uid);ok('Ca nghiêm trọng mà thiếu xu: quỹ cứu trợ nhận, trả số xu đang có, nằm 120 phút',p4.charity===1&&p4.pay===200&&p4.min===120&&!p4.err);
   T.hospAdmit(c3.uid);ok('Nhập viện cứu trợ không làm xu âm',S3.coins===0&&T.inHosp(c3.uid));
   const S4=reset(5),c4=cat();T.medAdd(c4,'derm',1);S4.coins=100;ok('Bệnh nhẹ mà thiếu xu: không nhập viện được, không trừ xu',!!T.hospAdmit(c4.uid).err&&S4.coins===100&&!T.inHosp(c4.uid));

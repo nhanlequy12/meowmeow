@@ -62,6 +62,7 @@ function mghEnd(G,ms){
 if(typeof document!=='undefined'){
 const MH={hold:0,G:null,raf:0,last:0,el:0,pen:0,sc:1,hs:[],fx:[],cur:null,kb:0,pause:0,end:0};
 const mhFmt=ms=>(Math.round(ms/100)/10).toFixed(1)+' giây';
+const mhMs=()=>(MH.el+MH.pen*MGHD.pen)*1000;
 const mhLeft=()=>MGHD.time-MH.el-MH.pen*MGHD.pen;
 const mhRM=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function mhStop(){MH.hold=0;if(MH.raf)cancelAnimationFrame(MH.raf);MH.raf=0;clearTimeout(MH.end);MH.end=0;MH.G=null;MH.pause=0}
@@ -187,7 +188,7 @@ function mhTap(x,y,r){
     for(let i=0;i<3;i++)MH.fx.push({k:'h',x:h.ox+(i-1)*5,y:h.oy-30,vx:(i-1)*3,t:-i*.12,d:1.1});
     if(typeof sfx==='function')sfx('ok');
     const e=$('mhgot');if(e)e.textContent=G.got.length;
-    if(G.got.length===G.hid.length)MH.end=setTimeout(mhFinish,700);
+    if(G.got.length===G.hid.length){G.r=mghEnd(G,mhMs());MH.end=setTimeout(mhFinish,700)}   // trả thưởng ngay, chỉ hoãn màn kết quả: đóng hộp sớm không mất xu
     return}
   if(MH.hs.some(h=>h.found&&Math.abs(x-h.ox)<12&&y>h.oy-32&&y<h.oy+2))return;   // chạm vào bé đã tìm thấy: không tính sai
   MH.pen++;MH.fx.push({k:'p',x:clamp(x,12,WORLD_W-12),y:clamp(y,10,VH-6),t:0,d:.9});
@@ -206,7 +207,7 @@ function mhKey(e){
 /* ---------- kết thúc, bỏ ván ---------- */
 function mhFinish(){
   const G=MH.G;if(!G)return;
-  const ms=(MH.el+MH.pen*MGHD.pen)*1000,r=mghEnd(G,ms);mhStop();if(!r)return;
+  const ms=mhMs(),r=G.r||mghEnd(G,ms);mhStop();if(!r)return;
   if(typeof sfx==='function')sfx(r.coins?'coin':'ok');
   const left=mgLeft('hide'),found=G.got.map(u=>catBy(u)).filter(Boolean);
   mgModal('<h3>'+(r.all?'🎉 Tìm thấy cả '+r.total+' bé!':r.found?'⏰ Hết giờ!':'⏰ Hết giờ, chưa tìm thấy bé nào')+'</h3>'+
@@ -217,13 +218,7 @@ function mhFinish(){
     '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mghGo()">🔁 Chơi lại</button><button onclick="openHide()">‹ Quay về</button></div>');
   if(typeof renderTop==='function')renderTop();
 }
-function mghQuit(){
-  const G=MH.G;if(!G)return openHide();
-  const go=()=>{mhStop();openHide()};
-  if(!G.rew||typeof mxConfirm!=='function'){go();return}
-  MH.hold=1;   // đồng hồ đứng yên trong lúc hỏi
-  mxConfirm('Bỏ ván này? Lượt có thưởng của ván này sẽ mất.',{title:'🙈 Bỏ ván',ok:'Bỏ ván',cancel:'Chơi tiếp',danger:1,safe:1}).then(y=>{MH.hold=0;if(y&&MH.G===G)go()});
-}
+const mghQuit=()=>mgQuit('🙈',()=>MH.G,openHide,()=>{MH.hold=1},()=>{MH.hold=0});   // đồng hồ đứng yên trong lúc hỏi
 window.openHide=openHide;window.mghGo=mghGo;window.mghQuit=mghQuit;
 
 /* ---------- Sổ tay ---------- */

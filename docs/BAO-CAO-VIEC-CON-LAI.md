@@ -19,12 +19,6 @@ Gửi cho Claude Code câu sau:
 
 > Đọc `docs/BAO-CAO-VIEC-CON-LAI.md` và làm tiếp toàn bộ phần còn lại theo đúng thứ tự trong đó.
 
-Hoặc tự chạy phần Codex trước (khoảng 1 giờ, 13 phiên, mỗi đợt 5 phiên song song):
-
-```bash
-tools/run_remaining.sh
-```
-
 Chạy lẻ một nhóm: `tools/run_codex.sh 18` (nhiệm vụ gốc) hoặc `tools/run_codex.sh 07 rerun` (sửa theo nhận xét).
 Script tự tạo worktree `../wt/agent-XX`, tự cập nhật nhánh từ `main`, ghi log vào `logs/`, và commit thay Codex (sandbox của Codex không ghi được `.git`).
 

@@ -4,7 +4,7 @@
    - Cửa hàng có mục "🥤 Nước uống" (mở từ cấp 1): mua từng chai hoặc theo lốc, cất trong túi đồ.
    - Tab Phòng: nút "💧 Cho uống" cạnh nút Cho ăn, làm việc như Cho ăn: chọn loại nước, rót đầy bát (chai trong kho trước, thiếu thì mua đúng số chai còn thiếu).
      Mỗi chai vẫn là một lượt uống.
-   js/meal-ui.js gán openWater (và doWater) sang bảng mua và chia dùng chung với Cho ăn. */
+   js/meal-ui.js gán openWater sang bảng mua và chia dùng chung với Cho ăn. */
 // nước trong các bát còn dùng được của phòng: [lượt đang có, sức chứa, số bát]
 const waterIn=rid=>{const wb=wbowls(rid).filter(b=>!b.broken);return [wb.reduce((a,b)=>a+(b.w|0),0),wb.reduce((a,b)=>a+FURN[b.fid].water.cap,0),wb.length]};
 const thirstyIn=rid=>homeCats(rid).filter(c=>(c.wa==null?100:c.wa)<WXC.water.drinkAt);

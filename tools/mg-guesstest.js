@@ -45,6 +45,10 @@ const play=(G,nOk)=>{for(let i=0;i<G.q.length;i++){T.gsAnswer(G,i<nOk?G.q[i].k:-
   ok('Gặp 3 loài: không hai câu liền nhau cùng loài',adj===0);
   ok('Khóa vẽ của bé đang nuôi là ngoại hình của bé',T.gsKey('muop')===T.lk0(S.cats[0]));
   ok('Khóa vẽ hợp lệ cho loài chưa nuôi',seen.every(k=>T.SP[T.gsKey(k).split('~')[0]]));
+  // bóng trùng: mọi giống 1★ chung một bóng, còn lại chung bóng theo số sao
+  const sig=k=>T.SP[k.split('~')[0]].r,same=()=>{let n=0;for(let i=0;i<100;i++)T.gsQuiz(0,sig).forEach(q=>{if(q.o.length!==T.MGG.opt||q.o.some(x=>x!==q.a&&sig(x)===sig(q.a)))n++});return n};
+  ok('Không tên nhiễu nào có bóng giống hệt đáp án (gặp 3 loài)',same()===0);
+  S.seen={};ok('Không tên nhiễu nào có bóng giống hệt đáp án (mới gặp mướp)',same()===0);
   S.seen.zzz=1;ok('Khóa lạ trong S.seen bị bỏ qua',!T.gsSeen().includes('zzz'));
 }
 // 3. trả lời

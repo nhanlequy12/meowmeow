@@ -88,12 +88,12 @@ function ctBest(th){
 }
 // may rủi của một đội hôm đó: hệ số 1 ± CT.luck (cố định theo ngày và đội: gửi lại cùng đội không đổi)
 const ctLuck=(d,u)=>{const r=prng(ctSeed(d)^ctHash([...u].sort((a,b)=>a-b).join(',')))();return Math.round((1+(r*2-1)*CT.luck)*1000)/1000};
-// đối thủ của một ngày: [{nm, sp, sc}] điểm giảm dần (đã gồm may rủi)
+// đối thủ của một ngày: [{nm, sc}] điểm giảm dần (đã gồm may rủi)
 function ctRivals(d,th){
-  const rng=prng(ctSeed(d)^0x5bd1e995),T=CT_T[th||ctThemeOf(d)],ids=Object.keys(SP).filter(k=>SP[k].star<=4),out=[];
+  const rng=prng(ctSeed(d)^0x5bd1e995),T=CT_T[th||ctThemeOf(d)],out=[];
   for(let i=0;i<CT.rivals;i++){
     const u=rng(),sc=T.rv[0]+(T.rv[1]-T.rv[0])*Math.pow(u,.85);
-    out.push({nm:NAMES[Math.floor(rng()*NAMES.length)]+' nhà '+NAMES[Math.floor(rng()*NAMES.length)],sp:ids[Math.floor(rng()*ids.length)],sc:r1(sc)});
+    out.push({nm:NAMES[Math.floor(rng()*NAMES.length)]+' nhà '+NAMES[Math.floor(rng()*NAMES.length)],sc:r1(sc)});
   }
   return out.sort((a,b)=>b.sc-a.sc);
 }

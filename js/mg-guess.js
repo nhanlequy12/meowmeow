@@ -4,7 +4,8 @@
    Nạp sau js/mini.js và js/match.js (index.html có sẵn thẻ). CSS: css/mg-guess.css. Kiểm thử: node tools/mg-guesstest.js.
    - Mở từ cấp MGG.lv (dòng FEATS 'mg_guess'), sau hướng dẫn tân thủ. Vào từ sảnh 🎮 Minigame (js/mini.js).
    - Chỉ hỏi những bé người chơi đã gặp: S.seen cộng các giống của mèo đang nuôi (Sưu tập giữ bí mật bé chưa gặp). Tên nhiễu cũng lấy
-     từ bé đã gặp; gặp chưa đủ MGG.opt loài thì lấy thêm giống 1★. Đủ loài thì một ván không hỏi lặp loài.
+     từ bé đã gặp; chưa đủ MGG.opt tên thì lấy thêm giống 1★, rồi các giống khác. Đủ loài thì một ván không hỏi lặp loài.
+     Tên nhiễu không bao giờ có bóng giống hệt đáp án (86 giống chỉ có 24 kiểu bóng): giao diện truyền hàm gsSig.
    - Ván có thưởng (MGC.daily mỗi ngày, lõi mini.js): xu = mgCoin(MGG.base, MGG.per, số câu đúng / MGG.q) (cấp 18 tối đa 66 xu), +1 kinh nghiệm.
    - Trạng thái: S.mg.guess (lõi mini.js); kỷ lục số câu đúng ở S.mg.guess.b.ok.
    Phần luật (gsQuiz, gsStart, gsAnswer, gsEnd) không đụng DOM. */
@@ -21,12 +22,12 @@ function gsKey(id){
   const sp=SP[id];if(!sp.coats)return id;
   return Object.keys(S.seenCoat||{}).find(k=>k.split('~')[0]===id)||id+'~'+sp.coats[0];
 }
-// n câu [{a: loài đúng, o: [MGG.opt loài], k: vị trí đáp án đúng}]
-function gsQuiz(n){
+// n câu [{a: loài đúng, o: [MGG.opt loài], k: vị trí đáp án đúng}]; sig(khóa ngoại hình): chuỗi mô tả bóng, trùng nhau là bóng y hệt
+function gsQuiz(n,sig){
   n=n||MGG.q;const seen=gsSeen(),fill=BREEDS.filter(b=>b.r===1&&!seen.includes(b.id)).map(b=>b.id);
-  const ask=seen.length?seen:fill;
-  const opts=a=>{const L=[a],nm=new Set([SP[a].n]);
-    for(const k of gsShuf(seen.slice()).concat(gsShuf(fill.slice())))if(L.length<MGG.opt&&!nm.has(SP[k].n)){L.push(k);nm.add(SP[k].n)}
+  const ask=seen.length?seen:fill,rest=BREEDS.filter(b=>b.r>1&&!seen.includes(b.id)).map(b=>b.id);
+  const opts=a=>{const L=[a],nm=new Set([SP[a].n]),sa=sig&&sig(gsKey(a));
+    for(const k of [seen,fill,rest].flatMap(x=>gsShuf(x.slice()))){if(L.length>=MGG.opt)break;if(nm.has(SP[k].n)||(sig&&sig(gsKey(k))===sa))continue;L.push(k);nm.add(SP[k].n)}
     return gsShuf(L)};
   const Q=[];let bag=[];
   while(Q.length<n){
@@ -36,7 +37,7 @@ function gsQuiz(n){
   return Q;
 }
 // bắt đầu ván: G của lõi kèm câu hỏi; null nếu chưa mở
-function gsStart(){const G=mgBegin('guess');if(!G)return null;return Object.assign(G,{q:gsQuiz(),i:0,ok:0,ans:[]})}
+function gsStart(sig){const G=mgBegin('guess');if(!G)return null;return Object.assign(G,{q:gsQuiz(0,sig),i:0,ok:0,ans:[]})}
 // trả lời câu hiện tại: pick là vị trí đã chọn, -1 là hết giờ. Trả true/false, null nếu không hợp lệ
 function gsAnswer(G,pick){
   if(!G||G.done||G.i>=G.q.length||G.ans.length>G.i)return null;
@@ -56,6 +57,7 @@ function gsEnd(G){
 if(typeof document!=='undefined'){
 const GS={G:null,raf:0,last:0,t:0,lock:0,wait:0,pause:0};
 const gsName=id=>esc(SP[id].n);
+const SIG={},gsSig=k=>SIG[k]||(SIG[k]=Array.from(Art.cat(look(k),'sit').c,v=>v?1:0).join(''));
 function gsStop(){if(GS.raf)cancelAnimationFrame(GS.raf);GS.raf=0;GS.G=null;GS.pause=0}
 mgOnStop(h=>{if(h){GS.last=0;return}gsStop()});   // trang ẩn: requestAnimationFrame tự dừng nên đồng hồ câu hỏi cũng dừng
 
@@ -71,7 +73,7 @@ function openGuess(){
     (s.n?'<small class="gs-note">Đã chơi '+fN(s.n)+' ván, kiếm được 🪙 '+fN(s.xu)+'.</small>':''));
 }
 function gsGo(){
-  gsStop();const G=gsStart();if(!G){toast('Chưa bắt đầu được ván này.',{icon:'🔍'});return}
+  gsStop();const G=gsStart(gsSig);if(!G){toast('Chưa bắt đầu được ván này.',{icon:'🔍'});return}
   GS.G=G;
   const vh=window.visualViewport?visualViewport.height:innerHeight;GS.picH=Math.round(Math.max(100,Math.min(230,vh*.88-150)));
   mgModal('<div class="gs-hd"><b>🔍 Câu <span id="gsn">1</span>/'+MGG.q+(G.rew?'':' · chơi vui')+'</b><span>Đúng <b id="gsok">0</b></span>'+
@@ -111,6 +113,7 @@ function gsPick(i){
   const G=GS.G;if(!G||GS.lock||GS.pause)return;
   const q=G.q[G.i],r=gsAnswer(G,i);if(r==null)return;
   GS.lock=1;GS.wait=MGG.show;
+  if(G.ans.length===G.q.length)G.r=gsEnd(G);   // trả thưởng ngay, chỉ hoãn màn kết quả: đóng hộp sớm không mất xu
   q.o.forEach((id,j)=>{const b=$('gso'+j);b.disabled=true;if(j===q.k)b.classList.add('ok');else if(j===i)b.classList.add('bad')});
   gsDraw(q.a,0);$('gscv').classList.add('rev');$('gsok').textContent=G.ok;
   const m=$('gsmsg');m.className='gs-msg '+(r?'ok':'bad');
@@ -119,7 +122,7 @@ function gsPick(i){
   if(typeof sfx==='function')sfx(r?'ok':'err');
 }
 function gsFinish(){
-  const G=GS.G;if(!G)return;const r=gsEnd(G);gsStop();if(!r)return;
+  const G=GS.G;if(!G)return;const r=G.r;gsStop();if(!r)return;
   if(typeof sfx==='function')sfx(r.coins?'coin':'ok');
   const left=mgLeft('guess');
   mgModal('<h3>🔍 Xong ván!</h3><div class="gs-score"><b>'+r.ok+'</b> / '+MGG.q+' câu đúng</div>'+
@@ -129,14 +132,7 @@ function gsFinish(){
     '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="gsGo()">🔁 Chơi lại</button><button onclick="openGuess()">‹ Quay về</button></div>');
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
-function gsQuit(){
-  const G=GS.G;if(!G)return openGuess();
-  const go=()=>{gsStop();openGuess()};
-  if(!G.rew||typeof mxConfirm!=='function'){go();return}
-  GS.pause=1;
-  mxConfirm('Bỏ ván này? Lượt có thưởng của ván này sẽ mất.',{title:'🔍 Bỏ ván',ok:'Bỏ ván',cancel:'Chơi tiếp',danger:1,safe:1})
-    .then(y=>{if(GS.G!==G)return;if(y)go();else{GS.pause=0;GS.last=0}});
-}
+const gsQuit=()=>mgQuit('🔍',()=>GS.G,openGuess,()=>{GS.pause=1},()=>{GS.pause=0;GS.last=0});
 // phím 1–4 chọn đáp án
 document.addEventListener('keydown',e=>{
   if(!GS.G||GS.lock||GS.pause||$('modal').style.display!=='flex'||e.ctrlKey||e.metaKey||e.altKey)return;

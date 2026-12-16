@@ -3,7 +3,7 @@
      "Cập nhật ngay / Để sau" lúc game rảnh (không gacha, hướng dẫn, hộp thoại). Cập nhật: lưu như lúc thoát (dlgSaveAll), lõi
      tải bộ cài, kiểm chữ ký, chạy bộ cài rồi tự mở lại app. Bản chạy luôn (portable) chỉ mở trang tải về.
    - App cũ (chơi cùng bạn bè, trang lấy từ máy chủ): chỉ hỏi api.github.com khi bấm "Kiểm tra ngay" và mở trang Releases. */
-const AU={st:'',v:'',notes:'',url:'',inst:false,err:'',busy:0,dl:0,later:0,asked:'',auto:0};
+const AU={st:'',v:'',notes:'',url:'',inst:false,err:'',busy:0,dl:0,asked:'',tm:0};
 const AU_REPO='nhanlequy12/meowmeow';
 const auNew=()=>!!(window.MXAPP&&typeof MXAPP.updCheck==='function');
 const auVer=s=>(String(s).match(/^app-v(\d+(?:\.\d+){0,3})$/)||[])[1]||'';
@@ -44,9 +44,10 @@ function auQuiet(){
 async function auAuto(){
   if(!auNew()||!auAutoOn()||AU.dl)return;
   await auCheck(1);
-  if(AU.st==='new'&&!AU.later&&AU.asked!==AU.v)auWait();
+  auWait();
 }
-function auWait(){if(AU.dl||AU.later)return;if(auQuiet())auAsk();else setTimeout(auWait,30000)}
+// mỗi phiên bản chỉ hỏi một lần trong phiên chạy (bản mới hơn nữa thì hỏi tiếp); một hẹn giờ duy nhất, kẻo app ẩn lâu rồi mở lên bị hỏi nhiều lần
+function auWait(){clearTimeout(AU.tm);if(AU.dl||AU.st!=='new'||AU.asked===AU.v)return;if(auQuiet())auAsk();else AU.tm=setTimeout(auWait,30000)}
 function auNotesHtml(){
   const L=AU.notes.split(/\r?\n/).map(s=>s.replace(/^\s*[-*•]\s*/,'').trim()).filter(Boolean).slice(0,8);
   return L.length?'<ul>'+L.map(s=>'<li>'+auEsc(s)+'</li>').join('')+'</ul>':'';
@@ -62,7 +63,7 @@ function auAsk(){
     buttons:AU.inst?[{id:'go',label:'⬇️ Cập nhật ngay',kind:'primary'},{id:'later',label:'Để sau'}]
                    :[{id:'open',label:'🌐 Mở trang tải về',kind:'primary'},{id:'later',label:'Để sau'}],
     cancelId:'later',defaultId:AU.inst?'go':'open'}).then(r=>{
-      if(r.id==='go')auInstall();else if(r.id==='open')auOpen();else AU.later=1;
+      if(r.id==='go')auInstall();else if(r.id==='open')auOpen();
     });
 }
 function auProg(){

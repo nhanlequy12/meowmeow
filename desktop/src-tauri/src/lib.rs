@@ -195,10 +195,28 @@ fn app_dir() -> PathBuf {
     roaming.join(if cfg!(debug_assertions) { "Mèo Xu (dev)" } else { "Mèo Xu" })
 }
 
+/// Chương trình khác đang giữ file (diệt virus, sao lưu) thì chờ rồi đọc lại, tối đa khoảng 2 giây.
+fn read_cfg(path: &Path) -> std::io::Result<Vec<u8>> {
+    for _ in 0..20 {
+        match fs::read(path) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => std::thread::sleep(Duration::from_millis(100)),
+            r => return r,
+        }
+    }
+    fs::read(path)
+}
+
 fn load_cfg(dir: &Path) -> Config {
     let path = dir.join("config.json");
-    let Ok(raw) = fs::read(&path) else {
-        return Config::default();
+    let raw = match read_cfg(&path) {
+        Ok(r) => r,
+        Err(e) => {
+            if e.kind() != std::io::ErrorKind::NotFound {
+                // vẫn không đọc được: cất file cũ đi, kẻo lần lưu sau ghi cấu hình mặc định đè lên
+                let _ = fs::rename(&path, dir.join("config.json.bad"));
+            }
+            return Config::default();
+        }
     };
     let raw = raw.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&raw);
     match serde_json::from_slice::<Config>(raw) {
@@ -1271,4 +1289,25 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("Không khởi động được Mèo Xu");
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+    use std::os::windows::fs::OpenOptionsExt;
+
+    #[test]
+    fn locked_config_is_not_lost() {
+        let dir = std::env::temp_dir().join(format!("meoxu-cfg-{}", std::process::id()));
+        assert!(load_cfg(&dir).mode.is_none()); // chưa có file
+        save_cfg(&dir, &Config { mode: Some("solo".into()), ..Default::default() }).unwrap();
+        let lock = fs::OpenOptions::new().read(true).share_mode(0).open(dir.join("config.json")).unwrap();
+        assert!(fs::read(dir.join("config.json")).is_err());
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(400));
+            drop(lock);
+        });
+        assert_eq!(load_cfg(&dir).mode.as_deref(), Some("solo"));
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

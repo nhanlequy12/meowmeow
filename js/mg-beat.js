@@ -233,14 +233,7 @@ function btFinish(){
     '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="btGo(\''+G.m+'\')">🔁 Chơi lại '+o.n+'</button><button onclick="openBeat()">‹ Quay về</button></div>');
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
-function btQuit(){
-  const G=B.G;if(!G)return openBeat();
-  const go=()=>{bStop();openBeat()};
-  if(!G.rew||typeof mxConfirm!=='function'){go();return}
-  bPause(0);
-  mxConfirm('Bỏ ván này? Lượt có thưởng của ván này sẽ mất.',{title:'🎵 Bỏ ván',ok:'Bỏ ván',cancel:'Chơi tiếp',danger:1,safe:1})
-    .then(y=>{if(B.G!==G)return;if(y)go();else btResume()});
-}
+const btQuit=()=>mgQuit('🎵',()=>B.G,openBeat,()=>bPause(0),btResume);
 // phím D F J và ← ↓ → (theo vị trí phím, nên bộ gõ tiếng Việt không ảnh hưởng)
 const BKEY={KeyD:0,KeyF:1,KeyJ:2,ArrowLeft:0,ArrowDown:1,ArrowRight:2};
 document.addEventListener('keydown',e=>{

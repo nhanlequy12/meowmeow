@@ -122,15 +122,15 @@ function mtTap(i){
   if(G.deck[a]===G.deck[b]){
     MG.got.push(a,b);MG.up=[];[a,b].forEach(j=>$('mtc'+j).classList.add('ok'));
     $('mtgot').textContent=MG.got.length/2;
-    if(MG.got.length===G.deck.length)setTimeout(mtEnd,450);else if(typeof sfx==='function')sfx('ok');
+    if(MG.got.length===G.deck.length){const ms=performance.now()-MG.t0,r=mtWin(G,MG.miss,ms);setTimeout(()=>mtEnd(G,r,ms),450)}   // trả thưởng ngay, chỉ hoãn màn kết quả: đóng hộp sớm không mất xu
+    else if(typeof sfx==='function')sfx('ok');
   }else{
     MG.miss++;$('mtmiss').textContent=MG.miss;MG.lock=1;
     setTimeout(()=>{if(MG.G!==G)return;[a,b].forEach(j=>{const e=$('mtc'+j);if(e)e.classList.remove('up')});MG.up=[];MG.lock=0},MT.flip);
   }
 }
-function mtEnd(){
-  const G=MG.G;if(!G)return;const ms=performance.now()-MG.t0,miss=MG.miss;
-  const r=mtWin(G,miss,ms);clearInterval(MG.tm);MG.tm=0;if(!r)return;
+function mtEnd(G,r,ms){
+  if(MG.G!==G||!r)return;const miss=MG.miss;clearInterval(MG.tm);MG.tm=0;
   if(typeof sfx==='function')sfx(r.coins?'coin':'ok');
   const o=MT.modes[G.m],left=mtLeft();
   mtModal('<h3>🎉 Thắng rồi!</h3><div class="mt-stars">'+'⭐'.repeat(r.st)+'<span class="mt-off">'+'⭐'.repeat(3-r.st)+'</span></div>'+
@@ -141,12 +141,7 @@ function mtEnd(){
   MG.G=null;
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
-function mtQuit(){
-  const G=MG.G;if(!G)return openMatch();
-  const go=()=>{mtStop();openMatch()};
-  if(!G.rew||typeof mxConfirm!=='function'){go();return}
-  mxConfirm('Bỏ ván này? Lượt có thưởng của ván này sẽ mất.',{title:'🎴 Bỏ ván',ok:'Bỏ ván',cancel:'Chơi tiếp',danger:1,safe:1}).then(y=>{if(y&&MG.G===G)go()});
-}
+const mtQuit=()=>mgQuit('🎴',()=>MG.G,openMatch);
 window.openMatch=openMatch;window.mtGo=mtGo;window.mtTap=mtTap;window.mtQuit=mtQuit;
 
 /* ---------- đăng ký vào sảnh Minigame (js/mini.js có nút 🎮 trên cùng) ---------- */
