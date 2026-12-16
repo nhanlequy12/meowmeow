@@ -1,11 +1,11 @@
 {
-  "version": "1.2.10",
-  "notes": "- Bấm đúp nút mua trong hộp thoại không còn mua hai lần.\n- Phòng vẽ nhanh gần gấp đôi khi có nhiều bé, nhất là bé 5★ có khung tên; bớt khựng khi phòng đông.\n- Nút của bé lạ ghé chơi và nút Bật/Tắt thiết bị không còn tác động nhầm khi bảng đã mở lâu.\n- Bé đang sốt không bị cảm thêm cùng lúc. Bát mồi gọi bé đi lạc chỉ dùng món đã mở khóa.\n- Phím tắt gọi game giờ cần phím Win, hoặc hai phím trong Ctrl, Alt, Shift (ví dụ Ctrl+Alt+M), để không chiếm Ctrl+C, Ctrl+V của chương trình khác.\n- Lúc thoát hay tắt máy, tiến độ được ghi xuống máy trước rồi mới gửi máy chủ.\n- Chơi cùng bạn bè: trang của máy chủ muốn đổi máy chủ, bật tự mở cùng Windows hay đặt phím tắt thì app hỏi bạn trước. Lệnh đặt lại của quản trị viên không còn làm game tải lại mãi, và máy chủ chặn thêm vài cách sửa tiến độ.\n- Cập nhật thất bại không còn làm mất biểu tượng ở khay hệ thống.",
-  "pub_date": "2026-12-15T08:46:19Z",
+  "version": "1.2.11",
+  "notes": "- Minigame: thắng rồi đóng bảng ngay vẫn nhận đủ thưởng. Bấm \"Bỏ ván\" thì trò dừng hẳn trong lúc hỏi, câu cá không còn mất lần thả.\n- Đoán bóng mèo không còn câu có hai đáp án cùng một bóng.\n- Bé ở Phòng chờ không còn bị mất vì đói hay khát. Phòng vừa trống chỗ là bé ở Phòng chờ vào ngay.\n- Ước muốn \"thèm món\" thành sự thật cả khi bạn đổ món đó từ bảng Cho ăn.\n- Bé gãy chân, đang yếu hay nguy kịch không còn bị nhờ đi tìm bạn.\n- Cửa hàng ghi đúng phí sạc của các thiết bị chạy pin.\n- Bấm đúp nút Xóa trong album không còn xóa luôn ảnh. Nút trong tab Viễn chinh không còn thỉnh thoảng bấm không ăn.\n- App không còn mất cài đặt khi phần mềm khác đang giữ file cấu hình. Mở bản chạy luôn không còn làm hỏng tự khởi động của bản đã cài. Mỗi bản mới chỉ hỏi cập nhật một lần.\n- Chơi cùng bạn bè: quản trị viên đặt lại rồi tặng quà không còn làm game tải lại mãi.",
+  "pub_date": "2026-12-16T03:11:27Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjA2cnV5OGZ6M3VNK0Q5NkRNRjJJc04yMC91Q2ZWdjYrU3cvcnNna1hLeEo2RzBYcVFwcUdXMWhTanpZWGErT0tQYkcyVitLZ056V1M5OGh4Sk5hT2drPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzI0Mzc4CWZpbGU6TcOobyBYdV8xLjIuMTBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4xMAova0hHKys2clFXYzMrY1oxTUllcngxNEJBUTFuY1MyNVVyMXBlc2NBUmFjdyt2UlJQTUViUlFZRTZhNG9jMHluR0Y1RWNlNjVSTUdCUHdOekVLNHdCUT09Cg==",
-      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.10/MeoXu-Setup-1.2.10.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVnlhMVYwR3p5RnNoMWVpYVdEQ0hBRG1sK2tLY004OFVYVFJ4dklwem9tNnM1Zmt1K1F6U3ZYZ2VJUm1pVW5SL2hzUURzb2FLV0VGdktReUU1YlQyQXdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzkwNjg2CWZpbGU6TcOobyBYdV8xLjIuMTFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4xMQpmUDJiOHMrQ0RBSWh1ZitzdGFmRUc4REhOaXVtclVnVDd1ZGo2TkpjSGVVaHEvdC9Nb3pyUGZkS2d0RW8rUVJxZ2lmT1V4NWl6WHVnamR1UkJBQWJCQT09Cg==",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.11/MeoXu-Setup-1.2.11.exe"
     }
   }
 }
