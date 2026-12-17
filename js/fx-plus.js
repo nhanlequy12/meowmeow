@@ -1,0 +1,335 @@
+"use strict";
+/* ============ ÁNH SÁNG PHÒNG, KỶ VẬT TƯƠNG TÁC & PHẢN HỒI CHẠM ============
+   Nạp sau js/bgm.js (và sau ui.js, wx-ui.js, story-data.js).
+   - Tia nắng / chiều tà / ánh trăng mềm theo giờ thực & thời tiết (tránh tầng hầm và lúc bão).
+   - Hào quang dịu & hạt sống cho 8 kỷ vật của bà đặt trong phòng (đèn lồng, đài cassette, chuông gió, đồng hồ...).
+   - Chạm vào kỷ vật của bà trong phòng: phát chuông ký ức (story_chime), loé sáng vàng & hiện câu ký ức xoay vòng từ STORY_LORE.
+   - Chữ nổi & vòng sáng chạm khi vuốt ve mèo (+xu, ❤️) cho cảm giác tay sống động.
+   Chỉ là hiệu ứng thị giác & cảm giác tay, không đổi luật chơi, số liệu hay bản lưu. */
+
+const FXP={
+  floats:[],        // chữ nổi trong không gian phòng: {x,y,vy,txt,col,life,max,sc}
+  motes:[],         // hạt bụi nắng / đom đóm nhẹ trong phòng hiện tại
+  moteRid:null,
+  pulse:{},         // iid -> thời điểm chạm kỷ vật (giây)
+  tapIdx:{},        // fid -> chỉ số câu phản hồi kế tiếp khi chạm kỷ vật
+  noteT:0,          // nhịp thả nốt nhạc từ đài cassette / đom đóm từ đèn lồng
+  lastT:0,
+  rm:false,
+};
+
+try{
+  const mq=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');
+  if(mq){FXP.rm=!!mq.matches;if(mq.addEventListener)mq.addEventListener('change',e=>{FXP.rm=!!e.matches})}
+}catch(e){}
+
+function fxpLow(){
+  if(FXP.rm)return true;
+  if(typeof S!=='undefined'&&S&&S.set&&(S.set.low||S.set.eco))return true;
+  if(document.documentElement.classList.contains('rm'))return true;
+  return false;
+}
+
+function fxpFloat(x,y,txt,col,opts){
+  if(FXP.floats.length>24)FXP.floats.shift();
+  const o=opts||{};
+  FXP.floats.push({
+    x:x+(o.ox||0),
+    y:y+(o.oy||0),
+    vx:o.vx||0,
+    vy:o.vy||-22,
+    txt:String(txt),
+    col:col||'#ffe48a',
+    life:o.life||1.05,
+    max:o.life||1.05,
+    sc:o.sc||1
+  });
+}
+
+function fxpSeedMotes(rid){
+  FXP.moteRid=rid;
+  FXP.motes=[];
+  const w=typeof WORLD_W==='number'?WORLD_W:480;
+  const h=typeof VH==='number'?VH:170;
+  const cnt=14;
+  for(let i=0;i<cnt;i++){
+    FXP.motes.push({
+      x:Math.random()*w,
+      y:14+Math.random()*(h-34),
+      vx:(Math.random()-.5)*4.5,
+      vy:-1.5-Math.random()*2.8,
+      r:.6+Math.random()*.9,
+      ph:Math.random()*6.28
+    });
+  }
+}
+
+/* ---------- 1. Tia nắng / ánh trăng & hạt bụi không khí ---------- */
+function fxpLightMode(){
+  if(typeof cur==='undefined'||!ROOM||!ROOM[cur])return null;
+  if(cur==='basement')return null;
+  let w=null;
+  try{if(typeof wxOpen==='function'&&wxOpen()&&typeof wxNow==='function')w=wxNow()}catch(e){}
+  if(w&&(w.type==='storm'||w.type==='blizzard'||w.type==='fog'))return null;
+  const h=new Date(typeof now==='function'?now():Date.now()).getHours();
+  if(h>=20||h<5)return 'night';
+  if(h>=16&&h<20)return 'dusk';
+  return 'day';
+}
+
+function fxpDrawAtmosphere(g,t,dt){
+  if(fxpLow())return;
+  const mode=fxpLightMode();
+  if(!mode)return;
+  const w=typeof WORLD_W==='number'?WORLD_W:480;
+  const h=typeof VH==='number'?VH:170;
+  const outdoor=!!(ROOM[cur]&&ROOM[cur].outdoor);
+  const lo=(typeof camX==='number'?camX:0)-60;
+  const hi=(typeof camX==='number'?camX:0)+(typeof VW==='number'?VW:240)+60;
+
+  // Các vệt sáng xiên dịu
+  g.save();
+  g.globalCompositeOperation='lighter';
+  const beams=outdoor?[55,155,265,375]:[72,198,332];
+  const baseA=mode==='dusk'?.075:mode==='day'?.055:.04;
+  const cTop=mode==='dusk'?'rgba(255,190,115,':mode==='day'?'rgba(255,244,205,':'rgba(170,205,255,';
+  for(let i=0;i<beams.length;i++){
+    const bx=beams[i];
+    if(bx+90<lo||bx-30>hi)continue;
+    const sway=Math.sin(t*.38+i*1.9)*3;
+    const a=baseA*(.82+.18*Math.sin(t*.52+i*1.4));
+    const bw=outdoor?34:28;
+    const slant=mode==='dusk'?52:36;
+    const gr=g.createLinearGradient(bx,0,bx+slant,h*.86);
+    gr.addColorStop(0,cTop+a.toFixed(3)+')');
+    gr.addColorStop(.6,cTop+(a*.42).toFixed(3)+')');
+    gr.addColorStop(1,cTop+'0)');
+    g.fillStyle=gr;
+    g.beginPath();
+    g.moveTo(bx+sway,0);
+    g.lineTo(bx+bw+sway,0);
+    g.lineTo(bx+bw+slant+sway,h*.88);
+    g.lineTo(bx+slant+sway,h*.88);
+    g.closePath();
+    g.fill();
+  }
+
+  // Hạt bụi nắng (ban ngày / chiều) hoặc đom đóm (đêm ngoài trời)
+  if(FXP.moteRid!==cur)fxpSeedMotes(cur);
+  const isFirefly=mode==='night'&&outdoor;
+  if(mode!=='night'||isFirefly){
+    for(const m of FXP.motes){
+      m.x+=m.vx*dt+Math.sin(t*.9+m.ph)*2*dt;
+      m.y+=m.vy*dt;
+      if(m.y<10){m.y=h-20;m.x=Math.random()*w}
+      if(m.x<0)m.x+=w;if(m.x>w)m.x-=w;
+      if(m.x<lo||m.x>hi)continue;
+      const tw=.35+.65*(.5+.5*Math.sin(t*(isFirefly?2.6:1.3)+m.ph));
+      if(isFirefly){
+        g.fillStyle='rgba(235,255,150,'+(tw*.55).toFixed(3)+')';
+        g.beginPath();g.arc(m.x,m.y,m.r*1.8,0,6.283);g.fill();
+        g.fillStyle='rgba(255,255,220,'+(tw*.9).toFixed(3)+')';
+        g.fillRect(Math.round(m.x),Math.round(m.y),1,1);
+      }else{
+        g.fillStyle=mode==='dusk'?'rgba(255,222,165,'+(tw*.42).toFixed(3)+')':'rgba(255,250,225,'+(tw*.36).toFixed(3)+')';
+        g.fillRect(Math.round(m.x),Math.round(m.y),1,1);
+      }
+    }
+  }
+  g.restore();
+}
+
+/* ---------- 2. Hào quang kỷ vật của bà & đèn ấm ban đêm ---------- */
+const FXP_RELIC_COL={
+  stlantern:{c:'255,210,110',r:38,a:.26},
+  stradio:  {c:'255,198,128',r:22,a:.16},
+  stbell:   {c:'190,232,255',r:20,a:.15},
+  stclock:  {c:'255,224,150',r:22,a:.15},
+  stkey:    {c:'255,216,138',r:16,a:.14},
+  stquilt:  {c:'255,196,176',r:22,a:.12},
+  stalbum:  {c:'255,214,154',r:18,a:.13},
+  stchair:  {c:'255,210,156',r:24,a:.12},
+};
+
+function fxpDrawRelics(g,t){
+  if(typeof itemsIn!=='function'||typeof FURN==='undefined'||typeof cur==='undefined')return;
+  const its=itemsIn(cur);
+  if(!its||!its.length)return;
+  const mode=fxpLightMode();
+  const isNight=mode==='night'||cur==='basement';
+  const low=fxpLow();
+  const lo=(typeof camX==='number'?camX:0)-50;
+  const hi=(typeof camX==='number'?camX:0)+(typeof VW==='number'?VW:240)+50;
+
+  g.save();
+  g.globalCompositeOperation='lighter';
+  for(const it of its){
+    if(it.x<lo||it.x>hi)continue;
+    const f=FURN[it.fid];if(!f)continue;
+    const isStory=f.cat==='story';
+    const isLamp=!isStory&&isNight&&(it.fid==='lamp'||/lamp|light|den|candle/i.test(it.fid));
+    if(!isStory&&!isLamp)continue;
+
+    const cy=it.y-Math.min(f.h*.55,20);
+    const pulseAge=FXP.pulse[it.iid]!=null?t-FXP.pulse[it.iid]:99;
+    const pBoost=pulseAge<1.1?(1-pulseAge/1.1):0;
+
+    if(isStory){
+      const cfg=FXP_RELIC_COL[it.fid]||{c:'255,218,145',r:20,a:.14};
+      const breathe=low?1:(.82+.18*Math.sin(t*(it.fid==='stlantern'?2.1:1.4)+(it.iid||0)));
+      const rad=cfg.r*(isNight&&it.fid==='stlantern'?1.3:1)+pBoost*16;
+      const alpha=Math.min(.62,cfg.a*(isNight?1.35:1)*breathe+pBoost*.34);
+      const gr=g.createRadialGradient(it.x,cy,1,it.x,cy,rad);
+      gr.addColorStop(0,'rgba('+cfg.c+','+alpha.toFixed(3)+')');
+      gr.addColorStop(.55,'rgba('+cfg.c+','+(alpha*.36).toFixed(3)+')');
+      gr.addColorStop(1,'rgba('+cfg.c+',0)');
+      g.fillStyle=gr;
+      g.beginPath();g.arc(it.x,cy,rad,0,6.283);g.fill();
+
+      // Vòng sáng mở rộng khi người chơi chạm vào kỷ vật
+      if(pBoost>0){
+        g.strokeStyle='rgba(255,232,155,'+(pBoost*.75).toFixed(3)+')';
+        g.lineWidth=.9;
+        g.beginPath();
+        g.arc(it.x,cy,6+(1-pBoost)*24,0,6.283);
+        g.stroke();
+      }
+
+      // Hạt sống theo nhịp chậm cho đài cassette & đèn lồng
+      if(!low&&typeof rp==='function'&&t-FXP.noteT>1.6){
+        if(it.fid==='stradio'&&Math.random()<.45){
+          FXP.noteT=t;
+          rp(it.x+(Math.random()-.5)*6,cy-4,'#ffd891',{sh:'note',vx:(Math.random()-.5)*5,vy:-9,life:1.15,a:.85});
+        }else if(it.fid==='stlantern'&&Math.random()<.55){
+          FXP.noteT=t;
+          rp(it.x+(Math.random()-.5)*14,cy+(Math.random()-.5)*8,'#ffe38e',{sh:'star',vx:(Math.random()-.5)*4,vy:-6,life:1.1,a:.8});
+        }else if(it.fid==='stbell'&&Math.random()<.3){
+          FXP.noteT=t;
+          rp(it.x+(Math.random()-.5)*8,cy,'#d7f2ff',{sh:'star',vx:5,vy:-3,life:.85,a:.75});
+        }
+      }
+    }else if(isLamp&&!low){
+      const gr=g.createRadialGradient(it.x,it.y-f.h*.72,1,it.x,it.y-f.h*.72,30);
+      gr.addColorStop(0,'rgba(255,212,132,.18)');
+      gr.addColorStop(1,'rgba(255,212,132,0)');
+      g.fillStyle=gr;
+      g.beginPath();g.arc(it.x,it.y-f.h*.72,30,0,6.283);g.fill();
+    }
+  }
+  g.restore();
+}
+
+/* ---------- 3. Chữ nổi mượt trên canvas phòng ---------- */
+function fxpStepAndDrawFloats(g,dt){
+  if(!FXP.floats.length)return;
+  FXP.floats=FXP.floats.filter(f=>(f.life-=dt)>0);
+  if(!FXP.floats.length)return;
+  g.save();
+  g.textAlign='center';
+  g.textBaseline='middle';
+  for(const f of FXP.floats){
+    f.x+=f.vx*dt;
+    f.y+=f.vy*dt;
+    f.vy*=.92; // giảm tốc mượt kiểu ease-out
+    const k=f.life/f.max;
+    const a=k<.3?(k/.3):1;
+    const pop=k>.82?(1+(1-k)/.18*.18):1;
+    const sz=Math.max(6,Math.round(7.5*f.sc*pop*10)/10);
+    g.globalAlpha=a;
+    g.font='700 '+sz+'px system-ui,-apple-system,sans-serif';
+    g.lineWidth=1.8;
+    g.lineJoin='round';
+    g.strokeStyle='rgba(58,34,18,.88)';
+    g.strokeText(f.txt,f.x,f.y);
+    g.fillStyle=f.col;
+    g.fillText(f.txt,f.x,f.y);
+  }
+  g.restore();
+}
+
+/* ---------- 4. Gắn vào drawParts (cuối drawRoom0, trong hệ tọa độ thế giới) ---------- */
+if(typeof drawParts==='function'){
+  const DP0=drawParts;
+  drawParts=function(g){
+    const t=performance.now()/1000;
+    const dt=FXP.lastT?Math.min(.06,Math.max(.001,t-FXP.lastT)):.016;
+    FXP.lastT=t;
+    try{fxpDrawRelics(g,t)}catch(e){}
+    DP0.apply(this,arguments);
+    try{fxpDrawAtmosphere(g,t,dt)}catch(e){}
+    try{fxpStepAndDrawFloats(g,dt)}catch(e){}
+  };
+}
+
+/* ---------- 5. Chạm vào kỷ vật của bà trong phòng (móc qua wxDevTap) ---------- */
+function fxpRelicTap(it){
+  if(!it||typeof FURN==='undefined')return false;
+  const f=FURN[it.fid];
+  if(!f||f.cat!=='story')return false;
+  const t=performance.now()/1000;
+  FXP.pulse[it.iid]=t;
+  if(typeof sfx==='function')sfx('story_chime');
+  const cy=it.y-Math.min(f.h*.55,20);
+  if(typeof rp==='function'){
+    rp(it.x,cy,'#ffe28a',{sh:'ring',r:3,vr:26,life:.5});
+    for(let i=0;i<6;i++){
+      const ang=(i/6)*6.283+Math.random()*.4;
+      rp(it.x,cy,i%2?'#ffe69a':'#fff5d1',{sh:it.fid==='stradio'&&i%2?'note':'star',vx:Math.cos(ang)*16,vy:Math.sin(ang)*12-8,life:.85,a:.95});
+    }
+  }
+  const lore=typeof STORY_LORE!=='undefined'&&STORY_LORE[it.fid];
+  let msg=f.d||'Một kỷ vật ấm áp của bà.';
+  if(lore&&lore.taps&&lore.taps.length){
+    const idx=FXP.tapIdx[it.fid]||0;
+    msg=lore.taps[idx%lore.taps.length];
+    FXP.tapIdx[it.fid]=idx+1;
+  }else if(lore&&lore.quote){
+    msg=lore.quote;
+  }
+  fxpFloat(it.x,cy-8,'✨ '+f.n,'#ffe89c',{vy:-16,life:1.25,sc:.92});
+  if(typeof toast==='function')toast(msg,{icon:'🏺',title:f.n,ms:4200});
+  return true;
+}
+
+{
+  const WX0=typeof wxDevTap==='function'?wxDevTap:null;
+  window.wxDevTap=function(it){
+    if(WX0&&WX0.apply(this,arguments))return true;
+    return fxpRelicTap(it);
+  };
+}
+
+/* ---------- 6. Phản hồi sống động khi vuốt ve mèo ---------- */
+if(typeof petCat==='function'){
+  const PET0=petCat;
+  petCat=function(c){
+    const n=PET0.apply(this,arguments);
+    try{
+      if(c&&typeof ents!=='undefined'){
+        const e=ents.find(x=>!x.ghost&&!x.clone&&x.uid===c.uid);
+        if(e){
+          const p=e.ppN===RFN&&e.pp?e.pp:(typeof entPos==='function'?entPos(e):{x:e.x,y:e.y});
+          if(typeof rp==='function'){
+            rp(p.x,p.y-14,n?'#ffd76a':'#ffb3c8',{sh:'ring',r:2.5,vr:28,life:.38,a:.9});
+            for(let i=0;i<(n?5:3);i++){
+              rp(p.x+(Math.random()-.5)*12,p.y-18-(Math.random()*6),i%2?'#ff7da2':'#ffe282',{
+                sh:i%2?'heart':'star',
+                vx:(Math.random()-.5)*18,
+                vy:-14-Math.random()*12,
+                life:.7+Math.random()*.25,
+                a:.95
+              });
+            }
+          }
+          if(n>0){
+            fxpFloat(p.x,p.y-26,'+'+n+' 🪙','#ffe47a',{vy:-26,life:1.15,sc:1.05});
+            fxpFloat(p.x+10,p.y-20,'❤️','#ff8cb0',{vy:-20,life:.9,sc:.85});
+          }else{
+            fxpFloat(p.x,p.y-24,'❤️','#ff97b8',{vy:-20,life:.85,sc:.95});
+          }
+        }
+      }
+    }catch(err){}
+    return n;
+  };
+}

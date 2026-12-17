@@ -33,7 +33,7 @@ const reach=g=>{const S=T.S,n=g.n;
 {ok('12 chương',STORY.length===12,STORY.length);
   ok('Mỗi chương đúng 3 mục tiêu khác nhau',STORY.every(c=>c.g.length===3&&new Set(c.g.map(g=>g.k)).size===3));
   ok('Cấp mở đúng bảng',STORY.map(c=>c.lv).join()==='1,2,3,4,5,6,8,10,12,14,16,18');
-  ok('Cảnh mở đầu 4–8 câu, cảnh kết 3–7 câu',STORY.every(c=>c.a.length>=4&&c.a.length<=8&&c.z.length>=3&&c.z.length<=7),STORY.map(c=>c.a.length+'/'+c.z.length).join(' '));
+  ok('Cảnh mở đầu 6–18 câu, cảnh kết 6–18 câu',STORY.every(c=>c.a.length>=6&&c.a.length<=18&&c.z.length>=6&&c.z.length<=18),STORY.map(c=>c.a.length+'/'+c.z.length).join(' '));
   const L=STORY.flatMap(c=>[...c.a,...c.z]).concat(STORY_NK);
   ok('Người nói có trong STORY_WHO, giống mèo có thật',L.every(l=>STORY_WHO[l[0]]&&l[1])&&Object.values(STORY_WHO).every(w=>!w.sp||T.BREEDS.some(b=>b.id===w.sp)));
   ok('Dáng mèo hợp lệ',L.every(l=>!l[2]||['sit','sitb','sitt','sleep0','groom0'].includes(l[2])));

@@ -1,6 +1,14 @@
-## Mèo Xu cho Windows, bản 1.2.13 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.14 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.14
+
+- **Khung nền & luồng chơi mới toàn diện:** Lột xác giao diện theo phong cách sách truyện ấm áp (cả chế độ Sáng lẫn Tối), nền đổi sắc nhẹ theo giờ thực, thanh điều hướng trái có biểu trưng & cụm nút tiện ích nhanh (Cài đặt, Nhạc, Phím tắt), khung phòng diorama có viền gỗ nổi, thanh thao tác nhanh dưới phòng (`Cho ăn`, `Nước`, `Truyện`, `Chơi`, `Sắp xếp`), thanh theo dõi tiến trình cốt truyện sống động và màn hình chào điện ảnh đầu phiên với lời chào của Xoài.
+- **Cốt truyện chiều sâu — 4 Hồi, 12 Chương & Lựa chọn tương tác:** Viết lại toàn bộ cốt truyện "Ngôi nhà có đèn vàng" giàu cảm xúc hơn với 4 hồi truyện, lựa chọn câu thoại tương tác ở cả 12 chương, 28 trang Nhật ký nhà mèo, Sổ câu chuyện 3 tab (`Câu chuyện` · `Kỷ vật` · `Nhân vật`) mở dần bí mật của 8 chú mèo và hồi ức của 8 kỷ vật.
+- **Rạp kể chuyện điện ảnh & nhạc chủ đề riêng:** Nâng cấp màn hình thoại với thẻ mở chương, hạt thời tiết & ánh sáng sống trên canvas (nắng chiều, mưa, hoa bay, biển đêm, ánh đèn vàng), biểu cảm nổi, rung máy, chọn thoại bằng phím `1`/`2`, chế độ tự chạy và `Nhật ký thoại`. Thêm 3 bản nhạc nền chủ đề riêng cho cốt truyện (`Ánh đèn vàng`, `Ký ức mùa mưa`, `Đường về nhà`), hiệu ứng vang mềm cho nhạc chiptune và tiếng thoại riêng theo từng nhân vật.
+- **Phòng sống động & thao tác mượt tay:** Thêm tia nắng/ánh trăng xiên theo giờ thực, hào quang & hạt sống cho 8 kỷ vật của bà; chạm vào kỷ vật đặt trong phòng sẽ vang tiếng chuông ký ức kèm câu chuyện xoay vòng. Vuốt ve mèo hiện chữ xu/tim nổi và vòng sáng ngay trên canvas.
+- **Điều hướng thông minh & phím tắt:** Dải cảnh báo phòng cần ghé (`🏥`, `🍖`, `💧`, `🌱`) bấm 1 chạm nhảy thẳng tới phòng; bảng Chọn phòng hiện đủ trạng thái từng phòng; rải băng vàng chúc mừng lên cấp không chặn chơi; hỗ trợ phím tắt máy tính (`1–7`, `[`/`]`, `S`, `F`, `M`, `?`).
 
 ### Có gì mới ở 1.2.13
 
@@ -141,8 +149,8 @@ Cài bản 1.2.12 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.13.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,0 MB |
-| `MeoXu-1.2.13-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,2 MB |
+| `MeoXu-Setup-1.2.14.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,0 MB |
+| `MeoXu-1.2.14-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,2 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -152,14 +160,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.13.exe` | `a6ee67ae6da8f2dc1144ee336d8c1aa0b283cb6786bbbe2cf158cb82fe1e55b7` |
-| `MeoXu-1.2.13-portable.exe` | `2c322a2398e4f765897241245df7a4c8557c75b33715e079dd7dd6b06c362be2` |
+| `MeoXu-Setup-1.2.14.exe` | `e19b3abe98a15ec56e804678ced04d12cb0da130af9004613cb464a4940eacc8` |
+| `MeoXu-1.2.14-portable.exe` | `f407cd6a2930a47e27507efafd80be1ee3dac7b67dee54f167b2e10914ae1c22` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.13.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.13-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.14.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.14-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.

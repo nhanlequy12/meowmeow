@@ -52,8 +52,25 @@ const SFX_V={
   coin:(ac,d,t)=>{sfxNote(ac,d,t,'sine',1175,1175,.07,.42,.002);sfxNote(ac,d,t,'sine',3525,3525,.04,.06,.002);
     sfxNote(ac,d,t+.045,'sine',1568,1568,.08,.42,.002);sfxNote(ac,d,t+.045,'sine',4704,4704,.045,.06,.002)},
   ok:(ac,d,t)=>{sfxNote(ac,d,t,'sine',784,784,.06,.42,.004);sfxNote(ac,d,t+.05,'sine',1047,1047,.075,.42,.004)},
-  err:(ac,d,t)=>{sfxNote(ac,d,t,'triangle',330,250,.11,.6,.006,1300,.09)}
+  err:(ac,d,t)=>{sfxNote(ac,d,t,'triangle',330,250,.11,.6,.006,1300,.09)},
+  choice:(ac,d,t)=>{sfxNote(ac,d,t,'triangle',660,880,.055,.38,.003);sfxNote(ac,d,t+.035,'sine',1320,1320,.07,.24,.003)},
+  story_chime:(ac,d,t)=>{[587.3,740,880,1174.7].forEach((f,i)=>{sfxNote(ac,d,t+i*.065,'sine',f,f,.26,.24,.008);sfxNote(ac,d,t+i*.065,'sine',f*2,f*2,.12,.06,.005)})},
+  level_up:(ac,d,t)=>{[523.3,659.3,784,1046.5].forEach((f,i)=>{sfxNote(ac,d,t+i*.07,'triangle',f,f,.22,.32,.005);sfxNote(ac,d,t+i*.07,'sine',f*2,f*2,.16,.1,.005)})}
 };
+// tiếng thoại mềm theo từng nhân vật cốt truyện (kiểu Animal Crossing, rất nhỏ và êm)
+let SFX_VT=0;
+function sfxVoice(who){
+  if(!sfxCan()||!SFX.ac)return;
+  const W=typeof STORY_WHO!=='undefined'&&STORY_WHO[who];if(!W||!W.pitch)return;
+  const n=performance.now();if(n-SFX_VT<55)return;SFX_VT=n;
+  const ac=SFX.ac,f=W.pitch*(.93+Math.random()*.14),g=sfxVol()*SFX_K0*.26;
+  const go=()=>{const out=ac.createGain();out.gain.value=g;out.connect(ac.destination);
+    sfxNote(ac,out,ac.currentTime+.003,who==='ba'?'sine':'triangle',f,f*1.06,.042,.65,.004,2000,.025);
+    setTimeout(()=>{try{out.disconnect()}catch(e){}},180)};
+  if(ac.state!=='running')ac.resume().then(go,()=>{});else go();
+  sfxIdleLater();
+}
+window.sfxVoice=sfxVoice;
 // kiểm thử: xếp lịch một âm vào ctx (OfflineAudioContext) ở âm lượng vol (0..1), như lúc chơi
 function sfxRender(ctx,kind,vol){const out=ctx.createGain();out.gain.value=(vol==null?.5:vol)*SFX_K0;out.connect(ctx.destination);SFX_V[kind](ctx,out,.01);return out}
 

@@ -50,6 +50,22 @@ const BGM_T={
     {w:'triangle',v:.1,r:.6,notes:'C3 . C3 . G2 . G2 .  F2 . F2 . C3 . C3 .  G2 . G2 . D3 . D3 .  C3 . G2 . C3 . . .'},
     {w:'triangle',v:.025,r:.5,notes:'. E4 . E4 . E4 . E4  . F4 . F4 . A4 . A4  . D4 . D4 . G4 . G4  . E4 . G4 . E4 . .'},
   ],hat:{v:.009,p:'x . x x x . x x'}},
+  // ba bản nhạc chủ đề cốt truyện (tự chuyển khi mở cảnh truyện #stsc)
+  story_warm:{n:'Ánh đèn vàng',bpm:78,sub:2,parts:[
+    {w:'sine',v:.082,r:1.25,bell:1,notes:'C5 . F5 . A5 - G5 F5  G5 - D5 . . . E5 F5  G5 . Bb5 . A5 - G5 F5  C5 - - . . . A4 Bb4  C5 . F5 . A5 - C6 Bb5  A5 - F5 . D5 . G5 A5  G5 . F5 . E5 - D5 E5  F5 - - . . . . .'},
+    {w:'triangle',v:.09,r:.9,notes:'F2 - . . C3 - . .  G2 - . . D3 - . .  Bb2 - . . F3 - . .  C3 - . . G2 - . .  F2 - . . C3 - . .  D2 - . . A2 - . .  G2 - . . C3 - . .  F2 - - - . . . .'},
+    {w:'sine',v:.022,a:.16,r:1.1,notes:'F3+A3+C4 - - - - - - -  G3+Bb3+D4 - - - - - - -  Bb3+D4+F4 - - - - - - -  C4+E4+G4 - - - - - - -  F3+A3+C4 - - - - - - -  D3+F3+A3 - - - - - - -  G3+Bb3+D4 - - - C4+E4+G4 - - -  F3+A3+C4 - - - - - - -'},
+  ]},
+  story_rain:{n:'Ký ức mùa mưa',bpm:68,sub:2,parts:[
+    {w:'sine',v:.078,r:1.3,bell:1,echo:.3,notes:'A5 . G5 . F5 - E5 D5  E5 - A4 . . . D5 E5  F5 . A5 . G5 - F5 E5  D5 - - . . . E5 F5  G5 . Bb5 . A5 - G5 F5  E5 - C#5 . A4 . D5 E5  F5 . E5 . D5 - C5 D5  D5 - - . . . . .'},
+    {w:'sine',v:.095,r:.85,notes:'D2 - - - A2 - - -  A2 - - - E2 - - -  Bb2 - - - F2 - - -  G2 - - - D2 - - -  G2 - - - D3 - - -  A2 - - - E2 - - -  Bb2 - - - A2 - - -  D2 - - - - - - -'},
+    {w:'triangle',v:.018,a:.22,r:1,notes:'D3+F3+A3 - - - - - - -  C#3+E3+A3 - - - - - - -  D3+F3+Bb3 - - - - - - -  D3+G3+Bb3 - - - - - - -  G3+Bb3+D4 - - - - - - -  C#3+E3+A3 - - - - - - -  D3+F3+Bb3 - - - C#3+E3+A3 - - -  D3+F3+A3 - - - - - - -'},
+  ],drop:{v:.009,p:.28}},
+  story_hope:{n:'Đường về nhà',bpm:96,sub:2,parts:[
+    {w:'sine',v:.08,r:1.15,bell:1,notes:'D5 . G5 . B5 - A5 G5  A5 - E5 . . . G5 A5  B5 . D6 . C6 - B5 A5  B5 - - . . . A5 B5  C6 . E6 . D6 - B5 G5  A5 . C6 . B5 - G5 E5  D5 . G5 . A5 - F#5 A5  G5 - - . . . . .'},
+    {w:'triangle',v:.095,r:.85,notes:'G2 . . G2 D3 . . .  E2 . . E2 B2 . . .  C3 . . C3 G2 . . .  G2 . . G2 D3 . . .  C3 . . C3 G2 . . .  A2 . . A2 E3 . . .  D3 . . D3 A2 . F#2 .  G2 . . D3 G2 . . .'},
+    {w:'sine',v:.022,a:.12,r:1,notes:'G3+B3+D4 - - - - - - -  E3+G3+B3 - - - - - - -  C4+E4+G4 - - - - - - -  G3+B3+D4 - - - - - - -  C4+E4+G4 - - - - - - -  A3+C4+E4 - - - - - - -  D4+F#4+A4 - - - - - - -  G3+B3+D4 - - - - - - -'},
+  ]},
 };
 Object.keys(BGM_T).forEach(k=>BGM_T[k].id=k);
 const BGM_VOLK=1.2;   // âm lượng thật = S.set.bgmv × BGM_VOLK × độ to từng nốt: mức mặc định 0,6 cho đỉnh khoảng 0,09–0,14, tối đa (1) khoảng 0,15–0,24
@@ -120,7 +136,9 @@ const bgmVolOf=()=>{const v=S&&S.set&&S.set.bgmv;return typeof v==='number'?clam
 const BGM_SONGS={nang:{n:'Nắng trên đệm mèo',src:'audio/nang-tren-dem-meo.mp3'}};
 const BGM_SONGK=.85;
 const bgmSrc=()=>{const s=S&&S.set&&S.set.bgms;return s==='auto'||s==='mine'||BGM_SONGS[s]?s:'nang'};
-const bgmSongMode=()=>{if(BGM.force)return false;const s=bgmSrc();return s!=='auto'&&!BGM.err[s]&&(s!=='mine'||!!BGM.mine)};
+const bgmStoryCue=()=>typeof storyBgmCue==='function'?storyBgmCue():null;
+bgmHook(bgmStoryCue);
+const bgmSongMode=()=>{if(BGM.force||bgmStoryCue())return false;const s=bgmSrc();return s!=='auto'&&!BGM.err[s]&&(s!=='mine'||!!BGM.mine)};
 const bgmGain=()=>bgmVolOf()*(bgmSongMode()?BGM_SONGK:BGM_VOLK);
 const bgmSrcName=()=>{const s=bgmSrc();return s==='auto'?'Nhạc tự động theo giờ và thời tiết':s==='mine'?(BGM.mineName||'Bài của bạn'):BGM_SONGS[s].n};
 if(S&&S.set&&S.set.bgm===undefined)S.set.bgm=true;   // người chơi chưa từng chỉnh: bật sẵn (phát từ cú chạm đầu tiên)
@@ -153,14 +171,21 @@ const bgmAudible=()=>!!(BGM.ac&&BGM.ac.state==='running'&&BGM.run&&!BGM.off&&(!b
 // tạo AudioContext (chỉ gọi trong một cú chạm, bấm phím của người chơi): bài hát đi thẳng vào âm lượng tổng (không qua lọc trầm 3400 Hz của chiptune)
 function bgmEnsure(){
   if(!BGM.ac){try{BGM.ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
-    const m=BGM.ac.createGain(),lp=BGM.ac.createBiquadFilter();m.gain.value=0;m.connect(BGM.ac.destination);
-    lp.type='lowpass';lp.frequency.value=3400;lp.Q.value=.5;lp.connect(m);BGM.out=m;BGM.chip=lp}
+    const ac=BGM.ac,m=ac.createGain(),lp=ac.createBiquadFilter();m.gain.value=0;m.connect(ac.destination);
+    lp.type='lowpass';lp.frequency.value=3400;lp.Q.value=.5;lp.connect(m);
+    // thêm một nhánh vang dịu (feedback delay thấp) cho chiptune & nhạc cốt truyện mềm mại, có không gian hơn
+    try{const dl=ac.createDelay(1),fb=ac.createGain(),wet=ac.createGain(),dlp=ac.createBiquadFilter();
+      dl.delayTime.value=.24;fb.gain.value=.22;wet.gain.value=.2;dlp.type='lowpass';dlp.frequency.value=2100;
+      lp.connect(dl);dl.connect(dlp);dlp.connect(fb);fb.connect(dl);dlp.connect(wet);wet.connect(m)}catch(e){}
+    BGM.out=m;BGM.chip=lp}
   if(BGM.ac.state==='suspended'&&bgmWant())BGM.ac.resume().catch(()=>{});
   return true;
 }
 function bgmTick(){
   const ac=BGM.ac;if(!ac||!BGM.run||ac.state!=='running')return;
   if(bgmSongMode()){bgmSongSync();return}   // đang phát bài hát: không xếp lịch chiptune
+  const sc=bgmStoryCue();
+  if(sc&&BGM.cur!==sc){BGM.cur=sc;BGM.pos=0;BGM.t=ac.currentTime+.08;bgmGainNow()}
   if(!BGM.cur){BGM.cur=bgmPick();BGM.pos=0;BGM.t=ac.currentTime+.1}
   if(BGM.t<ac.currentTime)BGM.t=ac.currentTime+.05;   // vừa chạy tiếp sau khi máy chậm: không dồn nốt
   const ahead=bgmHidden()?1.5:.3;   // trang ẩn (vẫn phát): hẹn giờ có thể bị hãm, xếp lịch xa hơn để không hụt nốt
