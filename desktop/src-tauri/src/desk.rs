@@ -46,11 +46,11 @@ pub fn bg_of(theme: &str) -> tauri::window::Color {
     tauri::window::Color(r, g, b, 0xff)
 }
 
-pub fn theme_of(theme: &str) -> tauri::Theme {
-    if theme == "dark" {
-        tauri::Theme::Dark
-    } else {
-        tauri::Theme::Light
+pub fn theme_of(theme: &str) -> Option<tauri::Theme> {
+    match theme {
+        "dark" => Some(tauri::Theme::Dark),
+        "light" => Some(tauri::Theme::Light),
+        _ => None, // "auto": theo chủ đề Windows, WebView2 nhận prefers-color-scheme và WM_SETTINGCHANGE
     }
 }
 
@@ -192,7 +192,7 @@ pub fn build_splash(app: &AppHandle, ctx: &Ctx) -> Option<WebviewWindow> {
         .skip_taskbar(true)
         .always_on_top(true)
         .center()
-        .theme(Some(theme_of(&theme)))
+        .theme(theme_of(&theme))
         .background_color(bg_of(&theme))
         .data_directory(ctx.dir.join("WebView"))
         .additional_browser_args(crate::BROWSER_ARGS)
@@ -297,7 +297,7 @@ fn toggle_hotkey(app: &AppHandle) {
 pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let ctx = ctx_of(app);
     let c = ctx.cfg();
-    let shown = !ctx.desk.tray_start;
+    let shown = main_win(app).and_then(|w| w.is_visible().ok()).unwrap_or(!ctx.desk.tray_start);
     let toggle = MenuItem::with_id(app, "toggle", if shown { "📥 Thu vào khay" } else { "Mở Mèo Xu" }, true, None::<&str>)?;
     let mute = MenuItem::with_id(app, "mute", "🎵 Tắt/Bật nhạc", true, None::<&str>)?;
     let notify = CheckMenuItem::with_id(app, "notify", "🔔 Thông báo", true, c.notify, None::<&str>)?;
@@ -757,7 +757,7 @@ pub fn reset_window(app: &AppHandle) {
 }
 
 pub fn set_theme(app: &AppHandle, theme: &str) {
-    if theme != "light" && theme != "dark" {
+    if !matches!(theme, "light" | "dark" | "auto") {
         return;
     }
     let ctx = ctx_of(app);
@@ -765,8 +765,16 @@ pub fn set_theme(app: &AppHandle, theme: &str) {
         let _ = ctx.update(|c| c.theme = theme.into());
     }
     if let Some(w) = main_win(app) {
-        let _ = w.set_theme(Some(theme_of(theme)));
-        let _ = w.set_background_color(Some(bg_of(theme)));
+        let _ = w.set_theme(theme_of(theme));
+        let eff = match theme {
+            "dark" => "dark",
+            "light" => "light",
+            _ => match w.theme() {
+                Ok(tauri::Theme::Dark) => "dark",
+                _ => "light",
+            },
+        };
+        let _ = w.set_background_color(Some(bg_of(eff)));
     }
 }
 
@@ -827,14 +835,18 @@ pub fn app_set(app: &AppHandle, patch: &serde_json::Value) -> SetRes {
             }
         }
     }
+    let mut auto_changed = false;
     if let Some(a) = autostart {
-        if a != cur.autostart || a != (winx::run_get().0.is_some()) {
+        let (cmd, approved) = winx::run_get();
+        let actual = cmd.is_some() && approved;
+        if a != cur.autostart || a != actual {
             if let Err(e) = set_autostart(a) {
-                if let Some(_) = hk_new {
+                if hk_new.is_some() {
                     let _ = set_hotkey(app, &cur.hotkey); // trả phím cũ
                 }
                 return fail(e);
             }
+            auto_changed = true;
         }
     }
     let r = ctx.update(|c| {
@@ -861,6 +873,12 @@ pub fn app_set(app: &AppHandle, patch: &serde_json::Value) -> SetRes {
         }
     });
     if let Err(e) = r {
+        if hk_new.is_some() {
+            let _ = set_hotkey(app, &cur.hotkey);
+        }
+        if auto_changed {
+            let _ = set_autostart(cur.autostart);
+        }
         return fail(e);
     }
     if let (Some(v), Some(w)) = (on_top, main_win(app)) {

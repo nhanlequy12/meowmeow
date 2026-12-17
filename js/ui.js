@@ -145,14 +145,18 @@ const icoTag=n=>'<img class="px ico" alt="" src="'+(ICO[n]||(ICO[n]=cvURL(bufCan
 // đổi emoji trong phần chữ của một đoạn HTML thành icon; không đụng vào bên trong thẻ, thuộc tính hay <option>
 function emo(h){const a=String(h).split(/(<[^>]*>)/);return a.map((p,i)=>p[0]==='<'||(i>0&&/^<option/i.test(a[i-1]))?p:p.replace(EMO_RE,(m,k)=>icoTag(EMO_IC[k]))).join('')}
 function emoEl(el){const h=el.innerHTML,n=emo(h);if(n!==h)el.innerHTML=n}
-function modal(html,lock){$('mbox').innerHTML=emo(html);$('mbox').scrollTop=0;$('modal').classList.toggle('lock',!!lock);$('modal').style.display='flex';
+let modalPrevFoc=null;
+function modal(html,lock){const m=$('modal'),was=m.style.display==='flex';if(!was)modalPrevFoc=document.activeElement;
+  $('mbox').innerHTML=emo(html);$('mbox').scrollTop=0;m.classList.toggle('lock',!!lock);m.style.display='flex';
   // nút có data-tip mà mở hộp thoại: bộ tooltip bật lại sau cú bấm nên ẩn ở nhịp sau, kẻo tooltip của nút nằm đè lên hộp thoại
   setTimeout(()=>{if(tipFor&&!$('mbox').contains(tipFor))hideTip()},0)}
-function closeModal(){$('modal').style.display='none'}
+function closeModal(){const m=$('modal'),was=m.style.display==='flex';m.style.display='none';
+  if(was&&modalPrevFoc&&modalPrevFoc.isConnected&&typeof modalPrevFoc.focus==='function'){try{modalPrevFoc.focus({preventScroll:true})}catch(e){}}modalPrevFoc=null}
+function closeModalAsk(){if(typeof mgAskClose==='function'&&mgAskClose())return;closeModal()}
 // bấm đúp: cú bấm thứ hai rơi vào nút mới của hộp thoại vừa vẽ lại cùng chỗ (mua hai lần). Bỏ cú bấm thứ 2 trở đi,
-// trừ nút −/+ chỉnh số lượng và minigame (hộp .mgw) vốn cần bấm nhanh
+// trừ nút −/+ chỉnh số lượng và minigame (hộp .mgw / .mtw) vốn cần bấm nhanh
 document.addEventListener('click',e=>{const m=$('modal'),b=e.detail>1&&e.target.closest&&e.target.closest('button');
-  if(b&&m&&m.contains(b)&&!m.classList.contains('mgw')&&!b.classList.contains('ml-pm')){e.preventDefault();e.stopImmediatePropagation()}},true);
+  if(b&&m&&m.contains(b)&&!m.classList.contains('mgw')&&!m.classList.contains('mtw')&&!b.classList.contains('ml-pm')){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* thông báo nhỏ: trượt từ trên xuống, mỗi loại một icon và màu nhấn, số xu đếm chạy lên */
 const TT={pet:['🤚','#e88aa2'],feed:['🍖','#e39a4a'],coin:['🪙','#d1a02a'],shop:['🛋','#5fb3a1'],room:['🚪','#6fa3d6'],level:['🎉','#9a78d8'],trip:['🎒','#6fb486'],cat:['🐱','#e88aa2'],warn:['⚠️','#d97070'],fix:['🔧','#5fb3a1'],info:['🐾','#a07654']};
 function toast(msg,o){
@@ -204,7 +208,7 @@ const ch=pr=>Math.random()<pr;
 const RBW=['#ff8080','#ffc478','#fff08c','#9ce296','#8cc4ff','#c4a0f0'];
 const GLY={note:["..##","..#.","..#.","###.","###."],heart:[".#.#.","#####",".###.","..#.."],qm:[".##.","#..#","..#.","....","..#."],bat:["#...#","##.##","#####",".#.#."]};
 function stepParts(dt){
-  FDT=dt;
+  FDT=dt;if(!rparts.length)return;
   rparts=rparts.filter(p=>(p.life-=dt)>0);
   rparts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;if(p.vr)p.r+=p.vr*dt;if(p.gy!=null&&p.y>p.gy){p.y=p.gy;p.vy*=-.45;p.vx*=.7}});
 }
@@ -463,6 +467,7 @@ function fitCanvas(){
   if(typeof camX==='number')clampCam();
 }
 addEventListener('resize',fitCanvas);
+{let dprQ=null;function watchDpr(){if(dprQ&&dprQ.removeEventListener)dprQ.removeEventListener('change',onDpr);try{dprQ=matchMedia('(resolution: '+DPR()+'dppx)');dprQ.addEventListener('change',onDpr)}catch(e){}}function onDpr(){fitCanvas();watchDpr()}watchDpr()}
 let fol=null,ret=null,zan=null; // mèo đang theo dõi, điểm camera quay về, điểm neo khi zoom
 function zoomStep(dir,fx,fy){
   const nz=clamp(BS+2*dir,ZMIN,ZMIN+8); if(nz===BS)return false;
@@ -666,17 +671,16 @@ function stepEnt(e,dt){
   }
 }
 // vị trí vẽ, thứ tự trước sau và tư thế của một bé
-// độ lơ lửng giảm/tăng mượt về đích t (để nhảy hoặc trèo không bị giật xuống sàn)
-function hvSm(e,t){const n=performance.now(),dt=Math.min(.1,(n-(e.hvT||n))/1000);e.hvT=n;return e.hv=e.hv==null?t:e.hv+(t-e.hv)*(1-Math.exp(-dt*14))}
+// độ lơ lửng giảm/tăng mượt về đích t (để nhảy, ăn, ngồi hoặc hết trạng thái không bị giật xuống sàn)
+function hvSm(e,t){const n=performance.now(),dt=Math.min(.05,Math.max(0,(n-(e.hvT||n))/1000));e.hvT=n;return e.hv=e.hv==null?t:e.hv+(t-e.hv)*(1-Math.exp(-dt*14))}
 // thông số sprite vẽ sẵn theo khóa ngoại hình (cố định): đệm lại vì look() và sheetOf tạo chuỗi, đối tượng mới mỗi lần gọi
-const SHC=new Map(),sheetK=k=>{let v=SHC.get(k);if(v===undefined){v=Art.sheetOf(look(k));SHC.set(k,v)}return v};
+const SHC=new Map(),sheetK=k=>{let v=SHC.get(k);if(v===undefined){v=Art.sheetOf(look(k));if(SHC.size>500)SHC.clear();SHC.set(k,v)}return v};
 function entPos(e){
-  if(e.state==='use'||e.state==='bed')e.hv=0;
-  if(e.state==='bed'){const cc=entCat(e),sh=cc&&sheetK((e.fm&&e.fm.key)||lk(cc));return {x:e.bx,y:e.by,sy:e.bsy,pose:sh?'sleep'+Math.floor(e.wt*1.6)%4+'s':'sleep'+(Math.floor(e.wt*.8)%2)}}
+  if(e.state==='bed'){e.hv=0;e.hvT=performance.now();const cc=entCat(e),sh=cc&&sheetK((e.fm&&e.fm.key)||lk(cc));return {x:e.bx,y:e.by,sy:e.bsy,pose:sh?'sleep'+Math.floor(e.wt*1.6)%4+'s':'sleep'+(Math.floor(e.wt*.8)%2)}}
   if(e.state==='jump'){
-    const j=e.j,t=e.jt,hv=e.hv>.05?hvSm(e,0):0;
-    if(t<JP)return {x:j.fx,y:j.fy-hv,sy:j.sy,pose:'crouch'+Math.floor(t*11)%4};   // chuẩn bị: hạ người, ngoáy mông
-    if(t>=JP+e.jd)return {x:j.tx,y:j.ty-hv,sy:j.sy,pose:t-JP-e.jd<JL*.5?'land0':'land1'};                  // tiếp đất: chân trước chạm trước
+    const j=e.j,t=e.jt,hv=e.hv>.05?hvSm(e,0):(e.hv=0,e.hvT=performance.now(),0);
+    if(t<JP)return {x:j.fx,y:j.fy-hv,gy:hv>.05?j.fy:0,sy:j.sy,pose:'crouch'+Math.floor(t*11)%4};   // chuẩn bị: hạ người, ngoáy mông (bóng giữ dưới sàn)
+    if(t>=JP+e.jd)return {x:j.tx,y:j.ty-hv,gy:hv>.05?j.ty:0,sy:j.sy,pose:t-JP-e.jd<JL*.5?'land0':'land1'};  // tiếp đất: chân trước chạm trước
     const k0=(t-JP)/e.jd,k=k0*k0*(3-2*k0)*.35+k0*.65;                                                       // bật lên theo đường parabol
     const jc=entCat(e),gy=j.fy+(j.ty-j.fy)*k,hgt=(12+Math.abs(j.ty-j.fy)*.25)*(jc&&SP[jc.sp].short?.55:1); // chân ngắn nhảy thấp hơn
     return {x:j.fx+(j.tx-j.fx)*k,y:gy-Math.sin(Math.PI*k)*hgt-hv,gy,sy:j.sy,pose:'leap'+Math.min(3,Math.floor(k0*4))};
@@ -684,11 +688,11 @@ function entPos(e){
   if(e.state==='use'&&e.goal&&e.goal.iid){
     const it=S.items.find(i=>i.iid===e.goal.iid);
     if(!it||it.room!==cur){e.state='idle';e.goal=null;e.t=1;e.emo=null}
-    else if(FURN[it.fid].lv){const q=perchPos(it,Math.max(0,e.goal.at));return {x:q.x,y:q.y,sy:it.y+.5,pose:e.goal.sleep?'sleep'+(Math.floor(e.wt*.8)%2):idlePose(e)}}
-    else{const u=FURN[it.fid].use;if(!u.floor){const q=usePos(it);return {x:q.x,y:q.y,sy:it.y+(u.front?.5:-.5),pose:u.sleep?'sleep'+(Math.floor(e.wt*.8)%2):idlePose(e)}}}
+    else if(FURN[it.fid].lv){e.hv=0;e.hvT=performance.now();const q=perchPos(it,Math.max(0,e.goal.at));return {x:q.x,y:q.y,sy:it.y+.5,pose:e.goal.sleep?'sleep'+(Math.floor(e.wt*.8)%2):idlePose(e)}}
+    else{const u=FURN[it.fid].use;if(!u.floor){e.hv=0;e.hvT=performance.now();const q=usePos(it);return {x:q.x,y:q.y,sy:it.y+(u.front?.5:-.5),pose:u.sleep?'sleep'+(Math.floor(e.wt*.8)%2):idlePose(e)}}}
   }
   if(e.state==='bye')return {x:e.x,y:e.y-Math.abs(Math.sin(e.wt*9))*3,gy:e.y,sy:e.y,pose:'sitt'};
-  if(e.state==='sig'){const c5=entCat(e),sg=c5&&sigOf(e,c5);if(sg){const k=1-clamp(e.t/sg.dur,0,1);return {x:e.x,y:e.y-(sg.hover?sg.hover(k):0),gy:sg.hover?e.y:0,sy:e.y,pose:typeof sg.pose==='function'?sg.pose(k):sg.pose,look:typeof sg.look==='function'?sg.look(k,e):sg.look,k,sg}}}
+  if(e.state==='sig'){const c5=entCat(e),sg=c5&&sigOf(e,c5);if(sg){const k=1-clamp(e.t/sg.dur,0,1),hv=sg.hover?sg.hover(k):0;e.hv=hv;e.hvT=performance.now();return {x:e.x,y:e.y-hv,gy:sg.hover?e.y:0,sy:e.y,pose:typeof sg.pose==='function'?sg.pose(k):sg.pose,look:typeof sg.look==='function'?sg.look(k,e):sg.look,k,sg}}}
   const cc=entCat(e),lo=cc&&SP[cc.sp].short,moving=e.state==='walk'||e.state==='run',sh=cc&&sheetK((e.fm&&e.fm.key)||lk(cc));
   // một chu kỳ bước đi được đúng 10 ô (chân ngắn: 6 ô) nên bàn chân không trượt trên sàn
   // đi 12 khung và chạy 8 khung mỗi chu kỳ, tính theo quãng đường nên chân khớp với sàn ở mọi tốc độ và mọi máy
@@ -701,7 +705,8 @@ function entPos(e){
     if(md.ride&&moving&&!(e.pre>0))return {x:e.x,y:e.y-md.ride.lift+Math.sin(e.wt*5)*.8,gy:e.y,sy:e.y,pose:'stand',ride:md.ride};
     if(md.hover&&e.state!=='use')return {x:e.x,y:e.y-hvSm(e,md.hover(e)),gy:e.y,sy:e.y,pose};
   }
-  return {x:e.x,y:e.y,sy:e.y,pose};
+  const hv=e.hv>.05?hvSm(e,0):(e.hv=0,e.hvT=performance.now(),0);
+  return {x:e.x,y:e.y-hv,gy:hv>.05?e.y:0,sy:e.y,pose};
 }
 const EMO={z:["###","..#",".#.","#..","###"],heart:[".#.#.","#####","#####",".###.","..#.."],note:["..##","..#.","..#.","###.","###."],excl:["#","#","#",".","#"]};
 const EMOC={z:'#a58e7a',heart:'#f0708a',note:'#e0a020',excl:'#e0a020'};
@@ -713,7 +718,7 @@ function txtW(tx,ft){const k=ft+'|'+tx;let w=TXC.w.get(k);if(w==null){TXM.font=f
 // bg=[màu,x,y,w,h]: nền chữ (fillRect) vẽ cùng vào canvas phụ, để chữ trên nền ra đúng từng điểm ảnh như vẽ thẳng
 function txtAt(g,tx,ft,col,x,y,bg){ // như (bg: g.fillRect) g.font=ft;g.fillStyle=col;g.textBaseline='top';g.fillText(tx,x,y)
   const T=g.getTransform(),z=T.a;
-  if(T.b||T.c||T.a!==T.d){if(bg){g.fillStyle=bg[0];g.fillRect(bg[1],bg[2],bg[3],bg[4])}g.font=ft;g.fillStyle=col;g.textBaseline='top';g.fillText(tx,x,y);return}   // canvas xoay, méo: vẽ thẳng
+  if(T.b||T.c||T.a!==T.d||z!==Math.round(z)){if(bg){g.fillStyle=bg[0];g.fillRect(bg[1],bg[2],bg[3],bg[4])}g.font=ft;g.fillStyle=col;g.textBaseline='top';g.fillText(tx,x,y);return}   // đang zoom mượt hoặc xoay: vẽ thẳng để khỏi tạo canvas mỗi khung
   const sz=parseFloat(/([\d.]+)px/.exec(ft)[1]),w=txtW(tx,ft);let x0=x-2,y0=y-2,x1=x+w+2,y1=y+sz*1.6+2;
   if(bg){x0=Math.min(x0,bg[1]);y0=Math.min(y0,bg[2]);x1=Math.max(x1,bg[1]+bg[3]);y1=Math.max(y1,bg[2]+bg[4])}
   const dx=x0*z+T.e,dy=y0*z+T.f,bx=Math.floor(dx+1e-6),by=Math.floor(dy+1e-6),fx=+(dx-bx).toFixed(3),fy=+(dy-by).toFixed(3);
@@ -990,8 +995,9 @@ function drawMoney(p,f){
 }
 function gpLoop(){
   if(!$('gz').classList.contains('on')){gz.raf=0;gz.parts=[];return}
-  if(gp.width!==innerWidth||gp.height!==innerHeight){gp.width=innerWidth;gp.height=innerHeight}
-  GX.clearRect(0,0,gp.width,gp.height);
+  const d=DPR(),gw=Math.round(innerWidth*d),gh=Math.round(innerHeight*d);
+  if(gp.width!==gw||gp.height!==gh){gp.width=gw;gp.height=gh}
+  GX.setTransform(d,0,0,d,0,0);GX.clearRect(0,0,innerWidth,innerHeight);
   gz.parts=gz.parts.filter(p=>p.life>0);
   const tn=performance.now(),f=Math.min(3,(tn-(gz.t0||tn))/16.667);gz.t0=tn; // f = số khung 60fps đã trôi qua, để tốc độ hạt đều trên mọi máy
   if(gz.parts.length>700)gz.parts.splice(0,gz.parts.length-700);
@@ -1003,7 +1009,8 @@ function burst(x,y,col){for(let i=0;i<46;i++){const a=rnd(0,6.283),s=rnd(2,7);gz
 /* --- intro riêng cho từng mèo 5★: chạy sau hiệu ứng 5★ chung, dài 2–4 giây, bỏ qua được --- */
 let AC=null;
 function tone(f,t0,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(v||.05,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d)}
-function snd(f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();f(AC.currentTime+.05)}catch(e){}}
+function snd(f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().then(()=>{try{f(AC.currentTime+.05)}catch(e){}},()=>{});else f(AC.currentTime+.05)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if((document.hidden||window.__mxHidden)&&AC&&AC.state==='running')AC.suspend().catch(()=>{})});
 const seq=(notes,step,d,type,v)=>snd(t=>notes.forEach((f,i)=>{if(f)tone(f,t+i*step,d,type,v)}));
 const glide=(f0,f1,d,type,v)=>snd(t=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)});
 /* Giọng meo tổng hợp, một chất giọng duy nhất cho mọi bé: sóng răng cưa (dây thanh) đi qua bộ lọc cộng hưởng mở dần rồi khép dần như miệng mèo
@@ -1810,6 +1817,7 @@ const PANEL={
     const p=S.trips[i];
     if(!p){h+='<div class="card"><div class="g">Ô viễn chinh '+(i+1)+'<br><small>Đang trống</small></div><button onclick="openPicker('+i+')">Chọn mèo</button></div>';continue}
     const c=catBy(p.uid),d=DEST[p.dest],left=p.end-now(),done=left<=0;
+    if(!c||!d){h+='<div class="card"><div class="g">Ô viễn chinh '+(i+1)+'<br><small class="dim">Dữ liệu chuyến đi không khớp</small></div>'+(done?'<button class="go" onclick="doClaim('+i+')">Nhận quà</button>':'')+'</div>';continue}
     h+='<div class="card">'+catTag(lk(c),1)+'<div class="g">'+nm(c)+' '+starsC(c)+'<br><small>'+d.ic+' '+d.n+' · '+(done?'đã về, đang ngồi chờ trước cửa!':'còn '+fmt(left))+'</small><div class="bar"><i style="width:'+Math.min(100,(1-left/p.dur)*100)+'%"></i></div></div>'+(done?'<button class="go" onclick="doClaim('+i+')">Nhận quà</button>':'')+'</div>';
   }
   return h+'<div class="dim">Bé cần độ no trên 20 và đủ năng lượng mới đi được. Ô mở thêm ở cấp 3, 5, 7, 9; điểm đến mới mở dần theo cấp.</div>';
@@ -1976,12 +1984,12 @@ function admTrips(){let n=0;S.trips.forEach(p=>{if(p&&p.end>now()){p.end=now();n
 function admAge(n){S.cats.forEach(c=>{c.born=n?c.born-n*DAY:now()});const k=[0,1,2].map(i=>S.cats.filter(c=>ageStage(c)===i).length);admDone('Tuổi: '+k[0]+' mèo con, '+k[1]+' trưởng thành, '+k[2]+' mèo già',1)}
 function admStats(){S.cats.forEach(c=>{c.full=100;c.en=100;c.hp=100});admDone('Cả '+S.cats.length+' bé đã no, vui và đầy năng lượng',1)}
 addEventListener('keydown',ev=>{if(ev.ctrlKey&&ev.shiftKey&&ev.code==='KeyA'){ev.preventDefault();openAdmin()}});
-addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('modal').style.display==='flex'&&!$('modal').classList.contains('lock'))closeModal()});
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('modal').style.display==='flex'&&!$('modal').classList.contains('lock'))closeModalAsk()});
 // chạm ra ngoài khung (vùng nền tối) để đóng cửa sổ; hộp thoại bắt buộc (lock) thì không. Phải nhấn và thả đều ở nền,
 // để kéo chọn chữ hay kéo thanh cuộn từ trong khung ra ngoài không vô tình đóng cửa sổ
 {let downBg=false;const M=$('modal');
   M.addEventListener('pointerdown',ev=>{downBg=ev.target===M});
-  M.addEventListener('click',ev=>{if(downBg&&ev.target===M&&!M.classList.contains('lock'))closeModal();downBg=false})}
+  M.addEventListener('click',ev=>{if(downBg&&ev.target===M&&!M.classList.contains('lock'))closeModalAsk();downBg=false})}
 {let n=0,t0=0;document.querySelector('h1').addEventListener('click',()=>{const t=Date.now();n=t-t0<600?n+1:1;t0=t;if(n>=7){n=0;openAdmin()}})}
 
 /* ============ VÒNG LẶP ============ */

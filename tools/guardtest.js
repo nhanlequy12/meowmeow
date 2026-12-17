@@ -68,4 +68,29 @@ const NEU=J(T.S);
  const dup=J(full);dup.cats[0].star=5;const o5=J(dup);dup.orph={cats:[J(dup.cats[0]),J(dup.cats[0])],items:[]};
  const e=q(base(o5,dup));ok('Chép bé đang có vào S.orph (cùng mã): không được tính thêm',e.ok===1&&e.budget&&e.budget.c===q(base(o5,J(o5))).budget.c,JSON.stringify(e).slice(0,100));}
 
+// 4. kiểm thử hồi quy: cốt truyện, trừ xu quản trị, cờ hướng dẫn/quà một lần, S.orph lỗi cấu trúc, bản lưu đầu sau Ch0
+{const S=reset(18);S.story={ch:11,st:'end',g:[1,1,1],got:[0,1,2,3,4,5,6,7,8,9,10]};const old=J(S);
+ const neu=J(S);neu.coins+=8000;neu.tickets+=5;neu.xp+=140;neu.items.push({iid:neu.nid++,fid:'stlantern',room:null,x:120,y:140,flip:false,broken:false});
+ neu.story.got.push(11);neu.story.ch=12;neu.story.st='on';
+ const a=q(Object.assign(base(old,neu),{budget:{c:0,x:0}}));ok('Nhận thưởng chương 12 cốt truyện khi quỹ xu=0: vẫn nhận',a.ok===1,a.why);
+ const back=J(neu);back.story.got.pop();const b=q(base(neu,back));ok('Xóa chương đã nhận khỏi story.got: bị từ chối',b.ok===0,b.why);
+ const early=J(old);early.level=2;const earlyN=J(neu);earlyN.level=2;const c=q(Object.assign(base(early,earlyN),{budget:{c:0,x:0}}));ok('Nhận chương 12 khi chưa đủ cấp: bị từ chối',c.ok===0,c.why);
+ const sneak=J(old);sneak.items.push({iid:sneak.nid++,fid:'stlantern',room:null,x:120,y:140,flip:false,broken:false});
+ const d=q(Object.assign(base(old,sneak),{budget:{c:50000,x:5000}}));ok('Tự thêm kỷ vật cốt truyện khi chưa nhận chương: bị từ chối',d.ok===0,d.why);
+}
+{const S=reset(5);S.coins=500;const old=J(S),neu=J(S);neu.coins=0;
+ const a=q(Object.assign(base(old,neu),{gift:{coins:-50000,tickets:0,cats:[]},budget:{c:0,x:0}}));
+ ok('Quản trị trừ xu nhiều hơn số dư (kẹp về 0): nhận, không lặp khôi phục',a.ok===1,a.why);
+ const t0=J(S);t0.tut.done=0;const b=q(base(old,t0));ok('Bật ngược tut.done từ 1 về 0: bị từ chối',b.ok===0,b.why);
+ const o1=J(S);o1.wxMig=1;o1.med={gw:1};o1.tut.got={wxrw:1};
+ const n1=J(o1);n1.wxMig=0;const c=q(base(o1,n1));ok('Tắt cờ wxMig: bị từ chối',c.ok===0,c.why);
+ const n2=J(o1);n2.tut.got.wxrw=0;const d=q(base(o1,n2));ok('Tắt cờ tut.got.wxrw: bị từ chối',d.ok===0,d.why);
+ const n3=J(o1);n3.med.gw=0;const e=q(base(o1,n3));ok('Tắt cờ med.gw: bị từ chối',e.ok===0,e.why);
+}
+{T.fresh();const f=J(T.S);f.coins=1000;f.tickets=4;const a=q(Object.assign(base(null,f),{first:1}));
+ ok('Bản lưu đầu có 1.000 xu + 4 vé (sau hướng dẫn + Ch0): vẫn nhận',a.ok===1,a.why);
+ const badOrph=J(T.S);badOrph.orph={cats:[{uid:999,sp:'muop',star:99,traits:[],full:999,en:999,hp:999}],items:[]};
+ const b=q(Object.assign(base(null,badOrph),{first:1}));ok('Mèo sai chỉ số giấu trong S.orph: bị từ chối',b.ok===0,b.why);
+}
+
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);

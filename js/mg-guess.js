@@ -62,6 +62,7 @@ function gsStop(){if(GS.raf)cancelAnimationFrame(GS.raf);GS.raf=0;GS.G=null;GS.p
 mgOnStop(h=>{if(h){GS.last=0;return}gsStop()});   // trang ẩn: requestAnimationFrame tự dừng nên đồng hồ câu hỏi cũng dừng
 
 function openGuess(){
+  if(!mgOpen('guess')){toast('🔍 Đoán bóng mèo mở từ cấp '+MGG.lv+'.',{icon:'🔒'});return}
   gsStop();const s=mgSt('guess'),left=mgLeft('guess'),D=mgDaily('guess'),n=gsSeen().length,b=s.b.ok;
   mgModal(mgBackBtn()+'<h3>🔍 Đoán bóng mèo</h3>'+
     '<p class="gs-how">Mỗi ván '+MGG.q+' câu. Nhìn bóng đen của một bé và chọn đúng tên trong '+MGG.time+' giây. Chỉ hỏi những bé bạn đã gặp.</p>'+
@@ -101,19 +102,17 @@ function gsShow(){
   if(!GS.raf)GS.raf=requestAnimationFrame(gsLoop);
 }
 function gsLoop(ts){
-  GS.raf=0;if(!GS.G)return;
+  GS.raf=0;if(!GS.G||GS.pause)return;
   const dt=GS.last?Math.min(.1,(ts-GS.last)/1000):0;GS.last=ts;
-  if(!GS.pause){
-    if(GS.lock){GS.wait-=dt;if(GS.wait<=0){if(gsNext(GS.G))gsShow();else{gsFinish();return}}}
-    else{GS.t+=dt;const e=$('gsbar');if(e)e.style.transform='scaleX('+Math.max(0,1-GS.t/MGG.time)+')';if(GS.t>=MGG.time)gsPick(-1)}
-  }
-  if(GS.G&&!GS.raf)GS.raf=requestAnimationFrame(gsLoop);
+  if(GS.lock){GS.wait-=dt;if(GS.wait<=0){if(gsNext(GS.G))gsShow();else{gsFinish();return}}}
+  else{GS.t+=dt;const e=$('gsbar');if(e)e.style.transform='scaleX('+Math.max(0,1-GS.t/MGG.time)+')';if(GS.t>=MGG.time)gsPick(-1)}
+  if(GS.G&&!GS.pause&&!GS.raf)GS.raf=requestAnimationFrame(gsLoop);
 }
 function gsPick(i){
   const G=GS.G;if(!G||GS.lock||GS.pause)return;
   const q=G.q[G.i],r=gsAnswer(G,i);if(r==null)return;
   GS.lock=1;GS.wait=MGG.show;
-  if(G.ans.length===G.q.length)G.r=gsEnd(G);   // trả thưởng ngay, chỉ hoãn màn kết quả: đóng hộp sớm không mất xu
+  if(G.ans.length===G.q.length){G.r=gsEnd(G);if(G.r&&typeof renderTop==='function')renderTop()}   // trả thưởng ngay, chỉ hoãn màn kết quả: đóng hộp sớm không mất xu
   q.o.forEach((id,j)=>{const b=$('gso'+j);b.disabled=true;if(j===q.k)b.classList.add('ok');else if(j===i)b.classList.add('bad')});
   gsDraw(q.a,0);$('gscv').classList.add('rev');$('gsok').textContent=G.ok;
   const m=$('gsmsg');m.className='gs-msg '+(r?'ok':'bad');
@@ -132,7 +131,7 @@ function gsFinish(){
     '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="gsGo()">🔁 Chơi lại</button><button onclick="openGuess()">‹ Quay về</button></div>');
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
-const gsQuit=()=>mgQuit('🔍',()=>GS.G,openGuess,()=>{GS.pause=1},()=>{GS.pause=0;GS.last=0});
+const gsQuit=()=>mgQuit('🔍',()=>GS.G,openGuess,()=>{GS.pause=1;if(GS.raf){cancelAnimationFrame(GS.raf);GS.raf=0}},()=>{GS.pause=0;GS.last=0;if(GS.G&&!GS.raf)GS.raf=requestAnimationFrame(gsLoop)});
 // phím 1–4 chọn đáp án
 document.addEventListener('keydown',e=>{
   if(!GS.G||GS.lock||GS.pause||$('modal').style.display!=='flex'||e.ctrlKey||e.metaKey||e.altKey)return;

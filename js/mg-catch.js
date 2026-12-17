@@ -112,7 +112,8 @@ function hcGo(){
 }
 function hcHud(){
   const l=$('hcL'),s=$('hcS'),t=$('hcT');if(!l)return;
-  l.innerHTML=emo('❤'.repeat(HC.lives))+'<span class="hc-off">'+emo('❤'.repeat(MGH.lives-HC.lives))+'</span>';l.setAttribute('aria-label','Còn '+HC.lives+' mạng');
+  const lv=Math.max(0,Math.min(MGH.lives,HC.lives));
+  l.innerHTML=emo('❤'.repeat(lv))+'<span class="hc-off">'+emo('❤'.repeat(MGH.lives-lv))+'</span>';l.setAttribute('aria-label','Còn '+lv+' mạng');
   s.textContent=HC.score;t.textContent=Math.max(0,Math.ceil(MGH.dur-HC.t));
 }
 function hcPtr(e){
@@ -162,7 +163,7 @@ function hcLoop(ts){
     it.y+=it.vy*dt;it.x+=(wv+(HC.wind?Math.sin(HC.t*3+it.ph)*Math.abs(wv)*.5:0))*dt;
     if(it.x<HC.r||it.x>W-HC.r){it.x=Math.max(HC.r,Math.min(W-HC.r,it.x))}
     if(it.y+HC.r*.5>=top&&it.y<=HC.gy&&Math.abs(it.x-HC.x)<half){
-      if(it.bad){HC.lives--;HC.hurt=.7;if(!RM())HC.shake=.25;hcPop(it.x,it.y,'−1 ❤','#d94a4a');hcSfx('err')}
+      if(it.bad){HC.lives=Math.max(0,HC.lives-1);HC.hurt=.7;if(!RM())HC.shake=.25;hcPop(it.x,it.y,'−1 ❤','#d94a4a');hcSfx('err')}
       else{const p=it.fav?MGH.fav:1;HC.score+=p;HC.good++;hcPop(it.x,it.y,'+'+p,'#c98a10',1);hcSfx(it.fav?'coin':'tap')}
       return false}
     return it.y-HC.r<H});
@@ -209,7 +210,7 @@ function hcFinish(){
     (G.rew?'<div class="hc-win">+🪙 '+fN(r.coins)+'</div>'+(r.fed||r.hp?'<p>'+esc(c.name)+': '+[r.fed?'+'+r.fed+' độ no':'',r.hp?'+'+r.hp+' độ vui':''].filter(Boolean).join(', ')+'</p>':''):'<p class="dim">Ván chơi vui, không có thưởng.</p>')+
     '<small class="hc-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
     '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="hcGo()">🔁 Chơi lại</button><button onclick="openCatch()">‹ Quay về</button></div>');
-  if(r.coins&&typeof renderTop==='function')renderTop();
+  if((r.coins||r.fed||r.hp||G.rew)&&typeof renderTop==='function')renderTop();
 }
 const hcQuit=()=>mgQuit('🧺',()=>HC.G,openCatch,hcPause,hcResume);
 window.openCatch=openCatch;window.hcSel=hcSel;window.hcGo=hcGo;window.hcQuit=hcQuit;

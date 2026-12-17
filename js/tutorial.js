@@ -65,7 +65,7 @@ const TUT=(()=>{
   const tabBtn=t=>'#tabs button[onclick="setTab(\''+t+'\')"]';
   const modalOn=()=>$('modal').style.display==='flex';
   const isCat=()=>modalOn()&&$('mbox').querySelector('.cd-head');
-  const higherDialog=()=>!!Q('#appwel, .mxd-ov');
+  const higherDialog=()=>!!Q('#appwel, .mxd-ov, #stsc');
   const photoAlbumOpen=()=>!!Q('#phalb.on');
   const ensureCat=()=>{const c=gcat();if(c&&!isCat())openCat(c.uid)};
   const cdTraits=()=>{const e=Q('#mbox .cd-tags');return e&&e.closest('.cd-sec')};
@@ -357,9 +357,11 @@ const TUT=(()=>{
   }
   function place(el,r){el.style.left=r.left+'px';el.style.top=r.top+'px';el.style.width=Math.max(0,r.width)+'px';el.style.height=Math.max(0,r.height)+'px'}
   function frame(){
-    raf=requestAnimationFrame(frame);
+    raf=0;
     if(tipOn)tipFrame();
-    if(!cs||!E.root.classList.contains('on'))return;
+    const active=!!(cs&&E.root.classList.contains('on'));
+    if(!active){if(tipOn)raf=requestAnimationFrame(frame);return}
+    raf=requestAnimationFrame(frame);
     const W=vw(),H=vh(),pk=cs.pick||skipAsk;
     // đang chờ (vd hoạt ảnh mở hộp): ẩn hết lớp phủ
     E.root.classList.toggle('wait',waiting);if(waiting)return;
@@ -423,7 +425,9 @@ const TUT=(()=>{
   }
   function closeTip(){
     if(!tipOn)return;const t=st();t.hints=t.hints||{};t.hints[tipOn.id]=1;save();
-    tipOn=null;E.tip.classList.remove('on');E.root.classList.remove('tipon','tiphole');E.hole.classList.remove('soft');setTimeout(pump,400);
+    tipOn=null;E.tip.classList.remove('on');E.root.classList.remove('tipon','tiphole');E.hole.classList.remove('soft');
+    if(!cs&&raf){cancelAnimationFrame(raf);raf=0}
+    setTimeout(pump,400);
   }
   function tipFrame(){
     const W=vw(),H=vh(),m=8,el=E.tip;

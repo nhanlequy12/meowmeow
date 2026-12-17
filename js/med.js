@@ -191,11 +191,12 @@ function medTripClaim(p,c,res,d){
   const o=injOdds(p.dest,p.cps,d.min,p.kit),r=Math.random(),L=res.wx?res.wx.lines:[];
   let lv=r<o.frac?3:r<o.frac+o.sprain?2:r<o.frac+o.sprain+o.minor?(Math.random()<.5?1:0):-1;if(lv<0)return;
   if(lv>0&&o.soft&&Math.random()<o.soft){lv--;L.push('🛡️ Bộ đệm chống va đập đỡ cho bé: chấn thương nhẹ đi một bậc.')}
-  const bag=o.bag&&lv>=1&&lv<=2&&invN('medbag')>0;if(bag)S.inv.medbag--;
+  const canBag=o.bag&&lv>=1&&lv<=2&&invN('medbag')>0;
+  let bag=false;
   if(c.he==null)c.he=100;
   if(lv===0){c.en=clamp(c.en-INJ.stumbleEn,0,100);L.push('💫 Bé vấp ngã trên đường (-'+INJ.stumbleEn+' năng lượng).')}
-  else if(lv===1){if(bag)L.push('👜 Bé bị trầy xước, Túi y tế viễn chinh đã xử lý tại chỗ.');else{c.he=Math.max(10,c.he-INJ.scratchHe);medAdd(c,'scratch',1);L.push('🩹 Bé bị trầy xước (-'+INJ.scratchHe+' sức khỏe).')}}
-  else if(lv===2){const e=medAdd(c,'sprain',1);if(bag){if(e)e.sp=1;L.push('👜 Bé bị bong gân, Túi y tế viễn chinh đã nẹp sẵn cho bé.')}else{c.he=Math.max(10,c.he-INJ.sprainHe);L.push('🦶 Bé bị bong gân (-'+INJ.sprainHe+' sức khỏe).')}}
+  else if(lv===1){if(canBag){bag=true;S.inv.medbag--;L.push('👜 Bé bị trầy xước, Túi y tế viễn chinh đã xử lý tại chỗ.')}else{c.he=Math.max(10,c.he-INJ.scratchHe);medAdd(c,'scratch',1);L.push('🩹 Bé bị trầy xước (-'+INJ.scratchHe+' sức khỏe).')}}
+  else if(lv===2){const e=medAdd(c,'sprain',1);if(canBag&&e){bag=true;S.inv.medbag--;e.sp=1;L.push('👜 Bé bị bong gân, Túi y tế viễn chinh đã nẹp sẵn cho bé.')}else if(e){c.he=Math.max(10,c.he-INJ.sprainHe);L.push('🦶 Bé bị bong gân (-'+INJ.sprainHe+' sức khỏe).')}else{c.he=Math.max(10,c.he-INJ.sprainHe);L.push('🦶 Vết bong gân cũ bị đau lại (-'+INJ.sprainHe+' sức khỏe).')}}
   else{const k=Math.random()<.5?'fracF':'fracH';medAdd(c,k,1);c.he=Math.max(10,c.he-INJ.fracHe);L.push('🦴 Bé bị '+DIS[k].n.toLowerCase()+' (-'+INJ.fracHe+' sức khỏe). Cần đưa bé đến bệnh viện.')}
   if(lv>=1&&!(lv===1&&bag)){if(res.wx&&res.wx.out==='ok'){res.wx.out='minor';if(S.tlog&&S.tlog[0]&&S.tlog[0].lines===L)S.tlog[0].out='minor'}
     res.inj=lv;notify(lv>=3?'bị gãy chân khi viễn chinh. Cần đưa bé đến bệnh viện.':'bị thương khi viễn chinh. Ghé Nhà thuốc & Bệnh viện thú y.',{icon:lv>=3?'🦴':'🩹',title:c.name+' · '+d.n,key:'medinj'})}
@@ -211,7 +212,7 @@ function medTick(dt,sim){
   if(S.level>=MED_LV&&!S.medU)S.medU=1;
   if(S.hosp)Object.keys(S.hosp).forEach(uid=>{if(now()>=S.hosp[uid].until)hospOut(+uid)});
   if(sim)return;
-  if(M.news.length){M.news.splice(0).forEach(n=>notify('đã ra viện và về nhà, khỏi '+n.ks.map(k=>DIS[k].n.toLowerCase()).join(', ')+'.',{icon:'🏥',title:n.name,key:'medout'}));save()}
+  if(M.news.length){M.news.splice(0).forEach(n=>notify('đã ra viện và về nhà, khỏi '+n.ks.map(k=>DIS[k].n.toLowerCase()).join(', ')+'.',{icon:'🏥',title:n.name,key:'medout'}));if(typeof syncEnts==='function')syncEnts();save()}
   // cảnh báo nước: kho sắp hết, hoặc có bé khát mà bát cạn
   if(S.tut&&S.tut.done&&now()>=(M.lowAt||0)){
     const st=drinkStock(),dry=ownedRooms().filter(r=>homeCats(r.id).some(c=>(c.wa==null?100:c.wa)<WXC.water.low)&&!wbowls(r.id).some(b=>(b.w|0)>0));

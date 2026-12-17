@@ -63,7 +63,7 @@ Art.addFurn({
           else twig(X,Y+.8,X+(j%2?.3:-.3),Y,.24,light);
           if(stage===3&&(j===2||j===7)){
             leaf(X,Y+.1,.4,.85,thirst?[204,174,109]:[219,213,139]);
-            b.dot(Math.round(X*2),Math.round((Y-.3)*2),[244,228,170],'x');
+            b.dot(X,Y-.3,[244,228,170],'x');
           }
         }
       }else if(crop==='carrot'){

@@ -55,10 +55,11 @@ function awGo(s){
   }catch(e){}
 }
 function awMute(d){
-  if(typeof bgmQuick!=='function')return;
+  if(typeof bgmSet!=='function'&&typeof bgmQuick!=='function')return;
   const on=!!(S.set&&S.set.bgm);
   if(d===true&&!on||d===false&&on)return;   // lõi nói rõ tắt/bật mà đang đúng như vậy rồi
-  bgmQuick();
+  if(typeof bgmSet==='function')bgmSet(d===true?false:d===false?true:!on);
+  else bgmQuick();
 }
 function awQuitSoon(){try{save()}catch(e){}try{if(APP&&APP.persist)APP.persist.flush()}catch(e){}}
 // lõi mới (có quitReady): chỉ gọi quit(), lõi gửi 'quit-soon' và js/dialog.js lưu rồi báo quitReady (không lưu hai lần); lõi cũ: lưu rồi thoát
@@ -138,7 +139,7 @@ function awShape(E){
   }
   return out;
 }
-const awPlan=()=>awNtfOn()?awShape(awEvents()):[];
+const awPlan=()=>{if(!awNtfOn())return [];const src=AW.away&&AW.due&&AW.due.length?AW.due:awEvents();const t0=now();return awShape(src).filter(x=>x.t>t0)};
 const awAway=()=>document.hidden||window.__mxHidden===true||!document.hasFocus();
 function awSend(force){
   if(!awHas('notifyPlan'))return;
@@ -189,11 +190,11 @@ function awAcc(ev){
   else if(/^F([1-9]|1\d|2[0-4])$/.test(c))k=c;
   else if(/^Numpad\d$/.test(c))k=c;
   else if(/^Arrow(Up|Down|Left|Right)$/.test(c))k=c.slice(5);
-  else if(['Space','Home','End','PageUp','PageDown','Insert','Delete','Backspace','Enter','Tab','Minus','Equal','Comma','Period','Slash','Backslash','Semicolon','Quote','Backquote','BracketLeft','BracketRight'].includes(c))k=c;
+  else if(['Space','Home','End','PageUp','PageDown','Insert','Delete','Tab'].includes(c))k=c;
   return {mods:m,key:k,acc:m.concat(k?[k]:[]).join('+'),ok:!!(k&&(m.includes('Super')||m.filter(x=>x!=='Super').length>=2))};
 }
 const awKeyTxt=a=>a?a.split('+').map(x=>'<kbd>'+esc(x==='Super'?'Win':x==='Control'?'Ctrl':x)+'</kbd>').join('<span class="aw-plus">+</span>'):'<i>đang tắt</i>';
-function awRe(){const mb=$('mbox');if(!mb||!mb.querySelector('#awcard'))return;const y=mb.scrollTop;openSettings();$('mbox').scrollTop=y}
+function awRe(){const m=$('modal'),mb=$('mbox');if(!m||m.style.display!=='flex'||!mb||!mb.querySelector('#awcard'))return;const y=mb.scrollTop;openSettings();$('mbox').scrollTop=y}
 function awSet(patch,okMsg){
   if(!awApp()||AW.busy)return;
   AW.busy=1;AW.msg='Đang lưu…';AW.bad=0;awRe();
@@ -204,8 +205,8 @@ function awSet(patch,okMsg){
   }).catch(e=>{AW.msg='❌ '+esc(e&&e.message||e||'Chưa lưu được.');AW.bad=1})
     .then(()=>{AW.busy=0;if(typeof bgmCheck==='function')bgmCheck();if(AW.away)awSend(true);awRe()});
 }
-function awCap(on){AW.cap=on?{mods:[]}:null;AW.msg=on?'':AW.msg;AW.bad=0;awRe()}
-function awHotOff(){AW.cap=null;awSet({hotkey:''},'Đã tắt phím tắt.')}
+function awCap(on){AW.cap=on?{mods:[]}:null;window.__mxCap=!!on;AW.msg=on?'':AW.msg;AW.bad=0;awRe()}
+function awHotOff(){AW.cap=null;window.__mxCap=false;awSet({hotkey:''},'Đã tắt phím tắt.')}
 function awTest(){
   if(!awHas('notifyNow'))return;
   AW.msg='Đang gửi…';AW.bad=0;awRe();
@@ -262,7 +263,9 @@ if(awApp()&&typeof pwaCard==='function'){
   };
 }
 // bắt phím tắt mới: pha bắt trên window, đăng ký trước js/tutorial.js nên chạy trước mọi bộ chặn phím của game
+const awCapOpen=()=>!!(AW.cap&&$('modal')&&$('modal').style.display==='flex'&&$('mbox')&&$('mbox').querySelector('#awcard'));
 if(AW.on)addEventListener('keydown',ev=>{
+  if(AW.cap&&!awCapOpen()){AW.cap=null;window.__mxCap=false}
   if(AW.cap&&!document.querySelector('.mxd-ov')){
     ev.preventDefault();ev.stopImmediatePropagation();
     if(ev.repeat)return;
@@ -271,18 +274,19 @@ if(AW.on)addEventListener('keydown',ev=>{
     if(AW_MOD.includes(ev.key)){AW.cap.mods=a.mods;awRe();return}
     if(!a.key){AW.msg='Phím này không dùng được, chọn phím khác.';AW.bad=1;AW.cap.mods=[];awRe();return}
     if(!a.ok){AW.msg='Cần nhấn kèm phím Win, hoặc hai phím trong Ctrl, Alt, Shift (ví dụ Ctrl+Alt).';AW.bad=1;AW.cap.mods=[];awRe();return}
-    AW.cap=null;awSet({hotkey:a.acc},'Đã đổi phím tắt thành '+awKeyTxt(a.acc)+'.');
+    AW.cap=null;window.__mxCap=false;awSet({hotkey:a.acc},'Đã đổi phím tắt thành '+awKeyTxt(a.acc)+'.');
     return;
   }
   // Ctrl+Q: lưu rồi thoát (lõi tự xử lý thì đã chặn mặc định trước, không làm hai lần)
   if(!ev.defaultPrevented&&ev.ctrlKey&&!ev.altKey&&!ev.shiftKey&&!ev.metaKey&&ev.code==='KeyQ'&&awHas('quit')&&!document.getElementById('appwel')){ev.preventDefault();ev.stopImmediatePropagation();awQuit()}
 },true);
-if(AW.on)addEventListener('keyup',ev=>{if(AW.cap&&AW_MOD.includes(ev.key)){ev.preventDefault();ev.stopImmediatePropagation();AW.cap.mods=awAcc(ev).mods;awRe()}},true);
+if(AW.on)addEventListener('keyup',ev=>{if(AW.cap&&!awCapOpen()){AW.cap=null;window.__mxCap=false;return}if(AW.cap&&AW_MOD.includes(ev.key)){ev.preventDefault();ev.stopImmediatePropagation();AW.cap.mods=awAcc(ev).mods;awRe()}},true);
 
 /* ---------- 4. chủ đề thực tế → thanh tiêu đề Windows ---------- */
 function awTheme(){
   if(!awHas('setTheme')||typeof themeEff!=='function')return;
-  const t=themeEff()==='dark'?'dark':'light';if(t===AW.th)return;AW.th=t;awCall('setTheme',t);
+  const raw=S&&S.set&&S.set.theme;
+  const t=raw==='auto'?'auto':(themeEff()==='dark'?'dark':'light');if(t===AW.th)return;AW.th=t;awCall('setTheme',t);
 }
 if(AW.on&&typeof applySet==='function'){
   {const A0=applySet;applySet=function(){const r=A0.apply(this,arguments);awTheme();return r}}

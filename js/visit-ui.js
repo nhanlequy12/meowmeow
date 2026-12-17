@@ -118,7 +118,7 @@ function openVisits(){
   if(!visOpen()){toast('Mèo ghé chơi mở ở cấp '+VIS.lv+'.',{icon:'🔒'});return}
   const V=visS(),cu=vsCur(),ks=visKnown().sort((a,b)=>(V.g[b].st==='ready')-(V.g[a].st==='ready')||V.g[b].pts-V.g[a].pts);
   const row=id=>{const c=visCat(id),g=V.g[id],here=cu&&cu.id===id,rd=g.st==='ready';
-    return '<div class="vs-it'+(rd?' rd':'')+'" onclick="openGuest(\''+id+'\')">'+catTag(lk0(c),2)+'<div class="g"><b>'+esc(c.name)+'</b> '+starsOf(c.star)+'<div class="dim">'+esc(SP[c.sp].n)+(here?' · <b>đang ở '+ROOM[cu.rid].n+'</b>':' · đã ghé '+g.n+' lần')+'</div>'+vsBar(g.pts/VIS.need)+'</div>'+
+    return '<div class="vs-it'+(rd?' rd':'')+'" role="button" tabindex="0" onclick="openGuest(\''+id+'\')" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();openGuest(\''+id+'\')}">'+catTag(lk0(c),2)+'<div class="g"><b>'+esc(c.name)+'</b> '+starsOf(c.star)+'<div class="dim">'+esc(SP[c.sp].n)+(here?' · <b>đang ở '+ROOM[cu.rid].n+'</b>':' · đã ghé '+g.n+' lần')+'</div>'+vsBar(g.pts/VIS.need)+'</div>'+
       (rd?'<button class="sm go" onclick="event.stopPropagation();doVisAdopt(\''+id+'\')">🏠 Nhận nuôi</button>':'<span class="dim">'+Math.round(g.pts)+'/'+VIS.need+'</span>')+'</div>'};
   modal('<h3>🐾 Mèo ghé chơi</h3><div class="dim vs-sub">Hôm nay: '+Math.min(V.n,VIS.perDay)+'/'+VIS.perDay+' lượt ghé · tối đa '+VIS.newPerDay+' bé lạ mới mỗi ngày. Bé thích món ăn trong bát, đồ chơi và nội thất hợp ý.</div>'+
     (ks.length?'<div class="vs-list">'+ks.map(row).join('')+'</div>':'<div class="dim vs-away">Chưa có bé lạ nào ghé. Để thức ăn trong bát và đặt đồ chơi, bé sẽ sớm ghé chơi.</div>')+

@@ -49,9 +49,12 @@ function coPage(){
     (P?'<div class="dim co-prev">Tuần trước: '+coTx(P.k).ic+' '+coTx(P.k).t+', cả nhóm đạt '+Math.floor(P.tot/P.goal*100)+'%.</div>':'');
 }
 const coShow=()=>{if($('modal').classList.contains('frw')&&FR.tab==='coop')frModal('<h3>👥 Bạn bè</h3>'+frTabs()+coPage())};
+let CO_BUSY=0;
 function coClaim(m){
+  if(CO_BUSY)return;CO_BUSY=1;
   frCall('coop-claim',{m}).then(j=>{coSet(j);coShow();setTimeout(netSync,300)})   // quà nằm trong hàng lệnh chờ: đồng bộ ngay để nhận
-   .catch(e=>toast(e.message||'Không nhận được',{type:'warn',title:'Việc chung'}));
+   .catch(e=>toast(e.message||'Không nhận được',{type:'warn',title:'Việc chung'}))
+   .finally(()=>{CO_BUSY=0});
 }
 
 /* ---------- Admin: thử nhanh, nằm ngay sau thẻ Thăm nhà bạn ---------- */

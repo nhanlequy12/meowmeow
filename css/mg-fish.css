@@ -23,7 +23,7 @@
 .mgf-hd button{min-height:36px}
 .mgf-slots{display:inline-flex;gap:3px}
 .mgf-sl{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);background:var(--panel2);font-size:11px}
-.mgf-sl.miss{color:#c0392b}
+.mgf-sl.miss{color:var(--bad)}
 .mgf-sl .mgf-fi img{width:16px;height:16px}
 .mgf-sc{position:relative;height:190px;border-radius:12px;overflow:hidden;border:3px solid var(--line);background:linear-gradient(#a9d8f2,#e4f3fb 50%);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .mgf-water{position:absolute;left:0;right:0;top:52%;bottom:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.14) 0 2px,transparent 2px 14px),linear-gradient(#6fb3d9,#3b78a6)}
@@ -69,7 +69,8 @@
 .mgf-bar{position:relative;height:22px;max-width:420px;margin:8px auto 0;border-radius:11px;border:3px solid var(--line);background:var(--panel2);overflow:hidden;visibility:hidden}
 .mgf-bar.on{visibility:visible}
 .mgf-zone{position:absolute;top:0;bottom:0;background:#5fbf72;box-shadow:inset 0 0 0 2px #2f8a45}
-.mgf-ndl{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#4e3026;border-radius:2px}
+.mgf-ndl{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px}
+html[data-theme=dark] .mgf-ndl{background:#fff8ec;box-shadow:0 0 4px rgba(0,0,0,.6)}
 .mgf-msg{min-height:20px;font-size:13px;margin:6px 0}
 .mgf-btn{min-width:160px;min-height:44px;font-size:15px;touch-action:manipulation}
 /* kết quả */

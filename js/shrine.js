@@ -196,13 +196,11 @@ return {
       g.save();g.beginPath();g.rect(x0-6,by-SH-6,SW+12,SH+6);g.clip();
       drawShrine(g,x0+jit,by-SH+(1-r)*SH,IM[0],1);if(t>RISE1)drawShrine(g,x0,by-SH,IM[1],clamp((t-RISE1)/.3,0,1)*(.8+.2*Math.sin(t*14)));
       g.restore();g.globalAlpha=1;
-      if(r<1&&on(40)){const sd=ch(.5)?1:-1;rp(p.x+sd*rnd(6,24),by,pick(['#6a4a44','#a88a78','#8a1020']),{vx:sd*rnd(6,26),vy:-rnd(10,34),g:90,life:rnd(.3,.55),sz:ch(.4)?2:1})}
     }else{        // vỡ đôi theo đường chéo, hai nửa trượt xa nhau và mờ dần
       const q=clamp((t-OUT0)/(END-OUT0),0,1),a=1-q,y0=by-SH;
       [[-1,[[0,0],[SW,0],[SW,SH*.3],[0,SH*.62]]],[1,[[0,SH*.62],[SW,SH*.3],[SW,SH],[0,SH]]]].forEach(h=>{
         const ox=h[0]*q*9,oy=h[0]*q*(h[0]<0?5:9);g.save();g.translate(x0+ox,y0+oy);g.beginPath();h[1].forEach((c,i)=>i?g.lineTo(c[0],c[1]):g.moveTo(c[0],c[1]));g.closePath();g.clip();drawShrine(g,0,0,IM[0],a);g.restore()});
       g.globalAlpha=1;
-      if(on(30))rp(p.x+rnd(-22,22),by-rnd(4,SH),pick(['#33242e','#5a4454','#8a1020','#eadfc4']),{vx:rnd(-14,14),vy:-rnd(0,20),g:80,life:rnd(.3,.6),sz:ch(.5)?2:1});
     }
     g.imageSmoothingEnabled=sm;
   },
@@ -215,6 +213,16 @@ return {
       g.fillStyle='#24120f';g.fillRect(hx-2.5,hy-1.5,5,4.5);g.fillRect(hx-1.5,hy-2.5,3,1);g.fillStyle='#f6dfb8';g.fillRect(hx-2,hy-1,1.8,3.5);g.fillRect(hx+.2,hy-1,1.8,3.5);g.fillRect(hx-1,hy-2,2,1);g.fillStyle='#16121a';g.fillRect(hx-2,hy+1.5,4,.6);
       g.globalAlpha=1;
     }
+    for(let i=S.length-1;i>=0;i--){const s=S[i],age=t-s.t;if(age<0||age>LIFE)continue;drawSlash(g,s,age)}
+  },
+  fx(e,p,k){
+    const t=k*DUR,S=e.skS||(e.skS=[]),by=p.y-13;
+    if(t>=RISE0&&t<OUT0){
+      const r=ease((t-RISE0)/(RISE1-RISE0));
+      if(r<1&&on(40)){const sd=ch(.5)?1:-1;rp(p.x+sd*rnd(6,24),by,pick(['#6a4a44','#a88a78','#8a1020']),{vx:sd*rnd(6,26),vy:-rnd(10,34),g:90,life:rnd(.3,.55),sz:ch(.4)?2:1})}
+    }else if(t>=OUT0){
+      if(on(30))rp(p.x+rnd(-22,22),by-rnd(4,SH),pick(['#33242e','#5a4454','#8a1020','#eadfc4']),{vx:rnd(-14,14),vy:-rnd(0,20),g:80,life:rnd(.3,.6),sz:ch(.5)?2:1});
+    }
     // mốc một lần: sóng lan khi đền lên xong, loạt chém lớn cuối
     if(e.sgB<1&&t>RISE1){e.sgB=1;rp(p.x,p.y-26,'#ff3a50',{sh:'ring',r:6,vr:95,life:.6});rp(p.x,p.y-26,'#1a0004',{sh:'ring',r:3,vr:80,life:.7})}
     if(e.sgB<2&&t>RISE1+.3){e.sgB=2;rp(p.x,p.y-1,'#ff6a78',{sh:'ring',r:8,vr:60,life:.7})}
@@ -222,8 +230,7 @@ return {
     // chém thưa lúc đầu, dày dần
     while(t>e.skT&&e.skT<4.25){addSlash(e,p,e.skT);e.skT+=e.skT<2.5?rnd(.24,.34):rnd(.11,.17)}
     for(let i=S.length-1;i>=0;i--){const s=S[i],age=t-s.t;if(age<0)continue;if(age>LIFE){S.splice(i,1);continue}
-      drawSlash(g,s,age);
-      if(age<SWP&&ch(.85)){const q=age/SWP,px=s.x+Math.cos(s.a)*s.len*q,py=s.y+Math.sin(s.a)*s.len*q,sd=ch(.5)?1:-1,v=rnd(14,44);   // bụi bắn vuông góc ở chỗ đầu sáng vừa cắt qua
+      if(age<SWP&&ch(.85)){const q=age/SWP,px=s.x+Math.cos(s.a)*s.len*q,py=s.y+Math.sin(s.a)*s.len*q,sd=ch(.5)?1:-1,v=rnd(14,44);
         rp(px,py,pick(DUST),{vx:-Math.sin(s.a)*sd*v,vy:Math.cos(s.a)*sd*v-6,g:60,life:rnd(.2,.42),sz:ch(.3)?2:1})}}
     if(t>1.2&&t<OUT0&&on(9))rp(p.x+rnd(-20,20),p.y-rnd(0,8),pick(['#8a1020','#e0283a','#1a0004']),{vy:-rnd(14,34),life:rnd(.3,.55)});
   },

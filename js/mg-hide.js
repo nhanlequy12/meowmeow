@@ -98,8 +98,10 @@ function mghGo(){
     '<small class="mh-tip">Chạm vào tai, đuôi, chân lộ ra sau đồ. Bàn phím: mũi tên để di chuyển, Enter để chọn.</small>');
   $('modal').classList.add('mhw');   // hộp rộng hơn để phòng không quá nhỏ (lõi tự gỡ lớp mgw; mhw gỡ khi về sảnh)
   const cv=$('mhcv');
+  cv.addEventListener('pointerdown',e=>{MH.pt=e.pointerType||''});
   cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();MH.kb=0;
-    mhTap((e.clientX-r.left)/r.width*WORLD_W,(e.clientY-r.top)/r.height*VH,(e.pointerType==='touch'?16:7)/(r.width/WORLD_W))});
+    const isT=(MH.pt||e.pointerType)==='touch';MH.pt='';
+    mhTap((e.clientX-r.left)/r.width*WORLD_W,(e.clientY-r.top)/r.height*VH,(isT?16:7)/(r.width/WORLD_W))});
   cv.addEventListener('keydown',mhKey);
   mhPlace();
   try{cv.focus({preventScroll:true})}catch(e){}
@@ -181,14 +183,14 @@ function mhDraw(cv){
 
 /* ---------- chạm ---------- */
 function mhTap(x,y,r){
-  const G=MH.G;if(!G||G.done||MH.end||MH.pause)return;
+  const G=MH.G;if(!G||G.done||MH.end||MH.pause||MH.hold||document.querySelector('.mxd-ov'))return;
   const X=x*2,Y=y*2,R=r*2,R2=R*R;
   const h=MH.hs.find(h=>!h.found&&h.mk.pts.some(p=>(p[0]+.5-X)**2+(p[1]+.5-Y)**2<=R2));
   if(h){if(!mghFind(G,h.uid))return;h.found=1;h.t=0;
     for(let i=0;i<3;i++)MH.fx.push({k:'h',x:h.ox+(i-1)*5,y:h.oy-30,vx:(i-1)*3,t:-i*.12,d:1.1});
     if(typeof sfx==='function')sfx('ok');
     const e=$('mhgot');if(e)e.textContent=G.got.length;
-    if(G.got.length===G.hid.length){G.r=mghEnd(G,mhMs());MH.end=setTimeout(mhFinish,700)}   // trả thưởng ngay, chỉ hoãn màn kết quả: đóng hộp sớm không mất xu
+    if(G.got.length===G.hid.length){G.r=mghEnd(G,mhMs());if(G.r&&typeof renderTop==='function')renderTop();MH.end=setTimeout(mhFinish,700)}   // trả thưởng ngay, chỉ hoãn màn kết quả: đóng hộp sớm không mất xu
     return}
   if(MH.hs.some(h=>h.found&&Math.abs(x-h.ox)<12&&y>h.oy-32&&y<h.oy+2))return;   // chạm vào bé đã tìm thấy: không tính sai
   MH.pen++;MH.fx.push({k:'p',x:clamp(x,12,WORLD_W-12),y:clamp(y,10,VH-6),t:0,d:.9});
@@ -197,7 +199,7 @@ function mhTap(x,y,r){
   if(mhLeft()<=0)mhFinish();
 }
 function mhKey(e){
-  if(!MH.G||!MH.cur)return;const c=MH.cur,st=e.shiftKey?18:6;
+  if(!MH.G||!MH.cur||MH.hold||MH.pause||document.querySelector('.mxd-ov'))return;const c=MH.cur,st=e.shiftKey?18:6;
   const mv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
   if(mv){e.preventDefault();MH.kb=1;c.x=clamp(c.x+mv[0],2,WORLD_W-2);c.y=clamp(c.y+mv[1],2,VH-2);
     const v=e.currentTarget.parentElement;if(v&&v.scrollWidth>v.clientWidth)v.scrollLeft=c.x*MH.sc-v.clientWidth/2;return}

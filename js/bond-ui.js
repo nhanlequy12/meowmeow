@@ -43,8 +43,9 @@ function askBond(uid,uid2){
     '<div class="row" style="justify-content:center;margin-top:10px"><button class="go" onclick="doBond('+uid+','+uid2+')">🤝 Kết thân</button><button onclick="openCat('+uid+')">Thôi</button></div>');
 }
 function doBond(uid,uid2){
-  const o=catBy(uid2);if(o&&o.room===cur&&typeof byeEnt==='function')byeEnt(o);
+  const o=catBy(uid2),inCur=o&&o.room===cur;
   const r=bondMerge(uid,uid2);if(r.err){toast(r.err,{type:'warn'});return}
+  if(inCur&&typeof byeEnt==='function')byeEnt(o);
   const c=catBy(uid);syncEnts();render();openCat(uid);
   toast(c.name+' +'+r.pts+' điểm thân thiết'+(r.h1>r.h0?' · lên '+r.h1+' tim':''),{icon:'💗',title:'Kết thân'});
 }
@@ -52,7 +53,7 @@ onBondUp=(c,h)=>{if(TOFF)return;if(typeof toast==='function')toast(c.name+' đã
 if(typeof wishDone==='function'){const W0=wishDone;wishDone=function(){const c=typeof wishCat==='function'?wishCat():null;W0.apply(this,arguments);if(c)bondAdd(c,BOND.gain.wish)}}
 // hộp phóng sinh: nhắc kết thân khi có bạn trùng loài
 {const R0=askRelease;askRelease=function(uids,step){R0.apply(this,arguments);
-  try{if(step===2||uids.length!==1)return;const c=catBy(uids[0]);if(!c)return;const best=S.cats.filter(o=>o!==c&&o.sp===c.sp).sort((a,b)=>bondPts(b)-bondPts(a))[0];if(!best)return;
+  try{if(step===2||uids.length!==1)return;const c=catBy(uids[0]);if(!c)return;const best=S.cats.filter(o=>o!==c&&o.sp===c.sp&&!bondProg(o).max).sort((a,b)=>bondPts(b)-bondPts(a))[0];if(!best)return;
     const mb=$('mbox'),row=mb&&mb.querySelector('.row');if(!row)return;
     row.insertAdjacentHTML('beforebegin','<div class="bd-hint">💡 '+esc(c.name)+' trùng loài với <b>'+esc(best.name)+'</b>. Kết thân thì '+esc(best.name)+' nhận <b>+'+(BOND.dup[c.star]||0)+'</b> điểm thân thiết thay cho xu. <button class="sm go" onclick="askBond('+best.uid+','+c.uid+')">🤝 Kết thân</button></div>');
   }catch(e){}}}

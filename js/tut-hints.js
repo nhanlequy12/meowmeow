@@ -151,7 +151,8 @@ const THB_BOOK=(()=>{
     .thb-label{overflow-wrap:anywhere}
     .thb-actions{display:grid;gap:5px;margin-top:10px}
     .thb-actions button,.thb-nav button{min-height:44px;padding:6px 9px;font-size:13px;line-height:1.3}
-    .thb-replay{background:var(--pink)}
+    .thb-replay{background:var(--pink);color:#6a2438}
+    html[data-theme=dark] .thb-replay{color:#3a1020}
     .thb-page p,.thb-question{margin:10px 0;overflow-wrap:anywhere}
     .thb-nav{display:flex;gap:6px;margin-top:12px}
     .thb-nav button{flex:1;min-width:0;overflow-wrap:anywhere}

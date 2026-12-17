@@ -227,7 +227,7 @@ function appOpenLegal(k){
   if(k)APP.lgk=k;else appKeepY();
   modal('<h3>📜 Điều khoản và quyền riêng tư</h3>'+appLegalHtml(APP.lgk,APP.lg?APP.lg[APP.lgk]:null).replace(/data-lg="(\w+)"/g,'onclick="appOpenLegal(\'$1\')"')+
     '<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="appBackSet()">‹ Quay về</button></div>');
-  if(!APP.lg)appLegal().then(()=>{const b=document.querySelector('#mbox .app-legal');if(b)appOpenLegal(APP.lgk)});
+  if(!APP.lg)appLegal().then(()=>{const m=document.getElementById('modal'),b=document.querySelector('#mbox .app-legal');if(m&&m.style.display==='flex'&&b)appOpenLegal(APP.lgk)});
 }
 
 if(APP.on){

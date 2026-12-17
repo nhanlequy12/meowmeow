@@ -85,6 +85,7 @@ function meStep(e,c,dt){
     if(first&&m.st!=='go'&&e.state!=='jump'&&e.state!=='bed'){const b=meBowl(m);if(b){const sp=meSpot(e,c,m,b);e.x=sp.x;e.y=sp.y;e.flip=sp.flip;e.goal={meal:1};e.state='meal';e.t=99;e.emo=null}} // đang xếp hàng hoặc đang ăn sẵn: đứng luôn ở chỗ
   }
   e.mst=m.st;e.mpr=mealProg(m);
+  if(e.state==='jump'&&e.j&&e.j.next==='climb'&&e.goal)e.goal.down=1;                               // đang leo lên tầng cao: quay đầu xuống ăn ngay
   if(e.state==='bed'||e.state==='jump'||e.state==='sig'||e.state==='bye'||e.state==='hide')return 0;  // chờ xong việc đang làm
   if(e.state==='use'&&e.goal&&(e.goal.at>=0||(e.goal.iid&&(()=>{const i=S.items.find(i=>i.iid===e.goal.iid),u=i&&FURN[i.fid].use;return u&&!u.floor&&u.dy<=-4})()))){if(!e.goal.down&&e.t>.25)e.t=.25;return 0}              // đang ở trên đồ leo trèo: nhảy xuống sớm
   const b=meBowl(m);
@@ -114,13 +115,13 @@ if(typeof putBed==='function'){const P0=putBed;putBed=function(uid){const r=P0.a
 // tư thế: xếp hàng thì ngồi, tới chỗ ăn thì đứng quay mặt vào bát, đang ăn thì cúi đầu theo nhịp
 {const E0=entPos;entPos=function(e){
   if(e.state!=='meal')return E0.apply(this,arguments);
-  const c=entCat(e),m=c&&mealOf(c);
-  if(!m||e.ms==null)return {x:e.x,y:e.y,sy:e.y,pose:idlePose(e),mw:m?m.st:null};
-  if(m.st!=='eat')return {x:e.x,y:e.y,sy:e.y,pose:'stand'};
+  const c=entCat(e),m=c&&mealOf(c),hv=e.hv>.05&&typeof hvSm==='function'?hvSm(e,0):(e.hv=0),gy=hv>.05?e.y:0;
+  if(!m||e.ms==null)return {x:e.x,y:e.y-hv,gy,sy:e.y,pose:idlePose(e),mw:m?m.st:null};
+  if(m.st!=='eat')return {x:e.x,y:e.y-hv,gy,sy:e.y,pose:'stand'};
   const t=e.mea||0,ease=clamp(t/.35,0,1),w=m.k==='w';
   // ăn: nhai chậm và thỉnh thoảng ngẩng lên một chút; uống: liếm nhanh, đầu gần như không rời bát
   const a=w?.23+.03*Math.sin(t*Math.PI*2*4.6):.19+.05*Math.sin(t*Math.PI*2*1.7)-.12*Math.pow(Math.max(0,Math.sin(t*Math.PI*2/3.6)),10);
-  return {x:e.x,y:e.y,sy:e.y,pose:'stand',meal:{a:a*ease,k:m.k}};
+  return {x:e.x,y:e.y-hv,gy,sy:e.y,pose:'stand',meal:{a:a*ease,k:m.k}};
 }}
 
 // vẽ cúi đầu: nửa trên sprite xoay quanh hông, nửa dưới (chân) vẽ nguyên chỗ
@@ -188,7 +189,8 @@ function meLabel(i){
   const T=RX.getTransform(),z=T.a;
   const tw=Math.ceil(txtW(tx,FT))+3;   // đo bằng canvas rời (js/ui.js): không đặt font trên canvas phòng
   const nx=Math.round(i.x-tw/2),ny=Math.round(i.y)+2;
-  if(T.b||T.c||T.a!==T.d){RX.font=FT;meLabelRaw(RX,k,n,tx,tw,nx,ny);return}   // canvas bị xoay, méo: vẽ thẳng như cũ
+  if(nx+tw<camX-4||nx>camX+VW+4||ny+8<camY-4||ny>camY+VHV+4)return; // ngoài khung nhìn: bỏ vẽ
+  if(T.b||T.c||T.a!==T.d||z!==Math.round(z)){RX.font=FT;meLabelRaw(RX,k,n,tx,tw,nx,ny);return}   // đang zoom mượt hoặc xoay: vẽ thẳng để khỏi phình bộ đệm
   // điểm ảnh thật của góc nhãn (nx-.5, ny-.5): phần nguyên để đặt ảnh, phần lẻ đưa vào canvas phụ
   const dx=(nx-.5)*z+T.e,dy=(ny-.5)*z+T.f,bx=Math.floor(dx+1e-6),by=Math.floor(dy+1e-6),fx=+(dx-bx).toFixed(3),fy=+(dy-by).toFixed(3);
   const key=k+'|'+(n>0?1:0)+'|'+tx+'|'+z+'|'+fx+'|'+fy;let cv=MELC.m.get(key);

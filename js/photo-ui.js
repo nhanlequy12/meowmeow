@@ -101,11 +101,11 @@ async function photoShoot(){
 function phThumb(rec,saved){
   const w=$('roomwrap');if(!w)return;w.querySelectorAll('.ph-thumb').forEach(x=>x.remove());
   const b=document.createElement('button');b.className='ph-thumb';b.setAttribute('aria-label','Xem ảnh vừa chụp');
-  if(!saved){PA.tmp=rec}
+  if(!saved){if(PA.tmp&&PA.tmp._u&&PA.tmp!==rec){try{URL.revokeObjectURL(PA.tmp._u)}catch(e){}}PA.tmp=rec}
   const u=saved?phUrl(rec):URL.createObjectURL(rec.blob);if(!saved)rec._u=u;
   b.innerHTML='<img alt="" src="'+u+'"><span>'+(rec.nw.length?rec.nw.map(k=>PH_STK_BY[k].ic).join(''):'📷')+'</span>';
   b.onclick=()=>{b.remove();openAlbum(saved?rec.id:'tmp')};
-  w.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),400)},PHC.thumbMs);
+  w.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>{b.remove();if(!saved&&PA.tmp===rec&&!phOn()&&rec._u){try{URL.revokeObjectURL(rec._u)}catch(e){}rec._u=null;PA.tmp=null}},400)},PHC.thumbMs);
 }
 
 /* ---------- album ---------- */

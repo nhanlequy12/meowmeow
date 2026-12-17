@@ -16,7 +16,7 @@ const fs=require('fs'),path=require('path'),readline=require('readline');
 const ROOT=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/roomup.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
-  '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,DAY,rupPrice,RUP};';
+  '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,STORY:typeof STORY!="undefined"?STORY:[],visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,DAY,rupPrice,RUP};';
 // mã game in gì ra console cũng không được lẫn vào stdout: server.py ghép câu trả lời theo thứ tự dòng
 console.log=console.info=console.warn=(...a)=>console.error(...a);
 (0,eval)(src);
@@ -73,6 +73,7 @@ function bad(sv){
   if(sv.rup!=null&&(typeof sv.rup!=='object'||Object.entries(sv.rup).some(([r,n])=>!own(ROOM,r)||!int(n,0,G.RUP.max))))return 'Cấp phòng không hợp lệ';
   if(sv.fdinv!=null&&(typeof sv.fdinv!=='object'||Object.entries(sv.fdinv).some(([id,q])=>!own(G.FOOD,id)||!int(q,0,1e5))))return 'Kho thức ăn không hợp lệ';
   if(sv.inv!=null&&(typeof sv.inv!=='object'||Object.entries(sv.inv).some(([id,q])=>!own(G.SUP,id)||!int(q,0,1e5))))return 'Túi đồ không hợp lệ';
+  for(const p of sv.trips){if(p&&p.kit!=null&&(typeof p.kit!=='object'||Object.entries(p.kit).some(([id,q])=>!own(G.SUP,id)||!int(q,0,1e5))))return 'Vật phẩm mang theo viễn chinh không hợp lệ'}
   // tiền sự kiện: phép kiểm cửa hàng sự kiện tin c, tot của bản lưu, nên chúng phải là số không âm (c âm = đổi đồ không mất tiền)
   const evi=sv.ev&&sv.ev.i;if(evi!=null&&(typeof evi!=='object'||Object.values(evi).some(x=>!x||typeof x!=='object'||!num(x.c,0,1e7)||!num(x.tot,0,1e7))))return 'Tiền sự kiện không hợp lệ';
   return '';
@@ -87,18 +88,21 @@ function replay(seed,pity,opt){
 }
 function judge(o){
   const N=o.neu,O=o.old,gift=o.gift||{coins:0,tickets:0,cats:[]},iss=o.issued||[];
-  let why=bad(N);if(why&&!o.trust)return {ok:0,why};
-  // mèo, đồ game tạm cất vào S.orph (js/game.js load: file dữ liệu lỗi) vẫn là của người chơi: tính như đang có, để cất vào rồi lấy ra không bị coi là mất hay mới
+  // mèo, đồ game tạm cất vào S.orph (js/game.js load: file dữ liệu lỗi) vẫn là của người chơi: gộp TRƯỚC khi kiểm bad(N) để mọi bé/đồ từ S.orph đều qua đủ kiểm tra cấu trúc và giới hạn
   // bỏ bản trùng mã (uid, iid) với danh sách chính hoặc trùng nhau trong S.orph: không cho nhân bản mèo, đồ qua S.orph
-  const uniq=(L,X,k)=>{const s=new Set(L.map(x=>x[k]));return X.filter(x=>!s.has(x[k])&&s.add(x[k]))};
-  const unorph=sv=>{const p=sv&&sv.orph;if(!p||typeof p!=='object')return;if(Array.isArray(p.cats))sv.cats=sv.cats.concat(uniq(sv.cats,p.cats.filter(c=>c&&own(SP,c.sp)),'uid'));if(Array.isArray(p.items))sv.items=sv.items.concat(uniq(sv.items,p.items.filter(i=>i&&own(FURN,i.fid)),'iid'))};
-  if(!why){unorph(N);if(O)unorph(O)}
+  const uniq=(L,X,k)=>{const s=new Set(L.map(x=>x&&x[k]));return X.filter(x=>x&&!s.has(x[k])&&s.add(x[k]))};
+  const unorph=sv=>{if(!sv||typeof sv!=='object'||!Array.isArray(sv.cats)||!Array.isArray(sv.items))return;const p=sv.orph;if(!p||typeof p!=='object')return;
+    if(Array.isArray(p.cats))sv.cats=sv.cats.concat(uniq(sv.cats,p.cats.filter(c=>c&&own(SP,c.sp)),'uid'));
+    if(Array.isArray(p.items))sv.items=sv.items.concat(uniq(sv.items,p.items.filter(i=>i&&own(FURN,i.fid)),'iid'))};
+  unorph(N);if(O)unorph(O);
+  let why=bad(N);if(why&&!o.trust)return {ok:0,why};
   // lượt gacha đã dùng (bỏ những lượt máy chủ đã ghi nhận ở lần trước) phải đúng thứ tự hàng lượt
   const used=(Array.isArray(N.rqUsed)?N.rqUsed:[]).filter(u=>u&&u.q>o.ack);
   if(used.length>iss.length)return {ok:0,why:'Lượt gacha không khớp với máy chủ'};
   for(let i=0;i<used.length;i++)if(used[i].q!==iss[i].q)return {ok:0,why:'Lượt gacha không khớp với máy chủ'};
+  if(O&&O.tut&&O.tut.done&&!(N.tut&&N.tut.done)&&!o.trust)return {ok:0,why:'Tiến độ hướng dẫn bị lùi'};
   const tutOpen=o.first||(O&&O.tut&&!O.tut.done);
-  let pity=o.pity,tutRoll=tutOpen?1:0;const exp=new Map();
+  let pity=o.pity,tutRoll=tutOpen&&(!O||!O.cats.some(c=>c.star>=4))?1:0;const exp=new Map();
   for(let i=0;i<used.length;i++){
     if(used[i].t&&!tutRoll&&!o.trust)return {ok:0,why:'Lượt gacha tân thủ không hợp lệ'};
     if(used[i].t)tutRoll=0;
@@ -113,7 +117,7 @@ function judge(o){
     const gs=(gift.cats||[]).slice(),own0=N.cats.filter(c=>{const i=gs.findIndex(g=>g.sp===c.sp&&(!g.star||g.star===c.star));if(i<0)return true;gs.splice(i,1);return false});
     const wealth=N.coins+TICKET_COST*N.tickets-Math.max(0,gift.coins||0)-TICKET_COST*Math.max(0,gift.tickets||0);
     const n5=own0.filter(c=>c.star===5).length,n4=own0.filter(c=>c.star>=4).length,nr=Object.keys(N.rooms).length;
-    if(N.level>4||wealth>3000||own0.length>8||n5>1||n4>3||N.items.length>15||nr>2)
+    if(N.level>4||wealth>4500||own0.length>8||n5>1||n4>3||N.items.length>15||nr>2)
       return {ok:0,fresh:1,why:'Máy này đã có sẵn tiến độ (cấp '+N.level+', '+N.cats.length+' mèo) trước khi vào máy chủ'};
     res.budget={c:BASE_C(N.level),x:500};return res;
   }
@@ -128,23 +132,25 @@ function judge(o){
   const migOk=(p,c)=>mig&&p.sp===c.sp&&p.sex===c.sex&&((p.coat||'')===(c.coat||'')||(!p.coat&&c.coat===p.sp+'_0'))&&(p.star===c.star||(p.star===4&&c.star===5&&MIG5.includes(c.sp)))&&p.traits.filter(t=>!c.traits.includes(t)).length<=1&&c.traits.length<=p.traits.length+1; // nâng cấp chỉ đổi hoặc thêm đúng một thuộc tính
   for(const c of N.cats){const p=om.get(c.uid);if(p&&((!sameCat(p,c)&&!migOk(p,c))||(p.born||0)!==(c.born||0)||(p.q||0)!==(c.q||0)||(p.vq||'')!==(c.vq||'')))return {ok:0,why:'Mèo "'+String(c.name).slice(0,16)+'" bị đổi giống, sao, màu, giới tính hoặc thuộc tính'}}
   // mèo mới: gacha thì phải khớp kết quả chạy lại; ngoài gacha chỉ có quà quản trị viên và bé khởi đầu
-  const gifts=(gift.cats||[]).slice();let starter=tutOpen?1:0,nfree=0;
+  const gifts=(gift.cats||[]).slice();let starter=tutOpen&&O.cats.length===0?1:0,nfree=0,vnew=0;
   // mèo ghé chơi (js/visit.js): mã đã nhận nuôi trong hạn không được biến mất khỏi S.vis.ad (để không nhận nuôi lại cùng một bé)
   const V=G.VIS,today=V?G.visDay(o.now||Date.now()):0,oad=new Set((O.vis&&Array.isArray(O.vis.ad))?O.vis.ad:[]),nad=new Set((N.vis&&Array.isArray(N.vis.ad))?N.vis.ad:[]),vsl=new Set();
+  const vMax=V?V.newPerDay*Math.max(1,Math.ceil(Math.max(1,o.dt)/86400))+2:0;
   if(V){for(const id of oad){const p=G.visParse(id);if(p&&p.d>=today-V.keep&&!nad.has(id))return {ok:0,why:'Thiếu dữ liệu bé đã nhận nuôi'};if(p)vsl.add(G.visSlot(id))}}
   for(const c of N.cats){
     if(om.has(c.uid))continue;
     if(c.vq!=null&&!c.q){const p=V&&G.visParse(c.vq);
-      if(!p)return {ok:0,why:'Có bé nhận nuôi không khớp với máy chủ'};
+      if(!p||N.level<V.lv)return {ok:0,why:'Có bé nhận nuôi không khớp với máy chủ'};
       if(p.d>today+1||p.d<today-V.keep)return {ok:0,why:'Có bé nhận nuôi không khớp với máy chủ'};
       const sl=G.visSlot(c.vq);if(oad.has(c.vq)||vsl.has(sl)||!nad.has(c.vq))return {ok:0,why:'Có bé nhận nuôi không khớp với máy chủ'};
       const e=G.visGen(c.vq);if(!e||!sameCat(e,c))return {ok:0,why:'Có bé nhận nuôi không khớp với máy chủ'};
+      if(++vnew>vMax)return {ok:0,why:'Nhận nuôi quá nhiều bé ghé chơi cùng lúc'};
       vsl.add(sl);nfree++;continue}
     if(c.q){const e=exp.get(c.q);if(!e)return {ok:0,why:'Có bé từ gacha không khớp với máy chủ'};
       if(!sameCat(e,c))return {ok:0,why:'Có bé từ gacha không khớp với máy chủ'};exp.delete(c.q);continue}
     const gi=gifts.findIndex(g=>g.sp===c.sp&&(!g.star||g.star===c.star));
     if(gi>=0){gifts.splice(gi,1);nfree++;continue}
-    if(starter&&c.star===1){starter=0;nfree++;continue}
+    if(starter&&c.star===1&&c.traits.length<=2&&c.traits.every(t=>!TRAITS[t].ex)){starter=0;nfree++;continue}
     return {ok:0,why:'Có bé không rõ nguồn gốc ('+SP[c.sp].n+' '+c.star+'★)'};
   }
   // mèo mất đi chỉ được tính tiền phóng sinh trong giới hạn số lần phóng sinh
@@ -156,14 +162,41 @@ function judge(o){
   const dRel=Math.max(0,(N.released|0)-(O.released|0));
   const refund=gone.map(c=>{const g=G.releaseGift(c);return g.coins+TICKET_COST*g.ticket}).sort((a,b)=>a-b).slice(0,dRel).reduce((a,b)=>a+b,0);
   const newRooms=Object.keys(N.rooms).filter(r=>!O.rooms[r]).length;
+  // cờ quà một lần không được phép tắt lại để nhận nhiều lần
+  if(O.wxMig&&!N.wxMig)return {ok:0,why:'Dữ liệu quà một lần bị lùi'};
+  if(O.med&&O.med.gw&&!(N.med&&N.med.gw))return {ok:0,why:'Dữ liệu quà một lần bị lùi'};
+  const g0=(O.tut&&O.tut.got)||{},g1=(N.tut&&N.tut.got)||{};
+  for(const k in g0)if(g0[k]&&!g1[k])return {ok:0,why:'Dữ liệu quà một lần bị lùi'};
   const water=FURN.waterbowl?FURN.waterbowl.price:0,wxMig=!O.wxMig&&N.wxMig?Object.keys(N.rooms).length:0; // bát nước tặng mỗi phòng (một lần) và kèm phòng mới
   // quà của hướng dẫn thời tiết (js/tut-wx.js): một thiết bị chạy pin và 200 xu + 1 vé, mỗi phần một lần
-  const g0=(O.tut&&O.tut.got)||{},g1=(N.tut&&N.tut.got)||{};
   const wxGift=(g1.wxdev&&!g0.wxdev?Math.max(FURN.bheater.price,FURN.bfan.price):0)+(g1.wxrw&&!g0.wxrw?200+TICKET_COST:0);
   // quà hướng dẫn điện năng (js/tut-pw.js): ổ điện (đơn hoặc chống nước, có thể kèm quạt pin nếu chưa có thiết bị) + 50 xu; thưởng 150 xu
   const pwGift=(g1.pwgift&&!g0.pwgift?Math.max(FURN.out1.price,FURN.outwet.price)+FURN.bfan.price+50:0)+(g1.pwrw&&!g0.pwrw?150:0);
   // nước tặng một lần khi nước bắt đầu phải mua (js/med.js, cờ S.med.gw) và quà hướng dẫn Nhà thuốc (js/tut-med.js, cờ medgift): thuốc cơ bản, thuốc hô hấp, 5 chai nước lọc
   const P=id=>G.SUP[id]?G.SUP[id].price:0,medGift=(N.med&&N.med.gw&&!(O.med&&O.med.gw)?12*P('w_plain'):0)+(g1.medgift&&!g0.medgift?P('t_basic')+P('m_resp')+5*P('w_plain'):0);
+  // cốt truyện (js/story.js, js/story-data.js): thưởng chương mới nhận và trang nhật ký; danh sách chương đã nhận và số chương không được lùi
+  const ST=G.STORY||[],os=(O.story&&typeof O.story==='object')?O.story:{},ns=(N.story&&typeof N.story==='object')?N.story:{};
+  const ogot=new Set(Array.isArray(os.got)?os.got:[]),ngot=new Set(Array.isArray(ns.got)?ns.got:[]);
+  for(const i of ogot)if(!ngot.has(i))return {ok:0,why:'Dữ liệu cốt truyện bị lùi'};
+  if(os.ch!=null&&ns.ch!=null&&(ns.ch|0)<(os.ch|0))return {ok:0,why:'Dữ liệu cốt truyện bị lùi'};
+  let storyVal=0,storyXpAdd=0;
+  for(const i of ngot){if(ogot.has(i))continue;
+    if(!int(i,0,ST.length-1))return {ok:0,why:'Chương cốt truyện không hợp lệ'};
+    const C=ST[i];if(N.level<C.lv)return {ok:0,why:'Chương cốt truyện chưa đủ cấp'};
+    storyVal+=C.c+TICKET_COST*C.tk+(C.fid&&FURN[C.fid]?FURN[C.fid].price:0);
+    storyXpAdd+=20+10*Math.min(i+1,ST.length);
+  }
+  const oCh=Math.max(ST.length,os.ch|0),nCh=Math.max(ST.length,ns.ch|0);
+  if(ST.length&&nCh>oCh){
+    if(nCh-oCh>5)return {ok:0,why:'Trang nhật ký tăng quá nhanh'};
+    for(let ch=oCh;ch<nCh;ch++){const p=ch-ST.length+1;storyVal+=200+100*Math.min(N.level,MAX_LV)+TICKET_COST*(p%3?1:2);storyXpAdd+=20+10*ST.length}
+  }
+  // kỷ vật cốt truyện: mỗi món tối đa 1 chiếc, chỉ được thêm khi chương tương ứng đã nhận
+  if(ST.length){const oc=new Set(O.items.map(x=>x.fid)),nc={};
+    for(const it of N.items){const f=FURN[it.fid];if(!f||f.cat!=='story')continue;
+      if((nc[it.fid]=(nc[it.fid]||0)+1)>1)return {ok:0,why:'Trùng kỷ vật cốt truyện'};
+      if(!oc.has(it.fid)){const ci=ST.findIndex(c=>c.fid===it.fid);if(ci<0||!ngot.has(ci))return {ok:0,why:'Kỷ vật cốt truyện chưa mở khóa'}}}
+  }
   // cửa hàng sự kiện (js/event.js, S.ev.i[khóa].b): món đổi bằng tiền sự kiện làm V tăng mà tiền sự kiện không nằm trong V.
   // Tính món mới đổi so với O, mỗi món tối đa lim của đợt, chỉ khi đợt đã bắt đầu, chưa quá 14 ngày sau khi hết và O chưa quy đổi (cv); số đã đổi không được lùi
   const oi=(O.ev&&O.ev.i)||{},ni=(N.ev&&N.ev.i)||{},tn=o.now||Date.now();let evv=0;
@@ -179,14 +212,18 @@ function judge(o){
     const os=oi[key]||{},ns=ni[key]||{},earn=Math.min(Math.max(0,(+ns.tot||0)-(+os.tot||0)),EV_DAY*(Math.ceil(Math.max(0,o.dt)/86400)+1));
     if(cost>0&&cost>(+os.c||0)+earn-(+ns.c||0))return {ok:0,why:'Tiền sự kiện không đủ cho số món đã đổi'};
     evv+=cv} // hộp ăn = 8 suất = giá món (value() tính kho theo giá/8)
-  const known=evv+(gift.coins||0)+TICKET_COST*(gift.tickets||0)+GACHA_COST*nfree+refund+newRooms*(FURN.bowl.price+water)+wxMig*water+(tutOpen?TUT_GIFT:0)+wxGift+pwGift+medGift;
+  const valO=value(O),valN=value(N);
+  const gCoins=Math.max(-O.coins,gift.coins||0),gTks=Math.max(-O.tickets,gift.tickets||0);
+  const tutBonus=tutOpen&&valO<6500?Math.min(TUT_GIFT,Math.max(0,6500-valO)):0;
+  const tutXp=tutOpen&&totXp(O)<350?Math.min(300,Math.max(0,350-totXp(O))):0;
+  const known=evv+storyVal+gCoins+TICKET_COST*gTks+GACHA_COST*nfree+refund+newRooms*(FURN.bowl.price+water)+wxMig*water+tutBonus+wxGift+pwGift+medGift;
   const lv=Math.min(O.level,MAX_LV),hr=Math.max(0,o.dt)/3600;
   let bc=Math.min(CAP_C(lv),(o.budget&&o.budget.c!=null?o.budget.c:CAP_C(lv))+RATE_C(lv)*hr);
-  const needC=value(N)-value(O)+GACHA_COST*deaths.length-known;
+  const needC=valN-valO+GACHA_COST*deaths.length-known;
   if(!(needC<=bc+1))return {ok:0,why:'Xu tăng nhanh bất thường'};
   bc-=Math.max(0,needC);
   let bx=Math.min(CAP_X(lv),(o.budget&&o.budget.x!=null?o.budget.x:CAP_X(lv))+RATE_X(lv)*hr);
-  const needX=totXp(N)-totXp(O)-3*used.length-20*newRooms-(tutOpen?300:0);
+  const needX=totXp(N)-totXp(O)-3*used.length-20*newRooms-storyXpAdd-tutXp;
   if(!(needX<=bx+1))return {ok:0,why:'Kinh nghiệm tăng nhanh bất thường'};
   bx-=Math.max(0,needX);
   res.budget={c:bc,x:bx};

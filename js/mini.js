@@ -64,15 +64,22 @@ const MGS={own:0,stop:new Map()};
 function mgOnStop(f){if(typeof f==='function')MGS.stop.set(String(f),f)}
 function mgStopAll(){MGS.stop.forEach(f=>{try{f()}catch(e){}})}
 function mgModal(h){MGS.own=1;try{modal(h)}finally{MGS.own=0}$('modal').classList.remove('mhw');$('modal').classList.add('mgw')}   // mhw: hộp rộng của Trốn tìm
-{const M0=modal;modal=function(){if(!MGS.own){$('modal').classList.remove('mgw');mgStopAll()}return M0.apply(this,arguments)}}
-{const C0=closeModal;closeModal=function(){$('modal').classList.remove('mgw');mgStopAll();return C0.apply(this,arguments)}}
+{const M0=modal;modal=function(){if(!MGS.own){$('modal').classList.remove('mgw','mhw');mgStopAll()}return M0.apply(this,arguments)}}
+{const C0=closeModal;closeModal=function(){$('modal').classList.remove('mgw','mhw');mgStopAll();return C0.apply(this,arguments)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)MGS.stop.forEach(f=>{try{f(1)}catch(e){}})});
 // hỏi trước khi bỏ ván có thưởng. get(): ván đang chơi; open(): về màn đầu của trò (tự dừng ván); pause/resume: ngừng trò trong lúc hỏi
+let MG_CLOSE=null;
 function mgQuit(ic,get,open,pause,resume){
-  const G=get();if(!G||!G.rew||G.done||typeof mxConfirm!=='function')return open();
+  const G=get(),go=MG_CLOSE||open;MG_CLOSE=null;
+  if(!G||!G.rew||G.done||typeof mxConfirm!=='function')return go();
   if(pause)pause();
   mxConfirm('Bỏ ván này? Lượt có thưởng của ván này sẽ mất.',{title:ic+' Bỏ ván',ok:'Bỏ ván',cancel:'Chơi tiếp',danger:1,safe:1})
-    .then(y=>{if(get()!==G)return;if(y)open();else if(resume)resume()});
+    .then(y=>{if(get()!==G)return;if(y)go();else if(resume)resume()});
+}
+function mgAskClose(){
+  const m=$('modal');if(!m||(!m.classList.contains('mgw')&&!m.classList.contains('mtw')))return false;
+  const b=$('mbox')&&$('mbox').querySelector('button[onclick*="Quit()"]');if(!b)return false;
+  MG_CLOSE=closeModal;try{b.click()}finally{MG_CLOSE=null}return true;
 }
 const mgBackBtn=()=>'<button class="sm mg-back" onclick="openMini()">‹ Quay về</button>';
 
@@ -90,7 +97,7 @@ function openMini(){
 }
 function mgGo(id){const o=mgInfo(id);if(!o||!mgOpen(id))return;const f=typeof o.open==='function'?o.open:window[o.open];if(f)f()}
 window.openMini=openMini;window.mgGo=mgGo;
-window.mgModal=mgModal;window.mgOnStop=mgOnStop;window.mgQuit=mgQuit;window.mgBackBtn=mgBackBtn;
+window.mgModal=mgModal;window.mgOnStop=mgOnStop;window.mgQuit=mgQuit;window.mgAskClose=mgAskClose;window.mgBackBtn=mgBackBtn;
 
 /* ---------- nút trên cùng ---------- */
 {const R0=renderTop;renderTop=function(){R0.apply(this,arguments);if(!mgAny())return;

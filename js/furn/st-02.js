@@ -65,9 +65,9 @@ Art.addFurn({
     b.tri(4.8,5.9,5.4,3.3,6.4,5.8,lt(wood,.18),'x');b.tri(11.6,5.8,12.6,3.3,13.2,6,lt(wood,.18),'x');
     // Mặt số tròn ngà với vạch và kim.
     b.ell(9,11.1,4.5,4.5,dark);b.ell(9,11.1,3.85,3.85,ivory,'x');
-    for(let k=0;k<12;k++){const t=k*Math.PI/6;const x=9+Math.cos(t)*3.05,y=11.1+Math.sin(t)*3.05;b.dot(Math.round(x*2),Math.round(y*2),dark,'x')}
+    for(let k=0;k<12;k++){const t=k*Math.PI/6;const x=9+Math.cos(t)*3.05,y=11.1+Math.sin(t)*3.05;b.dot(x,y,dark,'x')}
     b.cap(9,8.3,9,9.0,.14,dark,'x');b.cap(11.8,11.1,12.5,11.1,.14,dark,'x');b.cap(9,13.2,9,13.9,.14,dark,'x');b.cap(6.2,11.1,6.9,11.1,.14,dark,'x');
-    b.cap(9,11.1,7.3,9.7,.18,dark,'x');b.cap(9,11.1,10.3,13.1,.18,dark,'x');b.dot(18,22,INK,'x');
+    b.cap(9,11.1,7.3,9.7,.18,dark,'x');b.cap(9,11.1,10.3,13.1,.18,dark,'x');b.dot(9,11.1,INK,'x');
     // Cửa kính dài.
     b.rect(5.8,16.5,6.4,19,dk(wood,.18));b.rect(6.4,17.2,5.2,17.7,glass,'x');
     b.cap(7,18,7,34.5,.16,lt(glass,.35),'x');b.cap(11,18,11,34.5,.16,dk(glass,.25),'x');

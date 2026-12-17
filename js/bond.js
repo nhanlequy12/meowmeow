@@ -54,5 +54,5 @@ function bondMerge(uid,uid2){
 {const H0=happyTarget;happyTarget=function(c){const fx=tE(c,'fixedHappy');const v=H0.apply(this,arguments);return fx?v:clamp(v+BOND.happy*bondLv(c),0,100)}}
 {const C0=coinCalc;coinCalc=function(c){const r=C0.apply(this,arguments);const h=bondLv(c);if(h)r.coins*=1+BOND.coin*h;return r}}
 {const P0=petCat;petCat=function(c){const n=P0.apply(this,arguments);if(!n)return n;bondAdd(c,BOND.gain.pet);const b=BOND.pet[bondLv(c)]||0;if(b){S.coins+=b;save()}return n+b}}
-{const T0=claimTrip;claimTrip=function(slot){const p=S.trips[slot];const r=T0.apply(this,arguments);if(r&&r.cat)bondAdd(r.cat,BOND.gain.trip);return r}}
+{const T0=claimTrip;claimTrip=function(slot){const p=S.trips[slot];const r=T0.apply(this,arguments);if(r&&r.cat){bondAdd(r.cat,BOND.gain.trip);save()}return r}}
 if(typeof mealGain==='function'){const M0=mealGain;mealGain=function(c,b,k,id,q){const r=M0.apply(this,arguments);if(r&&r.fav&&q>=.5)bondAdd(c,k==='f'?BOND.gain.fav:BOND.gain.favw);return r}}

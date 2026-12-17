@@ -4,12 +4,12 @@
 .mh-left{display:inline-block;padding:4px 12px;border-radius:12px;background:var(--panel2);border:2px solid var(--gold);font-size:13px;margin-bottom:8px}
 .mh-left.none{border-color:var(--soft);color:var(--dim)}
 .mh-room{font-size:13px;margin:2px 0 6px}
-.mh-bad{color:#c8323c}
+.mh-bad{color:var(--bad)}
 .mh-note{display:block;color:var(--dim);font-size:12px;margin-top:4px;line-height:1.45}
 .mh-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;font-size:13px;margin-bottom:6px;padding-right:26px}
 .mh-hd button{min-height:36px}
 #mhtime{display:inline-block;min-width:58px;text-align:center;font-weight:700}
-#mhtime.low{color:#c8323c}
+#mhtime.low{color:var(--bad)}
 #mhtime.hit{animation:mhHit .35s}
 @keyframes mhHit{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .mh-view{margin:0 auto;overflow-x:auto;overflow-y:hidden;border-radius:8px;border:2px solid var(--line);line-height:0;width:fit-content}

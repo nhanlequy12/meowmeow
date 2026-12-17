@@ -3,14 +3,18 @@
      Danh sách file cần lưu lấy từ chính index.html (mọi thẻ <script src> và <link href>), nên thêm file mới không phải sửa ở đây.
    - /api/ (máy chủ nhiều người chơi) và preview/ không lưu.
    - Thông báo đẩy không kèm nội dung: nhận được thì hỏi máy chủ (api/push/pull) xem cần báo gì. */
-const CACHE='meoxu-v1',ICON='icons/icon-192.png',BADGE='icons/badge-96.png';
+const CACHE='meoxu-v2',ICON='icons/icon-192.png',BADGE='icons/badge-96.png';
 const key=u=>{u=new URL(u,self.location);u.search=u.hash='';return u.href};   // lưu theo đường dẫn, bỏ ?query để không đọng nhiều bản của cùng một file
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
-  const c=await caches.open(CACHE),r=await fetch('index.html',{cache:'no-cache'}),html=await r.clone().text();
-  await c.put(key('index.html'),r.clone());await c.put(key('./'),r);
+  const r=await fetch('index.html',{cache:'no-cache'});
+  if(!r.ok)throw new Error('index.html HTTP '+r.status);
+  const html=await r.clone().text();
   const urls=[...html.matchAll(/<script[^>]+src="([^"]+)"/g),...html.matchAll(/<link[^>]+href="([^"]+)"/g)].map(m=>m[1]).filter(u=>!/^[a-z]+:/i.test(u));
+  if(!urls.length)throw new Error('empty asset list');
+  const c=await caches.open(CACHE);
+  await c.put(key('index.html'),r.clone());await c.put(key('./'),r);
   urls.push(ICON,BADGE);
-  await Promise.all(urls.map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?c.put(key(u),r):0).catch(()=>0)));
+  await Promise.all(urls.map(u=>fetch(u,{cache:'no-cache'}).then(res=>res.ok?c.put(key(u),res):0).catch(()=>0)));
   const keep=new Set([key('index.html'),key('./'),...urls.map(key)]);
   for(const q of await c.keys())if(!keep.has(key(q.url)))await c.delete(q);   // bỏ file không còn trong index.html (vd js/breed.js đã gỡ) và các bản có ?query cũ
   await self.skipWaiting();

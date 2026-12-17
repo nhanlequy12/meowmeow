@@ -240,7 +240,7 @@ function doMedAdmit(uid,pay,min,btn){
     if(q.list&&!(q.err&&!q.charity)&&(q.pay!==pay||q.min!==min)){toast('Viện phí vừa đổi. Xem lại rồi xác nhận.',{type:'warn',title:'Bệnh viện',key:'mederr'});MU.busy=0;return medAsk(uid)}   // không trừ khác số đã hiện
     const p=hospAdmit(uid);closeModal();
     if(p.err&&!p.list||p.err&&!p.charity)toast(p.err,{type:'warn',title:'Bệnh viện',key:'mederr'});
-    else{MU.res=null;toast('đã nhập viện · −'+mdXu(p.pay)+'. Ra viện sau '+p.min+' phút.',{icon:'🏥',title:p.c.name,key:'medhosp'})}
+    else{MU.res=null;if(typeof syncEnts==='function')syncEnts();toast('đã nhập viện · −'+mdXu(p.pay)+'. Ra viện sau '+p.min+' phút.',{icon:'🏥',title:p.c.name,key:'medhosp'})}
   }finally{MU.busy=0}
   if(medOn()){MU.tab='hosp';medDraw(1)}render();
 }

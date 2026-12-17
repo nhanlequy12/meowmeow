@@ -28,6 +28,14 @@ const later=m=>T.setToff(m*60000);
   const r=T.qkTripGo();ok('Không lấy bé đã được cho đi ngủ; hết bé thì ô để trống, quà vẫn nhận',r.back.length===1&&r.none===1&&!S.trips[0]);
   a.en=90;sky('blizzard');const r2=T.qkTripGo();ok('Bão tuyết thì ô đó nghỉ',r2.bad.length===1&&!r2.go.length);sky('drizzle');ok('Mưa nhẹ vẫn đi',T.qkTripGo().go.length===1);
 }
+{const S=reset(),a=cat(),b=cat();T.startTrip(0,a.uid,'alley');T.startTrip(1,b.uid,'market');later(60);
+  a.bm=1;b.en=5;const r=T.qkTripGo();
+  ok('Gửi lại không đánh thức chính bé cũ đã được cho đi ngủ',!S.trips[0]&&!S.trips[1]&&r.none===2);
+  a.bm=0;a.en=90;b.en=5;T.setDest(d=>({type:d==='alley'?'blizzard':'sunny',w:T.WX[d==='alley'?'blizzard':'sunny'],temp:24}));
+  const r2=T.qkTripGo();
+  ok('Ô 0 gặp bão tuyết thì bé khỏe của ô 0 được cử đi thay cho ô 1',r2.bad.includes('alley')&&S.trips[1]&&S.trips[1].uid===a.uid);
+  sky('sunny');
+}
 {const S=reset();S.rooms.bedroom={at:1};[0,1,2].forEach(()=>cat());cat({room:'bedroom',full:10,wa:10});S.items=[];
   ['living','bedroom'].forEach(r=>{T.giveBowl(r);T.giveWater(r)});S.items.forEach(i=>{i.left=0;i.fl=[];i.w=0;i.wl=[]});
   S.fdinv={kibble:2};S.inv={w_plain:0};

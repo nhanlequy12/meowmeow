@@ -67,7 +67,7 @@ Art.addFurn({
           }else{
             b.tri(root-.45,9.6,root+.45,9.6,x,y,c);
             stem(root,9.2,x,y+.4,.2,c);
-            b.dot(Math.round(x*2),Math.round(y*2),light,'x');
+            b.dot(x,y,light,'x');
           }
         });
         if(s===3){

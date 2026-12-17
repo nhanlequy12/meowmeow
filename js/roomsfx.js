@@ -7,15 +7,17 @@
    - Chỉ phát khi S.set.rsfx khác false (mặc định BẬT), âm lượng S.set.rsfxv > 0 (mặc định 0,5), tab Phòng, trang hiện, không có #gz,
      không đang xoay ngang-nhắc, hướng dẫn tân thủ đã xong. AudioContext riêng, chỉ tạo trong cú chạm/bấm phím; suspend khi trang ẩn.
    Chưa ai nghe bằng tai: chỉ kiểm không lỗi, không im, đỉnh âm lượng nhỏ. */
-const RS={ac:null,meowT:-1e9,purrEnd:0,petT:-1e9,napT:0,log:[]};
+const RS={ac:null,meowT:-1e9,purrEnd:0,petT:-1e9,napT:0,log:[],idleAt:0};
+const RS_NOISE=new WeakMap();
+const rsLog=s=>{RS.log.push(s);if(RS.log.length>200)RS.log.splice(0,RS.log.length-200)};
 const RS_K=.5;   // hệ số chung: ở âm lượng 100% đỉnh mỗi tiếng khoảng 0,1
 const rsOn=()=>!(S&&S.set&&S.set.rsfx===false);
 const rsVol=()=>{const v=S&&S.set?S.set.rsfxv:null;return v==null||!isFinite(+v)?.5:Math.max(0,Math.min(1,+v))};
 const rsCan=()=>rsOn()&&rsVol()>0&&tab==='home'&&!document.hidden&&window.__mxHidden!==true&&!(document.getElementById('gz')||{classList:{contains:()=>0}}).classList.contains('on')
   &&S.tut&&S.tut.done&&!(typeof needLandscape==='function'&&needLandscape());
 function rsMake(){if(RS.ac)return RS.ac;try{RS.ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}return RS.ac}
-function rsRun(f){const ac=RS.ac;if(!ac)return false;const go=()=>f(ac,ac.currentTime+.01);if(ac.state!=='running')ac.resume().then(go,()=>{});else go();return true}
-const rsNoise=(ac,d)=>{const n=Math.max(1,Math.floor(ac.sampleRate*d)),b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;return s};
+function rsRun(f){const ac=RS.ac;if(!ac)return false;RS.idleAt=performance.now();const go=()=>f(ac,ac.currentTime+.01);if(ac.state!=='running')ac.resume().then(go,()=>{});else go();return true}
+const rsNoise=(ac,d)=>{const n=Math.max(1,Math.floor(ac.sampleRate*d));let m=RS_NOISE.get(ac);if(!m){m=new Map();RS_NOISE.set(ac,m)}let b=m.get(n);if(!b){b=ac.createBuffer(1,n,ac.sampleRate);const a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;m.set(n,b)}const s=ac.createBufferSource();s.buffer=b;return s};
 // các tiếng: v là đỉnh (đã nhân âm lượng)
 function rsChew(ac,t,v){const s=rsNoise(ac,.05),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=1000+Math.random()*500;f.Q.value=1.1;
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t)}
@@ -29,16 +31,18 @@ function rsPurr(ac,t,v,d){const o=ac.createOscillator(),lf=ac.createBiquadFilter
 function rsRender(ctx,kind,vol){const v=(vol==null?.5:vol)*RS_K*.2,t=.01;kind==='chew'?rsChew(ctx,t,v):kind==='drink'?rsDrink(ctx,t,v):rsPurr(ctx,t,v*.8,1.2)}
 
 const rsNow=()=>performance.now();
-function rsMeow(){const n=rsNow();if(n-RS.meowT<1500||!rsCan()||!RS.ac)return;RS.meowT=n;RS.log.push('meow');
+function rsMeow(){const n=rsNow();if(n-RS.meowT<1500||!rsCan()||!RS.ac)return;RS.meowT=n;rsLog('meow');
   meow({f:540+Math.random()*130,d:.38+Math.random()*.12,v:.1*rsVol()*RS_K*2})}
-function rsPurrNow(v,d){const n=rsNow();if(n<RS.purrEnd||!rsCan())return;RS.purrEnd=n+d*1000;RS.log.push('purr');rsRun((ac,t)=>rsPurr(ac,t,v*rsVol()*RS_K*.2,d))}
+function rsPurrNow(v,d){const n=rsNow();if(n<RS.purrEnd||!rsCan())return;RS.purrEnd=n+d*1000;rsLog('purr');rsRun((ac,t)=>rsPurr(ac,t,v*rsVol()*RS_K*.2,d))}
 {const P0=petCat;petCat=function(c){const r=P0.apply(this,arguments);try{if(c&&rsOn()){rsMake();RS.petT=rsNow();rsMeow();setTimeout(()=>rsPurrNow(1,1.2),350)}}catch(e){}return r}}
 addEventListener('pointerdown',()=>{if(rsOn())rsMake()},true);
 addEventListener('keydown',()=>{if(rsOn())rsMake()},true);
 document.addEventListener('visibilitychange',()=>{if((document.hidden||window.__mxHidden)&&RS.ac&&RS.ac.state==='running')RS.ac.suspend().catch(()=>{})});
 
 setInterval(()=>{try{
-  if(!RS.ac||!rsCan()||typeof ents==='undefined')return;
+  if(!RS.ac)return;
+  if(!rsCan()){if(RS.ac.state==='running'&&rsNow()-RS.idleAt>3000)RS.ac.suspend().catch(()=>{});return}
+  if(typeof ents==='undefined')return;
   const n=rsNow();let chews=0,nap=false;
   for(const e of ents){
     if(e.ghost||e.clone)continue;
@@ -46,15 +50,16 @@ setInterval(()=>{try{
     const m=c.meal;
     if(m&&m.st==='eat'&&e.mea>.3){
       const gap=m.k==='w'?900:480;
-      if(n-(e.rsT||0)>=gap&&chews<3){e.rsT=n+Math.random()*120;chews++;const w=m.k==='w',v=rsVol()*RS_K*(w?.14:.18);RS.log.push(w?'drink':'chew');rsRun((ac,t)=>w?rsDrink(ac,t,v):rsChew(ac,t,v))}
+      if(n-(e.rsT||0)>=gap&&chews<3){e.rsT=n+Math.random()*120;chews++;const w=m.k==='w',v=rsVol()*RS_K*(w?.14:.18);rsLog(w?'drink':'chew');rsRun((ac,t)=>w?rsDrink(ac,t,v):rsChew(ac,t,v))}
     }else if(e.state==='nap'||e.state==='bed')nap=true;
   }
   if(nap&&n-RS.napT>7000&&n>RS.purrEnd){RS.napT=n;rsPurrNow(.45,1.6)}
+  else if(RS.ac.state==='running'&&n>RS.purrEnd+500&&n-RS.idleAt>8000)RS.ac.suspend().catch(()=>{});
 }catch(e){}},250);
 
 /* ---------- Cài đặt: thẻ "🐾 Âm thanh trong phòng" ---------- */
-function rsReSettings(){const mb=document.getElementById('mbox');if(!mb||!mb.querySelector('.rs-card'))return;const y=mb.scrollTop;openSettings();document.getElementById('mbox').scrollTop=y}
-function rsSet(on){S.set.rsfx=!!on;if(S.set.rsfxv==null)S.set.rsfxv=.5;save();if(on)rsMake();rsReSettings()}
+function rsReSettings(){const m=document.getElementById('modal'),mb=document.getElementById('mbox');if(!m||m.style.display!=='flex'||!mb||!mb.querySelector('.rs-card'))return;const y=mb.scrollTop;openSettings();document.getElementById('mbox').scrollTop=y}
+function rsSet(on){S.set.rsfx=!!on;if(S.set.rsfxv==null)S.set.rsfxv=.5;save();if(on)rsMake();else if(RS.ac&&RS.ac.state==='running')RS.ac.suspend().catch(()=>{});rsReSettings()}
 function rsVolSet(v){S.set.rsfxv=Math.max(0,Math.min(1,+v));const o=document.getElementById('rsvn');if(o)o.textContent=Math.round(S.set.rsfxv*100)+'%'}
 function rsCard(){
   const on=rsOn(),v=Math.round(rsVol()*100);

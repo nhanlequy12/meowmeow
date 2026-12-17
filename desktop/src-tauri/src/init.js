@@ -158,7 +158,7 @@
       inv('mx_badge', { n: +n > 0 ? +n : 0 }).catch(function () {});
     },
     setTheme: function (t) {
-      if (t !== 'light' && t !== 'dark') return;
+      if (t !== 'light' && t !== 'dark' && t !== 'auto') return;
       inv('mx_theme', { theme: t }).catch(function () {});
     },
     ready: function () {
@@ -246,8 +246,9 @@
     window.addEventListener('load', function () { setTimeout(function () { M.ready(); }, 2500); });
   }
   window.addEventListener('keydown', function (e) {
+    if (window.__mxCap) return;
     var k = e.key, code = e.code, ctrl = e.ctrlKey || e.metaKey;
-    if (k === 'F11') {
+    if (k === 'F11' && !ctrl && !e.altKey && !e.shiftKey) {
       e.preventDefault();
       if (!e.repeat) inv('mx_fullscreen').catch(function () {});
       return;
@@ -258,13 +259,13 @@
       if (!e.repeat) inv('mx_quit', { reason: 'ctrlq' }).catch(function () {});
       return;
     }
-    if (k === 'F5' || (ctrl && !e.altKey && code === 'KeyR')) {
+    if ((k === 'F5' && !ctrl && !e.altKey && !e.shiftKey) || (ctrl && !e.altKey && !e.shiftKey && code === 'KeyR')) {
       e.preventDefault();
       if (e.repeat) return;
       if (offlinePage) M.retry(); else location.reload();
       return;
     }
-    if (REL && (k === 'F12' || (ctrl && e.shiftKey && (code === 'KeyI' || code === 'KeyJ' || code === 'KeyC')))) {
+    if (REL && ((k === 'F12' && !ctrl && !e.altKey && !e.shiftKey) || (ctrl && e.shiftKey && !e.altKey && (code === 'KeyI' || code === 'KeyJ' || code === 'KeyC')))) {
       e.preventDefault();
       e.stopImmediatePropagation();
     }

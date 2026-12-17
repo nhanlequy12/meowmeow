@@ -120,6 +120,7 @@ function bStop(){
 mgOnStop(h=>{if(h){bPause(1);return}bStop()});
 
 function openBeat(){
+  if(!mgOpen('beat')){toast('🎵 Nhịp meo mở từ cấp '+MGBT.lv+'.',{icon:'🔒'});return}
   bStop();const s=mgSt('beat'),left=mgLeft('beat'),D=mgDaily('beat');
   const mode=k=>{const o=MGBT.modes[k],b=s.b[k];
     return '<button class="bt-mode" onclick="btGo(\''+k+'\')"><b>'+o.n+'</b><span>'+bNotes(k).length+' nốt</span>'+
@@ -154,8 +155,9 @@ function btGo(mode){
     '<div class="bt-pause" id="btpause" hidden><button class="on" onclick="btResume()">▶ Tiếp tục</button></div></div>');
   const cv=$('btcv'),d=DPR();B.cv=cv;B.g=cv.getContext('2d');
   B.W=Math.round(cv.clientWidth*d);B.H=Math.round(H*d);cv.width=B.W;cv.height=B.H;
-  const cs=getComputedStyle(document.documentElement),v=(k,f)=>(cs.getPropertyValue(k)||'').trim()||f;
-  B.col={bg:v('--panel','#fff6e8'),bg2:v('--panel2','#f6e7cf'),line:v('--line','#8a5a40'),gold:v('--gold','#c9962a'),tx:v('--ink','#5a3a2a')};
+  const cs=getComputedStyle(document.documentElement),v=(k,f)=>(cs.getPropertyValue(k)||'').trim()||f,dk=document.documentElement.dataset.theme==='dark';
+  B.col={bg:v('--panel','#fff6e8'),bg2:v('--panel2','#f6e7cf'),line:v('--line','#8a5a40'),gold:v('--gold','#c9962a'),tx:v('--ink','#5a3a2a'),
+    j:dk?['#8fd8a6','#8fbfff','#f0a196']:['#2f8a50','#2464aa','#b4483a']};
   B.ns=Math.min(B.W/3*.62,B.H*.17);B.img=bImgs(B.ns);
   cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();btHit(Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)/r.width*3))))});
   bBgm(1);B.raf=requestAnimationFrame(bLoop);
@@ -169,13 +171,11 @@ function btHit(lane){
 }
 function bHud(){const a=$('btcb'),b=$('btpt');if(a)a.textContent=B.J.cb;if(b)b.textContent=fN(bPts(bjRes(B.J)))}
 function bLoop(){
-  B.raf=0;if(!B.G)return;
+  B.raf=0;if(!B.G||B.pause)return;
   const now=bNow();
-  if(!B.pause){
-    if(B.ac)while(B.si<MGBT_SONG.lead+bSteps()+1&&B.T0+B.si*bStepDt()<B.ac.currentTime+.4)bSched(B.si++);
-    const miss=bjTime(B.J,now);if(miss.length){miss.forEach(j=>B.fx.push({lane:B.J.N[j].lane,k:3,t:now}));bHud()}
-    if(now>=bLen()){btFinish();return}
-  }
+  if(B.ac)while(B.si<MGBT_SONG.lead+bSteps()+1&&B.T0+B.si*bStepDt()<B.ac.currentTime+.4)bSched(B.si++);
+  const miss=bjTime(B.J,now);if(miss.length){miss.forEach(j=>B.fx.push({lane:B.J.N[j].lane,k:3,t:now}));bHud()}
+  if(now>=bLen()){btFinish();return}
   bBgm(1);bDraw(now);
   B.raf=requestAnimationFrame(bLoop);
 }
@@ -202,7 +202,7 @@ function bDraw(now){
   const rm=bRM();B.fx=B.fx.filter(f=>now-f.t<.5);
   B.fx.forEach(f=>{const a=1-(now-f.t)/.5,x=(f.lane+.5)*lw;g.globalAlpha=Math.max(0,a);
     if(f.k<3&&!rm){g.strokeStyle=C.gold;g.lineWidth=3*d;g.beginPath();g.arc(x,hy,s*(.5+.6*(1-a)),0,7);g.stroke()}
-    g.fillStyle=f.k===1?'#2f8a50':f.k===2?'#2464aa':'#b4483a';g.font='bold '+Math.round(14*d)+'px sans-serif';
+    g.fillStyle=C.j[f.k-1]||C.tx;g.font='bold '+Math.round(14*d)+'px sans-serif';
     g.fillText(f.k===1?'Hoàn hảo':f.k===2?'Tốt':'Trượt',x,hy-s*.9-(rm?0:(1-a)*10*d));g.globalAlpha=1});
   // đếm nhịp
   const t1=MGBT_SONG.lead*bStepDt();
@@ -210,6 +210,7 @@ function bDraw(now){
 }
 function bPause(hidden){
   if(!B.G||B.pause||B.end)return;
+  if(B.raf){cancelAnimationFrame(B.raf);B.raf=0}
   if(B.ac)B.ac.suspend().catch(()=>{});else B.pn=bNow();
   B.pause=1;
   const p=$('btpause');if(p&&hidden)p.hidden=false;
@@ -218,6 +219,7 @@ function btResume(){
   if(!B.G||!B.pause)return;const p=$('btpause');if(p)p.hidden=true;
   if(B.ac)B.ac.resume().catch(()=>{});else B.p0=performance.now()/1000-B.pn;
   B.pause=0;
+  if(!B.raf)B.raf=requestAnimationFrame(bLoop);
 }
 function btFinish(){
   const G=B.G;if(!G)return;bjTime(B.J,Infinity);
@@ -231,13 +233,13 @@ function btFinish(){
     (G.rew?'<div class="bt-win">+🪙 '+fN(r.coins)+'</div>'+(r.cats?'<p>😊 '+r.cats+' bé trong phòng +'+r.hp+' độ vui</p>':''):'<p class="dim">Ván chơi vui, không có thưởng.</p>')+
     '<small class="bt-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
     '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="btGo(\''+G.m+'\')">🔁 Chơi lại '+o.n+'</button><button onclick="openBeat()">‹ Quay về</button></div>');
-  if(r.coins&&typeof renderTop==='function')renderTop();
+  if((r.coins||r.cats||G.rew)&&typeof renderTop==='function')renderTop();
 }
 const btQuit=()=>mgQuit('🎵',()=>B.G,openBeat,()=>bPause(0),btResume);
 // phím D F J và ← ↓ → (theo vị trí phím, nên bộ gõ tiếng Việt không ảnh hưởng)
 const BKEY={KeyD:0,KeyF:1,KeyJ:2,ArrowLeft:0,ArrowDown:1,ArrowRight:2};
 document.addEventListener('keydown',e=>{
-  if(!B.G||B.end||$('modal').style.display!=='flex'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!B.G||B.end||B.pause||$('modal').style.display!=='flex'||document.querySelector('.mxd-ov')||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
   const l=BKEY[e.code]!=null?BKEY[e.code]:BKEY[e.key];if(l==null)return;
   e.preventDefault();if(!e.repeat)btHit(l);

@@ -136,10 +136,10 @@ struct Ctx {
     base: Url,
     /// Bản ghi "vị trí, cỡ lúc cửa sổ ở trạng thái thường" gần nhất (không phóng to, không toàn màn hình, không thu nhỏ).
     normal: Mutex<Option<WinState>>,
-    /// id của script vá đang gắn vào WebView2 (thay mỗi lần cấu hình đổi).
-    patch_id: Mutex<Option<String>>,
-    /// id của script khôi phục bản lưu (chỉ cho lần tải trang đầu tiên của origin sắp mở).
-    restore_id: Mutex<Option<String>>,
+    /// (thế hệ, id) của script vá đang gắn vào WebView2 (thay mỗi lần cấu hình đổi; thế hệ tránh ghi đè khi gọi chồng nhau).
+    patch_id: Mutex<(u64, Option<String>)>,
+    /// (thế hệ, id) của script khôi phục bản lưu (chỉ cho lần tải trang đầu tiên của origin sắp mở).
+    restore_id: Mutex<(u64, Option<String>)>,
     /// Ghi saves\*.json lần lượt; nhớ lần gọi persist mới nhất của từng khóa: (timeOrigin của trang, số thứ tự).
     persist: Mutex<HashMap<String, (f64, u64)>>,
     /// Trạng thái IsVisible đã báo cho WebView2 (tránh gọi lặp khi kéo cỡ cửa sổ).
@@ -393,7 +393,7 @@ enum Slot {
 }
 
 impl Ctx {
-    fn slot(&self, s: Slot) -> &Mutex<Option<String>> {
+    fn slot(&self, s: Slot) -> &Mutex<(u64, Option<String>)> {
         match s {
             Slot::Patch => &self.patch_id,
             Slot::Restore => &self.restore_id,
@@ -420,15 +420,28 @@ fn swap_script(win: &WebviewWindow, ctx: Arc<Ctx>, slot: Slot, script: Option<St
             Ok(c) => c,
             Err(_) => return fire(&t2),
         };
-        if let Some(old) = ctx.slot(slot).lock().unwrap().take() {
-            let _ = core.RemoveScriptToExecuteOnDocumentCreated(&HSTRING::from(old));
-        }
+        let gen = {
+            let mut g = ctx.slot(slot).lock().unwrap();
+            g.0 = g.0.wrapping_add(1);
+            if let Some(old) = g.1.take() {
+                let _ = core.RemoveScriptToExecuteOnDocumentCreated(&HSTRING::from(old));
+            }
+            g.0
+        };
         let Some(js) = script else { return fire(&t2) };
-        let (c2, t3) = (ctx.clone(), t2.clone());
+        let (c2, t3, core2) = (ctx.clone(), t2.clone(), core.clone());
         let handler = AddScriptToExecuteOnDocumentCreatedCompletedHandler::create(Box::new(
             move |res: windows_core::Result<()>, id: String| {
                 if res.is_ok() {
-                    *c2.slot(slot).lock().unwrap() = Some(id);
+                    let mut g = c2.slot(slot).lock().unwrap();
+                    if g.0 == gen {
+                        if let Some(prev) = g.1.replace(id) {
+                            let _ = core2.RemoveScriptToExecuteOnDocumentCreated(&HSTRING::from(prev));
+                        }
+                    } else {
+                        // có lệnh mới hơn chen vào lúc đang gắn: gỡ ngay script đã cũ
+                        let _ = core2.RemoveScriptToExecuteOnDocumentCreated(&HSTRING::from(id));
+                    }
                 }
                 fire(&t3);
                 Ok(())
@@ -663,7 +676,13 @@ fn connect_friend(app: &AppHandle, server: String, show_wait: bool) {
             return;
         }
         if r.ok {
-            if let Ok(u) = Url::parse(&format!("{server}/")) {
+            let dest = if r.url.is_empty() { server.clone() } else { r.url };
+            if dest != server {
+                let _ = ctx.update(|c| c.server = dest.clone());
+                if let Ok(u) = Url::parse(&format!("{dest}/")) {
+                    apply_patch(&win, ctx, Some(u));
+                }
+            } else if let Ok(u) = Url::parse(&format!("{dest}/")) {
                 let _ = win.navigate(u);
             }
         } else {
@@ -716,7 +735,19 @@ async fn remote_ok(app: &AppHandle, wv: &tauri::Webview, what: String) -> Result
 }
 
 #[tauri::command]
-async fn mx_ping(url: String) -> PingRes {
+async fn mx_ping(app: AppHandle, webview: tauri::Webview, url: String) -> PingRes {
+    // giới hạn tần suất gọi ping từ trang máy chủ lạ (chống dò cổng mạng nội bộ)
+    static HITS: Mutex<Vec<Instant>> = Mutex::new(Vec::new());
+    let ctx = ctx_of(&app);
+    if !is_local(&ctx, &webview) {
+        let mut h = HITS.lock().unwrap_or_else(|e| e.into_inner());
+        let now = Instant::now();
+        h.retain(|t| now.duration_since(*t) < Duration::from_secs(10));
+        if h.len() >= 10 {
+            return PingRes { ok: false, url, ms: 0, err: Some("Thử quá nhiều lần, đợi vài giây rồi kiểm tra lại.".into()) };
+        }
+        h.push(now);
+    }
     ping_async(url).await
 }
 
@@ -1064,7 +1095,7 @@ fn build_window(app: &AppHandle, ctx: Arc<Ctx>, first: Url) -> tauri::Result<Web
         .min_inner_size(900.0, 560.0)
         .center()
         .visible(false)
-        .theme(Some(desk::theme_of(&theme)))
+        .theme(desk::theme_of(&theme))
         .background_color(desk::bg_of(&theme))
         .zoom_hotkeys_enabled(false) // game dùng Ctrl + lăn chuột để zoom phòng
         .disable_drag_drop_handler() // giữ kéo thả HTML5 của game (đổi phòng cho mèo)
@@ -1209,8 +1240,8 @@ pub fn run() {
                 cfg: Mutex::new(cfg.clone()),
                 base: internal_base(&handle),
                 normal: Mutex::new(None),
-                patch_id: Mutex::new(None),
-                restore_id: Mutex::new(None),
+                patch_id: Mutex::new((0, None)),
+                restore_id: Mutex::new((0, None)),
                 persist: Mutex::new(HashMap::new()),
                 web_vis: AtomicBool::new(true),
                 nav: Mutex::new(None),
@@ -1277,6 +1308,10 @@ pub fn run() {
                     }
                 }
                 WindowEvent::Focused(f) => desk::on_focus(app, *f),
+                WindowEvent::ThemeChanged(t) => {
+                    let eff = if matches!(t, tauri::Theme::Dark) { "dark" } else { "light" };
+                    let _ = win.set_background_color(Some(desk::bg_of(eff)));
+                }
                 WindowEvent::CloseRequested { api, .. } => {
                     save_window(win, &ctx);
                     if !ctx.desk.quitting.load(Ordering::SeqCst) {

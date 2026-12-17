@@ -46,8 +46,8 @@ const frAgo=t=>{const s=Math.max(0,Date.now()/1000-t);return s<90?'vừa xong':s
 {const C0=closeModal;closeModal=function(){$('modal').classList.remove('frw');frStop();return C0.apply(this,arguments)}}
 function frModal(h){modal(h);$('modal').classList.add('frw')}
 function frTabs(){
-  const B=(k,t)=>'<button class="sm'+(FR.tab===k?' on':'')+'" onclick="openFriends(\''+k+'\')">'+t+'</button>';
-  return '<div class="fr-tabs">'+B('home','🏠 Thăm nhà')+B('coop','🤝 Việc chung'+(coRdy()?' <span class="qbadge">'+coRdy()+'</span>':''))+B('rank','🏆 Xếp hạng')+B('stamp','📮 Sổ tem')+'</div>';
+  const B=(k,t)=>'<button class="sm'+(FR.tab===k?' on':'')+'" onclick="openFriends(\''+k+'\')">'+t+'</button>',cr=typeof coRdy==='function'?coRdy():0;
+  return '<div class="fr-tabs">'+B('home','🏠 Thăm nhà')+(typeof coPage==='function'?B('coop','🤝 Việc chung'+(cr?' <span class="qbadge">'+cr+'</span>':'')):'')+B('rank','🏆 Xếp hạng')+B('stamp','📮 Sổ tem')+'</div>';
 }
 function frErr(e,again){
   if(e&&e.code===403&&e.j&&e.j.err==='lv')return 'Máy chủ chưa nhận cấp mới của bạn. Đợi vài giây rồi mở lại.';
@@ -64,6 +64,7 @@ function openFriends(t){
   if(S.level<FR.lv){toast('Thăm nhà bạn mở ở cấp '+FR.lv+'.',{icon:'🔒',title:'Bạn bè'});return}
   const head=()=>'<h3>👥 Bạn bè</h3>'+frTabs();
   frModal(head()+'<div class="dim fr-wait">Đang tải…</div>');
+  if(FR.tab==='coop'&&typeof coLoad!=='function')FR.tab='home';
   const T=FR.tab,p=T==='coop'?coLoad():FR.tab==='rank'?frCall('board').then(j=>{FR.board=j}):frCall('list').then(j=>{FR.list=j;renderTop()});
   p.then(()=>{if(FR.tab!==T||!$('modal').classList.contains('frw'))return;frModal(head()+(FR.tab==='coop'?coPage():FR.tab==='rank'?frRank():FR.tab==='stamp'?frStamps():frHome()))})
    .catch(e=>{if(FR.tab===T&&$('modal').classList.contains('frw'))frModal(head()+'<div class="fr-err">'+frErr(e,"openFriends()")+'</div>')});

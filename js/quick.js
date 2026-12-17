@@ -19,12 +19,20 @@ function qkTripPlan(){
 function qkTripGo(){
   const P=qkTripPlan(),out={coins:0,tickets:0,back:[],go:[],bad:[],none:0};
   P.forEach(o=>{if(!o.ready)return;const r=claimTrip(o.slot);if(r){out.coins+=r.coins+r.bonus;out.tickets+=r.ticket;out.back.push(r)}});
-  // giữ chỗ cho bé cũ của mọi ô trước, kẻo ô đầu lấy mất bé quen của ô sau
-  const keep=new Set(P.map(o=>o.u));
+  // loại trước ô gặp thời tiết cực đoan ở điểm đến để bé của ô đó không bị giữ chỗ vô ích
+  const todo=[];
   P.forEach(o=>{
-    const ok=c=>{const inf=tripInfo(c,o.d);return inf.why?null:{c,inf}},old=catBy(o.u);
-    let x=old&&ok(old);
-    if(!x)x=S.cats.filter(c=>!keep.has(c.uid)&&!c.bm&&!onTrip(c.uid)).map(ok).filter(Boolean).sort((a,b)=>b.inf.est-a.inf.est)[0];
+    if(typeof wxOpen==='function'&&wxOpen()&&typeof destWx==='function'){const dw=destWx(o.d);if(dw&&dw.w&&dw.w.bad>=3){out.bad.push(o.d);return}}
+    todo.push(o);
+  });
+  // giữ chỗ cho bé cũ đủ điều kiện của các ô sẽ đi, kẻo ô đầu lấy mất bé quen của ô sau
+  const ok=(c,d)=>{const inf=tripInfo(c,d);return inf.why?null:{c,inf}};
+  const keep=new Set();
+  todo.forEach(o=>{const old=catBy(o.u);if(old&&!old.bm&&!onTrip(old.uid)&&ok(old,o.d))keep.add(old.uid)});
+  todo.forEach(o=>{
+    const old=catBy(o.u);
+    let x=old&&!old.bm&&!onTrip(old.uid)&&ok(old,o.d);
+    if(!x)x=S.cats.filter(c=>!keep.has(c.uid)&&!c.bm&&!onTrip(c.uid)).map(c=>ok(c,o.d)).filter(Boolean).sort((a,b)=>b.inf.est-a.inf.est)[0];
     if(!x){out.none++;return}
     if(x.inf.wx&&x.inf.wx.danger>=3){out.bad.push(o.d);return}
     if(startTrip(o.slot,x.c.uid,o.d))out.go.push({c:x.c,d:o.d,sub:x.c.uid!==o.u});
@@ -62,10 +70,10 @@ if(typeof document!=='undefined')(()=>{
   const on=()=>S.tut&&S.tut.done&&!(typeof TUT!=='undefined'&&TUT.active&&TUT.active());
   const tripBtn=()=>{const P=qkTripPlan();if(!P.length)return '';const r=P.filter(o=>o.ready).length;
     return '<button class="'+(r?'go':'')+'" onclick="qkTrip()" data-tk="qkt" data-tip="Cho đi tiếp đúng điểm đến cũ của từng ô. Bé nào mệt thì bé khỏe khác đi thay.">🔁 '+(r?'Nhận và gửi lại ('+r+')':'Gửi lại như cũ ('+P.length+')')+'</button>'};
-  const feedBtn=()=>{if(ownedRooms().filter(r=>homeCats(r.id).length).length<2)return '';
-    const P=qkFeedPlan(),n=P.f.n+P.w.n;
+  const feedBtn=()=>{const rs=ownedRooms().filter(r=>homeCats(r.id).length);if(rs.length<2)return '';
+    const P=qkFeedPlan(),n=P.f.n+P.w.n,hasB=rs.some(r=>mBowls('f',r.id).length||mBowls('w',r.id).length);
     return '<button class="'+(n?'go':'')+'" '+(n?'':'disabled')+' onclick="qkFeed()" data-tk="qkf" data-tip="Mọi phòng, vừa đủ cho bé nào đang cần: '+FOOD[P.f.id].n+' và '+DRINK[P.w.id].n+' (món bạn dùng lần trước).">🍽️ '+
-      (n?'Cho cả nhà ăn uống'+(P.cost?' · 🪙 '+P.cost.toLocaleString('vi-VN'):''):P.short?'Không đủ xu cho cả nhà ăn':'Cả nhà đã no nê')+'</button>'};
+      (n?'Cho cả nhà ăn uống'+(P.cost?' · 🪙 '+P.cost.toLocaleString('vi-VN'):''):P.short?'Không đủ xu cho cả nhà ăn':hasB?'Cả nhà đã no nê':'Chưa có bát ăn / uống')+'</button>'};
   window.qkTrip=function(){
     const o=qkTripGo();syncEnts();render();
     const sub=o.go.filter(x=>x.sub).map(x=>x.c.name),T=[];
@@ -73,7 +81,7 @@ if(typeof document!=='undefined')(()=>{
     if(o.go.length)T.push(o.go.length+' bé lên đường'+(sub.length?' ('+sub.join(', ')+' đi thay)':'')+'.');
     if(o.bad.length)T.push('Trời ở '+[...new Set(o.bad)].map(d=>DEST[d].n).join(', ')+' đang xấu nên chưa đi.');
     if(o.none)T.push(o.none+' ô chưa có bé nào đủ sức đi.');
-    toast(T.join(' '),{type:'trip',title:o.back.length?o.back.length+' bé đã về':'Viễn chinh',coins:o.coins||undefined});
+    if(o.back.length||T.length||o.coins)toast(T.join(' '),{type:'trip',title:o.back.length?o.back.length+' bé đã về':'Viễn chinh',coins:o.coins||undefined});
   };
   window.qkFeed=function(){
     if(typeof dispel==='function')dispel(); // như Cho ăn: phân thân trong phòng biến lại thành một

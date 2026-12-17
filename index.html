@@ -161,6 +161,8 @@ canvas#room{background:#b5a086}
 .tabs button span{font-size:24px}
 #app:not([data-tab=home]) #roomnav,#app:not([data-tab=home]) #room{display:none}
 .tst{color:#523828}.tst .bd span{color:#725b4a}
+html[data-theme=dark] .tst{background:#372d27;color:var(--ink);box-shadow:0 5px 14px rgba(0,0,0,.45)}html[data-theme=dark] .tst .bd span{color:var(--dim)}html[data-theme=dark] .tst .cn{color:var(--gold)}html[data-theme=dark] .tst .ic{background:color-mix(in srgb,var(--ac) 34%,#27201b)}
+@media (prefers-reduced-motion:reduce){.qchip.ready,#gz .rays,#gbox.s,#gbox.h,#gz.quake>*{animation:none!important}}
 /* tooltip nổi dùng chung (ui.js đặt vị trí): tự giãn theo nội dung, chữ tự xuống dòng, không có thanh cuộn */
 #tip{position:fixed;left:0;top:0;z-index:70;width:max-content;max-width:min(280px,calc(100vw - 16px));background:#3c2414;color:#fff8ee;padding:7px 10px;border-radius:10px;font-size:12.5px;font-weight:600;line-height:1.4;text-align:left;white-space:normal;overflow-wrap:anywhere;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s;box-shadow:0 4px 12px rgba(40,24,12,.35)}
 #tip.on{opacity:1;visibility:visible}
@@ -424,7 +426,7 @@ canvas#room{touch-action:none}
   <div class="tabs" id="tabs"></div>
   <div id="panel"></div>
 </div>
-<div id="modal"><div class="mwrap"><button id="mx" class="sm" aria-label="Đóng" onclick="closeModal()">✕</button><div class="box" id="mbox"></div></div></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="mwrap"><button id="mx" class="sm" aria-label="Đóng" onclick="closeModalAsk()">✕</button><div class="box" id="mbox"></div></div></div>
 <div id="pop"></div>
 <div id="gz">
   <div class="dimmer"></div><div class="rays"></div><div class="pillar"></div>

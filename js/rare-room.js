@@ -232,15 +232,15 @@ reg('v_naruto',{n:'bung sức mạnh (Cửu Vĩ xòe chín đuôi / Hokage gọi
 function ztDragon(g,e,p,k,t,front){
   const n=Math.floor(26*seg(k,.3,.52)),out=sat((.975-k)/.05);if(n<2||out<=0)return;
   const A0=t*3.5,pos=i=>{const a=A0-i*.2;return [p.x+Math.cos(a)*(22+2*Math.sin(a*2)),p.y-21+14*Math.sin(a*.5+1),Math.sin(a)]};
-  let q=pos(0);const h=q;
-  for(let i=1;i<n;i++){const c=pos(i);c[0]+=rnd(-.7,.7);c[1]+=rnd(-.9,.9);
+  let q=pos(0);const h=q,tf=Math.floor(t*24);
+  for(let i=1;i<n;i++){const c=pos(i);c[0]+=(hr(tf,i*5)-.5)*1.4;c[1]+=(hr(tf,i*5+1)-.5)*1.8;
     if((c[2]>=0)===!!front){const w=4-i*.12;A(g,out);L(g,q[0],q[1],c[0],c[1],'#e0281a',w+1.2);L(g,q[0],q[1],c[0],c[1],'#ff7a1a',w);L(g,q[0],q[1],c[0],c[1],'#ffe07a',w*.4);
-      if(i%4===2){L(g,c[0],c[1],c[0]+rnd(-2,2),c[1]-4.5,'#ff7a1a',1);L(g,c[0],c[1],c[0]+rnd(-2,2),c[1]+4,'#ff7a1a',.8)}}
+      if(i%4===2){L(g,c[0],c[1],c[0]+(hr(tf,i*5+2)-.5)*4,c[1]-4.5,'#ff7a1a',1);L(g,c[0],c[1],c[0]+(hr(tf,i*5+3)-.5)*4,c[1]+4,'#ff7a1a',.8)}}
     q=c}
   if((h[2]>=0)===!!front){const sx=-Math.sin(A0)>=0?1:-1,x=h[0],y=h[1];A(g,.4*out);C(g,x,y,7,'#ff7a1a');A(g,out);   // đầu rồng: sừng, mõm, mắt, râu sét
     R(g,x-3.5,y-3.5,7,7,'#e0281a');R(g,x-3,y-3,6,6,'#ff7a1a');R(g,x+(sx>0?2:-6),y-1.5,4,4,'#ff7a1a');R(g,x+(sx>0?3:-6),y+1.5,3,1.2,'#ffe07a');
     L(g,x-sx*1,y-3,x-sx*5,y-7.5,'#ffe07a',1.2);L(g,x-sx*2.5,y-2,x-sx*7,y-4.5,'#ffe07a',1);
-    R(g,x+(sx>0?.5:-2),y-2,1.6,1.6,'#ffffff');L(g,x+sx*5,y,x+sx*9,y-2+rnd(-2,2),'#ffe07a',.7)}
+    R(g,x+(sx>0?.5:-2),y-2,1.6,1.6,'#ffffff');L(g,x+sx*5,y,x+sx*9,y-2+(hr(tf,99)-.5)*4,'#ffe07a',.7)}
 }
 reg('v_thunder',{n:'ngủ gật rồi gọi rồng sét Hỏa Lôi Thần, lóe sáng lao đi',dur:4.6,pose:k=>k<.28?'sleep'+(Math.floor(k*14)%2):'sit',
   draw(g,e,p,k,t){const v=fd(k,.28,.98,.08);
@@ -264,12 +264,12 @@ reg('v_gojo',{n:'nhập Xích và Thương thành Hư Thức Tím rồi phóng �
       rx=p.x-23+(mx-(p.x-23))*mm,bx=p.x+23+(mx-(p.x+23))*mm,oy=p.y-25+(my-(p.y-25))*mm+Math.sin(t*5)*1.2*(1-mm);
     if(k<.53){orb(g,rx,oy,4.8*gr,'#e0283a','#ff8a8a',1);orb(g,bx,oy,4.8*gr,'#2a6ae6','#8ac4ff',1);
       [[rx,'#ff4a5a'],[bx,'#4a8cff']].forEach((q,j)=>{A(g,gr);g.strokeStyle=q[1];g.lineWidth=.7;for(let i=0;i<2;i++){g.beginPath();g.arc(q[0],oy,6.6*gr,(j?-1:1)*t*6+i*PI,(j?-1:1)*t*6+i*PI+1.3);g.stroke()}});
-      if(m>0&&bx-rx>4){A(g,.9);g.strokeStyle='#d9b0ff';g.lineWidth=.8;g.beginPath();g.moveTo(rx,oy);for(let i=1;i<5;i++)g.lineTo(rx+(bx-rx)*i/5,oy+rnd(-3,3));g.lineTo(bx,oy);g.stroke()}}
+      if(m>0&&bx-rx>4){const tf=Math.floor(t*24);A(g,.9);g.strokeStyle='#d9b0ff';g.lineWidth=.8;g.beginPath();g.moveTo(rx,oy);for(let i=1;i<5;i++)g.lineTo(rx+(bx-rx)*i/5,oy+(hr(tf,i)-.5)*6);g.lineTo(bx,oy);g.stroke()}}
     else{const q=seg(k,.52,.76),fly=seg(k,.8,.98),r=5+4.4*ease(q)+Math.sin(t*16)*.5,x=mx+d*fly*fly*86,a=1-seg(k,.94,.99);
       if(fly>0){A(g,.4*a);R(g,Math.min(mx,x),my-r*.8,Math.abs(x-mx),r*1.6,'#8a4ae0');A(g,.5*a);R(g,Math.min(mx,x),my-r*.35,Math.abs(x-mx),r*.7,'#e8d4ff')}
       A(g,.3*a);C(g,x,my,r+4,'#8a4ae0');A(g,a);C(g,x,my,r,'#7a3ae0');C(g,x,my,r*.72,'#b98bff');C(g,x-r*.1,my-r*.1,r*.42,'#ffffff');
       A(g,.9*a);g.strokeStyle='#e8d4ff';g.lineWidth=.8;for(let i=0;i<3;i++){const an=t*8+i*2.094;g.beginPath();g.ellipse(x,my,r+2.4,(r+2.4)*.45,an*.3+i,an,an+1.4);g.stroke()}
-      if(q<1&&ch(.6)){const an=rnd(0,TAU);A(g,.9);L(g,x+Math.cos(an)*r,my+Math.sin(an)*r,x+Math.cos(an)*(r+6),my+Math.sin(an)*(r+5),'#ffffff',.7)}}},
+      const tf=Math.floor(t*24);if(q<1&&hr(tf,7)<.6){const an=hr(tf,8)*TAU;A(g,.9);L(g,x+Math.cos(an)*r,my+Math.sin(an)*r,x+Math.cos(an)*(r+6),my+Math.sin(an)*(r+5),'#ffffff',.7)}}},
   fx(e,p,k){const d=dir(e);
     if(k>.06&&k<.5&&on(26)){const s=ch(.5)?1:-1,a=rnd(0,TAU);rp(p.x+s*23+Math.cos(a)*10,p.y-25+Math.sin(a)*10,s<0?'#ff4a5a':'#4a8cff',{vx:-Math.cos(a)*30,vy:-Math.sin(a)*30,life:.3})}
     if(k>.52&&once(e,'a')){ring(p.x,p.y-49,'#ffffff',95,.5);ring(p.x,p.y-49,'#b46aff',65,.7);burst(p.x,p.y-49,['#b46aff','#ffffff','#ff4a5a','#4a8cff'],20,30,80)}

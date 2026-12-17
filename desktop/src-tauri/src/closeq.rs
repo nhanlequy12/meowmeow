@@ -259,6 +259,9 @@ pub fn close_choice(app: &AppHandle, choice: &str, remember: bool) {
     let ctx = ctx_of(app);
     {
         let mut st = ctx.desk.flow.lock();
+        if matches!(st.ask, Ask::Idle) {
+            return; // không có hộp đóng cửa sổ nào đang mở: bỏ qua lời gọi tự phát từ trang
+        }
         if let Ask::Native(_) = st.ask {
             winx::dlg_dismiss(winx::DLG_CLOSE); // trang trả lời muộn: đóng hộ hộp của Windows
         }

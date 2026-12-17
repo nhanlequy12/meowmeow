@@ -11,7 +11,7 @@ const auCmp=(a,b)=>{a=a.split('.').map(Number);b=b.split('.').map(Number);for(le
 const auEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const auPage=v=>'https://github.com/'+AU_REPO+'/releases/tag/app-v'+v;
 const auAutoOn=()=>!(window.MXAPP&&MXAPP.cfg&&MXAPP.cfg.updAuto===false);
-function auRe(){const mb=document.getElementById('mbox');if(mb&&mb.querySelector('#aucard')){const y=mb.scrollTop;openSettings();document.getElementById('mbox').scrollTop=y}}
+function auRe(){const m=document.getElementById('modal'),mb=document.getElementById('mbox');if(m&&m.style.display==='flex'&&mb&&mb.querySelector('#aucard')){const y=mb.scrollTop;openSettings();document.getElementById('mbox').scrollTop=y}}
 async function auCheck(quiet){
   if(AU.busy||AU.dl)return;AU.busy=1;if(!quiet){AU.st='...';auRe()}
   try{

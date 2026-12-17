@@ -280,21 +280,31 @@ async function dlgQuitTry(){
   dlgQuitErr(r);
 }
 function dlgQuitErr(r){
-  mxDialog({app:1,kind:'err',mascot:'err',title:'Chưa lưu được tiến độ',
+  const h=mxDialog({app:1,kind:'err',mascot:'err',title:'Chưa lưu được tiến độ',
     body:'<p>Mèo Xu chưa lưu được tiến độ nên chưa thoát.</p><ul class="mxd-err">'+(r.list||[r.err]).map(x=>'<li>'+dlgEsc(x)+'</li>').join('')+'</ul>'+
       '<p class="mxd-dim">'+dlgLastOk()+'</p>',
     buttons:[{id:'retry',label:'🔄 Thử lại',kind:'primary'},{id:'force',label:'Thoát không lưu',kind:'danger'},{id:'stay',label:'Ở lại'}],
-    cancelId:'stay',defaultId:'retry'}).then(x=>{
+    cancelId:'stay',defaultId:'retry'});
+  DLG.errDlg=h;
+  h.then(x=>{
+      if(DLG.errDlg===h)DLG.errDlg=null;
+      if(!x||!DLG.quit)return;
       if(x.id==='retry'){dlgQuitTry();return}
       if(x.id==='force'){
-        mxDialog({app:1,kind:'warn',mascot:'warn',title:'Thoát mà không lưu?',
+        const h2=mxDialog({app:1,kind:'warn',mascot:'warn',title:'Thoát mà không lưu?',
           body:'<p>Những gì bạn chơi từ lần lưu gần nhất sẽ <b>mất</b> và không lấy lại được.</p><p class="mxd-dim">'+dlgLastOk()+'</p>',
-          buttons:[{id:'force',label:'Thoát không lưu',kind:'danger'},{id:'back',label:'Quay về'}],cancelId:'back',defaultId:'back'})
-          .then(y=>{if(y.id==='force'){DLG.quit=null;dlgCall('quitForce')}else dlgQuitErr(r)});
+          buttons:[{id:'force',label:'Thoát không lưu',kind:'danger'},{id:'back',label:'Quay về'}],cancelId:'back',defaultId:'back'});
+        DLG.errDlg=h2;
+        h2.then(y=>{if(DLG.errDlg===h2)DLG.errDlg=null;if(!y||!DLG.quit)return;if(y.id==='force'){DLG.quit=null;dlgCall('quitForce')}else dlgQuitErr(r)});
         return;
       }
       DLG.quit=null;dlgCall('quitCancel');   // Ở lại (hoặc Esc)
     });
+}
+function dlgQuitCancelled(){
+  DLG.quit=null;
+  document.documentElement.classList.remove('mxd-saving');
+  if(DLG.errDlg){const h=DLG.errDlg;DLG.errDlg=null;try{h.close(null)}catch(e){}}
 }
 // bọc __mxOn của js/app-win.js (đặt trong lúc nạp, trước file này)
 if(window.MXAPP&&typeof window.__mxOn==='function'){
@@ -302,6 +312,7 @@ if(window.MXAPP&&typeof window.__mxOn==='function'){
   window.__mxOn=function(type,data){
     if(type==='close-ask'&&dlgHas('closeAck')){try{if(typeof AW!=='undefined')AW.log.push([type,data])}catch(e){}dlgCloseAsk();return}
     if(type==='quit-soon'&&dlgHas('quitAck')){try{if(typeof AW!=='undefined')AW.log.push([type,data])}catch(e){}dlgQuitSoon(data);return}
+    if(type==='quit-cancel'){try{if(typeof AW!=='undefined')AW.log.push([type,data])}catch(e){}dlgQuitCancelled();return}
     if(type==='cfg'){dlgCfgRe(data)}
     return O.apply(this,arguments);
   };

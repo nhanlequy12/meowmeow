@@ -73,22 +73,35 @@ pub async fn mx_upd_check(app: AppHandle) -> CheckRes {
     r
 }
 
+static INSTALLING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+struct InstallGuard;
+impl Drop for InstallGuard {
+    fn drop(&mut self) {
+        INSTALLING.store(false, Ordering::SeqCst);
+    }
+}
+
 #[tauri::command]
 pub async fn mx_upd_install(app: AppHandle) -> Result<(), String> {
     if !installed() {
         return Err("Bản chạy luôn (portable) không tự cập nhật được. Hãy tải bản mới.".into());
     }
+    if INSTALLING.swap(true, Ordering::SeqCst) {
+        return Err("Đang tải bản cập nhật rồi.".into());
+    }
+    let _guard = InstallGuard;
     let Some(u) = app.state::<UpdState>().0.lock().unwrap().clone() else {
         return Err("Chưa có bản mới để cài. Hãy kiểm tra lại.".into());
     };
-    let (mut got, mut last) = (0u64, Instant::now() - Duration::from_secs(1));
+    let (mut got, mut last) = (0u64, None::<Instant>);
     let h = app.clone();
     let bytes = u
         .download(
             move |n, t| {
                 got += n as u64;
-                if last.elapsed() >= Duration::from_millis(150) {
-                    last = Instant::now();
+                if last.map_or(true, |l| l.elapsed() >= Duration::from_millis(150)) {
+                    last = Some(Instant::now());
                     progress(&h, got, t);
                 }
             },

@@ -23,6 +23,7 @@ html[data-theme=dark] .ct-card{background:#4a3c1c;border-color:#b78e2e}
 .ct-c.on{border-color:#d9a441;background:#fff1c2;box-shadow:0 0 0 2px rgba(217,164,65,.35)}
 html[data-theme=dark] .ct-c.on{background:#5a4718}
 .ct-c i{font-style:normal;font-weight:900;color:#3f8a3a;font-size:18px}
+html[data-theme=dark] .ct-c i{color:var(--good)}
 .ct-c img{flex:none}
 .ct-entry{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0}
 .ct-faces{display:flex;gap:8px}

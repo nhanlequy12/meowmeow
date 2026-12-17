@@ -62,7 +62,7 @@ function gdDo(k,iid,x){
   else if(k==='waterall'){const it=gdIt(iid),n=it?gdWaterAll(it.room):0;toast('Đã tưới '+n+' chậu, luống.',{icon:'💧',title:'Vườn nhỏ',key:'gdwater'})}
   else if(k==='clear')e=gdClear(iid);
   else if(k==='harvest'){const r=gdHarvest(iid);if(r.err)e=r.err;else toast('Thu hoạch '+r.n+' '+GCROP[r.cid].n.toLowerCase()+' vào giỏ vườn. Nấu thành suất ăn hoặc làm bát mồi.',{icon:'🧺',title:'Vườn nhỏ',key:'gdharv'})}
-  else if(k==='feed'){e=gdFeedFish(iid);if(!e)toast('Cá no trong 6 giờ tới và sẽ đẻ thêm trong lúc no.',{icon:'🐟',title:'Hồ cá',key:'gdfish'})}
+  else if(k==='feed'){e=gdFeedFish(iid);if(!e)toast('Cá no trong '+Math.round(GDC.fish.fed/60)+' giờ tới và sẽ đẻ thêm trong lúc no.',{icon:'🐟',title:'Hồ cá',key:'gdfish'})}
   else if(k==='sell'){e=gdSellFish(iid);if(!e)toast('Đã bán một chú cá (+'+GDC.fish.sell+' xu).',{icon:'🐟',title:'Hồ cá',key:'gdfish',coins:GDC.fish.sell})}
   else if(k==='buy')e=gdBuyFish(iid);
   if(e)toast(e,{type:'warn',title:'Vườn nhỏ'});
@@ -84,7 +84,7 @@ function gdLureBtns(uid){const B=gdBox().inv;return GCROPS.filter(c=>B[c.id]>0&&
 function doGdLure(uid,cid){const r=gdLure(uid,cid),c=catBy(uid);if(r.err){toast(r.err,{type:'warn'});return}
   toast('Đã đặt bát '+GCROP[cid].n.toLowerCase()+' hái từ vườn. '+c.name+' sẽ ngửi thấy và về sau khoảng '+r.min+' phút.',{icon:'🍲',title:'Bát mồi',key:'lure'});render();openCat(uid)}
 // làm mới bảng vườn đang mở (cây lớn, đất khô dần)
-setInterval(()=>{if(!GDV||$('modal').style.display!=='flex'||!$('mbox').querySelector('.gd'))return;const y=$('mbox').scrollTop;if(GDV.iid!=null)openGarden(GDV.iid);$('mbox').scrollTop=y},3000);
+setInterval(()=>{if(!GDV||$('modal').style.display!=='flex'||!$('mbox').querySelector('.gd')||document.querySelector('.mxd-ov')||$('mbox').matches(':active'))return;const y=$('mbox').scrollTop;if(GDV.iid!=null)openGarden(GDV.iid);$('mbox').scrollTop=y},3000);
 {const c0=closeModal;closeModal=function(){GDV=null;return c0.apply(this,arguments)}}
 // dấu trên chậu, hồ trong phòng: chín (✨), khát (bình nước), chết (⚠), cá đói (🐟)
 {const d0=critDraw;critDraw=function(g){d0(g);if(edit||!gdOpen())return;const t=performance.now()/1000;
@@ -101,7 +101,7 @@ setInterval(()=>{if(!GDV||$('modal').style.display!=='flex'||!$('mbox').querySel
     'Đất khô kiệt thì cây héo, không lớn và yếu dần; để khô quá lâu (khoảng 9 giờ kể từ lúc tưới, trời nóng thì nhanh hơn) cây chết khô. Tưới không tốn xu. Mái che ban công, Rèm chắn mưa che giông bão; máy sưởi đặt cùng phòng giữ ấm cho cây; Nhà kính che mưa gió nhưng phải tự tưới.',
     'Cây khỏe (sức từ 80) cho thêm một nửa sản lượng, cây yếu (dưới 40) chỉ còn một nửa. Thu hoạch vào 🧺 Giỏ vườn, +'+GDC.xp+' kinh nghiệm mỗi lần.',
     'Nấu trong Giỏ vườn thành suất ăn trong kho thức ăn (đổ vào bát bằng nút Cho ăn): '+GRECIPES.map(r=>r.n+' ('+Object.entries(r.need).map(([k,q])=>q+' '+GCROP[k].n.toLowerCase()).join(' + ')+' → '+r.q+' suất '+FOOD[r.food].n.toLowerCase()+')').join('; ')+'. Bé đi lạc: rau trong giỏ đặt làm bát mồi miễn phí.',
-    'Hồ cá có sẵn '+GDC.fish.start+' chú. Cho cá ăn ('+GDC.fish.feed+' xu, no 6 giờ) thì cứ khoảng 3 giờ có thêm một chú, tối đa '+GDC.fish.max+'. Bán bớt thì được '+GDC.fish.sell+' xu một chú. Cá không bao giờ chết; trời rét dưới 0°C mặt hồ đóng băng và cá thôi đẻ. Mèo thích ngồi ngắm: +'+FURN.gpond.happy+' độ vui cho phòng.']})})();
+    'Hồ cá có sẵn '+GDC.fish.start+' chú. Cho cá ăn ('+GDC.fish.feed+' xu, no '+Math.round(GDC.fish.fed/60)+' giờ) thì cứ khoảng '+Math.round(GDC.fish.breed/60)+' giờ có thêm một chú, tối đa '+GDC.fish.max+'. Bán bớt thì được '+GDC.fish.sell+' xu một chú. Cá không bao giờ chết; trời rét dưới 0°C mặt hồ đóng băng và cá thôi đẻ. Mèo thích ngồi ngắm: +'+FURN.gpond.happy+' độ vui cho phòng.']})})();
 // Admin: thử nhanh
 {const A0=openAdmin;openAdmin=function(){A0.apply(this,arguments);const mb=$('mbox');if(!mb||!$('axu'))return;const rb=mb.querySelector('button.bad'),row=rb&&rb.parentElement;
   const B=(f,n)=>'<button class="sm" onclick="'+f+'">'+n+'</button>',d=document.createElement('div'),its=gdItems();

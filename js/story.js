@@ -12,6 +12,7 @@ function storyS(){
   let s=S.story;if(!s||typeof s!=='object')s=S.story={};
   if(!(Number.isInteger(s.ch)&&s.ch>=0))s.ch=0;if(!Array.isArray(s.got))s.got=[];if(!Array.isArray(s.g))s.g=[];if(!s.base)s.base={};
   if(!['intro','on','end'].includes(s.st))s.st='intro';
+  if(s.ch>=STORY.length&&s.st==='intro')s.st='on';
   return s;
 }
 // trang nhật ký p (từ 1), cùng dạng với một chương
@@ -24,7 +25,7 @@ const storyAt=i=>i<STORY.length?STORY[i]:storyPage(i-STORY.length+1);
 const storyXp=i=>20+10*Math.min(i+1,STORY.length);
 
 /* ---------- giá trị mục tiêu ---------- */
-const storyCnt=k=>k==='photo'?(S.photo&&S.photo.n)||0:(S.st&&S.st[k])||0; // ảnh đếm ở S.photo.n, không qua onAct
+const storyCnt=k=>k==='photo'?(S.photo&&S.photo.n)||0:k==='mini'?((S.st&&S.st.mini)||0)+((S.st&&S.st.match)||0):(S.st&&S.st[k])||0; // ảnh đếm ở S.photo.n; mini tính cả Ghép đôi (S.st.match)
 const storyHas=f=>S.items.some(i=>FURN[i.fid]&&f(FURN[i.fid]))?1:0;
 const STORY_V={
   room:()=>Object.keys(S.rooms).length,

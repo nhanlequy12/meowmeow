@@ -115,6 +115,7 @@
         const ids=new Set(entry.photoIds||[]);
         const photos=PHDB.list().filter(photo=>photo.blob&&
           (ids.has(photo.id)||photo.uids?.some(uid=>String(uid)===String(entry.uid))));
+        if(photos.length&&(!entry.photoIds||!entry.photoIds.length)){entry.photoIds=photos.map(p=>p.id);save()}
         if(!photos.length&&ids.size)host.textContent='Máy này không có ảnh kỷ niệm của bé.';
         for(const photo of photos){
           const img=document.createElement('img');

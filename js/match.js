@@ -25,7 +25,7 @@ const MT={
 FEATS.push({lv:MT.lv,id:'match',ic:'🎴',n:'Ghép đôi mặt mèo',d:'Nút 🎮 Minigame trên cùng › Ghép đôi: lật thẻ tìm hai mặt mèo giống nhau để kiếm xu. Mỗi ngày '+MT.daily+' ván có thưởng.'});
 
 const mtDay=t=>vnDayN(t);  // ngày theo giờ Việt Nam (js/game.js)
-const mtOpen=()=>!!(S&&S.level>=MT.lv&&(!S.tut||S.tut.done));
+const mtOpen=()=>!!((typeof MGADM!=='undefined'&&MGADM)||(S&&S.level>=MT.lv&&(!S.tut||S.tut.done)));
 const mtPairs=m=>MT.modes[m].c*MT.modes[m].r/2;
 function mtSt(){
   const s=S.mt||(S.mt={});const d=mtDay(now());
@@ -76,13 +76,17 @@ function mtWin(G,miss,ms){
 
 /* ================= giao diện (bỏ qua khi chạy trong Node) ================= */
 if(typeof document!=='undefined'){
-const MG={G:null,open:[],up:[],got:[],miss:0,flips:0,t0:0,tm:0,lock:0,own:0};
+const MG={G:null,open:[],up:[],got:[],miss:0,flips:0,acc:0,t0:0,tm:0,lock:0,own:0};
 const mtFmt=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const mtEl=()=>MG.acc+(MG.t0?performance.now()-MG.t0:0);
+function mtPause(){if(MG.G&&MG.t0){MG.acc+=performance.now()-MG.t0;MG.t0=0}}
+function mtResume(){if(MG.G&&!MG.G.done&&!MG.t0&&$('mttime'))MG.t0=performance.now()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mtPause();else if(!document.querySelector('.mxd-ov'))mtResume()});
 // màu trung bình của mặt (bỏ ô viền), null nếu không vẽ được
 const mtSig=k=>{try{const b=faceBuf(k);if(!b)return null;let n=0;const s=[0,0,0];
   b.c.forEach((x,i)=>{if(x&&b.r[i]!=='o'){n++;s[0]+=x[0];s[1]+=x[1];s[2]+=x[2]}});return n?s.map(v=>v/n):null}catch(e){return null}};
 function mtModal(h){MG.own=1;modal(h);MG.own=0;$('modal').classList.add('mtw')}
-function mtStop(){clearInterval(MG.tm);MG.tm=0;MG.G=null;MG.lock=0}
+function mtStop(){clearInterval(MG.tm);MG.tm=0;MG.G=null;MG.lock=0;MG.acc=0;MG.t0=0}
 {const M0=modal;modal=function(){if(!MG.own){$('modal').classList.remove('mtw');mtStop()}return M0.apply(this,arguments)}}
 {const C0=closeModal;closeModal=function(){$('modal').classList.remove('mtw');mtStop();return C0.apply(this,arguments)}}
 
@@ -102,7 +106,7 @@ function openMatch(){
 }
 function mtGo(m){
   const G=mtStart(m,mtSig);if(!G){toast('Chưa bắt đầu được ván này.',{icon:'🎴'});return}
-  Object.assign(MG,{G,up:[],got:[],miss:0,flips:0,t0:performance.now(),lock:0});
+  Object.assign(MG,{G,up:[],got:[],miss:0,flips:0,acc:0,t0:performance.now(),lock:0});
   const o=MT.modes[m];
   // cỡ thẻ vừa khung: bề ngang hộp và chiều cao màn hình (điện thoại ngang thấp)
   const vh=(window.visualViewport?visualViewport.height:innerHeight),W=Math.min(innerWidth*.92,600)-40,H=vh*.88-112;
@@ -111,7 +115,7 @@ function mtGo(m){
   mtModal('<div class="mt-hd"><b>🎴 '+o.n+(G.rew?'':' · chơi vui')+'</b><span>Sai <b id="mtmiss">0</b></span><span>Cặp <b id="mtgot">0</b>/'+mtPairs(m)+'</span><span id="mttime">0:00</span>'+
     '<button class="sm" onclick="mtQuit()">Bỏ ván</button></div>'+
     '<div class="mt-grid" style="--cs:'+cs+'px;grid-template-columns:repeat('+o.c+',var(--cs))">'+cards+'</div>');
-  MG.tm=setInterval(()=>{const e=$('mttime');if(!MG.G||!e){mtStop();return}e.textContent=mtFmt(performance.now()-MG.t0)},500);
+  MG.tm=setInterval(()=>{const e=$('mttime');if(!MG.G||!e){mtStop();return}e.textContent=mtFmt(mtEl())},500);
 }
 function mtTap(i){
   const G=MG.G;if(!G||G.done||MG.lock||MG.up.includes(i)||MG.got.includes(i))return;
@@ -122,7 +126,7 @@ function mtTap(i){
   if(G.deck[a]===G.deck[b]){
     MG.got.push(a,b);MG.up=[];[a,b].forEach(j=>$('mtc'+j).classList.add('ok'));
     $('mtgot').textContent=MG.got.length/2;
-    if(MG.got.length===G.deck.length){const ms=performance.now()-MG.t0,r=mtWin(G,MG.miss,ms);setTimeout(()=>mtEnd(G,r,ms),450)}   // trả thưởng ngay, chỉ hoãn màn kết quả: đóng hộp sớm không mất xu
+    if(MG.got.length===G.deck.length){mtPause();const ms=mtEl(),r=mtWin(G,MG.miss,ms);if(r&&typeof renderTop==='function')renderTop();setTimeout(()=>mtEnd(G,r,ms),450)}   // trả thưởng ngay, chỉ hoãn màn kết quả: đóng hộp sớm không mất xu
     else if(typeof sfx==='function')sfx('ok');
   }else{
     MG.miss++;$('mtmiss').textContent=MG.miss;MG.lock=1;
@@ -141,7 +145,7 @@ function mtEnd(G,r,ms){
   MG.G=null;
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
-const mtQuit=()=>mgQuit('🎴',()=>MG.G,openMatch);
+const mtQuit=()=>mgQuit('🎴',()=>MG.G,openMatch,mtPause,mtResume);
 window.openMatch=openMatch;window.mtGo=mtGo;window.mtTap=mtTap;window.mtQuit=mtQuit;
 
 /* ---------- đăng ký vào sảnh Minigame (js/mini.js có nút 🎮 trên cùng) ---------- */

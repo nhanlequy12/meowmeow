@@ -128,7 +128,7 @@ const bqSfx=k=>{if(typeof sfx==='function')sfx(k)};
 function bqStop(){clearInterval(BQ.tm);clearTimeout(BQ.lt);BQ.tm=0;BQ.G=null;BQ.st=null}
 function bqPause(){if(BQ.G&&BQ.t0){BQ.acc+=performance.now()-BQ.t0;BQ.t0=0}}
 mgOnStop(h=>h?bqPause():bqStop());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BQ.G&&!BQ.G.done&&!BQ.t0&&$('bqb'))BQ.t0=performance.now()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BQ.G&&!BQ.G.done&&!BQ.t0&&$('bqb')&&!document.querySelector('.mxd-ov'))BQ.t0=performance.now()});
 function bqName(key){
   const c=S.cats.find(c=>lk0(c)===key),[sp,co]=String(key).split('~'),s=SP[sp],nm=s?s.n:'';
   if(c)return c.name+' · '+nm;

@@ -3,15 +3,22 @@
    Cứ 30 giây game gửi bản lưu lên máy chủ; máy chủ trả về các lệnh quản trị viên đã gửi (tặng xu, vé, mèo, thông báo, đặt lại).
    Bảng Admin khi chạy qua máy chủ thì phải nhập mã quản trị, và có thêm mục "Người chơi" để theo dõi và quản lý.
    Mở game bằng file:// hoặc máy chủ tĩnh thường thì NET.on = false và mọi thứ như cũ. */
-const NET={on:false,pl:null,adm:'',admOk:false,busy:false,okAt:0,rcAt:0,moved:null};
+const NET={on:false,pl:null,adm:'',admOk:false,busy:false,again:false,wired:false,okAt:0,rcAt:0,moved:null};
 const PKEY='meoxu_player',AKEY='meoxu_admkey';
-const api=(ep,body,adm)=>fetch('api/'+ep,{method:body?'POST':'GET',cache:'no-store',
-  headers:Object.assign(body?{'Content-Type':'application/json'}:{},adm?{'X-Admin-Key':NET.adm||''}:{}),body:body?JSON.stringify(body):undefined})
-  .then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok)throw Object.assign(new Error(j.err||'Máy chủ đang gặp lỗi, thử lại sau'),{code:r.status,j});return j}));
+const api=(ep,body,adm)=>{
+  const ac=typeof AbortController==='function'?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),15000):0;
+  return fetch('api/'+ep,{method:body?'POST':'GET',cache:'no-store',signal:ac?ac.signal:undefined,
+    headers:Object.assign(body?{'Content-Type':'application/json'}:{},adm?{'X-Admin-Key':NET.adm||''}:{}),body:body?JSON.stringify(body):undefined})
+    .then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok)throw Object.assign(new Error(j.err||'Máy chủ đang gặp lỗi, thử lại sau'),{code:r.status,j});return j}))
+    .finally(()=>{if(tm)clearTimeout(tm)});
+};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+// bản lưu đã có hồ sơ máy chủ và hàng lượt gacha: bật RQ_ON ngay khi tải trang, không chờ api('ping') kẻo lượt quay khi mạng chậm/mất mạng bị trọng tài từ chối
+try{const _p=JSON.parse(lsGet(PKEY));if(_p&&_p.id&&typeof S!=='undefined'&&S&&Array.isArray(S.rq))RQ_ON=true}catch(e){}
 
 /* ---------- người chơi ---------- */
-function netInit(){
+function netInit(retry){
+  if(NET.on)return;
   api('ping').then(j=>{
     if(!j||j.app!=='meoxu')return;
     NET.on=true;
@@ -22,10 +29,11 @@ function netInit(){
     if(NET.pl&&NET.pl.id){if(S.rq)RQ_ON=true;netSync()}
     else if(xfNew())setTimeout(xfWelcome,400);   // máy chưa có hồ sơ, ván còn mới: hỏi trước xem có mã chuyển máy không
     else setTimeout(netAskName,700); // bản lưu đã có hàng lượt gacha của máy chủ: dùng ngay, khỏi đợi lần đồng bộ đầu
-    setInterval(netSync,30000);
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')netSync()});
-  }).catch(()=>{});
+    if(!NET.wired){NET.wired=true;setInterval(netSync,30000);
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')netSync()})}
+  }).catch(()=>{if(lsGet(PKEY)&&(retry||0)<6)setTimeout(()=>netInit((retry||0)+1),Math.min(60000,5000*Math.pow(2,retry||0)))});
 }
+addEventListener('online',()=>{if(!NET.on)netInit(0);else netSync()});
 const PRIV_VER=3; // số bản của desktop/legal/privacy_vi.txt; máy chủ lưu lại bản người chơi đã đồng ý
 function netAskName(){
   if($('modal').style.display==='flex'||$('gz').className||(typeof TUT!=='undefined'&&TUT.active())){setTimeout(netAskName,3000);return} // đang bận hộp thoại khác, đang quay gacha hoặc đang hướng dẫn tân thủ: hỏi sau
@@ -42,10 +50,12 @@ function netJoin(){
     .catch(e=>{$('nperr').textContent='Không vào được: '+e.message});
 }
 function netSync(){
-  if(!NET.on||!NET.pl||NET.busy||NET.moved||SAVE_OFF)return Promise.resolve(null); // SAVE_OFF: tab đã thôi lưu (tab khác đang chơi, đang khôi phục) thì không gửi bản cũ trong bộ nhớ lên
-  NET.busy=true;save();
+  if(!NET.on||!NET.pl||NET.moved||SAVE_OFF)return Promise.resolve(null); // SAVE_OFF: tab đã thôi lưu (tab khác đang chơi, đang khôi phục) thì không gửi bản cũ trong bộ nhớ lên
+  if(NET.busy){NET.again=true;return Promise.resolve(null)}
+  NET.busy=true;NET.again=false;save();
+  const fin=()=>{NET.busy=false;if(NET.again&&NET.on&&!NET.moved&&!SAVE_OFF){NET.again=false;setTimeout(netSync,250)}};
   return api('sync',{id:NET.pl.id,tok:NET.pl.tok,cn:S.cn||0,save:JSON.stringify(S),plan:typeof ntfSyncPlan==='function'?ntfSyncPlan():[]},NET.admOk?1:0).then(j=>{
-    NET.busy=false;NET.okAt=Date.now();NET.rcAt=j.rc||0;
+    fin();NET.okAt=Date.now();NET.rcAt=j.rc||0;
     if(j.restore){netRestore(j.restore,j.why);return}   // máy chủ từ chối bản lưu: quay về bản hợp lệ cuối cùng trên máy chủ
     if(j.fresh){netRestore(null,j.why);return}          // bản lưu đầu tiên đã có sẵn tiến độ: chơi lại từ đầu
     if(j.rq){ // hàng lượt gacha máy chủ phát: bỏ các lượt máy chủ đã ghi nhận, giữ các lượt vừa dùng sau khi gửi
@@ -58,7 +68,7 @@ function netSync(){
     todo.forEach(c=>{try{netApply(c)}catch(e){}S.cn=c.n});
     save();render();setTimeout(netSync,400); // báo ngay cho máy chủ là đã nhận, để lệnh không bị gửi lại
     return j;
-  }).catch(e=>{NET.busy=false;
+  }).catch(e=>{fin();
     if(e.code===404){NET.pl=null;lsSet(PKEY,null);setTimeout(netAskName,500)} // hồ sơ bị xóa trên máy chủ: hỏi tên lại, bản lưu vẫn giữ
     else if(e.code===409)netMoved(e.j||{});                                  // hồ sơ đã chuyển sang máy khác
     return null});
@@ -246,8 +256,8 @@ function xferUse(){
   if(code.length!==8&&code.length!==12){er.textContent='Mã chuyển máy có 8 ký tự, mã khôi phục có 12 ký tự.';return}
   er.textContent='Đang kiểm tra…';
   api('xfer/use',{code}).then(j=>{
+    try{localStorage.setItem(KEY,j.save)}catch(e){er.textContent='Không ghi được bản lưu vào trình duyệt (bộ nhớ đầy hoặc chế độ ẩn danh).';return}
     NET.on=false;SAVE_OFF=true;           // trang này thôi đồng bộ và thôi ghi bản lưu, để không ghi đè bản vừa nhận
-    try{localStorage.setItem(KEY,j.save)}catch(e){}
     lsSet(PKEY,JSON.stringify({id:j.id,tok:j.tok,name:j.name}));
     const w=$('xfwel');if(w)w.remove();
     XF.mv=1;modal('<h3>✅ Đã nhận tiến độ của '+esc(j.name)+'</h3><div>Máy này giờ là máy chơi chính. Máy cũ đã thôi lưu tiến độ.</div>'+

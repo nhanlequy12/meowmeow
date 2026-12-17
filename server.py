@@ -235,14 +235,15 @@ def psave(p):
         f.flush()
         os.fsync(f.fileno())                              # mất điện giữa chừng không để lại file hồ sơ cụt
     path = ppath(p['id'])
-    if p['id'] in FROM_BAK:                               # file chính đang hỏng: không chép đè lên bản .bak còn tốt
-        FROM_BAK.discard(p['id'])
-    elif os.path.exists(path):                            # giữ đúng một bản trước đó để pload dùng khi file chính hỏng
+    from_bak = p['id'] in FROM_BAK
+    if not from_bak and os.path.exists(path):             # giữ đúng một bản trước đó để pload dùng khi file chính hỏng
         try:
             shutil.copyfile(path, path + '.bak')
         except OSError:
             pass
     os.replace(tmp, path)
+    if from_bak:                                          # chỉ xóa cờ sau khi ghi đè file chính thành công
+        FROM_BAK.discard(p['id'])
 
 
 def pall():
@@ -336,18 +337,21 @@ def push_host_ok(ep):
     try:
         u = urlparse(ep)
         host = (u.hostname or '').lower()
+        port = u.port
     except ValueError:
         return False
-    return u.scheme == 'https' and len(ep) <= 1000 and any(host == x or host.endswith('.' + x) for x in PUSH_HOSTS)
+    return (u.scheme == 'https' and port in (None, 443) and u.username is None and u.password is None
+            and len(ep) <= 1000 and any(host == x or host.endswith('.' + x) for x in PUSH_HOSTS))
 
 
 def push_send(v, ep):
     """Gửi một thông báo đẩy không kèm nội dung tới địa chỉ đăng ký ep; trả về mã HTTP (0 nếu không kết nối được)."""
     u = urlparse(ep)
-    conn = http.client.HTTPSConnection(u.hostname, u.port or 443, timeout=10)
+    host = (u.hostname or '').lower()
+    conn = http.client.HTTPSConnection(host, 443, timeout=10)
     try:
         conn.request('POST', (u.path or '/') + ('?' + u.query if u.query else ''), body=b'',
-                     headers={'Authorization': vapid_auth(v, 'https://' + u.netloc), 'TTL': '1800', 'Urgency': 'high', 'Topic': 'meoxu', 'Content-Length': '0'})
+                     headers={'Authorization': vapid_auth(v, 'https://' + host), 'TTL': '1800', 'Urgency': 'high', 'Topic': 'meoxu', 'Content-Length': '0'})
         r = conn.getresponse()
         r.read()
         return r.status
@@ -658,12 +662,22 @@ def co_ok(c):
             and (c.get('prev') is None or isinstance(c['prev'], dict)))
 
 
+CO_FROM_BAK = False
+
+
 def co_save():
+    global CO_FROM_BAK
     with open(COF + '.tmp', 'w', encoding='utf-8') as f:
         json.dump(CO, f, ensure_ascii=False)
         f.flush()
         os.fsync(f.fileno())
+    if not CO_FROM_BAK and os.path.exists(COF):
+        try:
+            shutil.copyfile(COF, COF + '.bak')
+        except OSError:
+            pass
     os.replace(COF + '.tmp', COF)
+    CO_FROM_BAK = False
 
 
 def co_goal(c):
@@ -681,7 +695,7 @@ def co_min(k):
 
 def co_get():
     """Trạng thái tuần này; sang tuần mới thì chốt tuần cũ (ghi quà chưa trao vào due) và mở việc mới."""
-    global CO
+    global CO, CO_FROM_BAK
     if CO is None:
         try:
             with open(COF, encoding='utf-8') as f:
@@ -693,8 +707,19 @@ def co_get():
         except ValueError:
             c = None
         if c != {} and not co_ok(c):
-            sys.stderr.write('data/coop.json hỏng, bắt đầu lại việc chung của tuần này\n')
-            c = {}
+            bak = None
+            try:
+                with open(COF + '.bak', encoding='utf-8') as f:
+                    bak = json.load(f)
+            except (OSError, ValueError):
+                bak = None
+            if co_ok(bak):
+                CO_FROM_BAK = True
+                sys.stderr.write('data/coop.json hỏng, dùng bản sao lưu .bak\n')
+                c = bak
+            else:
+                sys.stderr.write('data/coop.json hỏng, bắt đầu lại việc chung của tuần này\n')
+                c = {}
         CO = c
     w = co_week() + CO.get('sh', 0)
     if CO.get('w') == w:
@@ -848,8 +873,9 @@ class H(SimpleHTTPRequestHandler):
     def ip(self):
         a = self.client_address[0]
         if a in ('127.0.0.1', '::1'):  # đi qua đường hầm HTTPS (cloudflared...) thì lấy IP thật do đường hầm ghi
-            # phần tử CUỐI của X-Forwarded-For do chính proxy nối thêm; CF-Connecting-IP người chơi tự đặt được nên chỉ dùng khi không có X-Forwarded-For
-            f = (self.headers.get('X-Forwarded-For') or '').split(',')[-1].strip() or (self.headers.get('CF-Connecting-IP') or '').strip()
+            # phần tử CUỐI của mọi tiêu đề X-Forwarded-For do chính proxy nối thêm; CF-Connecting-IP người chơi tự đặt được nên chỉ dùng khi không có X-Forwarded-For
+            xff = ','.join(self.headers.get_all('X-Forwarded-For') or ())
+            f = xff.split(',')[-1].strip() or (self.headers.get('CF-Connecting-IP') or '').strip()
             if f:
                 return f[:64]
         return a
@@ -956,29 +982,21 @@ class H(SimpleHTTPRequestHandler):
         tag = '"%x-%x%s"' % (st.st_mtime_ns, st.st_size, '-gz' if comp else '')
         vary = rel.lower().endswith(GZ_EXT)
         inm = self.headers.get('If-None-Match')
-        if inm and (inm.strip() == '*' or tag in [t.strip().removeprefix('W/') for t in inm.split(',')]):
+        if inm and (inm.strip() == '*' or tag in [(t.strip()[2:] if t.strip().startswith('W/') else t.strip()) for t in inm.split(',')]):
             self.send_response(304)
             self.send_header('ETag', tag)
             if vary:
                 self.send_header('Vary', 'Accept-Encoding')
             self.end_headers()
             return
-        try:
-            if comp:
-                data = gz_bytes(fp, st)
-            else:
-                with open(fp, 'rb') as f:
-                    data = f.read()
-        except OSError:
-            return self.send_error(404)
         ext = os.path.splitext(fp)[1].lower()
         ctype = AUDIO_MIME.get(ext) or ('font/woff2' if ext == '.woff2' else self.guess_type(fp))   # font nhúng css/fonts/*.woff2
-        if ext in AUDIO_MIME:
-            # nhạc: trình duyệt tải từng đoạn (Range) để tua và lặp lại bài
+        if ext in AUDIO_MIME and not comp:
+            # nhạc: trình duyệt tải từng đoạn (Range) để tua và lặp lại bài; chỉ đọc đúng đoạn cần gửi
             rng = self.headers.get('Range', '')
             m = re.match(r'^bytes=(\d*)-(\d*)$', rng.strip())
             if m and (m.group(1) or m.group(2)):
-                n = len(data)
+                n = st.st_size
                 if m.group(1):
                     a = int(m.group(1))
                     b = min(int(m.group(2)), n - 1) if m.group(2) else n - 1
@@ -990,7 +1008,12 @@ class H(SimpleHTTPRequestHandler):
                     self.send_header('Content-Length', '0')
                     self.end_headers()
                     return
-                part = data[a:b + 1]
+                try:
+                    with open(fp, 'rb') as f:
+                        f.seek(a)
+                        part = f.read(b - a + 1)
+                except OSError:
+                    return self.send_error(404)
                 self.send_response(206)
                 self.send_header('Content-Type', ctype)
                 self.send_header('Content-Range', 'bytes %d-%d/%d' % (a, b, n))
@@ -1001,6 +1024,14 @@ class H(SimpleHTTPRequestHandler):
                 if body:
                     self.wfile.write(part)
                 return
+        try:
+            if comp:
+                data = gz_bytes(fp, st)
+            else:
+                with open(fp, 'rb') as f:
+                    data = f.read()
+        except OSError:
+            return self.send_error(404)
         self.send_response(200)
         self.send_header('Content-Type', ctype)
         if ext in AUDIO_MIME:
@@ -1054,20 +1085,20 @@ class H(SimpleHTTPRequestHandler):
         self.send_json({'err': 'Không tìm thấy'}, 404)
 
     def api_post(self, ep, b):
+        if ep == 'sync':
+            return self.sync(b)
         with LOCK:
             if ep == 'join':
                 if not RATE.hit(('join', self.ip()), LIM_JOIN):
                     return self.send_json({'err': 'Đã tạo quá nhiều hồ sơ từ máy này, thử lại sau'}, 429)
                 pv = b.get('pv')
-                if not isinstance(pv, int) or pv < 1:
+                if not isinstance(pv, int) or isinstance(pv, bool) or pv < 1:
                     return self.send_json({'err': 'Cần đồng ý chính sách quyền riêng tư'}, 400)
                 p = {'id': secrets.token_hex(6), 'tok': secrets.token_hex(16), 'name': clean_name(b.get('name')), 'created': now(), 'last': now(),
                      'consent': {'v': pv, 't': now()},   # bằng chứng đồng ý (Nghị định 356/2025 Điều 6)
                      'play': 0, 'cn': 0, 'nn': 0, 'cmds': [], 'log': [], 'sum': None, 'save': None}
                 psave(p)
                 return self.send_json({'ok': 1, 'id': p['id'], 'tok': p['tok'], 'name': p['name']})
-            if ep == 'sync':
-                return self.sync(b)
             if ep.startswith('xfer/'):
                 return self.xfer(ep[5:], b)
             if ep.startswith('push/'):
@@ -1089,6 +1120,7 @@ class H(SimpleHTTPRequestHandler):
                 p['name'] = clean_name(b.get('name'))
                 log(p, 'Quản trị đổi tên: %s → %s' % (old, p['name']))
                 psave(p)
+                FR_C['t'] = 0
                 return self.send_json({'ok': 1})
             if ep == 'admin/uncmd':        # hủy các lệnh còn chờ
                 n = len(p.get('cmds', []))
@@ -1133,23 +1165,69 @@ class H(SimpleHTTPRequestHandler):
                 psave(p)
                 return self.send_json({'ok': 1})
             if ep == 'admin/delete':
+                for e in p.get('subs', []):
+                    EP_OF.pop(e, None)
+                PLAN_AT.pop(p['id'], None)
+                FROM_BAK.discard(p['id'])
                 for f in (ppath(p['id']), ppath(p['id']) + '.bak'):
                     if os.path.exists(f):
                         os.remove(f)
                 c = co_get()
                 if [k for k in ('who', 'due') if c[k].pop(p['id'], None)]:   # phần đã góp vẫn tính cho cả nhóm
                     co_save()
+                FR_C['t'] = 0
                 return self.send_json({'ok': 1})
         self.send_json({'err': 'Không tìm thấy'}, 404)
 
     def sync(self, b):
-        p = pload(str(b.get('id') or ''))
-        if not p:
-            return self.send_json({'err': 'gone'}, 404)
-        k = tok_check(p, b.get('tok'))
-        if k:
-            return self.tok_fail(p, k)
-        t = now()
+        pid = str(b.get('id') or '')
+        tok = b.get('tok')
+        cn = b.get('cn') if isinstance(b.get('cn'), int) and not isinstance(b.get('cn'), bool) else 0
+        raw = b.get('save')
+        sv = None
+        if isinstance(raw, str) and raw:
+            try:
+                sv = json.loads(raw)
+            except ValueError:
+                sv = None
+        req = None
+        snap = None
+        with LOCK:
+            p = pload(pid)
+            if not p:
+                return self.send_json({'err': 'gone'}, 404)
+            k = tok_check(p, tok)
+            if k:
+                return self.tok_fail(p, k)
+            t = now()
+            done = [c for c in p.get('cmds', []) if c['n'] <= cn]
+            if isinstance(sv, dict) and JUDGE.on:
+                req = self.verdict_req(p, sv, done, t)
+                snap = (p.get('jt', 0), p.get('rqack', 0), p.get('save'), [c['n'] for c in p.get('cmds', [])])
+            else:
+                return self._sync_commit(p, b, sv, raw, done, cn, t, None)
+        # chạy trọng tài ngoài LOCK để không chặn các yêu cầu API khác và vòng đẩy thông báo
+        r = JUDGE.call(req)
+        if r is None or r.get('err'):
+            if r:
+                sys.stderr.write('%s\n' % r.get('why'))
+            v = {'busy': 1}
+        else:
+            v = r
+        with LOCK:
+            p = pload(pid)
+            if not p:
+                return self.send_json({'err': 'gone'}, 404)
+            k = tok_check(p, tok)
+            if k:
+                return self.tok_fail(p, k)
+            cur_snap = (p.get('jt', 0), p.get('rqack', 0), p.get('save'), [c['n'] for c in p.get('cmds', [])])
+            if cur_snap != snap:
+                return self.send_json({'ok': 1, 'busy': 1, 'name': p['name'], 'rc': (p.get('rc') or {}).get('t', 0), 'cmds': p.get('cmds', [])})
+            done = [c for c in p.get('cmds', []) if c['n'] <= cn]
+            return self._sync_commit(p, b, sv, raw, done, cn, t, v)
+
+    def _sync_commit(self, p, b, sv, raw, done, cn, t, v):
         gap = t - p.get('last', t)
         if 0 < gap <= 120:
             p['play'] = p.get('play', 0) + gap          # thời gian chơi: cộng dồn khoảng giữa các lần đồng bộ liền nhau
@@ -1157,21 +1235,13 @@ class H(SimpleHTTPRequestHandler):
         p['ip'] = self.ip()
         p['ua'] = (self.headers.get('User-Agent') or '')[:160]
         # lệnh đã áp dụng ở máy người chơi (số thứ tự <= cn): chỉ bỏ khỏi hàng chờ khi bản lưu mang chúng được chấp nhận,
-        # bản lưu bị từ chối thì máy người chơi quay về bản cũ và nhận lại các lệnh này
-        cn = b.get('cn') if isinstance(b.get('cn'), int) else 0
-        done = [c for c in p.get('cmds', []) if c['n'] <= cn]
+        # bản lưu bị từ chối hoặc thiếu bản lưu thì không xóa lệnh (tránh né lệnh đặt lại / trừ xu của quản trị viên)
         rest = [c for c in p.get('cmds', []) if c['n'] > cn]
         out = {'ok': 1, 'name': p['name'], 'rc': (p.get('rc') or {}).get('t', 0)}
-        raw = b.get('save')
-        sv = None
         dirty = False                             # việc chung có thay đổi cần ghi
-        if isinstance(raw, str) and raw:
-            try:
-                sv = json.loads(raw)
-            except ValueError:
-                sv = None
         if isinstance(sv, dict):
-            v = self.verdict(p, sv, done, t)
+            if v is None:
+                v = self.verdict_basic(p, sv)
             if v.get('ok'):
                 if 'used' in v:
                     p['rq'] = p.get('rq', [])[v['used']:]
@@ -1202,8 +1272,6 @@ class H(SimpleHTTPRequestHandler):
                 if not v.get('restore'):          # bản lưu cũ hơn (xóa dữ liệu trình duyệt...) chỉ là khôi phục, không phải gian lận
                     p['rej'] = p.get('rej', 0) + 1
                 log(p, ('Khôi phục bản lưu: ' if v.get('restore') else 'Từ chối bản lưu, trả về bản trước: ') + v.get('why', ''), not v.get('restore'))
-        else:
-            p['cmds'] = rest
         if 'plan' in b:
             set_plan(p, b.get('plan'))
         if JUDGE.on:                              # phát thêm lượt gacha cho đủ hàng
@@ -1255,6 +1323,7 @@ class H(SimpleHTTPRequestHandler):
                 return self.send_json({'err': 'Mã không đúng hoặc đã hết hạn'}, 400)
             p = hit
             p.pop(kind, None)                      # mã nào cũng chỉ dùng được một lần
+            p.pop('xf', None)                      # dùng mã khôi phục cũng hủy luôn mã chuyển máy đang treo của máy cũ
             p['oldtok'] = (p.get('oldtok', []) + [tok_hash(p['tok'])])[-8:]
             p['tok'] = secrets.token_hex(16)
             p['mvat'] = t
@@ -1290,15 +1359,17 @@ class H(SimpleHTTPRequestHandler):
             return self.send_json({'ok': 1, 'code': code, 't': p['rc']['t']})
         self.send_json({'err': 'Không tìm thấy'}, 404)
 
-    def verdict(self, p, sv, done, t):
-        """Hỏi trọng tài về bản lưu mới. Trả {ok:1,...} | {ok:0, why, fresh?, restore?} | {busy:1}."""
+    def verdict_basic(self, p, sv):
+        trust = self.is_admin() or bool(p.get('trust'))
+        if (sv.get('adm') or {}).get('inf') and not trust:
+            return {'ok': 0, 'why': 'Đang bật xu vô hạn'}
+        return {'ok': 1}
+
+    def verdict_req(self, p, sv, done, t):
+        """Chuẩn bị gói gửi trọng tài (gọi bên trong LOCK)."""
         reset = any(c['type'] == 'reset' for c in done)
         first = reset or not p.get('save')
         trust = self.is_admin() or bool(p.get('trust'))
-        if not JUDGE.on:                          # không có Node: chỉ kiểm cơ bản
-            if (sv.get('adm') or {}).get('inf') and not trust:
-                return {'ok': 0, 'why': 'Đang bật xu vô hạn'}
-            return {'ok': 1}
         try:
             old = None if first else json.loads(p['save'])
         except ValueError:
@@ -1311,14 +1382,8 @@ class H(SimpleHTTPRequestHandler):
         gift = {'coins': sum(c.get('amt', 0) for c in done if c['type'] == 'coins'),
                 'tickets': sum(c.get('amt', 0) for c in done if c['type'] == 'tickets'),
                 'cats': [{'sp': c.get('sp'), 'star': c.get('star') or 0} for c in done if c['type'] == 'cat']}
-        req = {'old': old, 'neu': sv, 'dt': max(0, t - p.get('jt', t)), 'issued': p.get('rq', []), 'ack': p.get('rqack', 0),
-               'pity': p.get('gpity', 0), 'gift': gift, 'first': first, 'trust': trust, 'budget': p.get('bud')}
-        r = JUDGE.call(req)
-        if r is None or r.get('err'):
-            if r:
-                sys.stderr.write('%s\n' % r.get('why'))
-            return {'busy': 1}
-        return r
+        return {'old': old, 'neu': sv, 'dt': max(0, t - p.get('jt', t)), 'issued': list(p.get('rq', [])), 'ack': p.get('rqack', 0),
+                'pity': p.get('gpity', 0), 'gift': gift, 'first': first, 'trust': trust, 'budget': p.get('bud')}
 
     def push_api(self, ep, b):
         if ep == 'pull':                    # service worker vừa nhận một thông báo đẩy, hỏi nội dung cần hiện
@@ -1333,7 +1398,12 @@ class H(SimpleHTTPRequestHandler):
         if ep == 'sub':                     # trình duyệt của người chơi đăng ký nhận đẩy (giữ 3 đăng ký gần nhất)
             if not push_host_ok(e):
                 return self.send_json({'err': 'Trình duyệt này không nhận được thông báo'}, 400)
-            p['subs'] = ([x for x in p.get('subs', []) if x != e] + [e])[-3:]
+            old_subs = [x for x in p.get('subs', []) if x != e]
+            kept = (old_subs + [e])[-3:]
+            for dropped in old_subs:
+                if dropped not in kept:
+                    EP_OF.pop(dropped, None)
+            p['subs'] = kept
             EP_OF[e] = p['id']
         elif ep == 'unsub':
             p['subs'] = [x for x in p.get('subs', []) if x != e]

@@ -264,13 +264,13 @@ pub fn dlg_dismiss(kind: isize) {
         use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
         use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_CLOSE};
         let k = kind.clamp(0, 2) as usize;
+        DLG_KILL[k].store(true, SeqCst);
         let h = DLG_HWND[k].load(SeqCst);
         if h != 0 {
+            DLG_KILL[k].store(false, SeqCst);
             unsafe {
                 let _ = PostMessageW(Some(HWND(h as *mut _)), WM_CLOSE, WPARAM(0), LPARAM(0));
             }
-        } else {
-            DLG_KILL[k].store(true, SeqCst);
         }
     }
     #[cfg(not(windows))]

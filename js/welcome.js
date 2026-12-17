@@ -115,7 +115,7 @@ function welDrop(){WEL.pend=null;clearTimeout(WEL.wt);welRelease()}
 // điều kiện tạm thời (chờ đóng rồi hiện)
 function welBlocked(){
   const on=id=>{const e=document.getElementById(id);return !!(e&&e.classList.contains('on'))};
-  if(document.getElementById('appwel'))return true;
+  if(document.getElementById('appwel')||document.getElementById('stsc'))return true;
   if(document.querySelector('.mxd-ov'))return true;   // hộp thoại pixel (js/dialog.js)
   if(on('gz'))return true;
   const m=document.getElementById('modal');if(m&&m.style.display==='flex')return true;

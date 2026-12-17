@@ -46,8 +46,14 @@ const STORY_GO={
   med(){closeModal();openMed('shop')},
   visit(){openVisits()},
   contest(){openContest()},
-  // đã có chậu thì tới thẳng chậu, chưa có thì ra cửa hàng
-  pot(){const it=S.items.find(i=>i.room&&S.rooms[i.room]&&FURN[i.fid]&&FURN[i.fid].gd);if(!it)return stShop('garden');stHome();if(cur!==it.room)setRoom(it.room);openGarden(it.iid)},
+  // đã có chậu đặt trong phòng thì tới thẳng chậu; nằm trong Kho đồ thì dẫn sang phòng trồng cây và mở Sắp xếp đồ; chưa có thì ra cửa hàng
+  pot(){const it=S.items.find(i=>i.room&&S.rooms[i.room]&&FURN[i.fid]&&FURN[i.fid].gd);
+    if(it){stHome();if(cur!==it.room)setRoom(it.room);openGarden(it.iid);return}
+    const bag=S.items.find(i=>!i.room&&FURN[i.fid]&&FURN[i.fid].gd);
+    if(bag){const r=ownedRooms().find(x=>typeof gdRoomOk==='function'&&gdRoomOk(x.id));
+      if(r){stHome('Chậu đang ở Kho đồ — đặt ra '+r.n+' rồi bấm vào chậu để gieo hạt.','🌱');if(cur!==r.id)setRoom(r.id);if(typeof openArrange==='function')openArrange();return}
+      return stShop('rooms')}
+    return stShop('garden')},
 };
 function storyGo(k){const f=STORY_GO[k];if(f)f()}
 function stReward(C,i){return '<div class="sy-rw">Phần thưởng: 🪙 '+stFmt(C.c)+' · 🎟 '+C.tk+' vé · '+storyXp(i)+' kinh nghiệm'+(C.fid?' · một kỷ vật của bà':'')+'</div>'}

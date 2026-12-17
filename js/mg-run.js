@@ -208,9 +208,11 @@ function mrGo(){
   mrSpawn();R.raf=requestAnimationFrame(mrLoop);
 }
 const mrKey=e=>e.code==='Space'||e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W';
+function mrPause(mode){if(!R.on)return;R.pause=mode;R.hold=0;if(R.raf){cancelAnimationFrame(R.raf);R.raf=0}}
+function mrResume(){if(!R.on||!R.pause)return;R.pause=0;R.last=0;mrOv('');if(!R.raf)R.raf=requestAnimationFrame(mrLoop)}
 function mrPress(){
   if(!R.on)return;
-  if(R.pause===2){R.pause=0;R.last=0;mrOv('');return}
+  if(R.pause===2){mrResume();return}
   if(R.pause)return;
   R.hold=1;R.jb=MGR.buf;
 }
@@ -218,7 +220,7 @@ function mrOv(t){const o=$('mrov');if(!o)return;if(t){o.innerHTML='<span>'+t+'</
 function mrStop(){R.on=0;if(R.raf)cancelAnimationFrame(R.raf);R.raf=0;R.G=null;R.pause=0;
   if(R.keys){document.removeEventListener('keydown',R.keys[0],true);document.removeEventListener('keyup',R.keys[1],true);R.keys=null}}
 // lõi gọi khi hộp đóng (bỏ ván, mất lượt) hoặc trang bị ẩn (f=1: tạm dừng, chạm để chơi tiếp)
-mgOnStop(f=>{if(!R.on)return;if(f===1){if(!R.pause){R.pause=2;R.hold=0;mrOv('⏸ Tạm dừng · chạm hoặc bấm Space để chơi tiếp')}}else mrStop()});
+mgOnStop(f=>{if(!R.on)return;if(f===1){if(!R.pause){mrPause(2);mrOv('⏸ Tạm dừng · chạm hoặc bấm Space để chơi tiếp')}}else mrStop()});
 
 // sinh chướng ngại, xu, vé phía trước
 function mrSpawn(){
@@ -230,11 +232,11 @@ function mrSpawn(){
 }
 
 function mrLoop(t){
-  if(!R.on)return;R.raf=requestAnimationFrame(mrLoop);
+  R.raf=0;if(!R.on||R.pause)return;
   const dt=R.last?Math.min(.05,(t-R.last)/1000):0;R.last=t;
   // chia bước MR_DT để cú nhảy và va chạm như nhau ở mọi tốc độ khung hình
-  if(!R.pause&&dt>0)for(let k=Math.ceil(dt/MR_DT-1e-6),s=dt/k;k-->0&&R.on&&!R.pause;)mrStep(s);
-  if(R.on)mrDraw(t/1000);
+  if(dt>0)for(let k=Math.ceil(dt/MR_DT-1e-6),s=dt/k;k-->0&&R.on&&!R.pause;)mrStep(s);
+  if(R.on){mrDraw(t/1000);if(!R.pause)R.raf=requestAnimationFrame(mrLoop)}
 }
 function mrStep(dt){
   R.el+=dt;R.sp=mrSpeed(R.el);R.dist=mrDist(R.el);
@@ -315,7 +317,7 @@ function mrFin(full){
     '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mrGo()">🔁 Chơi lại</button><button onclick="openRun()">‹ Quay về</button></div>');
   if((r.coins||r.tk)&&typeof renderTop==='function')renderTop();
 }
-const mrQuit=()=>mgQuit('🏃',()=>R.G,openRun,()=>{R.pause=1;R.hold=0},()=>{R.pause=0;R.last=0;mrOv('')});
+const mrQuit=()=>mgQuit('🏃',()=>R.G,openRun,()=>mrPause(1),mrResume);
 window.openRun=openRun;window.mrGo=mrGo;window.mrQuit=mrQuit;
 
 MINI_BOOK.push('🏃 Theo dấu viễn chinh (từ cấp '+MGR.lv+'): bé tự chạy theo dấu chuyến viễn chinh đang đi, càng về sau càng nhanh; chạm, bấm chuột hoặc phím Space để nhảy qua chướng ngại. '+

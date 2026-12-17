@@ -71,7 +71,7 @@ function mgfEnd(G){
   const food=G.rew?p.food:{};
   if(G.rew){const I=S.fdinv||(S.fdinv={});for(const k in food)I[k]=(I[k]|0)+food[k]}
   const n=G.got.length,top=n?Math.max(...G.got):-1;
-  const bestN=mgBest('fish','n',n)&&n>0,bestR=top>=0&&mgBest('fish','r',top);
+  const bestN=n>0&&mgBest('fish','n',n),bestR=top>=0&&mgBest('fish','r',top);
   save();
   return {coins,food,n,top,bestN,bestR};
 }
@@ -154,7 +154,7 @@ function mgfGo(){
     '</div>'+
     '<div class="mgf-bar" id="mgfbar"><span class="mgf-zone" id="mgfzone"></span><span class="mgf-ndl" id="mgfndl"></span></div>'+
     '<div class="mgf-msg" id="mgfmsg" aria-live="polite">Bấm Thả câu (hoặc phím Space) để bắt đầu.</div>'+
-    '<button class="on mgf-btn" id="mgfbtn" onpointerdown="mgfTap(event)"></button>');
+    '<button class="on mgf-btn" id="mgfbtn" onpointerdown="mgfTap(event)" onclick="if(event.detail===0)mgfTap(event)"></button>');
   mgfUI();
 }
 function mgfUI(msg){
@@ -203,7 +203,7 @@ function mgfReel(){
 // kết quả một lần thả; hết lượt thả thì sang màn kết thúc
 function mgfRes(i,msg){
   const G=MF.G;mgfClr();const last=mgfCast(G,i);
-  if(last)G.r=mgfEnd(G);   // trả thưởng ngay, chỉ hoãn màn kết quả: đóng hộp sớm không mất thưởng
+  if(last){G.r=mgfEnd(G);if(G.r&&typeof renderTop==='function')renderTop()}   // trả thưởng ngay, chỉ hoãn màn kết quả: đóng hộp sớm không mất thưởng
   MF.res.push(i);MF.last=i;MF.st='show';mgfSfx(i>=0?'ok':'err');mgfUI(msg);
   mgfT(last?1000:500,()=>{if(last)mgfFin();else{MF.st='idle';mgfUI()}});
 }

@@ -114,7 +114,7 @@ function bgmPick(){
 }
 
 /* ---------- phát trực tiếp ---------- */
-const BGM={ac:null,out:null,cur:null,pos:0,t:0,run:0,force:null,off:0,offT:0,el:null,elSrc:null,err:{},mine:null,mineName:''};
+const BGM={ac:null,out:null,chip:null,cur:null,pos:0,t:0,run:0,force:null,off:0,offT:0,el:null,elSrc:null,elSrcId:null,playT:0,err:{},mine:null,mineName:''};
 const bgmVolOf=()=>{const v=S&&S.set&&S.set.bgmv;return typeof v==='number'?clamp(v,.05,1):.6};
 // bài hát (file). Âm lượng thật = S.set.bgmv × BGM_SONGK.
 const BGM_SONGS={nang:{n:'Nắng trên đệm mèo',src:'audio/nang-tren-dem-meo.mp3'}};
@@ -132,12 +132,12 @@ function bgmSongSync(){
     const s=bgmSrc(),url=s==='mine'?BGM.mine:BGM_SONGS[s].src;
     if(!BGM.el){
       const el=new Audio();el.loop=true;el.preload='auto';
-      el.addEventListener('error',()=>{if(!BGM.elSrc)return;BGM.err[bgmSrc()]=1;BGM.elSrc=null;BGM.cur=null;bgmGainNow();bgmQuickDraw()});
+      el.addEventListener('error',()=>{if(!BGM.elSrc)return;const eid=BGM.elSrcId||bgmSrc();BGM.err[eid]=1;BGM.elSrc=null;BGM.elSrcId=null;BGM.cur=null;bgmGainNow();bgmQuickDraw()});
       try{ac.createMediaElementSource(el).connect(BGM.out)}catch(e){BGM.err[s]=1;return}
       BGM.el=el;
     }
-    if(BGM.elSrc!==url){BGM.elSrc=url;BGM.el.src=url}
-    if(BGM.el.paused&&ac.state==='running')BGM.el.play().catch(()=>{});
+    if(BGM.elSrc!==url){BGM.elSrc=url;BGM.elSrcId=s;BGM.playT=0;BGM.el.src=url}
+    if(BGM.el.paused&&ac.state==='running'&&performance.now()-BGM.playT>1200){BGM.playT=performance.now();BGM.el.play().then(()=>{BGM.playT=0;bgmQuickDraw()},()=>{})}
   }else if(BGM.el&&!BGM.el.paused&&(!song||!BGM.run||(BGM.off&&performance.now()-BGM.offT>600)))BGM.el.pause();
 }
 // đặt ngay âm lượng đích (đổi nguồn nhạc làm đổi hệ số)
@@ -149,10 +149,12 @@ const bgmHidden=()=>!!(document.hidden||window.__mxHidden===true);
 let BGM_HOLD=0;   // tính năng có nhạc riêng (minigame Nhịp meo) đặt 1 để tạm dừng nhạc nền
 const bgmWant=()=>!BGM_HOLD&&!!(S&&S.set&&S.set.bgm)&&!(bgmHidden()&&!bgmBgPlay())&&!bgmGz()&&!(typeof needLandscape==='function'&&needLandscape());
 // đang thật sự phát ra tiếng chưa (nhạc bật mà trình duyệt chưa cho phát thì chưa)
-const bgmAudible=()=>!!(BGM.ac&&BGM.ac.state==='running'&&BGM.run&&!BGM.off);
-// tạo AudioContext (chỉ gọi trong một cú chạm, bấm phím của người chơi)
+const bgmAudible=()=>!!(BGM.ac&&BGM.ac.state==='running'&&BGM.run&&!BGM.off&&(!bgmSongMode()||(BGM.el&&!BGM.el.paused)));
+// tạo AudioContext (chỉ gọi trong một cú chạm, bấm phím của người chơi): bài hát đi thẳng vào âm lượng tổng (không qua lọc trầm 3400 Hz của chiptune)
 function bgmEnsure(){
-  if(!BGM.ac){try{BGM.ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return false}BGM.out=bgmChain(BGM.ac,BGM.ac.destination,0)}
+  if(!BGM.ac){try{BGM.ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
+    const m=BGM.ac.createGain(),lp=BGM.ac.createBiquadFilter();m.gain.value=0;m.connect(BGM.ac.destination);
+    lp.type='lowpass';lp.frequency.value=3400;lp.Q.value=.5;lp.connect(m);BGM.out=m;BGM.chip=lp}
   if(BGM.ac.state==='suspended'&&bgmWant())BGM.ac.resume().catch(()=>{});
   return true;
 }
@@ -163,7 +165,7 @@ function bgmTick(){
   if(BGM.t<ac.currentTime)BGM.t=ac.currentTime+.05;   // vừa chạy tiếp sau khi máy chậm: không dồn nốt
   const ahead=bgmHidden()?1.5:.3;   // trang ẩn (vẫn phát): hẹn giờ có thể bị hãm, xếp lịch xa hơn để không hụt nốt
   while(BGM.t<ac.currentTime+ahead){
-    const T=BGM_T[BGM.cur];bgmStep(ac,BGM.out,T,BGM.pos,BGM.t);BGM.t+=T.dt;
+    const T=BGM_T[BGM.cur];bgmStep(ac,BGM.chip||BGM.out,T,BGM.pos,BGM.t);BGM.t+=T.dt;
     if(++BGM.pos>=T.steps){BGM.pos=0;const n=bgmPick();if(n!==BGM.cur){BGM.cur=n;BGM.t+=T.dt*2}}   // hết một vòng mới đổi bản
   }
 }
@@ -182,20 +184,23 @@ function bgmCheck(){
 // hai hẹn giờ chỉ chạy khi nhạc đang bật (S.set.bgm) hoặc còn đang tắt dần; tắt hẳn thì dừng, bật lại thì bgmTimers() khởi động lại
 const BGM_IV={tk:0,ck:0};
 function bgmTimers(){
-  const need=!!(S&&S.set&&S.set.bgm)||!!(BGM.run&&BGM.ac&&BGM.ac.state==='running');
-  if(need&&!BGM_IV.ck){BGM_IV.tk=setInterval(bgmTick,60);BGM_IV.ck=setInterval(bgmCheck,250)}
-  else if(!need&&BGM_IV.ck){clearInterval(BGM_IV.tk);clearInterval(BGM_IV.ck);BGM_IV.tk=BGM_IV.ck=0}
+  const needCk=!!(S&&S.set&&S.set.bgm&&!(bgmHidden()&&!bgmBgPlay()))||!!(BGM.run&&BGM.ac&&BGM.ac.state==='running');
+  const needTk=!!(BGM.run&&!BGM.off&&BGM.ac&&BGM.ac.state==='running');
+  if(needCk&&!BGM_IV.ck)BGM_IV.ck=setInterval(bgmCheck,250);
+  else if(!needCk&&BGM_IV.ck){clearInterval(BGM_IV.ck);BGM_IV.ck=0}
+  if(needTk&&!BGM_IV.tk)BGM_IV.tk=setInterval(bgmTick,60);
+  else if(!needTk&&BGM_IV.tk){clearInterval(BGM_IV.tk);BGM_IV.tk=0}
 }
 {const C0=bgmCheck;bgmCheck=function(){C0();bgmSongSync();bgmTimers();const k=(S.set&&S.set.bgm?1:0)+(bgmAudible()?2:0);if(k!==BGM.qk){BGM.qk=k;bgmQuickDraw()}}}
 bgmTimers();
 document.addEventListener('visibilitychange',bgmCheck);
 // cú chạm, bấm phím đầu tiên sau khi nhạc đã bật: mở âm thanh (chính sách tự phát của trình duyệt)
-['pointerdown','keydown','touchend'].forEach(n=>addEventListener(n,()=>{BGM.mute0={t:performance.now(),v:!!(S&&S.set&&S.set.bgm)&&!bgmAudible()};if(S&&S.set&&S.set.bgm&&(!BGM.ac||BGM.ac.state!=='running')&&bgmWant()){bgmEnsure();bgmCheck()}},true));
+['pointerdown','keydown','touchend'].forEach(n=>addEventListener(n,()=>{BGM.mute0={t:performance.now(),v:!!(S&&S.set&&S.set.bgm)&&!bgmAudible()};if(S&&S.set&&S.set.bgm&&(!BGM.ac||BGM.ac.state!=='running'||(bgmSongMode()&&BGM.el&&BGM.el.paused))&&bgmWant()){BGM.playT=0;bgmEnsure();bgmCheck()}},true));
 // mở game: thử phát luôn (app Windows cho tự phát; trình duyệt từng cho phép trang này cũng vậy), không được thì chờ cú chạm đầu
 if(S&&S.set&&S.set.bgm&&bgmWant()){bgmEnsure();bgmCheck()}
 
 /* ---------- Cài đặt ---------- */
-const bgmReSettings=()=>{const mb=$('mbox');if(!mb||!mb.querySelector('.bgm-card'))return;const y=mb.scrollTop;openSettings();$('mbox').scrollTop=y};
+const bgmReSettings=()=>{const m=$('modal'),mb=$('mbox');if(!m||m.style.display!=='flex'||!mb||!mb.querySelector('.bgm-card'))return;const y=mb.scrollTop;openSettings();$('mbox').scrollTop=y};
 function bgmSet(on){
   S.set.bgm=!!on;if(S.set.bgmv==null)S.set.bgmv=.6;save();
   if(on){bgmEnsure();BGM.cur=null;bgmCheck()}else bgmCheck();
@@ -210,7 +215,7 @@ function bgmUse(s){
 // nút 🎵 bật tắt nhanh (cạnh nút Cài đặt, mọi tab)
 function bgmQuick(){
   const m=BGM.mute0,silent=m&&performance.now()-m.t<1500?m.v:!!(S.set&&S.set.bgm)&&!bgmAudible();
-  if(silent&&S.set.bgm){bgmEnsure();BGM.cur=null;bgmCheck();bgmQuickDraw();toast('Đang phát: '+bgmSrcName(),{icon:'🎵',title:'Nhạc nền',key:'bgmq',ms:2500});return}
+  if(silent&&S.set.bgm&&bgmWant()){BGM.playT=0;bgmEnsure();BGM.cur=null;bgmCheck();bgmQuickDraw();toast('Đang phát: '+bgmSrcName(),{icon:'🎵',title:'Nhạc nền',key:'bgmq',ms:2500});return}
   bgmSet(!(S.set&&S.set.bgm));toast(S.set.bgm?'Đang phát: '+bgmSrcName():'Đã tắt nhạc nền',{icon:S.set.bgm?'🎵':'🔇',title:'Nhạc nền',key:'bgmq',ms:2500})}
 function bgmQuickDraw(){
   const h=document.querySelector('.hdr');if(!h)return;let b=$('bgmq');
@@ -223,8 +228,8 @@ function bgmQuickDraw(){
 // nhạc của người chơi: lưu file trong IndexedDB (chỉ ở máy này), tối đa 30 MB
 const BGM_MAXF=30*1024*1024;
 function bgmDb(){return new Promise(r=>{try{const q=indexedDB.open('meoxu_bgm',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
-async function bgmDbGet(){const db=await bgmDb();if(!db)return null;return new Promise(r=>{try{const g=db.transaction('f').objectStore('f').get('mine');g.onsuccess=()=>r(g.result||null);g.onerror=()=>r(null)}catch(e){r(null)}})}
-async function bgmDbPut(v){const db=await bgmDb();if(!db)return false;return new Promise(r=>{try{const t=db.transaction('f','readwrite');v?t.objectStore('f').put(v,'mine'):t.objectStore('f').delete('mine');t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}})}
+async function bgmDbGet(){const db=await bgmDb();if(!db)return null;return new Promise(r=>{try{const g=db.transaction('f').objectStore('f').get('mine');g.onsuccess=()=>{db.close();r(g.result||null)};g.onerror=()=>{db.close();r(null)}}catch(e){try{db.close()}catch(_){}r(null)}})}
+async function bgmDbPut(v){const db=await bgmDb();if(!db)return false;return new Promise(r=>{try{const t=db.transaction('f','readwrite');v?t.objectStore('f').put(v,'mine'):t.objectStore('f').delete('mine');t.oncomplete=()=>{db.close();r(true)};t.onerror=()=>{db.close();r(false)}}catch(e){try{db.close()}catch(_){}r(false)}})}
 function bgmSetMine(blob,name){if(BGM.mine)URL.revokeObjectURL(BGM.mine);BGM.mine=blob?URL.createObjectURL(blob):null;BGM.mineName=name||'';BGM.err.mine=0;if(bgmSrc()==='mine')BGM.elSrc=null}
 bgmDbGet().then(v=>{if(v&&v.blob){bgmSetMine(v.blob,v.name);if(bgmSrc()==='mine'){BGM.elSrc=null;bgmCheck()}}});
 async function bgmPickFile(inp){

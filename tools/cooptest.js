@@ -104,9 +104,11 @@ const KIND={trip:['trip',40],feed:['feed',30],pet:['pet',150],catch:['catch',35]
     const x=await call('xfer/new',{id:P.A.id,tok:P.A.tok}),u=await call('xfer/use',{code:x.j.code});P.A.tok=u.j.tok;
     ok((await st('A')).me===v.me,'chuyển máy: phần góp của A còn nguyên');
     const save=sv.A.coins;
+    await stop();fs.writeFileSync(COF,'{"w":1,');await start();const qbak=await sync('A');v=await st('A');
+    ok(qbak.code===200&&!qbak.j.restore&&v.ok===1&&v.tot===sum,'coop.json cụt nhưng còn .bak: khôi phục từ bản sao lưu');
     for(const bad of ['{"w":1,','[]','{"w":1}','{"w":3000,"sh":0,"k":["x"],"n":1,"tot":0,"who":{},"due":{}}']){
-      await stop();fs.writeFileSync(COF,bad);await start();const q=await sync('A');v=await st('A');
-      ok(q.code===200&&!q.j.restore&&v.ok===1&&v.tot===0,'coop.json hỏng ('+bad.slice(0,12)+'…): máy chủ vẫn chạy, tuần bắt đầu lại')}
+      await stop();fs.writeFileSync(COF,bad);try{fs.unlinkSync(COF+'.bak')}catch(e){}await start();const q=await sync('A');v=await st('A');
+      ok(q.code===200&&!q.j.restore&&v.ok===1&&v.tot===0,'coop.json hỏng không còn .bak ('+bad.slice(0,12)+'…): máy chủ vẫn chạy, tuần bắt đầu lại')}
     sv.A.coins=save;const k2=KIND[v.k];sv.A.st[k2[0]]+=1;await sync('A');ok((await st('A')).me===1&&JSON.parse(fs.readFileSync(COF,'utf8')).tot===1,'sau đó góp tiếp được, file được ghi lại');
   }catch(e){fail++;console.log('LỖI: '+(e.stack||e))}
   finally{

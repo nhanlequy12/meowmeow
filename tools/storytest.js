@@ -105,6 +105,9 @@ const reach=g=>{const S=T.S,n=g.n;
 {const S=reset(1);T.storyStart();S.st.feed=2;S.st.pet=3;T.storySync();T.save();T.load();
   const G=T.storyGoals();ok('Tải lại giữa chương giữ tiến độ',T.S.story.st==='on'&&G[0].done&&G[1].v===3,G.map(g=>g.v).join());
   T.S.story={ch:-4,st:'x',g:null,got:5};ok('S.story hỏng thì về đầu truyện',T.storyPhase()==='intro'&&T.S.story.ch===0);
+  T.S.story={ch:12,st:'intro',g:[],got:[0,1,2,3,4,5,6,7,8,9,10,11]};ok('Trang nhật ký có st=intro tự đổi sang on',T.storyPhase()==='on'&&T.S.story.st==='on');
+  const S2=reset(2);S2.story={ch:1,st:'intro',got:[0]};T.storyStart();S2.st.match=(S2.st.match||0)+2;T.storySync();
+  ok('Ghép đôi mặt mèo (S.st.match) được tính cho mục tiêu mini chương 2',T.storyGoals().find(x=>x.g.k==='mini').done);
 }
 // 7. trọng tài thật nhận bản lưu sau mỗi lần nhận thưởng
 {const guard=(old,neu)=>{const o=spawnSync(process.execPath,[path.join(R,'tools/guard.js')],{input:JSON.stringify({old,neu,dt:60,issued:[],ack:0,pity:0,gift:{coins:0,tickets:0,cats:[]}})+'\n',encoding:'utf8'});

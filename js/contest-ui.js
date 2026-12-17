@@ -24,7 +24,7 @@ function ctCard(){
   else if(c.r&&c.r.got)st='Kết quả: <b>'+ctMed(c.r.m)+'</b> · hạng '+c.r.rank+' · '+String(c.r.sc).replace('.',',')+' điểm';
   else st='<b>Đã có kết quả!</b> Bấm để xem hạng và nhận thưởng.';
   const btn=cl?(e&&!(c.r&&c.r.got)?'🎁 Xem kết quả':'Xem'):e?'Đổi bài':'Chọn bé dự thi';
-  return '<div class="ct-card'+(ctReady()?' ready':'')+'" onclick="openContest()" role="button" tabindex="0"><div class="ct-ic">'+T.ic+'</div><div class="g"><small class="dim">🏅 Cuộc thi hôm nay'+(T.team>1?' · đội '+T.team+' bé':'')+'</small><br><b>'+esc(T.n)+'</b><br><small>'+st+'</small></div>'+
+  return '<div class="ct-card'+(ctReady()?' ready':'')+'" onclick="openContest()" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();openContest()}"><div class="ct-ic">'+T.ic+'</div><div class="g"><small class="dim">🏅 Cuộc thi hôm nay'+(T.team>1?' · đội '+T.team+' bé':'')+'</small><br><b>'+esc(T.n)+'</b><br><small>'+st+'</small></div>'+
     '<button class="sm go ct-go" onclick="event.stopPropagation();openContest()">'+btn+'</button></div>';
 }
 {const A0=PANEL.ach;PANEL.ach=function(){const h=A0.apply(this,arguments),k=ctCard();if(!k)return h;const i=h.indexOf('</div>');return i<0?k+h:h.slice(0,i+6)+k+h.slice(i+6)}}

@@ -80,7 +80,13 @@ small{color:var(--dim)}
   $('retry').onclick = function(){ busy(true); M.retry(); setTimeout(function(){ busy(false); }, 6000); };
   $('solo').onclick = function(){
     busy(true);
-    M.setMode('solo').then(function(r){ if (!r || !r.ok) { busy(false); msg((r && r.err) || 'Không chuyển được.', 'err'); } });
+    M.setMode('solo').then(function(r){
+      if (!r || !r.ok) {
+        busy(false);
+        var e = (r && r.err) || 'Không chuyển được.';
+        $('card').classList.remove('wait'); $('why').textContent = e; msg(e, 'err');
+      }
+    });
   };
   $('chg').onclick = function(){
     var b = $('box'), on = !b.classList.contains('on');
