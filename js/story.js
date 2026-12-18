@@ -12,6 +12,9 @@ function storyS(){
   let s=S.story;if(!s||typeof s!=='object')s=S.story={};
   if(!(Number.isInteger(s.ch)&&s.ch>=0))s.ch=0;if(!Array.isArray(s.got))s.got=[];if(!Array.isArray(s.g))s.g=[];if(!s.base)s.base={};
   if(!['intro','on','end'].includes(s.st))s.st='intro';
+  // nâng cấp phiên bản thêm chương mới: người chơi cũ đã sang Nhật ký được quay về chương chính mới đầu tiên chưa nhận
+  let miss=-1;for(let i=0;i<STORY.length;i++)if(!s.got.includes(i)){miss=i;break}
+  if(miss>0&&s.ch>miss){s.ch=miss;s.st='intro';s.g=[];s.base={}}
   if(s.ch>=STORY.length&&s.st==='intro')s.st='on';
   return s;
 }

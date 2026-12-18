@@ -10,10 +10,6 @@
      - Không thêm field mới vào S. Xuất công khai: window.openTownMap, window.closeTownMap. */
 
   const G = typeof window !== 'undefined' ? window : globalThis;
-  const VN_OFFSET_MS = 7 * 3600000;
-  const DAY_MS = 86400000;
-  const KITCHEN_KEY = 'meoxu_kitchen_v1';
-  const KITCHEN_FREE_MAX = 2;
 
   const SEASON_META = {
     spring: { id: 'spring', ic: '🌸', name: 'Mùa Xuân', vibe: 'Hoa anh đào bay nhẹ qua mái ngói' },
@@ -114,22 +110,6 @@
     return null;
   }
 
-  function getKitchenFreeLeft() {
-    try {
-      if (typeof localStorage === 'undefined') return KITCHEN_FREE_MAX;
-      const raw = localStorage.getItem(KITCHEN_KEY);
-      const today = Math.floor((getNow() + VN_OFFSET_MS) / DAY_MS);
-      if (!raw) return KITCHEN_FREE_MAX;
-      const obj = JSON.parse(raw);
-      if (!obj || typeof obj !== 'object') return KITCHEN_FREE_MAX;
-      if (Number(obj.freeDay) !== today) return KITCHEN_FREE_MAX;
-      const used = Math.max(0, Math.min(KITCHEN_FREE_MAX, Math.floor(Number(obj.freeUsed) || 0)));
-      return Math.max(0, KITCHEN_FREE_MAX - used);
-    } catch (e) {
-      return 0;
-    }
-  }
-
   function getFestivalDone() {
     try { if (typeof festivalCompletedCount === 'function') return Math.max(0, Number(festivalCompletedCount()) || 0); } catch (e) {}
     try { if (typeof G.festivalCompletedCount === 'function') return Math.max(0, Number(G.festivalCompletedCount()) || 0); } catch (e) {}
@@ -157,15 +137,25 @@
         total = G.STORY_BOSSES.length;
       }
     } catch (e) {}
+    const beaten = new Set();
     const ss = getStoryS();
-    let done = 0;
     if (ss && ss.boss && typeof ss.boss === 'object') {
       const keys = Object.keys(ss.boss);
       for (let i = 0; i < keys.length; i++) {
-        if (ss.boss[keys[i]]) done++;
+        if (ss.boss[keys[i]]) beaten.add(String(keys[i]));
       }
     }
-    return { done: Math.min(done, total), total: total };
+    try {
+      const cr = typeof contraRecords === 'function' ? contraRecords()
+        : (typeof G.contraRecords === 'function' ? G.contraRecords() : null);
+      if (cr && cr.stages && typeof cr.stages === 'object') {
+        const sk = Object.keys(cr.stages);
+        for (let i = 0; i < sk.length; i++) {
+          if (cr.stages[sk[i]]) beaten.add(String(sk[i]));
+        }
+      }
+    } catch (e) {}
+    return { done: Math.min(beaten.size, total), total: total };
   }
 
   function getBgmTrackCount() {
@@ -293,8 +283,6 @@
   function goBulletin() {
     closeTownMap();
     playSfx('click');
-    try { if (typeof openDailyBulletin === 'function') { openDailyBulletin(); return; } } catch (e) {}
-    if (callGlobal('openDailyBulletin')) return;
     try { if (typeof openBulletin === 'function') { openBulletin(); return; } } catch (e) {}
     callGlobal('openBulletin');
   }
@@ -779,13 +767,14 @@
     // 2. Bếp Ấm Nhà Mèo
     const ks = getKitchenStats();
     const activeBuff = ks && ks.activeBuff ? ks.activeBuff : null;
-    const freeLeft = getKitchenFreeLeft();
+    const freeLeft = ks && Number.isFinite(Number(ks.freeLeft)) ? Math.max(0, Number(ks.freeLeft)) : 0;
+    const freeMax = ks && Number.isFinite(Number(ks.freeMax)) ? Math.max(1, Number(ks.freeMax)) : 2;
     const remMin = activeBuff && activeBuff.remMs > 0 ? Math.max(1, Math.ceil(activeBuff.remMs / 60000)) : 0;
     const kitchenDot = activeBuff ? 'gold' : freeLeft > 0 ? 'hot' : 'idle';
     const kitchenSub = activeBuff
       ? 'Đang thơm: ' + (activeBuff.short || activeBuff.name || 'Món ấm') + ' (' + remMin + ' phút)'
       : freeLeft > 0
-      ? 'Bếp đang đỏ lửa · Còn ' + freeLeft + '/' + KITCHEN_FREE_MAX + ' phiếu miễn phí'
+      ? 'Bếp đang đỏ lửa · Còn ' + freeLeft + '/' + freeMax + ' phiếu miễn phí'
       : 'Đã nấu ' + (ks ? ks.cookedUnique : 0) + '/12 món Việt cho đàn mèo';
     const kitchenBadge = activeBuff
       ? { txt: (activeBuff.ic || '🍲') + ' Buff còn ' + remMin + 'p', cls: 'gold' }
@@ -926,10 +915,24 @@
     }
   }
 
+  function isTutorialBlocking() {
+    const st = getS();
+    if (!st || !st.tut || !st.tut.done) return true;
+    try { if (typeof stBusy === 'function' && stBusy()) return true; } catch (e) {}
+    return false;
+  }
+
   function openTownMap() {
     if (typeof document === 'undefined' || !document.body) return;
     if (STATE.open) {
       closeTownMap();
+      return;
+    }
+    if (isTutorialBlocking()) {
+      try {
+        if (typeof toast === 'function') toast('Hoàn thành hướng dẫn tân thủ trước khi dạo Khu Phố nhé!', { icon: '🗺️', key: 'town_tut' });
+        else if (typeof G.toast === 'function') G.toast('Hoàn thành hướng dẫn tân thủ trước khi dạo Khu Phố nhé!', { icon: '🗺️', key: 'town_tut' });
+      } catch (e) {}
       return;
     }
     // Nếu Studio Ảnh đang mở thì đóng gọn trước khi mở Bản đồ
@@ -1136,7 +1139,8 @@
   /* ---------- Chèn nút #mxd-town vào đầu #mxdock & #mxu-town vào #mxutil ---------- */
   function syncTownButtons() {
     if (typeof document === 'undefined') return;
-    const hot = hasAnyTownAlert();
+    const locked = isTutorialBlocking();
+    const hot = !locked && hasAnyTownAlert();
 
     const dock = document.getElementById('mxdock');
     if (dock) {
@@ -1153,6 +1157,7 @@
       } else if (btn.parentNode === dock && dock.firstChild !== btn) {
         dock.insertBefore(btn, dock.firstChild);
       }
+      btn.hidden = locked;
       const html = hot
         ? '🗺️ Khu Phố <span class="mxd-tdot" aria-hidden="true"></span>'
         : '🗺️ Khu Phố';
@@ -1177,7 +1182,8 @@
         ub.addEventListener('click', function () { openTownMap(); });
         util.insertBefore(ub, util.firstChild || null);
       }
-      const uHtml = alertOn ? '🗺️<span class="mxd-tdot" aria-hidden="true"></span>' : '🗺️';
+      ub.hidden = locked;
+      const uHtml = hot ? '🗺️<span class="mxd-tdot" aria-hidden="true"></span>' : '🗺️';
       if (ub._mxtmHtml !== uHtml) {
         ub._mxtmHtml = uHtml;
         ub.innerHTML = uHtml;
@@ -1225,6 +1231,7 @@
     });
   }
 
+  G._mxH = { getS, getNow, escHtml, getWxNow, getMasterySummary, detectSeason, canOpenHotkey };
   G.openTownMap = openTownMap;
   G.closeTownMap = closeTownMap;
 })();

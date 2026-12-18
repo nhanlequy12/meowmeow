@@ -178,7 +178,9 @@ function judge(o){
   const ST=G.STORY||[],os=(O.story&&typeof O.story==='object')?O.story:{},ns=(N.story&&typeof N.story==='object')?N.story:{};
   const ogot=new Set(Array.isArray(os.got)?os.got:[]),ngot=new Set(Array.isArray(ns.got)?ns.got:[]);
   for(const i of ogot)if(!ngot.has(i))return {ok:0,why:'Dữ liệu cốt truyện bị lùi'};
-  if(os.ch!=null&&ns.ch!=null&&(ns.ch|0)<(os.ch|0))return {ok:0,why:'Dữ liệu cốt truyện bị lùi'};
+  let oMiss=ST.length;for(let i=0;i<ST.length;i++)if(!ogot.has(i)){oMiss=i;break}
+  const minCh=oMiss>0?Math.min(os.ch|0,oMiss):(os.ch|0);
+  if(os.ch!=null&&ns.ch!=null&&(ns.ch|0)<minCh)return {ok:0,why:'Dữ liệu cốt truyện bị lùi'};
   let storyVal=0,storyXpAdd=0;
   for(const i of ngot){if(ogot.has(i))continue;
     if(!int(i,0,ST.length-1))return {ok:0,why:'Chương cốt truyện không hợp lệ'};

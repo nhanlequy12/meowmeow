@@ -1,6 +1,12 @@
-## Mèo Xu cho Windows, bản 1.2.20 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.21 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.21
+
+- **Sửa lỗi nút Bản Đồ Khu Phố trên thanh trái Desktop:** Vá lỗi `ReferenceError` khiến nút `🗺️` ở thanh tiện ích bên trái bị trắng rỗng trên bản máy tính; nay hiển thị đủ biểu tượng và chấm thông báo đỏ sống động.
+- **Tự động đưa người chơi cũ về đúng chương cốt truyện mới chưa chơi:** Bản lưu cũ từ các phiên bản trước đã sang trang Nhật ký (như `v1.2.19` về trước) khi cập nhật sẽ tự quay về chương chính mới đầu tiên chưa nhận (ví dụ Chương 33 Hồi X) thay vì nhảy cóc hoặc tự qua Boss #9, đồng bộ trọn vẹn với trọng tài chống gian lận ở chế độ chơi cùng bạn bè.
+- **Hoàn thiện Khu Phố, Contra & dọn gọn mã nguồn (−733 dòng):** Khóa nút/màn Bản Đồ Khu Phố trong lúc tân thủ đang làm hướng dẫn; đồng bộ đếm tiến độ Boss trên Bản Đồ với bảng Huy Chương và đọc trực tiếp phiếu Bếp miễn phí từ `kitchenStats()`; sửa chiều bung 7 vòng sóng nổ khi hạ Boss Contra; xóa 697 dòng bộ vẽ cũ không dùng tới trong `story-contra.js` và bổ sung bộ kiểm thử tự động `tools/v1220test.js`.
 
 ### Có gì mới ở 1.2.20
 
@@ -193,8 +199,8 @@ Cài bản 1.2.12 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.20.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,25 MB |
-| `MeoXu-1.2.20-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,50 MB |
+| `MeoXu-Setup-1.2.21.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,24 MB |
+| `MeoXu-1.2.21-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,49 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -204,14 +210,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.20.exe` | `b2d1375c5bb0ef4e45b45120486c2997312fffc6faa263c99eff93bc139bccb0` |
-| `MeoXu-1.2.20-portable.exe` | `298cf233b844acc171764f9f5efe52fff96c0e15b45594fc00fcbecdc68e37bc` |
+| `MeoXu-Setup-1.2.21.exe` | `781ec397d6179ce4b29f8b00baa76c55eb141bc69861b49e10a3b3ae4b748ec1` |
+| `MeoXu-1.2.21-portable.exe` | `d4dee556d010944d1194e6043e7351c3d7ca65f930065e234aab95aed145d6eb` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.20.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.20-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.21.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.21-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.

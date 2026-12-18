@@ -3337,7 +3337,8 @@ const STCT_BOSS_GFX = (function () {
     const d = G.bossDeath;
     const max = Math.max(0.05, num(d.max, 1.6));
     const rawT = Math.max(0, num(d.t, 0));
-    const prog = clamp(1 - rawT / max, 0, 1);
+    const elapsed = Math.max(0, max - rawT);
+    const prog = clamp(elapsed / max, 0, 1);
     const w = Math.max(50, num(d.w, 86));
     const h = Math.max(50, num(d.h, 78));
     const cy = -h * 0.5;
@@ -3346,8 +3347,8 @@ const STCT_BOSS_GFX = (function () {
     try {
       // Violent shuddering offset escalating with meltdown
       const amp = 3.5 + prog * 7.5;
-      const shX = Math.sin(rawT * 74) * amp;
-      const shY = Math.cos(rawT * 91) * amp * 0.72;
+      const shX = Math.sin(elapsed * 74) * amp;
+      const shY = Math.cos(elapsed * 91) * amp * 0.72;
       g.translate(num(d.x, 0) + shX, num(d.y, 200) + shY);
 
       // Render defeated boss silhouette shuddering & flashing white/orange
@@ -3355,7 +3356,7 @@ const STCT_BOSS_GFX = (function () {
       const isEclipseDeath = dIdx === 8;
       const hullAlpha = prog > 0.78 ? clamp((1 - prog) / 0.22, 0, 1) : 1;
       if (hullAlpha > 0.02) {
-        const flashOn = Math.sin(rawT * 46) > -0.1;
+        const flashOn = Math.sin(elapsed * 46) > -0.1;
         const dyingBoss = {
           idx: dIdx,
           x: num(d.x, 0),
@@ -3365,7 +3366,7 @@ const STCT_BOSS_GFX = (function () {
           hp: 1,
           maxHp: 100,
           phase: isEclipseDeath ? 3 : 2,
-          t: rawT * 0.4,
+          t: elapsed * 0.4,
           hitT: flashOn ? 0.12 : 0,
           vx: 0,
           vy: 0,
@@ -3395,8 +3396,8 @@ const STCT_BOSS_GFX = (function () {
       g.save();
       g.translate(0, cy);
       for (let i = 0; i < rayCount; i++) {
-        const a = (i / rayCount) * TAU + rawT * 0.55;
-        const rayLen = (24 + prog * (isEclipseDeath ? 102 : 74)) * (0.65 + 0.35 * Math.sin(rawT * 24 + i * 2.1));
+        const a = (i / rayCount) * TAU + elapsed * 0.55;
+        const rayLen = (24 + prog * (isEclipseDeath ? 102 : 74)) * (0.65 + 0.35 * Math.sin(elapsed * 24 + i * 2.1));
         const spread = 0.06 + prog * 0.06;
         g.fillStyle = isEclipseDeath
           ? (i % 2 === 0 ? "rgba(255,238,142,0.72)" : "rgba(208,112,255,0.58)")
@@ -3428,7 +3429,7 @@ const STCT_BOSS_GFX = (function () {
       for (let i = 0; i < bursts; i++) {
         const bx = (hash1(i * 19.3 + (d.idx | 0) * 7) - 0.5) * w * 0.92;
         const by = cy + (hash1(i * 31.7 + (d.idx | 0) * 11) - 0.5) * h * 0.85;
-        const lp = (rawT * 2.5 + i * 0.19) % 1;
+        const lp = (elapsed * 2.5 + i * 0.19) % 1;
         const bAlpha = 1 - lp;
         const bRad = (10 + lp * 28) * (0.85 + prog * 0.45);
 

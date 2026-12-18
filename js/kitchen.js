@@ -451,6 +451,8 @@
     return {
       cookedUnique: unique,
       cookedTotal: st.total || 0,
+      freeLeft: Math.max(0, DAILY_FREE_MAX - (st.freeUsed || 0)),
+      freeMax: DAILY_FREE_MAX,
       activeBuff: getActiveBuff(st),
     };
   }

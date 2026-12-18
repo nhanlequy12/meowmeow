@@ -59,41 +59,14 @@
     prevFocus: null,
   };
 
-  /* ---------- Truy cập an toàn biến lexical ES6 & hàm game ---------- */
-  function getS() {
-    try { if (typeof S !== 'undefined' && S && typeof S === 'object') return S; } catch (e) {}
-    return (G.S && typeof G.S === 'object') ? G.S : null;
-  }
-
-  function getNow() {
-    try { if (typeof now === 'function') return now(); } catch (e) {}
-    if (typeof G.now === 'function') {
-      try { return G.now(); } catch (e) {}
-    }
-    return Date.now();
-  }
-
-  function escHtml(v) {
-    try { if (typeof esc === 'function') return esc(v); } catch (e) {}
-    if (typeof G.esc === 'function') {
-      try { return G.esc(v); } catch (e) {}
-    }
-    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
-      return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : '&#39;';
-    });
-  }
-
-  function getWxNow() {
-    try { if (typeof wxNow === 'function') return wxNow(); } catch (e) {}
-    try { if (typeof G.wxNow === 'function') return G.wxNow(); } catch (e) {}
-    return null;
-  }
-
-  function getMasterySummary() {
-    try { if (typeof masterySummary === 'function') return masterySummary(); } catch (e) {}
-    try { if (typeof G.masterySummary === 'function') return G.masterySummary(); } catch (e) {}
-    return null;
-  }
+  /* ---------- Dùng chung helper từ town-map.js (_mxH), có fallback khi nạp lẻ ---------- */
+  const H = G._mxH || {};
+  const getS = H.getS || function () { try { if (typeof S !== 'undefined' && S && typeof S === 'object') return S; } catch (e) {} return (G.S && typeof G.S === 'object') ? G.S : null; };
+  const getNow = H.getNow || function () { try { if (typeof now === 'function') return now(); } catch (e) {} return typeof G.now === 'function' ? G.now() : Date.now(); };
+  const escHtml = H.escHtml || function (v) { try { if (typeof esc === 'function') return esc(v); } catch (e) {} return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  const getMasterySummary = H.getMasterySummary || function () { try { if (typeof masterySummary === 'function') return masterySummary(); } catch (e) {} return typeof G.masterySummary === 'function' ? G.masterySummary() : null; };
+  const canOpenHotkey = H.canOpenHotkey || function (e) { try { if (typeof uxCanHotkey === 'function') return !!uxCanHotkey(e); } catch (err) {} const st = getS(); return !!(st && st.tut && st.tut.done); };
+  const detectSeason = H.detectSeason || function () { const m = new Date(getNow()).getMonth(); return m <= 2 ? 'spring' : m <= 5 ? 'summer' : m <= 8 ? 'autumn' : 'winter'; };
 
   function getBreedsMap() {
     try { if (typeof SP !== 'undefined' && SP && typeof SP === 'object') return SP; } catch (e) {}
@@ -139,30 +112,6 @@
   function showToast(msg, opts) {
     try { if (typeof toast === 'function') { toast(msg, opts); return; } } catch (e) {}
     try { if (typeof G.toast === 'function') { G.toast(msg, opts); return; } } catch (e) {}
-  }
-
-  function canOpenHotkey(e) {
-    if (typeof document !== 'undefined') {
-      if (document.getElementById('fphoto-ov') || document.getElementById('town-ov')) return false;
-    }
-    try { if (typeof uxCanHotkey === 'function') return !!uxCanHotkey(e); } catch (err) {}
-    try { if (typeof G.uxCanHotkey === 'function') return !!G.uxCanHotkey(e); } catch (err) {}
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return false;
-    const tg = e.target;
-    if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.isContentEditable)) return false;
-    const st = getS();
-    return !!(st && st.tut && st.tut.done);
-  }
-
-  function detectSeason() {
-    const wx = getWxNow();
-    const sid = wx && wx.season && wx.season.id;
-    if (sid === 'spring' || sid === 'summer' || sid === 'autumn' || sid === 'winter') return sid;
-    const m = new Date(getNow()).getMonth();
-    if (m <= 2) return 'spring';
-    if (m <= 5) return 'summer';
-    if (m <= 8) return 'autumn';
-    return 'winter';
   }
 
   function sanitizeCaption(raw) {
