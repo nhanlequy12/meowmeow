@@ -1,6 +1,13 @@
-## Mèo Xu cho Windows, bản 1.2.17 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.18 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.18
+
+- **ĐẠI TRÙNG TU ĐỒ HỌA & HOẠT ẢNH CHIẾN TRẬN CONTRA 2D (HD 2× · 1280×720):** Làm lại toàn diện bộ dựng hình chiến đấu 2D (`js/story-contra-gfx.js` & `js/story-contra-bossgfx.js`) theo phong cách Metal Slug × Contra III × Mega Man X sắc nét gấp 4 lần mật độ điểm ảnh, thay thế hoàn toàn hình khối đơn giản cũ bằng tranh minh họa nhiều lớp ánh sáng, viền mực rõ và chuyển động uyển chuyển.
+- **5 Chiến binh Mèo khớp động & hoạt ảnh nhảy/bắn chuẩn Contra:** Từng bé (**Xoài**, **Mun**, **Nghệ**, **Khói**, **Lão Cáo**) có bộ lông, khăn choàng, áo choàng và đuôi riêng; hoạt ảnh thở khi đứng yên, sải chân 4 pha nghiêng người khi chạy kèm bụi bước chân, **co giãn đàn hồi (squash & stretch)** lúc bật nhảy và tiếp đất kèm làn bụi đôi, **nhào lộn cuộn tròn trên không chuẩn Contra** khi nhảy kép, **băng đô vật lý 6 đốt bay phần phật theo gió**, dư ảnh tốc độ khi lướt né/ảnh thân, cùng **5 khẩu vũ khí vẽ riêng** (`N`/`S`/`R`/`L`/`H`) có **độ giật nòng, tia chớp đầu nòng sao nổ và vỏ đạn đồng văng nảy chạm đất**.
+- **7 Thế giới chiến trận đa lớp Parallax & 6 loại địch hoạt họa:** Nâng cấp toàn bộ 7 bối cảnh (*Ngõ đêm đèn vàng*, *Cống ngầm cổ*, *Bến tàu đêm sương*, *Tháp đồng hồ cổ*, *Pháo đài Hắc Miêu*, *Boong tàu bão biển*, *Tầng mây Pháo Đài Bay* đổi sắc đỏ bão ở Phase 2) với 3 lớp nền chiều sâu, sàn có vân chi tiết và bục nhảy bắt đinh tán; 6 loại lính địch (*Quạ máy*, *Robot đi bộ*, *Chuột cơ khí*, *Drone*, *Drone biển*, *Oanh tạc cơ*) đều có cánh đập, chân guồng, cánh quạt quay và lửa phản lực sống động.
+- **7 Trùm đa bộ phận & kỹ xảo Tuyệt chiêu Anime:** Dựng lại tỉ mỉ cả 7 Boss với hàng loạt bộ phận chuyển động độc lập (bánh xe nan hoa & đèn pha Xe Lồng Sắt, giáp & búa tạ Vua Chuột, ống khói & pháo quay theo mục tiêu của Chiến Thuyền, 3 bánh răng khổng lồ & tia Tesla Tháp Đồng Hồ, Mecha-Kuro giáp samurai & tia Mega-Laser, Leviathan-Mecha thân rồng 5 đốt uốn lượn, Pháo Đài Bay Hắc Long 4 cánh quạt & khiên lục giác Phase 2). Bổ sung **biểu ngữ cắt cảnh Anime (Ult Cut-In)** khi tung Tuyệt chiêu `[Q]`, vụ nổ cầu lửa 4 tầng, sóng xung kích và chuỗi nổ tan xác nhiều nhịp khi hạ gục Boss.
 
 ### Có gì mới ở 1.2.17
 
@@ -172,8 +179,8 @@ Cài bản 1.2.12 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.17.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,1 MB |
-| `MeoXu-1.2.17-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,3 MB |
+| `MeoXu-Setup-1.2.18.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,15 MB |
+| `MeoXu-1.2.18-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,39 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -183,14 +190,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.17.exe` | `c4c788a80ecfdccb7d30561fb6b14607ecd9333530adabb5af294826c9ab6c1e` |
-| `MeoXu-1.2.17-portable.exe` | `42ff3ba66a34291394640b0d656f95c54b50e0422721373c8178bb3d05ffb189` |
+| `MeoXu-Setup-1.2.18.exe` | `ff581fa008d85feab65fd1be972cbfddc92b9517c75dcb2264617ab37ebf1a1b` |
+| `MeoXu-1.2.18-portable.exe` | `8a248b2540ac6a590646778b8aef2bb0c5400419fc53b66c6892902bb593a813` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.17.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.17-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.18.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.18-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.

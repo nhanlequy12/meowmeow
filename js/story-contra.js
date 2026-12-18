@@ -235,7 +235,7 @@ function ctEnsureDom(){
         '</div>'+
       '</div>'+
       '<div class="ct-stage">'+
-        '<canvas id="ct-cv" width="640" height="360"></canvas>'+
+        '<canvas id="ct-cv" width="1280" height="720"></canvas>'+
         '<div class="ct-ov" id="ct-ov"><div class="ct-ov-box" id="ct-ov-box"></div></div>'+
       '</div>'+
       '<div class="ct-help">'+
@@ -409,6 +409,9 @@ function ctStartStage(stageIdx,opts){
       wpn:rk?rk.wpn:'N', // N (normal) | S (spread) | R (rapid) | L (laser) | H (homing)
       fireCd:0,prevJump:false,prevDash:false,prevUlt:false,
       aimX:1,aimY:0,walkT:0,muzzle:0,
+      recoil:0,squashX:1,squashY:1,flipT:0,flipA:0,
+      stepDustT:0,wasGround:true,trail:[],
+      bandPts:Array.from({length:6},(_,i)=>({x:startX-i*4,y:floorY-24})),
     },
     pBullets:[],
     eBullets:[],
@@ -417,7 +420,13 @@ function ctStartStage(stageIdx,opts){
     pickups:[],   // vật phẩm rơi ra từ hộp đạn
     parts:[],
     floats:[],
-    ultFx:[],     // hiệu ứng tuyệt chiêu (sóng thần, cột sét)
+    shells:[],    // vỏ đạn văng nảy trên sàn
+    rings:[],     // vòng sóng xung kích
+    explosions:[],// vụ nổ nhiều lớp kiểu Metal Slug
+    smoke:[],     // khói bốc lên từ vụ nổ / Boss hư hại
+    ultCutIn:null,// cắt cảnh anime khi tung Tuyệt chiêu [Q]
+    bossDeath:null,// chuỗi nổ liên hoàn khi hạ Boss
+    ultFx:[],     // hiệu ứng tuyệt chiêu (sóng thần, cột sét, vòng thời gian)
     geysers:[],   // cột nước phun của Leviathan-Mecha
     meteors:[],   // thiên thạch rơi của Pháo Đài Bay Hắc Long
     nextSpawnX:(STCT.rush||isEnd)?99999:240,
@@ -532,6 +541,36 @@ function ctFloat(G,x,y,txt,col){
   G.floats.push({x,y,txt,col:col||'#ffe680',life:.9,max:.9});
 }
 
+function ctRing(G,x,y,maxR,col,lw){
+  if(G.rings.length>28)G.rings.shift();
+  G.rings.push({x,y,r:4,maxR:maxR||32,col:col||'#ffe48a',lw:lw||2.5,life:.32,max:.32});
+}
+
+function ctExplode(G,x,y,maxR,col){
+  if(G.explosions.length>24)G.explosions.shift();
+  G.explosions.push({x,y,r:6,maxR:maxR||28,col:col||'#ff8838',life:.42,max:.42,seed:Math.random()*6.28});
+  ctRing(G,x,y,(maxR||28)*1.35,'#ffe89a',2.2);
+  for(let i=0;i<3;i++)ctSmoke(G,x+(Math.random()-.5)*12,y+(Math.random()-.5)*10,(Math.random()-.5)*22,-22-Math.random()*24,6+Math.random()*5);
+}
+
+function ctSmoke(G,x,y,vx,vy,r,col){
+  if(G.smoke.length>45)G.smoke.shift();
+  G.smoke.push({x,y,vx:vx||0,vy:vy||-24,r:r||6,col:col||'rgba(70,60,82,.55)',life:.65,max:.65});
+}
+
+function ctShell(G,x,y,dir,wpn){
+  if(G.shells.length>26)G.shells.shift();
+  const col=wpn==='S'?'#ff6b57':wpn==='R'?'#74d4ff':wpn==='L'?'#ffe866':wpn==='H'?'#ff86cc':'#f4c856';
+  G.shells.push({
+    x,y,
+    vx:-dir*(55+Math.random()*55),
+    vy:-115-Math.random()*65,
+    a:Math.random()*6.28,
+    va:(Math.random()>.5?1:-1)*(10+Math.random()*12),
+    col,life:.85,max:.85
+  });
+}
+
 function ctAddSp(G,amt){
   if(!G||!G.p||amt<=0)return;
   const was=G.p.sp;
@@ -563,6 +602,7 @@ function ctKillEnemy(G,e,ey,opts){
   const pts=Math.round(150*ctComboMul(G.combo));
   G.score+=pts;
   G.hitStop=Math.max(G.hitStop,.035);
+  ctExplode(G,e.x,ey,24,'#ff8c42');
   ctPart(G,e.x,ey,'#ff8c42',14,130,3.5);
   ctFloat(G,e.x,ey-10,'+'+pts,'#ffe680');
   ctSfx('boom');
@@ -589,8 +629,11 @@ function ctDamageBoss(G,dmg,hx,hy,opts){
     G.shake=.65;G.flash=.45;
     G.eBullets=[];G.geysers=[];G.meteors=[];
     const by=bs.y-bs.h/2;
+    ctExplode(G,bs.x,by,48,'#ff6e40');
+    ctRing(G,bs.x,by,86,'#fff0a0',3.5);
     ctPart(G,bs.x,by,'#ff6e40',36,210,5);
     ctPart(G,bs.x,by,'#ffe87a',28,160,4);
+    G.bossDeath={x:bs.x,y:bs.y,w:bs.w,h:bs.h,idx:bs.idx,t:.9,max:.9,popT:0};
     ctSfx('victory');
 
     if(STCT.endless){
@@ -662,6 +705,8 @@ function ctTriggerUlt(G){
   G.shake=.46;
   G.hitStop=.045;
   G.banner={txt:'🌟 '+hero.name.toUpperCase()+': '+hero.ultName.toUpperCase()+'!',col:hero.col,t:1.35,max:1.35};
+  G.ultCutIn={heroId:hero.id,heroName:hero.name,ultName:hero.ultName,col:hero.col,t:.78,max:.78};
+  ctRing(G,p.x,p.y-16,62,hero.col,3.2);
   ctFloat(G,p.x,p.y-42,'🌟 '+hero.ultName+'!','#ffe878');
   ctSfx('ult');
 
@@ -709,6 +754,7 @@ function ctTriggerUlt(G){
     // Lão Cáo — Bóng Đêm Chuộc Lỗi: làm chậm địch & đạn 60% trong 2.5s + xóa đạn trong 155px + 14 lưỡi kiếm trăng đỏ-vàng xuyên thấu
     G.slowT=2.5;
     p.inv=Math.max(p.inv,0.8);
+    G.ultFx.push({kind:'time_ring',x:p.x,y:p.y-16,r:16,life:.75,max:.75});
     const kept=[];
     for(const eb of G.eBullets){
       if(Math.hypot(eb.x-p.x,eb.y-(p.y-14))<=155){
@@ -763,7 +809,11 @@ function ctFire(G){
   const ox=p.x+p.aimX*16;
   const oy=(p.crouch?p.y-10:p.y-17)+p.aimY*12;
   const baseAng=Math.atan2(p.aimY,p.aimX);
-  p.muzzle=.09;
+  p.muzzle=.095;
+  p.recoil=1;
+  if(p.flipT>.08)p.flipT=.08;
+  ctShell(G,p.x-p.aimX*2,(p.crouch?p.y-10:p.y-17),p.dir,p.wpn);
+  ctSmoke(G,ox,oy,p.aimX*18,-14,3.2,'rgba(255,244,218,.42)');
   if(p.wpn==='S'){
     const spread=[-0.36,-0.18,0,0.18,0.36];
     for(const da of spread){
@@ -1206,13 +1256,35 @@ function ctStep(dt){
 
   G.t+=dt;
 
-  // Hạt, chữ nổi & hiệu ứng Tuyệt chiêu tắt dần cả lúc thắng/thua/chuyển boss
+  // Hạt, chữ nổi, vỏ đạn, vụ nổ, khói & hiệu ứng Tuyệt chiêu luôn chạy cả lúc thắng/thua/chuyển boss
   G.parts=G.parts.filter(q=>{q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=240*dt;return q.life>0});
   G.floats=G.floats.filter(q=>{q.life-=dt;q.y-=26*dt;return q.life>0});
+  G.shells=G.shells.filter(s=>{
+    s.life-=dt;s.vy+=540*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.a+=s.va*dt;
+    if(s.y>=G.floorY-2){s.y=G.floorY-2;s.vy=-Math.abs(s.vy)*.45;s.vx*=.65;s.va*=.6}
+    return s.life>0;
+  });
+  G.rings=G.rings.filter(rg=>{rg.life-=dt;rg.r+=(rg.maxR-rg.r)*Math.min(1,dt*14);return rg.life>0});
+  G.explosions=G.explosions.filter(ex=>{ex.life-=dt;ex.r+=(ex.maxR-ex.r)*Math.min(1,dt*12);return ex.life>0});
+  G.smoke=G.smoke.filter(sm=>{sm.life-=dt;sm.x+=sm.vx*dt;sm.y+=sm.vy*dt;sm.r+=8*dt;return sm.life>0});
+  if(G.p&&G.p.trail)G.p.trail=G.p.trail.filter(tr=>{tr.alpha-=dt*4.2;return tr.alpha>0});
+  if(G.ultCutIn){G.ultCutIn.t-=dt;if(G.ultCutIn.t<=0)G.ultCutIn=null}
+  if(G.bossDeath){
+    G.bossDeath.t-=dt;G.bossDeath.popT-=dt;
+    if(G.bossDeath.popT<=0){
+      G.bossDeath.popT=.11;
+      const dx=(Math.random()-.5)*G.bossDeath.w*.85;
+      const dy=(Math.random()-.5)*G.bossDeath.h*.8;
+      ctExplode(G,G.bossDeath.x+dx,G.bossDeath.y-G.bossDeath.h/2+dy,20+Math.random()*16,'#ff8a3d');
+      G.shake=Math.max(G.shake,.22);
+    }
+    if(G.bossDeath.t<=0)G.bossDeath=null;
+  }
   if(G.state==='rush_next'||G.state==='win'||G.state==='lose'){
     if(G.ultFx&&G.ultFx.length){
       G.ultFx=G.ultFx.filter(fx=>{
         if(fx.kind==='wave'){fx.x+=fx.vx*dt;fx.life-=dt;return fx.life>0&&fx.x<G.camX+STCT.W+120}
+        if(fx.kind==='time_ring'){fx.r+=290*dt;fx.life-=dt;return fx.life>0}
         fx.life-=dt;return fx.life>0;
       });
     }
@@ -1254,6 +1326,17 @@ function ctStep(dt){
   if(p.fireCd>0)p.fireCd-=dt;
   if(p.dashCd>0)p.dashCd-=dt;
   if(p.muzzle>0)p.muzzle-=dt;
+  if(p.recoil>0)p.recoil=Math.max(0,p.recoil-dt*9.5);
+  p.squashX+=(1-p.squashX)*Math.min(1,dt*14);
+  p.squashY+=(1-p.squashY)*Math.min(1,dt*14);
+  if(p.flipT>0){
+    p.flipT=Math.max(0,p.flipT-dt);
+    p.flipA+=p.dir*19*dt;
+    if(Math.random()<.45)p.trail.push({x:p.x,y:p.y,dir:p.dir,flipA:p.flipA,crouch:false,alpha:.45,col:'#8ee8ff'});
+  }
+  if(p.phantomT>0&&Math.random()<.45){
+    p.trail.push({x:p.x,y:p.y,dir:p.dir,flipA:p.flipT>0?p.flipA:0,crouch:p.crouch,alpha:.52,col:'#b388ff'});
+  }
 
   // Kích hoạt Tuyệt chiêu [Q] / [E]
   const ultJust=inp.ult&&!p.prevUlt;p.prevUlt=inp.ult;
@@ -1265,28 +1348,49 @@ function ctStep(dt){
     p.dashT=.22;p.dashCd=.85;
     const d=inp.left?-1:inp.right?1:p.dir;
     p.dir=d;p.vx=d*390;p.vy=0;
+    p.squashX=1.34;p.squashY=.76;p.flipT=0;
+    ctRing(G,p.x,p.y-14,24,'#98dcff',2);
     ctPart(G,p.x,p.y-14,'#a8dcff',7,70,3);
     ctSfx('jump');
   }
 
+  p.wasGround=p.onGround;
   if(p.dashT>0){
     p.dashT-=dt;
     p.x+=p.vx*dt;
+    p.trail.push({x:p.x,y:p.y,dir:p.dir,flipA:0,crouch:p.crouch,alpha:.62,col:'#7ad8ff'});
   }else{
     p.crouch=inp.down&&p.onGround&&!inp.left&&!inp.right;
     const spd=G.hero.spd||195;
-    if(inp.left){p.vx=-spd;p.dir=-1;p.walkT+=dt*11}
-    else if(inp.right){p.vx=spd;p.dir=1;p.walkT+=dt*11}
+    if(inp.left){p.vx=-spd;p.dir=-1;p.walkT+=dt*13}
+    else if(inp.right){p.vx=spd;p.dir=1;p.walkT+=dt*13}
     else{p.vx*=.72}
+
+    // Bụi chân khi chạy nhanh
+    if(p.onGround&&Math.abs(p.vx)>90){
+      p.stepDustT-=dt;
+      if(p.stepDustT<=0){
+        p.stepDustT=.14;
+        ctSmoke(G,p.x-p.dir*6,p.y-2,-p.dir*24,-10,3.2,'rgba(245,232,210,.45)');
+      }
+    }
 
     const jumpJust=inp.jump&&!p.prevJump;p.prevJump=inp.jump;
     if(jumpJust){
       if(inp.down&&p.onGround&&p.y<G.floorY-2){
         p.y+=6;p.onGround=false;p.vy=40;
       }else if(p.jumps>0){
-        p.vy=p.jumps===2?-390:-345;
+        const isDouble=p.jumps===1;
+        p.vy=isDouble?-348:-392;
         p.jumps--;p.onGround=false;
-        ctPart(G,p.x,p.y,'#fff0d4',5,65,2.5);
+        p.squashX=.76;p.squashY=1.28;
+        if(isDouble){
+          p.flipT=.65;p.flipA=0;
+          ctRing(G,p.x,p.y-12,26,'#92eeff',2.2);
+        }else if(Math.abs(p.vx)>80){
+          p.flipT=.38;p.flipA=0;
+        }
+        ctPart(G,p.x,p.y,'#fff0d4',6,75,2.5);
         ctSfx('jump');
       }
     }
@@ -1305,6 +1409,30 @@ function ctStep(dt){
       }
     }
     if(p.y>=G.floorY){p.y=G.floorY;p.vy=0;p.onGround=true;p.jumps=2}
+    if(!p.wasGround&&p.onGround){
+      p.squashX=1.30;p.squashY=.74;p.flipT=0;p.flipA=0;
+      ctSmoke(G,p.x-6,p.y-2,-28,-8,3.6,'rgba(245,232,210,.55)');
+      ctSmoke(G,p.x+6,p.y-2,28,-8,3.6,'rgba(245,232,210,.55)');
+    }
+  }
+
+  // Mô phỏng dây băng đô Contra 6 đốt bay mềm theo gió & chuyển động
+  if(p.bandPts&&p.bandPts.length){
+    const anchorX=p.x-p.dir*7;
+    const anchorY=p.y-(p.crouch?14:25);
+    p.bandPts[0].x=anchorX;p.bandPts[0].y=anchorY;
+    for(let i=1;i<p.bandPts.length;i++){
+      const prev=p.bandPts[i-1],cur=p.bandPts[i];
+      cur.x+=(-p.dir*44-p.vx*.18)*dt;
+      cur.y+=(Math.sin(G.t*14+i*1.1)*24+16)*dt;
+      const dx=cur.x-prev.x,dy=cur.y-prev.y,d=Math.hypot(dx,dy)||1,seg=4.4;
+      if(d>seg){cur.x=prev.x+dx/d*seg;cur.y=prev.y+dy/d*seg}
+    }
+  }
+
+  // Khói hư hại bốc lên khi Boss dưới 50% máu
+  if(G.boss&&G.boss.hp>0&&G.boss.hp<G.boss.maxHp*.5&&Math.random()<.16){
+    ctSmoke(G,G.boss.x+(Math.random()-.5)*G.boss.w*.6,G.boss.y-G.boss.h*.65,(Math.random()-.5)*18,-36,5+Math.random()*5,'rgba(42,32,48,.58)');
   }
 
   // Giữ người chơi trong khung camera
@@ -1401,6 +1529,9 @@ function ctStep(dt){
       }
       return fx.life>0&&fx.x<G.camX+STCT.W+120;
     }
+    if(fx.kind==='time_ring'){
+      fx.r+=290*dt;
+    }
     return fx.life>0;
   });
 
@@ -1433,6 +1564,7 @@ function ctStep(dt){
       return false;
     }
     if(mt.y>=G.floorY-6){
+      ctExplode(G,mt.x,G.floorY-6,22,'#ff6e42');
       ctPart(G,mt.x,G.floorY-6,'#ff7a52',12,135,3.5);
       ctSfx('boom');
       return false;
@@ -1956,6 +2088,12 @@ function ctRender(){
   const G=STCT.G;
   if(!cv||!G)return;
   const g=cv.getContext('2d');
+  const sx=(cv.width||STCT.W)/STCT.W,sy=(cv.height||STCT.H)/STCT.H;
+  g.setTransform(sx,0,0,sy,0,0);
+  if(typeof STCT_GFX!=='undefined'&&STCT_GFX&&typeof STCT_GFX.render==='function'){
+    STCT_GFX.render(g,G);
+    return;
+  }
   const W=STCT.W,H=STCT.H,T=G.theme;
 
   g.save();
