@@ -151,3 +151,29 @@ html[data-theme=dark] .sy-ch span{color:#27201b}
   .sy-line.hot::after,#stsc,.sy-cat.on,.sy-cat img,.sy-bg,.sy-rain,.sy-relic,.sy-em,.sy-flash{animation:none!important}
   .sy-on{transition:none}
 }
+
+/* --- Chân dung Chủ nhà & Ác nhân + Tab Chiến dịch Contra --- */
+.sy-port{
+  width:56px;height:56px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;font-size:30px;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--pc,#d48c32) 32%,#fff8ea),color-mix(in srgb,var(--pc,#d48c32) 14%,var(--panel2)));
+  border:2px solid var(--pc,#c98a2e);
+  box-shadow:0 4px 12px rgba(40,20,10,.22);
+}
+.sy-port.vil{
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--pc,#c94242) 40%,#2a121a),#1a0d12);
+  box-shadow:0 0 18px color-mix(in srgb,var(--pc,#c94242) 45%,transparent);
+}
+.sy-cat .sy-port{width:96px;height:96px;font-size:52px;border-radius:24px;border-width:3px}
+.sy-bio.vil{border-color:rgba(204,70,70,.45)}
+.sy-bossl{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.sy-bc{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;
+  background:var(--panel);border:1.5px solid var(--line);text-align:left;
+}
+.sy-bc.ok{border-color:#4fa86c;background:color-mix(in srgb,var(--panel) 92%,#b6efc8)}
+.sy-bc.lk{opacity:.66}
+.sy-bc-ic{flex:none}
+.sy-bc .g{flex:1;min-width:0}
+.sy-bc .g p{margin:4px 0 0;font-size:12.5px;color:var(--dim);line-height:1.4}
+.sy-bc-b{font-size:12.5px;margin-top:2px;color:var(--ink)}

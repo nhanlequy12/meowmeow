@@ -55,7 +55,16 @@ const SFX_V={
   err:(ac,d,t)=>{sfxNote(ac,d,t,'triangle',330,250,.11,.6,.006,1300,.09)},
   choice:(ac,d,t)=>{sfxNote(ac,d,t,'triangle',660,880,.055,.38,.003);sfxNote(ac,d,t+.035,'sine',1320,1320,.07,.24,.003)},
   story_chime:(ac,d,t)=>{[587.3,740,880,1174.7].forEach((f,i)=>{sfxNote(ac,d,t+i*.065,'sine',f,f,.26,.24,.008);sfxNote(ac,d,t+i*.065,'sine',f*2,f*2,.12,.06,.005)})},
-  level_up:(ac,d,t)=>{[523.3,659.3,784,1046.5].forEach((f,i)=>{sfxNote(ac,d,t+i*.07,'triangle',f,f,.22,.32,.005);sfxNote(ac,d,t+i*.07,'sine',f*2,f*2,.16,.1,.005)})}
+  level_up:(ac,d,t)=>{[523.3,659.3,784,1046.5].forEach((f,i)=>{sfxNote(ac,d,t+i*.07,'triangle',f,f,.22,.32,.005);sfxNote(ac,d,t+i*.07,'sine',f*2,f*2,.16,.1,.005)})},
+  click:(ac,d,t)=>{sfxNote(ac,d,t,'triangle',1050,1400,.055,.45,.003,0,.02)},
+  shoot:(ac,d,t)=>{sfxNote(ac,d,t,'square',980,260,.065,.24,.002,2200,.055)},
+  spread:(ac,d,t)=>{sfxNote(ac,d,t,'sawtooth',720,180,.095,.28,.002,2400,.08);sfxNote(ac,d,t+.015,'square',520,160,.08,.18,.002,1800,.07)},
+  laser:(ac,d,t)=>{sfxNote(ac,d,t,'sawtooth',1600,480,.13,.24,.003,3200,.11);sfxNote(ac,d,t,'sine',2200,900,.11,.14,.003)},
+  boom:(ac,d,t)=>{sfxNote(ac,d,t,'sawtooth',170,42,.18,.42,.004,680,.15);sfxNote(ac,d,t+.02,'triangle',110,36,.2,.35,.004,420,.16)},
+  ct_hit:(ac,d,t)=>{sfxNote(ac,d,t,'sawtooth',280,95,.14,.42,.003,1000,.12)},
+  jump:(ac,d,t)=>{sfxNote(ac,d,t,'triangle',340,760,.085,.3,.003,0,.075)},
+  powerup:(ac,d,t)=>{[587.3,784,987.8,1174.7].forEach((f,i)=>sfxNote(ac,d,t+i*.045,'square',f,f,.11,.24,.003,2600))},
+  victory:(ac,d,t)=>{[523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>sfxNote(ac,d,t+i*.08,'triangle',f,f,.28,.34,.005))}
 };
 // tiếng thoại mềm theo từng nhân vật cốt truyện (kiểu Animal Crossing, rất nhỏ và êm)
 let SFX_VT=0;

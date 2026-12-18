@@ -1,12 +1,14 @@
 "use strict";
-/* ============ CỐT TRUYỆN "NGÔI NHÀ CÓ ĐÈN VÀNG": DỮ LIỆU (Director's Cut) ============
-   Nạp sau js/visit-data.js, trước js/price.js (cần FURNS, FURN, FEATS). Luật: js/story.js. Giao diện: js/story-ui.js. Hình kỷ vật: js/furn/st-0*.js.
-   Trọng tài tools/guard.js cũng nạp file này (để biết các kỷ vật và phần thưởng).
+/* ============ CỐT TRUYỆN "NGÔI NHÀ CÓ ĐÈN VÀNG": 6 HỒI · 20 CHƯƠNG · 5 TRẬN BOSS CONTRA 2D ============
+   Nạp sau js/visit-data.js, trước js/price.js (cần FURNS, FURN, FEATS). Luật: js/story.js. Giao diện: js/story-ui.js. Chiến đấu 2D: js/story-contra.js.
+   Trọng tài tools/guard.js cũng nạp file này (để biết các kỷ vật và phần thưởng của cả 20 chương).
    Mỗi chương gồm:
-     - act: hồi truyện (1..4), sub: dòng đề từ ngắn, bgm: nhạc chủ đề ('story_warm'|'story_rain'|'story_hope')
+     - act: hồi truyện (1..6), sub: dòng đề từ ngắn, bgm: nhạc chủ đề ('story_warm'|'story_rain'|'story_hope'|'story_boss')
+     - boss: chỉ số trận Contra 2D (0..4) nếu chương có chạm trán ác nhân
      - a / z: danh sách câu thoại [người nói, lời, dáng, tùy chọn {as, lit, em, fx, bgm, ch}]
        ch: lựa chọn tương tác của người chơi [[nhãn nút, người đáp, lời đáp, dáng, {em, fx, lit}?], ...]
-   STORY_BIOS: hồ sơ 8 nhân vật mở dần ký ức theo chương.
+   STORY_BOSSES: dữ liệu 5 màn hành động bắn súng 2D kiểu Contra.
+   STORY_BIOS: hồ sơ 8 chú mèo + 4 ác nhân mở dần ký ức theo chương.
    STORY_LORE: ký ức chi tiết của 8 kỷ vật và lời phản hồi khi chạm kỷ vật trong phòng. */
 {
   const X=(id,n,price,kind,w,h,o)=>Object.assign({id,n,price,kind,w,h,cat:'story',art:id,a:[],ul:1},o);
@@ -21,7 +23,21 @@
     X('stlantern','Đèn vàng trước hiên',3000,'floor',18,40,{happy:8,g:{coin:.03},d:'Kỷ vật cốt truyện. +8 độ vui, +3% xu viễn chinh. Ngọn đèn dẫn mọi bé về nhà.'}),
   ].forEach(f=>{if(FURN[f.id])throw new Error('trùng id nội thất '+f.id);FURNS.push(f);FURN[f.id]=f});
 }
-FEATS.push({lv:1,id:'story',ic:'📖',n:'Cốt truyện',d:'Chuyện về ngôi nhà có đèn vàng: 4 hồi, 12 chương có lựa chọn thoại, hồ sơ nhân vật và 8 kỷ vật ký ức của bà. Dòng 📖 ở tab Phòng mở sách truyện.'});
+FEATS.push({lv:1,id:'story',ic:'📖',n:'Cốt truyện',d:'Hành trình 6 hồi, 20 chương mở theo từng cấp cùng Chủ nhà và đàn mèo — đan xen thăng trầm ấm áp cùng 5 trận bắn súng 2D kiểu Contra hạ ác nhân.'});
+
+/* ---------- 5 màn bắn súng 2D kiểu Contra ---------- */
+const STORY_BOSSES=[
+  {id:0,ch:4,lv:5,name:'Đêm Đột Kích Đầu Ngõ',boss:'Xe Lồng Sắt Lão Cáo',theme:'alley',hero:'xoai',hp:42,phases:1,
+   desc:'Lão Cáo Bóng Đêm lái Xe Lồng Sắt cùng bầy quạ máy rình bắt bé Bún ngay đầu ngõ! Chạy, nhảy 2 bậc, nhặt đạn S/R/L và bắn tan cỗ xe!'},
+  {id:1,ch:8,lv:9,name:'Đường Hầm Mưa Bão',boss:'Vua Chuột Thiết Giáp',theme:'sewer',hero:'mun',hp:58,phases:1,
+   desc:'Băng Chuột Cống phá trạm điện và cướp kho cá của xóm. Tiến sâu vào đường hầm mưa bão, né bom phô-mai và hạ Vua Chuột Thiết Giáp!'},
+  {id:2,ch:13,lv:14,name:'Bến Cảng Đêm Trăng',boss:'Chiến Thuyền Hơi Nước Đen',theme:'harbor',hero:'nghe',hp:74,phases:1,
+   desc:'Tập Đoàn Hắc Miêu chở giấy tờ đất cổ rời bến trong đêm! Vượt cầu cảng bốc lửa cùng Nghệ, bắn chìm Chiến Thuyền Hơi Nước Đen!'},
+  {id:3,ch:16,lv:17,name:'Tháp Đồng Hồ Bão Sấm',boss:'Tháp Pháo Đồng Hồ',theme:'tower',hero:'khoi',hp:90,phases:2,
+   desc:'Mecha-Kuro dựng Tháp Pháo phát sóng nhiễu khắp khu phố! Leo giàn giáo giữa sấm sét, né tia điện xoay và phá nát lõi đồng hồ!'},
+  {id:4,ch:18,lv:19,name:'Pháo Đài Đèn Đỏ — Trận Cuối',boss:'Đại Tướng Mecha-Kuro',theme:'fortress',hero:'xoai',hp:120,phases:2,
+   desc:'Trận quyết chiến 2 giai đoạn giữa pháo đài rực lửa! Cả đàn mèo tiếp đạn cho Bạn và Xoài đánh bại Mecha-Kuro giành lại ngôi nhà!'},
+];
 
 /* ---------- mục tiêu ----------
    cnt:1 là đếm từ lúc chương bắt đầu, không có cnt là đạt trạng thái (js/story.js STORY_V đọc giá trị). feat: id tính năng trong FEATS phải mở trước (test kiểm).
@@ -50,19 +66,23 @@ const STORY_G={
   adopt:{feat:'visit',s:'Nhận nuôi bé lạ',t:()=>'Nhận nuôi một bé lạ ghé chơi',go:'visit'},
   contest:{feat:'contest',s:'Gửi bé dự thi',t:()=>'Gửi một bé dự Cuộc thi mèo',go:'contest'},
   rup:{feat:'roomup',s:'Nâng cấp phòng',t:n=>n>1?'Nâng cấp phòng tổng cộng '+n+' lần':'Nâng cấp một phòng',go:'rup'},
+  boss:{s:'Đánh bại ác nhân',t:(n,g)=>{const b=STORY_BOSSES[g.b];return 'Chiến đấu 2D kiểu Contra: hạ '+(b?b.boss:'Ác nhân')},go:'boss'},
 };
 
-/* ---------- bốn hồi truyện ---------- */
+/* ---------- sáu hồi truyện (Thăng trầm kiểu Stardew Valley + Chiến đấu Contra) ---------- */
 const STORY_ACTS=[
-  {id:1,n:'Hồi I · Nỗi nhớ nằm lại trên thềm',d:'Bà đã đi từ mùa mưa năm ngoái. Cánh cửa cũ mở ra, những món đồ cũ còn ấm mùi người.'},
-  {id:2,n:'Hồi II · Những bước chân rụt rè ngoài ngõ',d:'Mùi cỏ mèo và tiếng cười kéo cả xóm mèo trở lại, nhưng ngoài cổng vẫn còn những cái bóng chưa dám bước qua.'},
-  {id:3,n:'Hồi III · Ngọn đèn trong ký ức kẻ đi xa',d:'Từ bến cảng mười bảy con tàu tới đêm bão mất điện, hóa ra ngọn đèn vàng chưa từng tắt trong lòng những đứa từng được cưu mang.'},
-  {id:4,n:'Hồi IV · Kim đồng hồ chạy tiếp',d:'Bảy giờ mười lăm không thể đứng yên mãi. Đã đến lúc mở bức thư cuối và thắp lại ánh vàng cho cả con ngõ.'},
+  {id:1,n:'Hồi I · Nắng Sớm Trên Hiên Cũ',d:'Bạn về tiếp quản ngôi nhà cổ của bà cùng Xoài, Mun và Mây. Những ngày bình dị đầu tiên đầy tiếng rừ rừ ấm áp.'},
+  {id:2,n:'Hồi II · Bóng Đen Đầu Con Ngõ',d:'Khi mái nhà vừa rộn tiếng cười, Lão Cáo Bóng Đêm lái Xe Lồng Sắt tràn vào khu phố. Đã tới lúc đeo băng đô đỏ lên đường!'},
+  {id:3,n:'Hồi III · Cơn Bão Lớn & Cống Ngầm',d:'Mưa bão cắt điện, Băng Chuột Thiết Giáp phá phách khắp ngõ. Giữa lúc khó khăn nhất, cả nhà mới hiểu tình bạn quý giá nhường nào.'},
+  {id:4,n:'Hồi IV · Ánh Đèn Vàng & Âm Mưu Giải Tỏa',d:'Ngọn đèn vàng bừng sáng rực rỡ… nhưng ngay hôm sau, lệnh giải tỏa của Tập Đoàn Hắc Miêu dán kín cổng nhà bà.'},
+  {id:5,n:'Hồi V · Nước Mắt Kẻ Phản Diện & Tháp Sấm',d:'Sau lớp áo đen của Lão Cáo là một quá khứ rạn nứt. Còn kẻ giật dây thực sự — Mecha-Kuro — đang đợi trên đỉnh Tháp Đồng Hồ.'},
+  {id:6,n:'Hồi VI · Pháo Đài Đèn Đỏ & Bình Minh',d:'Chủ nhà và toàn bộ đàn mèo sát cánh trong trận quyết chiến cuối cùng để giữ lấy ngôi nhà và đón ngày sum họp.'},
 ];
 
 /* ---------- người kể ----------
-   sp: giống mèo thật có sẵn để vẽ; pitch: cao độ tiếng thoại WebAudio; col: màu tên nhân vật. */
+   sp: giống mèo thật có sẵn để vẽ; human/vil: vẽ chân dung minh họa riêng; pitch: cao độ tiếng thoại; col: màu tên. */
 const STORY_WHO={
+  you:{n:'Bạn (Chủ nhà)',human:1,pitch:510,col:'#d65b7a'},
   xoai:{n:'Xoài',sp:'venxam',pitch:430,col:'#c98a2e'},
   mun:{n:'Mun',sp:'mun',pitch:360,col:'#8e7ab5'},
   may:{n:'Mây',sp:'trang',pitch:660,col:'#5fa3c7'},
@@ -71,85 +91,100 @@ const STORY_WHO={
   nghe:{n:'Nghệ',sp:'vang',pitch:470,col:'#d69324'},
   muop:{n:'Bác Mướp thợ mộc',sp:'muop',pitch:295,col:'#8c6d53'},
   khoi:{n:'Khói',sp:'russian',pitch:580,col:'#7c93b5'},
+  cao:{n:'Lão Cáo Bóng Đêm',vil:'cao',pitch:245,col:'#c94242'},
+  chuot:{n:'Vua Chuột Thiết Giáp',vil:'chuot',pitch:215,col:'#a65d37'},
+  thuyen:{n:'Thuyền Trưởng Hắc Hải',vil:'thuyen',pitch:205,col:'#5e67a8'},
+  mecha:{n:'Đại Tướng Mecha-Kuro',vil:'mecha',pitch:180,col:'#d92e4b'},
   ba:{n:'Thư của bà',pitch:520,col:'#c9961c'},
   nar:{n:'',pitch:0,col:''},
 };
 
-/* ---------- hồ sơ nhân vật (mở dần bí mật theo tiến độ chương) ---------- */
+/* ---------- hồ sơ nhân vật (mở dần bí mật theo tiến độ 20 chương) ---------- */
 const STORY_BIOS=[
-  {id:'xoai',at:0,role:'Mèo vện xám · Người giữ nhà tự phong',
-   bio:'Lớn lên trên bậc thềm gỗ nhà bà. Miệng lúc nào cũng cứng, hay chối chuyện mình sợ lạnh hay nhớ người, nhưng thuộc từng tiếng cót két của ván sàn.',
+  {id:'xoai',at:0,role:'Mèo vện xám · Đội trưởng băng đô đỏ',
+   bio:'Lớn lên trên bậc thềm gỗ nhà bà. Bình thường miệng cứng hay càu nhàu, nhưng hễ có ác nhân đụng tới bạn bè là Xoài đeo băng đô đỏ lao ra đầu tiên.',
    secrets:[
      [2,'Hồi còn bé xíu, Xoài từng bị bỏ trong thùng giấy ở đầu ngõ đúng một đêm mưa. Bà nhặt về, ủ trong khăn bông bên bếp củi.'],
-     [7,'Suốt một năm bà đi, tối nào Xoài cũng ngồi canh bên chiếc ghế mây gãy chân, không cho ai lại gần vì sợ phai mất mùi xà phòng của bà.'],
-     [9,'Chính Xoài đã nhét chiếc tất len vào quả lắc đồng hồ lúc 7 giờ 15, chỉ mong buổi sáng bà lên xe đừng bao giờ kết thúc.'],
-     [11,'Khi ngọn đèn vàng bật sáng trở lại, lần đầu tiên sau cả năm trời Xoài chỉ kêu đúng một tiếng "meo" nhỏ xíu.'],
+     [4,'Chiếc băng đô đỏ Xoài buộc khi đánh trận Contra thực ra cắt từ dải ruy-băng buộc hộp trà cũ của bà.'],
+     [10,'Chính Xoài đã nhét chiếc tất len vào quả lắc đồng hồ lúc 7 giờ 15, chỉ mong buổi sáng bà lên xe đừng bao giờ kết thúc.'],
+     [19,'Sau chiến thắng ở Pháo Đài Đèn Đỏ, Xoài cất khẩu súng bắn cá vào hộp gỗ và bảo: “Mong từ nay chỉ dùng để bắn pháo hoa thôi.”'],
    ]},
-  {id:'mun',at:1,role:'Mèo đen cuối ngõ · Kẻ gác đêm ít lời',
-   bio:'Đi không thành tiếng, luôn xuất hiện đúng giờ cơm rồi giả vờ chỉ đi ngang qua. Thực ra Mun thuộc hết lịch mưa gió của cả khu phố.',
+  {id:'mun',at:1,role:'Mèo đen cuối ngõ · Trinh sát bóng đêm',
+   bio:'Đi không thành tiếng, mắt sáng như hổ phách trong bóng tối. Thực ra Mun thuộc từng lối tắt, từng cống ngầm và cả lịch mưa gió của khu phố.',
    secrets:[
      [1,'Mun là đứa duy nhất ngồi nghe hết bản tin dự báo thời tiết sáng cùng bà, dù chẳng bao giờ chịu để bà bế.'],
-     [8,'Đêm cả phố mất điện, chính Mun là người lắng nghe thấy tiếng kêu yếu ớt ngoài mưa trước khi bất kỳ ai nhận ra.'],
+     [8,'Trong trận cống ngầm, Mun nhảy chắn một quả bom phô-mai thay cho Xoài rồi tỉnh bơ bảo tại sàn trơn.'],
    ]},
-  {id:'may',at:2,role:'Mèo trắng lông mềm · Hay giật mình khi trời đổ mưa',
-   bio:'Nhẹ nhàng, lễ phép và có trí nhớ kỳ lạ về mùi hương. Hôm bà rời đi, Mây trốn dưới gầm tủ cả buổi chiều mà không dám ra tiễn.',
+  {id:'may',at:2,role:'Mèo trắng lông mềm · Hậu phương ấm áp',
+   bio:'Nhẹ nhàng, chu đáo và nhớ từng mùi hương quen thuộc. Mỗi khi ai đi đánh trận về, Mây luôn trải sẵn chăn vá và giữ ấm bát súp cá.',
    secrets:[
      [2,'Mây nhớ từng miếng vải trên tấm chăn vá của bà: áo cũ của ông, váy hoa của bà, và cả mảng lông xám Xoài rụng năm đầu tiên.'],
-     [9,'Mây là đứa đầu tiên nhận ra chiếc đồng hồ đứng yên ở đúng phút xe chở bà rẽ khỏi đầu ngõ.'],
+     [17,'Trước trận đánh cuối cùng, Mây thức trắng đêm khâu tám chiếc khăn cổ may mắn cho cả nhà.'],
    ]},
-  {id:'tam',at:3,role:'Tam thể đầu phố · Đài phát thanh của cả xóm',
-   bio:'Biết trước mọi chuyện trong ngõ một ngày, hay trêu Xoài nhưng lại là người lặng lẽ quét lá trước cổng mỗi chiều suốt mùa mưa năm ngoái.',
+  {id:'tam',at:3,role:'Tam thể đầu phố · Tình báo số một',
+   bio:'Biết mọi tin tức trong khu phố trước báo chí một ngày. Nhờ mạng lưới “tình báo hàng rào” của Cô Ba mà cả nhà phát hiện kịp âm mưu của Lão Cáo.',
    secrets:[
-     [3,'Cô Ba luôn giả vờ ghé qua xin cỏ mèo, nhưng thực ra là để xem Xoài có chịu ăn cơm khi bà vắng nhà hay không.'],
-     [10,'Chỉ cần cô Ba thì thầm với một nhà, cả con phố đã tự động quét sạch ngõ để đón đàn mèo cũ quay về.'],
+     [3,'Cô Ba luôn giả vờ ghé xin cỏ mèo, nhưng thực ra là để xem Xoài có chịu ăn cơm khi bà vắng nhà hay không.'],
+     [12,'Cô Ba lén chụp được biển số xe của Tập Đoàn Hắc Miêu ngay khi bọn chúng vừa rẽ vào đầu ngõ.'],
    ]},
-  {id:'bun',at:4,role:'Mèo bò sữa · Thành viên nhỏ tuổi nhất xóm',
-   bio:'Sinh ra sau ngày bà đi nên chỉ biết bà qua những bức ảnh ố vàng và giọng kể nửa thật nửa đùa của Xoài. Hỏi trăm câu mỗi ngày, ngủ gật giữa câu thứ một trăm linh một.',
+  {id:'bun',at:4,role:'Mèo bò sữa · Tân binh siêu tăng động',
+   bio:'Nhỏ tuổi nhất nhà, từng suýt bị Xe Lồng Sắt bắt đi trong đêm mưa. Từ hôm được Bạn và Xoài giải cứu, Bún xem cả hai như siêu anh hùng số một.',
    secrets:[
-     [4,'Bún là người đầu tiên được dán ảnh vào những trang giấy trắng bà cố ý chừa lại ở cuối cuốn album gia đình.'],
-     [10,'Bún tự tay in bốn mươi hai tấm thiệp dấu chân mời cả xóm — và in nhầm thêm một dấu lên sống mũi chú Xoài.'],
+     [4,'Bún là thành viên đầu tiên được dán ảnh vào những trang giấy trắng bà cố ý chừa lại ở cuối cuốn album gia đình.'],
+     [18,'Trong trận chiến Pháo Đài Đèn Đỏ, Bún phụ trách đẩy xe tiếp tế hộp đạn S và cá hồi cho tuyến đầu!'],
    ]},
-  {id:'nghe',at:6,role:'Mèo vàng đi biển · Thủy thủ mười bảy bến cảng',
-   bio:'Ba năm theo tàu cá đi dọc bờ biển, bến nào cũng có cá tươi mà không bến nào có người gọi về ăn cơm. Định hướng kém nhưng giữ lời hứa rất kỹ.',
+  {id:'nghe',at:6,role:'Mèo vàng đi biển · Pháo thủ mười bảy bến cảng',
+   bio:'Ba năm theo tàu cá dọc bờ biển nên cực kỳ rành sóng gió và đại bác hơi nước. Định hướng trên cạn hơi kém nhưng ngắm bắn trên bến cảng thì bách phát bách trúng.',
    secrets:[
      [6,'Từ ngoài khơi nhìn vào bờ, ngọn đèn vàng nhà bà nhỏ như một hạt bắp — nhưng là thứ duy nhất khiến Nghệ biết hướng nào là nhà.'],
-     [10,'Nghệ rải tin qua từng con tàu đậu bến để báo cho mọi con mèo cũ dọc thành phố biết ngọn đèn sắp sáng lại.'],
+     [13,'Chính Nghệ đã nhận ra con tàu hơi nước của Thuyền Trưởng Hắc Hải từ tiếng còi đồng rỉ sét ngoài xa.'],
    ]},
-  {id:'muop',at:7,role:'Mướp già thợ mộc · Người bạn cũ của ngôi nhà',
-   bio:'Tay nghề chắc chắn, nói ít làm gọn. Nửa số bậc gỗ, khung cửa và chiếc chân đèn ngoài hiên của ngôi nhà này đều có dấu đục của bác từ mười lăm năm trước.',
+  {id:'muop',at:9,role:'Mướp già thợ mộc · Kỹ sư chế tạo súng bắn cá',
+   bio:'Chủ tiệm mộc cuối ngõ, từng đóng cũi gỗ và sửa ghế mây cho bà. Khẩu súng bắn hạt cá, tia laser cá thu và khiên gỗ của đội đều qua tay bác chế tạo!',
    secrets:[
-     [7,'Bác Mướp không lấy công sửa chiếc ghế mây — bác chỉ ngồi uống một chén trà nguội rồi bảo gỗ cũ nhớ người lắm.'],
-     [9,'Nhìn chiếc tất kẹt trong quả lắc đồng hồ, bác không mắng câu nào mà chỉ lặng lẽ lau từng bánh răng đồng cho sạch bụi.'],
+     [9,'Bác Mướp giữ hộp đồ nghề gỗ mít từ năm hai mươi tuổi, chỉ lấy ra khi làm đồ cho người bác thật sự thương.'],
+     [16,'Bác mất đúng một đêm để độ thêm nấc nhảy kép vào đôi giày gỗ giúp Xoài leo lên Tháp Đồng Hồ.'],
    ]},
-  {id:'khoi',at:8,role:'Mèo xám xanh · Kẻ đi tìm ngọn đèn trong chuyện kể của mẹ',
-   bio:'Sinh ra ở khu phố bên, lớn lên cùng lời dặn của mẹ: "Khi nào lạc trong mưa, cứ tìm ngôi nhà có ngọn đèn vàng trước hiên."',
+  {id:'khoi',at:11,role:'Mèo xanh xám · Đứa nhỏ tìm thấy ngọn đèn',
+   bio:'Lạc mẹ giữa đêm bão và được ánh đèn vàng dẫn lối về nhà. Nhỏ nhắn nhưng cực kỳ dũng cảm, luôn xung phong trinh sát những nơi cao nhất.',
    secrets:[
-     [8,'Khói đi bộ suốt ba đêm liền qua hai cây cầu chỉ để tìm một ngọn đèn đang tắt — và được cả nhà gọi vào giữa cơn bão.'],
-     [11,'Từ ngày đèn sáng lại, Khói hay ngồi tựa bậc thềm trông đèn tới khuya để chẳng đứa nào đi lạc nữa.'],
+     [11,'Mẹ Khói từng dạy rằng hễ trời đổ mưa lớn thì cứ tìm ngôi nhà nào có ánh đèn màu hạt bắp.'],
+     [16,'Trên Tháp Đồng Hồ đầy sấm sét, Khói đã cắt đứt dây ăng-ten gây nhiễu đúng lúc Tháp Pháo sắp sạc đầy năng lượng.'],
+   ]},
+  {id:'cao',at:4,role:'Ác nhân hồi II · Cựu tay sai Tập Đoàn Hắc Miêu',
+   bio:'Luôn mặc áo khoác đen cổ cao, cười khẩy đầy kiêu ngạo khi lái Xe Lồng Sắt. Nhưng đằng sau vẻ lạnh lùng lại ẩn giấu một ký ức khiến bất kỳ ai cũng phải chạnh lòng.',
+   secrets:[
+     [14,'Ngày nhỏ Lão Cáo từng sống ở chính con ngõ này và bị chủ cũ bỏ rơi trước mùa đông. Hắn ghét những mái nhà ấm vì sợ bị bỏ rơi thêm lần nữa.'],
+     [19,'Sau khi tỉnh ngộ, Lão Cáo tự nguyện ở lại quét lá đầu ngõ và canh cổng mỗi tối — không lấy một xu lương.'],
+   ]},
+  {id:'mecha',at:15,role:'Trùm cuối · Cỗ máy mèo thép không trái tim',
+   bio:'Sản phẩm tối tân của Tập Đoàn Bất Động Sản Hắc Miêu, được lập trình để san phẳng mọi con ngõ cũ không sinh lợi nhuận. Không biết mệt, không biết thương xót.',
+   secrets:[
+     [18,'Lõi năng lượng của Mecha-Kuro thực chất bị quá tải mỗi khi gặp tần số tiếng rừ rừ đồng thanh của hơn năm chú mèo hạnh phúc!'],
    ]},
 ];
 
-/* ---------- ký ức 8 kỷ vật (xem trong Sách truyện + phản hồi khi chạm trong phòng) ---------- */
+/* ---------- ký ức chi tiết & phản hồi chạm cho 8 kỷ vật của bà ---------- */
 const STORY_LORE={
-  stkey:{ch:0,quote:'“Ai mở được cửa thì coi như đã về nhà.”',
-    lore:'Sáu chiếc chìa đồng cũ mòn bóng ở đầu, mỗi chiếc buộc một sợi chỉ màu khác nhau: đỏ cho bếp, xanh cho phòng ngủ, vàng cho gác xép. Bà sợ Xoài mở nhầm cửa phòng tắm nên cột thêm một chiếc chuông bé xíu.',
-    taps:['Chùm chìa khóa khẽ leng keng. Sợi chỉ vàng dẫn lên gác xép vẫn còn mới nguyên.','Sáu chiếc chìa ấm hơi tay — mùi hoa giấy khô vẫn thoảng quanh móc đồng.']},
-  stradio:{ch:1,quote:'“Trời lạnh thì bật sưởi, đừng tiếc. Mèo run một đêm, người thương cả tuần.”',
-    lore:'Chiếc đài vỏ nhựa ngà sờn góc, nút bên trái chỉnh sóng còn nút bên phải hỏng từ năm nào bà vẫn để đó "cho cân". Sáng nào đúng sáu giờ, giọng đọc dự báo thời tiết lại rè rè vang khắp bếp.',
-    taps:['Rè… rè… “Hôm nay trời dịu nắng, thích hợp phơi chăn và gãi cằm cho mèo.”','Đài cát-sét khẽ rè rồi phát một đoạn nhạc piano cũ kéo dài vài giây…']},
-  stquilt:{ch:2,quote:'“Chăn rách thì vá. Buồn thì ngồi lại gần nhau một chút.”',
-    lore:'Mỗi ô vuông trên tấm chăn là một mảnh kỷ niệm: vải xanh áo mưa của ông, vải hoa váy bà hồi hai mươi tuổi, và một miếng vải xám Xoài từng cào rách rồi được bà khâu hình dấu chân che lên.',
-    taps:['Tấm chăn vá thơm mùi nắng cũ và xà phòng lá. Vài sợi lông xám vằn vẫn vương trên góc chăn.','Chạm vào miếng vải hoa mềm ấm — cảm giác như có ai vừa kéo chăn đắp ngang vai.']},
-  stalbum:{ch:4,quote:'“Đứa nào đi chơi xa thì chừa chỗ, khi nào về thì dán tiếp.”',
-    lore:'Cuốn album bìa vải nâu kẹp hàng chục tấm ảnh chụp vội, dưới mỗi tấm chỉ ghi ngày đến, chưa bao giờ ghi ngày đi. Nửa sau cuốn sổ là những trang giấy trắng bà cố ý để dành cho tương lai.',
-    taps:['Lật trang đầu: tấm ảnh Xoài mùa đông tròn như quả bóng, bên cạnh là một dấu chân mực nâu.','Trang mới nhất có nét mực còn tươi — câu chuyện của ngôi nhà vẫn đang được viết tiếp.']},
-  stbell:{ch:6,quote:'“Nghe tiếng vỏ ốc gõ nhau là biết gió biển đã đổi mùa.”',
-    lore:'Mười hai chiếc vỏ ốc trắng đục Nghệ nhặt từ mười bảy bến cảng, buộc bằng dây dù mảnh. Mỗi khi gió chiều lùa qua hiên, tiếng leng keng trong trẻo vang lên hệt tiếng thìa nhỏ khuấy trà của bà.',
-    taps:['Leng keng… tiếng vỏ ốc va vào nhau thanh mảnh như gió biển tràn vào phòng.','Chuông gió khẽ xoay một vòng, ánh nắng lấp lánh trên lớp xà cừ cũ.']},
-  stchair:{ch:7,quote:'“Mũ của Xoài. Phải xong trước mùa đông, nó hay lạnh tai mà cứ chối.”',
-    lore:'Chiếc ghế mây ngả lưng đặt sát cửa sổ, phần đệm đã lõm đúng một vòng tròn vừa khít dáng Xoài cuộn ngủ. Dưới khe đệm vẫn còn cuộn len vàng và đôi kim đan bà bỏ dở hôm ra xe.',
+  stkey:{ch:0,quote:'“Có bảy chiếc chìa khóa cho bảy cánh cửa. Cánh cửa thứ tám thì không cần khóa.”',
+    lore:'Chùm chìa khóa đồng cũ treo trên móc gỗ cạnh cửa ra vào, mỗi chiếc buộc một sợi chỉ màu khác nhau. Riêng chiếc chìa nhỏ nhất màu vàng nắng chẳng mở cánh cửa nào — đó là chìa hộp thư bà cất thư của cháu.',
+    taps:['Chùm chìa khóa leng keng rất khẽ. Xoài giỏng tai nghe như tưởng bà vừa về tới cổng.','Chiếc chìa đồng ánh lên tia nắng ấm — mùi gỗ cũ và trà hoa cúc thoang thoảng đâu đây.']},
+  stradio:{ch:1,quote:'“Hôm nay trời có nắng nhẹ… nhớ phơi chăn ngoài hiên nhé.”',
+    lore:'Chiếc đài cát-sét màu gỗ nâu có nút vặn hơi lỏng. Cuộn băng kẹt bên trong là bản tin thời tiết buổi sáng bà thu nhầm từ mùa thu năm trước — kỳ lạ là cứ bật lên, lũ mèo lại ngồi ngay ngắn như đang nghe kể chuyện.',
+    taps:['“Rè… rè… Hôm nay nắng đẹp, gió đông nam nhẹ…” Giọng phát thanh viên cũ ấm áp vang lên.','Chiếc đài khẽ ngân một đoạn nhạc hiệu xưa — mấy bé mèo gần đó vểnh tai gật gù theo nhịp.']},
+  stquilt:{ch:2,quote:'“Vải cũ nhưng mũi kim mới — đắp lên là đủ ấm cả mùa mưa.”',
+    lore:'Tấm chăn bông bà tự tay ghép từ mười hai mảnh vải vụn: góc kẻ ca-rô là áo sơ mi cũ của ông, ô hoa nhí là mảnh váy hè của bà, và ở giữa còn lấm tấm vài sợi lông vện xám chẳng giặt nào trôi nổi.',
+    taps:['Tấm chăn vá mềm mại tỏa hương cỏ mèo phơi nắng — chỉ muốn cuộn tròn ngủ một giấc thật dài.','Những mũi chỉ tay đều tăm tắp của bà vẫn chắc chắn nguyên vẹn sau bao mùa mưa nắng.']},
+  stalbum:{ch:4,quote:'“Bà chừa sẵn mười trang giấy trắng ở cuối, để mai này nhà đông thêm cháu dán tiếp.”',
+    lore:'Cuốn album bìa vải nâu sờn mép. Nửa đầu là ảnh bà ngồi bên bậc thềm với Xoài hồi bé xíu; nửa sau là ảnh Bạn, Bún và cả đội ăn mừng sau chiến thắng đầu tiên trước Xe Lồng Sắt.',
+    taps:['Lật nhẹ trang ảnh cũ: tấm Xoài đeo băng đô đỏ ngồi cạnh Bún làm cả nhà bật cười.','Ở góc cuối bìa sau có dòng chữ nhỏ của bà: “Nhà rộng hay chật không quan trọng, miễn là đủ chỗ cho yêu thương.”']},
+  stbell:{ch:6,quote:'“Gió biển thổi về tới tận hiên nhà, nghe tiếng vỏ ốc là biết tàu sắp cập bến.”',
+    lore:'Chùm chuông gió làm từ chín chiếc vỏ ốc trắng Nghệ nhặt dọc bờ biển năm nào. Mỗi cơn gió đi qua lại ngân lên tiếng lanh canh trong veo, như lời chào từ mười bảy bến cảng xa xôi.',
+    taps:['Lanh canh… tiếng vỏ ốc va nhau trong gió nghe như tiếng sóng biển rì rào ngoài xa.','Chuông gió xoay nhẹ một vòng, ánh nắng lấp lánh trên lớp xà cừ trắng muốt.']},
+  stchair:{ch:9,quote:'“Ngồi đây vừa đón nắng chiều, vừa trông được cả sân lẫn cổng.”',
+    lore:'Chiếc ghế mây ngả lưng đặt sát cửa sổ, phần đệm đã lõm đúng một vòng tròn vừa khít dáng Xoài cuộn ngủ. Bác Mướp đã gia cố lại từng mối mây sau đêm bão để ghế chắc chắn hơn cả ngày mới mua.',
     taps:['Ghế mây khẽ cót két êm ái. Chỗ lõm trên đệm vẫn còn ấm như vừa có bé nằm dậy.','Cuộn len vàng dưới khe ghế lăn nhẹ — chiếc mũ chừa hai lỗ tai nhỏ xíu.']},
-  stclock:{ch:9,quote:'“Khi nào nhà có người, con thắp lại giúp bà nhé.”',
+  stclock:{ch:10,quote:'“Khi nào nhà có người, con thắp lại giúp bà nhé.”',
     lore:'Chiếc đồng hồ gỗ nâu cao quá đầu mèo, quả lắc đồng lấp lánh sau ô cửa kính dài. Nó từng đứng im suốt một năm ở 7 giờ 15 phút sáng — cho tới ngày cả nhà cùng lau sạch từng bánh răng để thời gian chạy tiếp.',
     taps:['Tích… tắc… tiếng quả lắc đều đặn vang lên như nhịp tim bình yên của ngôi nhà.','Đồng hồ khẽ điểm một tiếng chuông trầm ấm. Bảy giờ mười lăm đã lùi lại phía sau rồi.']},
   stlantern:{ch:11,quote:'“Đứa nào về sau thì nhớ khép cửa… Mà thôi, cứ để ngỏ.”',
@@ -157,344 +192,521 @@ const STORY_LORE={
     taps:['Ánh đèn vàng bừng sáng ấm áp, tràn qua bậc thềm và nhuộm dịu cả căn phòng.','Ngọn đèn rung nhẹ — bên ngoài cửa sổ như có vài bóng mèo dừng lại mỉm cười.']},
 };
 
-/* ---------- 12 chương (4 hồi, lựa chọn thoại tương tác, chỉ đạo cảnh điện ảnh) ----------
-   lv: cấp để bắt đầu; bg: nền cảnh (dusk, night, rain, room, garden, sea); a: cảnh mở đầu; g: ba mục tiêu; z: cảnh kết; c, tk: xu, vé; fid: kỷ vật.
-   Câu thoại: [ai nói, lời, dáng, {as, lit, em, fx, bgm, ch}]. */
+/* ---------- 20 CHƯƠNG (6 Hồi · Cấp 1 → 20 · 5 Trận Boss Contra 2D) ----------
+   lv: cấp mở chương; bg: nền cảnh (dusk, night, rain, room, garden, sea); boss: chỉ số màn Contra (0..4);
+   a: cảnh mở đầu; g: ba mục tiêu khác nhau; z: cảnh kết; c, tk: xu, vé; fid: kỷ vật.
+   Lưu ý: Chương 12 (index 11) giữ nguyên c:8000, tk:5, fid:'stlantern' để tương thích hoàn toàn với bản lưu cũ & guardtest. */
 const STORY=[
-/* ===== HỒI I ===== */
-{act:1,sub:'Cánh cửa khóa một năm và kẻ giữ nhà không lương',bgm:'story_warm',
+/* ===== HỒI I: NẮNG SỚM TRÊN HIÊN CŨ (Ch.1–3, Lv 1–3) ===== */
+{act:1,sub:'Cánh cửa khóa một năm và lời hứa của Chủ nhà mới',bgm:'story_warm',
  n:'Chùm chìa khóa dưới chậu hoa',lv:1,bg:'dusk',c:200,tk:1,fid:'stkey',g:[{k:'feed',n:2},{k:'pet',n:5},{k:'trip',n:2}],
  a:[
   ['nar','Hoàng hôn rơi nghiêng qua mái ngói cũ. Tấm biển gỗ trước hiên bạc màu, còn ngọn đèn bão bằng đồng thì treo im lìm, tắt ngấm.'],
-  ['xoai','Này bạn ơi, ngồi xuống đây chút. Khoan — đừng ngồi lên thảm chùi chân. Thảm đó của tớ.','sit',{em:'excl'}],
-  ['xoai','Tớ ngờ ngợ từ hôm bạn mở cổng bước vào rồi. Cái mũi này, cái dáng hậu đậu lúc vấp bậc thềm này…'],
-  ['xoai','Bạn là cháu của bà, đúng không?','sitt',{em:'spark',ch:[
-    ['“Đúng rồi, tớ về trông nhà giúp bà.”','xoai','Hừm… về hơi muộn đấy. Tớ trực một mình muốn mòn cả móng rồi. Nhưng thôi, về là được.','sitb',{em:'heart'}],
-    ['“Cậu là Xoài bà hay kể trong thư à?”','xoai','Bà… bà có kể về tớ à? Chắc lại kể chuyện tớ ngủ quên trên bệ cửa chứ gì. Tớ gọi đó là tuần tra tĩnh.','groom0',{em:'sweat'}],
+  ['you','Cuối cùng cũng về tới nhà bà… Mọi thứ vẫn giống hệt trong ký ức hồi nhỏ, chỉ hơi vắng lặng một chút.','',{em:'spark'}],
+  ['xoai','Này bạn ơi, khoan bước lên thảm chùi chân! Thảm đó của tớ trực ca một năm nay rồi.','sit',{em:'excl'}],
+  ['xoai','Khoan đã… cái dáng hậu đậu lúc vấp bậc thềm này… Bạn là cháu của bà, chủ mới của ngôi nhà này đúng không?','sitt',{em:'spark',ch:[
+    ['“Đúng rồi! Từ hôm nay mình cùng chăm nhà nhé Xoài.”','xoai','Hừm… về hơi muộn đấy. Tớ trực một mình muốn mòn cả móng rồi. Nhưng thôi, về là tốt rồi!','sitb',{em:'heart'}],
+    ['“Xin lỗi vì để cậu chờ lâu, tớ mang cá khô về đây.”','xoai','Mắt tớ đâu có sáng lên vì cá khô… mà là vì bạn biết điều đấy!','sitt',{em:'spark'}],
   ]}],
-  ['xoai','Ngôi nhà này là của bà. Còn tớ là người giữ nhà. Không ai bổ nhiệm hết, tớ tự nhận việc cho đàng hoàng.'],
-  ['xoai','Bà về quê dưỡng chân từ mùa mưa năm ngoái. Sáng hôm lên xe, bà đứng rất lâu trước hiên, vặn tắt ngọn đèn vàng rồi xoa đầu tớ.'],
-  ['xoai','Bà bảo: “Ở nhà ngoan nhé Xoài.” Từ hôm đó không thấy ánh đèn, mấy đứa trong xóm cứ tưởng nhà bỏ hoang, chẳng đứa nào dám bén mảng nữa.','sitb',{em:'tear'}],
-  ['nar','Gió chiều luồn qua hàng rào gỗ, mang theo mùi hoa giấy khô và tiếng lá lạo xạo trên khoảng sân trống.'],
-  ['xoai','Chìa khóa các phòng bà giấu quanh đây thôi. Mà bụng tớ réo to quá nên đầu óc hơi mờ.'],
-  ['xoai','Cho tớ… à không, cho lũ nhỏ ăn trước đi. Rồi cử một bé chạy quanh xóm hỏi tin xem sao.','sitt',{em:'note'}],
+  ['nar','Xoài đẩy mũi về phía chậu hoa giấy nứt góc, để lộ một mảnh giấy gấp tư có nét chữ nghiêng quen thuộc.'],
+  ['ba','“Cháu thương, bà phải lên phố chữa chân một thời gian. Ở nhà có Xoài hơi khó tính nhưng tốt bụng lắm. Con chăm tụi nhỏ giúp bà nhé.”'],
+  ['you','Mình sẽ giữ ngôi nhà này thật ấm áp, để ngày bà về mọi góc phòng đều rộn tiếng mèo kêu!','',{em:'heart'}],
+  ['xoai','Nói hay lắm chủ nhà! Bắt đầu từ việc dọn cơm, vuốt ve và đi vài chuyến quanh ngõ kiếm chút vốn nào!','sitt'],
  ],
  z:[
-  ['xoai','Thấy rồi! Nằm ngay dưới đáy chậu hoa giấy ngoài hiên!','sitt',{em:'spark',fx:'chime'}],
-  ['xoai','Bảo sao suốt một năm tớ nằm ngủ trên chậu đó cứ thấy cấn cấn ở sườn. Cứ tưởng mình béo lên.','groom0'],
-  ['nar','Sáu chiếc chìa đồng cũ va vào nhau leng keng. Chiếc nào cũng buộc một sợi chỉ màu đã hơi bạc nắng.'],
-  ['xoai','Chỉ đỏ là phòng bếp, chỉ xanh là phòng ngủ… Bà sợ tớ mở nhầm cửa phòng tắm đấy. Ai thèm vào chỗ có nước đó chứ.'],
-  ['xoai','Ồ, kẹp dưới vòng chìa có mẩu giấy gấp tư. Bạn đọc đi, tớ đang bận… liếm chân cho gọn.','sitb',{ch:[
-    ['Đọc to mẩu giấy cho Xoài nghe','xoai','Đọc vừa thôi, không cần nhấn giọng chỗ tên tớ đâu…','sitb'],
-    ['Đưa lại gần để hai đứa cùng đọc','xoai','Gần quá rồi! Tớ có cận đâu… được rồi, để tớ xem.','sitt',{em:'heart'}],
+  ['nar','Bát cơm đầu tiên bốc khói ấm. Chùm chìa khóa đồng nằm dưới đáy chậu hoa được lau bóng loáng, treo ngay ngắn bên khung cửa.'],
+  ['you','Chùm chìa khóa của bà có tới bảy chiếc lận — mỗi chiếc buộc một sợi chỉ màu khác nhau.'],
+  ['xoai','Tất nhiên! Bà bảo một ngày nào đó nhà mình sẽ đông vui mở hết cả bảy căn phòng và hơn thế nữa.','sit'],
+  ['xoai','Cầm lấy chùm chìa khóa này treo trong phòng nhé. Coi như chính thức nhận chức Chủ Nhà Mèo!','sitt',{em:'heart',ch:[
+    ['“Nhận chức! Nhờ Đội trưởng Xoài chỉ giáo.”','xoai','Hehe, gọi thế nghe lọt tai đấy! Mà này, có nghe tiếng gì sột soạt ngoài hiên không?','sitt',{em:'spark'}],
+    ['“Tớ sẽ treo chỗ đẹp nhất phòng khách.”','xoai','Chỗ nào có nắng chiếu buổi sáng ấy! À, mai nhớ dậy sớm nhé, có người quen sắp ghé.','sitb',{em:'heart'}],
   ]}],
-  ['ba','“Ai mở được cửa thì coi như đã về nhà. Chìa vàng mở gác xép, nhưng khoan hãy lên vội. Nhớ cho Xoài ăn trước, kẻo nó dỗi.”','',{fx:'warm'}],
-  ['xoai','Hừm. Nét chữ bà vẫn nghiêng ngả y như xưa.','sitb',{em:'heart'}],
-  ['nar','Cánh cửa gỗ cọt kẹt mở rộng hơn một chút. Ngôi nhà cũ lần đầu tiên sau bốn mùa lại nghe thấy tiếng bước chân người.'],
+  ['nar','Ngoài hàng rào, một đôi mắt vàng hổ phách thoáng hiện trong bóng chiều rồi lặng lẽ biến mất.'],
+  ['xoai','Hừm… Mun vẫn lượn quanh đây từ năm ngoái tới giờ. Ngày mai tụi mình gọi cậu ấy vào nhà luôn!','sit'],
  ]},
 
-{act:1,sub:'Bản tin dự báo thời tiết phát lúc sáu giờ sáng',bgm:'story_warm',
- n:'Chiếc đài chỉ biết rè',lv:2,bg:'room',c:350,tk:1,fid:'stradio',g:[{k:'dev',n:1},{k:'catch',n:3},{k:'mini',n:2}],
+{act:1,sub:'Cuộn băng thời tiết cũ và vị khách ít lời',bgm:'story_warm',
+ n:'Chiếc đài cát-sét trên kệ gỗ',lv:2,bg:'rain',c:350,tk:1,fid:'stradio',g:[{k:'dev',n:1},{k:'catch',n:3},{k:'mini',n:2}],
  a:[
-  ['nar','Tiếng lạo xạo khe khẽ vang ra từ trên nóc chiếc tủ gỗ cao, theo sau là một âm thanh rè rè đứt quãng.'],
-  ['xoai','Bạn nghe thấy không? Tớ không hề sợ đâu nhé. Tớ chỉ đứng cách tủ ba mét để quan sát toàn cảnh thôi.','sit',{em:'sweat'}],
-  ['mun','Đó là cái đài cát-sét cũ của bà. Cứ trời sắp trở gió là mạch ẩm, nó tự rè.','sit'],
-  ['xoai','Á! Cậu chui từ góc tối nào ra thế Mun?! Làm giật cả… à, làm tớ hơi ngạc nhiên thôi.','sitt',{em:'excl',fx:'shake'}],
-  ['xoai','Đây là Mun, ở cuối ngõ. Cả năm nay nó cứ sang chơi đúng giờ cơm rồi giả vờ đi nhầm đường.'],
-  ['mun','Đường nào cũng dẫn qua cửa nhà này. Với lại, hồi bà còn ở đây, sáng nào đúng sáu giờ bà cũng vặn cái đài này nghe thời tiết.','sitb'],
-  ['mun','Nghe xong bà mới quyết định hôm nay phơi chăn, nhóm bếp sưởi, hay gọi mấy đứa ngoài sân vào trú mưa.'],
-  ['xoai','Hôm qua không có đài báo trước, tớ cứ hồn nhiên nằm phơi bụng ngoài hiên. Kết quả giọt mưa đầu tiên rơi thẳng vào rốn.','sitb',{ch:[
-    ['“Vậy để tớ sắm sẵn đồ giữ ấm trong phòng nhé.”','mun','Cẩn thận thế là giống bà rồi đấy. Trời dạo này trở lạnh nhanh lắm.','sitt',{em:'heart'}],
-    ['“Trong đài có gì mà kêu sột soạt thế?”','mun','Vài vị khách lạ chui vào làm ổ rồi. Đuổi chúng ra nhẹ nhàng thôi kẻo rơi đài.','sit'],
+  ['nar','Cơn mưa đầu mùa lất phất gõ lên mái tôn. Trên bậc thềm gỗ xuất hiện một chú mèo đen tuyền, lông ướt lấm tấm nhưng vẫn ngồi thẳng lưng.'],
+  ['you','Ôi trời mưa rồi! Vào trong hiên kẻo cảm lạnh nào bạn ơi.'],
+  ['mun','Tôi không lạnh. Tôi chỉ đứng đây nghe xem chiếc đài trên kệ còn chạy không.','sit'],
+  ['xoai','Mun đấy! Hồi bà còn ở nhà, sáng nào cậu ấy cũng ngồi ngoài cửa sổ nghe dự báo thời tiết xong mới đi tuần quanh xóm.','sitt',{em:'spark'}],
+  ['mun','Đài tắt gần một năm rồi. Mùa này mưa lạnh bất chợt, trong nhà chưa có đồ giữ ấm thì lũ nhỏ dễ hắt hơi lắm.','sitb',{em:'sweat',ch:[
+    ['“Để mình sắm ngay đồ giữ ấm và sửa lại chiếc đài!”','mun','… Biết lo cho trời gió như vậy là giống bà đấy.','sitb',{em:'heart'}],
+    ['“Vào nhà ngồi chung cho ấm đi Mun, đừng đứng mưa.”','mun','… Chỉ năm phút thôi. Đợi tạnh mưa rồi tôi về. (Nhưng chẳng nhúc nhích bước nào.)','sitb',{em:'sweat'}],
   ]}],
-  ['mun','Trèo lên lấy đài xuống đi. Có đài rồi, cả nhà biết đường mà tránh nắng tránh gió.','sitt'],
+  ['xoai','Nghe thấy chưa chủ nhà? Vừa chuẩn bị đồ chống thời tiết, vừa bắt mấy vị khách nghịch ngợm và chơi vài ván minigame cho ấm người nào!','sitt'],
  ],
  z:[
-  ['mun','Vặn cái nút bên trái ấy. Nút bên phải gãy trục từ năm ngoái, bà cứ để nguyên cho… cân đối.','sit'],
-  ['nar','Tách. Một tiếng rè ấm vang lên, rồi giọng phát thanh viên trầm ấm loáng thoáng qua loa cũ.','',{fx:'chime'}],
-  ['ba','“Chiều nay trong phố có gió nhẹ và mưa rào rải rác. Nhớ đóng cửa sổ phía tây trước khi trời sụp tối…”','',{as:'Đài cát-sét cũ'}],
-  ['xoai','Nó nói rồi! Nó vẫn còn sống! Nghe cái tiếng rè này quen muốn rụng râu luôn!','sitt',{em:'spark'}],
-  ['mun','Khoan đã. Khi nãy tớ mở nắp pin để lau bụi, thấy bà nhét mẩu giấy nhỏ bên trong.','sitb'],
-  ['ba','“Trời lạnh thì bật sưởi, đừng tiếc xu. Mèo run một đêm, người thương cả tuần.”','',{fx:'warm'}],
-  ['xoai','Tớ có bao giờ run đâu. Lúc trời rét tớ chỉ… rung nhẹ để tự sinh nhiệt thôi.','sleep0',{em:'heart'}],
-  ['mun','Ừ. Đêm nay gió về đấy. Bật sưởi sớm đi, rồi tớ sang ăn ké bữa tối.','sit'],
+  ['nar','Bạn vỗ nhẹ hai cái vào hông chiếc đài gỗ. Cuộn băng cũ khẽ rít một nhịp rồi phát ra giọng đọc trầm ấm từ mùa thu năm trước.'],
+  ['ba','“Bản tin sáng: Hôm nay trời có nắng nhẹ, gió đông nam thổi mát hiên nhà…”','',{as:'Tiếng đài cát-sét',fx:'chime'}],
+  ['you','Ngoài trời đang mưa rào mà cái đài cứ khăng khăng bảo nắng đẹp — nghe lại thấy ấm lòng lạ thường!'],
+  ['mun','… Giọng vẫn rõ như ngày xưa. Cảm ơn chủ nhà.','sitb',{em:'heart'}],
+  ['xoai','Đặt chiếc đài vào phòng đi! Mỗi lần bật lên, các bé ngồi nghe là vui cả buổi đấy.','sitt',{em:'spark',ch:[
+    ['“Mun ở lại đây luôn làm đội tuần tra nhé!”','mun','… Cũng được. Đêm nay có tiếng lạ ngoài ngõ, tôi ở gần trông chừng cho yên tâm.','sit',{em:'excl'}],
+    ['“Tuyệt vời, nhà mình có nhạc nền riêng rồi!”','xoai','Ê này, tiếng máy nổ gì ở đầu ngõ vừa đi qua thế? Nghe khét lẹt à…','sitt',{em:'sweat'}],
+  ]}],
+  ['nar','Xa xa ngoài đầu phố, ánh đèn pha đỏ quạch của một chiếc xe lạ lướt qua màn mưa rồi tắt lịm.'],
  ]},
 
-{act:1,sub:'Mùi xà phòng cũ giữa cơn mưa đầu mùa',bgm:'story_rain',
- n:'Tấm chăn và cơn mưa đầu mùa',lv:3,bg:'rain',c:500,tk:1,fid:'stquilt',g:[{k:'room',n:2},{k:'med',n:3},{k:'fav',n:3}],
+{act:1,sub:'Mười hai mảnh vải vụn giữ ấm cả mùa mưa',bgm:'story_warm',
+ n:'Mùi cỏ mèo trên tấm chăn vá',lv:3,bg:'room',c:500,tk:1,fid:'stquilt',g:[{k:'room',n:2},{k:'med',n:3},{k:'fav',n:3}],
  a:[
-  ['nar','Mưa đầu mùa đổ xuống bất ngờ, gõ lộp độp lên mái hiên. Một tiếng hắt xì nhỏ xíu vang lên ngay khe cửa.'],
-  ['may','Hắt xì! Em… em xin lỗi ạ. Cho em nép dưới mái hiên một lát được không…','sitb',{em:'sweat'}],
-  ['xoai','Mây! Sao em lại ướt như chuột lột thế này?! Vào nhà mau, đứng đó làm gì!','sitt',{em:'excl'}],
-  ['xoai','Hôm bà đi, con bé này chui tọt xuống gầm tủ khóc thút thít cả buổi chiều, gọi kiểu gì cũng không chịu ra.'],
-  ['may','Hồi nãy đi ngang đầu ngõ, em nghe thoang thoảng tiếng đài cát-sét quen quá…','sitb',{em:'tear'}],
-  ['may','Em cứ tưởng bà về rồi, nên em chạy một mạch băng qua mưa tới đây…','sitb',{ch:[
-    ['Lấy khăn lau khô lông cho Mây ngay','may','Dạ… khăn ấm quá. Anh Xoài ơi, tay cháu bà cũng nhẹ hệt như tay bà…','sitb',{em:'heart'}],
-    ['“Bà chưa về, nhưng nhà mình mở cửa lại rồi.”','may','Thật không ạ? Vậy… từ nay em ghé chơi có bị cửa khóa nữa không?','sitt',{em:'spark'}],
+  ['nar','Trong góc phòng khách, một cục bông trắng muốt thò hai chiếc tai hồng từ sau rèm cửa, khẽ run lên mỗi khi gió lùa.'],
+  ['may','Xin… xin chào chủ nhà mới ạ. Em là Mây. Em nghe tiếng đài của bà nên đánh liều ghé qua…','sitb',{em:'sweat'}],
+  ['you','Chào Mây! Đừng ngại, nhà này rộng dần rồi, vào đây ăn một bữa thật ngon nhé.'],
+  ['xoai','Mây hồi trước thích cuộn tròn trên tấm chăn vá của bà nhất. Hôm trời trở gió, bà luôn để sẵn ít thuốc dự phòng trong tủ.','sit'],
+  ['may','Em mang theo miếng vải hoa bà để quên ở tiệm may… Mình ghép lại tấm chăn vá cho cả nhà được không ạ?','sitt',{em:'spark',ch:[
+    ['“Nhất định rồi! Mình mở thêm phòng và chuẩn bị thuốc đầy đủ luôn.”','may','Ôi tuyệt quá! Em thấy yên tâm hơn hẳn khi có chủ nhà chu đáo thế này!','sitb',{em:'heart'}],
+    ['“Mây thích ăn món gì nhất để mình nấu trước?”','may','Dạ món nào ấm nóng cũng ngon ạ… đặc biệt là món khoái khẩu của từng bé!','sitt',{em:'heart'}],
   ]}],
-  ['xoai','Bà chưa về. Nhưng có bạn này trông nhà cùng tớ rồi. Tay nghề gãi cằm cũng… tạm đạt chuẩn.'],
-  ['xoai','Ngày mưa thế này bà hay lôi tấm chăn vá trong phòng ngủ ra đắp cho cả đám. Mỗi ô vải là một mảnh áo cũ của người trong nhà.'],
-  ['may','Nhưng phòng ngủ khóa lâu rồi mà anh… với lại em hơi lạnh mũi.'],
-  ['xoai','Tớ có chìa chỉ xanh rồi! Mở thêm phòng, để sẵn vài liều thuốc nữa. Một đứa hắt hơi là cả nhà thức trắng đêm mất.','sitt'],
+  ['xoai','Được rồi! Mở thêm phòng cho rộng rãi, trữ sẵn thuốc men và chiêu đãi các bé món khoái khẩu nhé!','sitt'],
  ],
  z:[
-  ['nar','Tấm chăn vá trải rộng trên sàn gỗ. Mười hai ô vải đủ màu hơi bạc nhưng vẫn thoảng mùi nắng cũ và xà phòng lá.'],
-  ['may','Ấm quá… Vẫn còn nguyên mùi tủ gỗ phòng bà. Em tưởng mình sẽ quên mất mùi này rồi chứ.','sitb',{em:'heart'}],
-  ['xoai','Ô vải xanh kia là áo mưa cũ của ông. Ô hoa li ti là váy bà mặc hồi còn trẻ. Còn miếng vải xám góc phải…'],
-  ['may','Là chỗ anh Xoài cào rách hồi còn nhỏ rồi bà phải khâu hình dấu chân vá lại ạ.','sitt'],
-  ['xoai','Khụ! Đó gọi là đóng góp thẩm mỹ. Thiếu góc đó tấm chăn đâu có điểm nhấn.','groom0',{em:'sweat'}],
-  ['nar','Kẹp giữa nếp gấp cuối cùng của tấm chăn là một mảnh giấy nhỏ viết bằng bút mực tím.'],
-  ['ba','“Chăn rách thì vá. Mưa lớn thì đóng cửa. Buồn thì ngồi lại gần nhau một chút.”','',{fx:'warm'}],
-  ['may','Đêm nay mưa to quá… em ngủ nhờ một góc chăn được không ạ?','sleep0',{em:'zzz'}],
-  ['xoai','Nằm hẳn vào giữa đi. Hỏi gì mà hỏi, mất công tớ phải nhường.','sitb',{em:'heart'}],
+  ['nar','Mũi chỉ cuối cùng vừa khép lại, tấm chăn mười hai mảnh vải cũ tỏa ra mùi nắng và hương cỏ mèo dịu ngọt.'],
+  ['may','Ấm quá đi mất… Giống hệt buổi trưa hồi bà còn ngồi đan len bên cửa sổ vậy!','sleep0',{em:'heart'}],
+  ['you','Trông Mây ngủ ngon chưa kìa. Vậy là ngôi nhà nhỏ của mình đã có hơi ấm gia đình thật sự rồi.'],
+  ['xoai','Tặng chủ nhà tấm chăn vá này để trải giữa phòng. Mèo nằm lên vừa vui vừa hồi sức nhanh lắm!','sitt',{em:'spark',ch:[
+    ['“Cảm ơn cả nhà, ngày mai mình trồng thêm vườn cỏ mèo nhé!”','xoai','Chuẩn bài! Có vườn cỏ mèo thì cả con phố kéo sang chơi mất thôi!','sitt',{em:'heart'}],
+    ['“Không biết mấy ngày tới có còn bình yên thế này không…”','mun','Chủ nhà nhạy bén đấy. Tôi vừa thấy Cô Ba Tam Thể chạy hộc tốc ngoài hàng rào kia kìa.','sit',{em:'excl'}],
+  ]}],
+  ['nar','Một tiếng còi sắt chói tai bất ngờ vang lên từ phía đầu ngõ, cắt ngang buổi chiều êm đềm.'],
+  ['tam','Chết rồi Xoài ơi! Chủ nhà ơi! Có kẻ xấu đang đặt bẫy lồng ngoài khu vườn đầu xóm!!','sitt',{em:'excl',fx:'shake'}],
  ]},
 
-/* ===== HỒI II ===== */
-{act:2,sub:'Cái mũi nhớ lâu hơn cái đầu',bgm:'story_warm',
- n:'Mảnh vườn ngủ quên',lv:4,bg:'garden',c:1200,tk:3,g:[{k:'pot',n:1},{k:'harvest',n:2},{k:'trip',n:10}],
+/* ===== HỒI II: BÓNG ĐEN ĐẦU CON NGÕ (Ch.4–6, Lv 4–6) — CONTRA BOSS #1 Ở CH.5 ===== */
+{act:2,sub:'Vết lốp xe lạ và cái tên khiến cả xóm mèo rùng mình',bgm:'story_rain',
+ n:'Bóng áo đen đầu con ngõ',lv:4,bg:'garden',c:1200,tk:3,g:[{k:'pot',n:1},{k:'harvest',n:2},{k:'trip',n:10}],
  a:[
-  ['tam','Ối giời ơi, ban công nhà này cỏ dại mọc cao hơn cả tai tôi rồi! Ai trông nhà mà lười thế không biết!','sitt',{em:'excl'}],
-  ['xoai','Cô Ba Tam Thể đấy. Đừng cãi lại, cả khu phố có chuyện gì cô ấy cũng biết trước một ngày.'],
-  ['tam','Nói oan cho tôi! Không có người để mắt thì ai nhắc nhà này quét lá suốt mùa mưa năm ngoái?','sit'],
-  ['xoai','… Ơ, đống lá trước cổng mỗi chiều hóa ra là cô quét à? Tớ cứ tưởng gió thổi bay mất.','sitb',{em:'sweat'}],
-  ['tam','Gió nào quét gom thành từng đống gọn gàng bên gốc cây hả ông Xoài? Thôi đừng lảng sang chuyện khác.','sitt'],
-  ['tam','Ngày xưa bà trồng cỏ mèo đầy ban công này. Chiều nào cũng có tám đứa xếp hàng dài ngoằng xin một nhúm nhai cho tỉnh ngủ.'],
-  ['xoai','Bảy đứa thôi. Đứa thứ tám là cô đội thêm cái lá lên đầu rồi xếp hàng lần hai.'],
-  ['tam','Khụ! Đất trong chậu cũ vẫn còn tơi lắm. Gieo hạt lại đi, cỏ lên mùi là có chuyện hay ngay.','sit',{ch:[
-    ['“Chuyện hay gì thế cô Ba?”','tam','Mèo nào ngửi thấy mùi cỏ nhà bà mà chẳng mò về. Cái mũi nó nhớ lâu hơn cái đầu nhiều!','sitt',{em:'spark'}],
-    ['“Cảm ơn cô Ba đã quét lá giúp nhà cháu suốt năm qua.”','tam','Ôi dào, tiện chân thôi! Cháu bà nói chuyện khéo hơn ông Xoài gấp mười lần.','sitb',{em:'heart'}],
+  ['nar','Cô Ba Tam Thể nhảy phắt lên bờ tường, bộ lông ba màu dựng đứng vì tức giận.'],
+  ['tam','Tôi tận mắt thấy! Một gã áo khoác đen cổ cao, mắt sáng quắc, thả cả bầy quạ sắt đi dò la khắp các vườn cỏ mèo!','sitt',{em:'excl'}],
+  ['you','Ác nhân nào dám tới khu phố yên bình này thế?! Bọn chúng muốn làm gì?'],
+  ['mun','Đó là Lão Cáo Bóng Đêm. Nghe đồn hắn chuyên đi thu gom mèo hoang và phá nát những khu vườn nhỏ để dọn đất cho một thế lực lớn.','sit',{em:'sweat'}],
+  ['cao','Khà khà… Tai thính đấy mấy con mèo nhà quê. Ngôi nhà cũ kỹ này nhìn chướng mắt lắm rồi.','',{em:'excl',fx:'shake'}],
+  ['nar','Một bóng đen cao gầy đứng ngoài cổng sắt, chiếc đồng hồ quả quýt lạnh toát đung đưa trong tay hắn.'],
+  ['cao','Cứ trồng vườn, cứ nuôi đàn đi. Đêm mai ta sẽ quay lại bằng Xe Lồng Sắt — xem chủ nhà yếu ớt kia bảo vệ được mấy đứa!','',{ch:[
+    ['“Đừng hòng đụng tới một sợi lông nào của nhà tôi!”','cao','Khẩu khí khá đấy! Vậy cứ chuẩn bị sẵn sàng đi, hẹn gặp đêm mai!','',{em:'excl'}],
+    ['“Xoài, Mun, mình phải chuẩn bị lực lượng ngay!”','xoai','Chủ nhà bình tĩnh! Mình trồng vườn lấy thảo mộc, đi viễn chinh thu thập nguyên liệu chế vũ khí cho bác Mướp!','sitt',{em:'spark'}],
   ]}],
-  ['xoai','Được rồi, gieo thì gieo. Sẵn tiện cho mấy đứa chạy quanh xóm mang thêm tin về.','sit'],
+  ['you','Được! Dù hắn có là ai, ngôi nhà của bà và đàn mèo sẽ không bao giờ lùi bước!'],
  ],
  z:[
-  ['nar','Những ngọn cỏ mèo xanh mướt rung rinh trong nắng chiều. Hương thơm ngai ngái, dìu dịu theo gió bay ra tận ngoài ngõ.'],
-  ['tam','Để tôi thử một ngọn xem đúng chuẩn nhà bà chưa… Ừm! Hơi ngọt, hơi ngái, hơi quay quay đầu. Chuẩn không lệch một phân!','groom0',{em:'spark'}],
-  ['xoai','Tớ cũng thử có nửa lá mà sao bây giờ thấy… tận hai cái mái nhà đang cười với tớ thế này…','sitt',{em:'note'}],
-  ['tam','Này, nói nghiêm túc một chút. Lúc nãy khi nắng vừa tắt, tôi thấy có bóng ai đứng thập thò ngoài cổng gỗ.','sit'],
-  ['xoai','Ai cơ? Mèo nhà nào trong phố à?','sitb',{em:'excl'}],
-  ['tam','Lạ lắm, lông màu sẫm, nhìn vào sân một hồi lâu. Tôi vừa ngoảnh đầu lại là bóng ấy chạy biến mất hút vào hẻm.'],
-  ['tam','Trời tối om, đèn hiên không sáng nên tôi chẳng nhìn rõ mặt. Chắc nó tưởng nhà không còn ai ở nữa.'],
-  ['xoai','… Ừ. Tớ biết rồi. Để tớ tính.','sitb',{em:'tear'}],
+  ['nar','Vườn cỏ mèo lên xanh mướt, các chuyến viễn chinh mang về đầy đủ phụ tùng gỗ và hạt cá nén năng lượng.'],
+  ['tam','Tin nóng hổi! Lão Cáo vừa chốt xong chiếc Xe Lồng Sắt ở bãi đất trống, và bé Bún ham chơi đang bị kẹt gần đó!','sitt',{em:'excl',fx:'shake'}],
+  ['you','Không ổn rồi! Bé Bún mới bé xíu thế mà gặp nguy hiểm!'],
+  ['xoai','Chủ nhà! Cho tớ mượn dải ruy-băng đỏ trên hộp trà của bà. Tối nay tụi mình KHÔNG TRỐN nữa — tụi mình ĐÁNH THẲNG MẶT HẮN!','sitt',{em:'spark',ch:[
+    ['“Buộc băng đô đỏ lên! Mình đi cứu Bún ngay!”','xoai','Đấy mới là chủ nhà của tớ! Cầm lấy súng bắn cá, đêm mai là trận quyết đấu đầu tiên!','sitt',{em:'heart'}],
+    ['“Cẩn thận nhé Xoài, bọn chúng có xe sắt đấy!”','mun','Đừng lo, tôi sẽ chỉ đường cắt góc để chủ nhà điều khiển Xoài áp sát bắn tan cỗ xe đó!','sit',{em:'spark'}],
+  ]}],
+  ['nar','Bầu trời đầu ngõ chuyển sang màu tím sẫm. Tiếng động cơ ầm ì của Xe Lồng Sắt bắt đầu vọng lại từ cuối đường…'],
+  ['xoai','Sẵn sàng lên Cấp 5 là mình xông trận Contra hạ Lão Cáo luôn nhé chủ nhà!','sitt'],
  ]},
 
-{act:2,sub:'Những trang giấy trắng bà chừa lại ở cuối sổ',bgm:'story_warm',
- n:'Những gương mặt trong khung ảnh',lv:5,bg:'room',c:1000,tk:2,fid:'stalbum',g:[{k:'photo',n:3},{k:'guest',n:1},{k:'cats',n:8}],
+{act:2,sub:'Băng đô đỏ tung bay — Trận bắn súng 2D kiểu Contra đầu tiên!',bgm:'story_boss',boss:0,
+ n:'Đêm đột kích đầu ngõ!',lv:5,bg:'night',c:1500,tk:2,fid:'stalbum',g:[{k:'boss',n:1,b:0},{k:'guest',n:1},{k:'cats',n:6}],
  a:[
-  ['bun','Chú ơi chú! Ngoài bậu cửa sổ có bạn nào thò mỗi hai cái tai nhìn vào! Cháu vẫy đuôi mà bạn ấy không vẫy lại!','sitt',{em:'excl'}],
-  ['xoai','Đây là Bún, ở đầu ngõ. Đẻ sau ngày bà đi. Hỏi một trăm câu một ngày, ngủ gật giữa câu một trăm lẻ một.'],
-  ['may','Lúc nãy em cũng kịp thoáng thấy bạn ngoài cửa sổ… Trông quen lắm, như em từng nhìn thấy trong cuốn album của bà.','sitb'],
-  ['xoai','Cuốn album bìa nâu trên nóc tủ ấy à? Có ảnh, có tên, có cả dấu chân mực của từng đứa từng ghé nhà này.'],
-  ['bun','Ồ! Thế trong cuốn đó có ảnh cháu không chú Xoài?!','sitt',{em:'spark'}],
-  ['xoai','Em mới chui ra từ mùa xuân năm nay, lấy đâu ra ảnh hồi bà còn ở nhà. Thành ra phải chụp thêm thôi.','sit',{ch:[
-    ['“Mình chụp ảnh cả nhà mới rồi dán nối vào album nhé!”','bun','Hoan hô! Cháu sẽ chải râu thật thẳng, không nhắm mắt đâu!','sitt',{em:'heart'}],
-    ['“Còn bạn đứng ngoài cửa sổ thì sao?”','may','Mình bày thêm đồ chơi với bát ngon, bạn ấy thấy ấm áp sẽ tự bước vào thôi ạ.','sitb',{em:'spark'}],
+  ['nar','Màn đêm buông xuống con ngõ nhỏ. Đèn pha vàng vọt quét ngang bức tường gạch — Xe Lồng Sắt khổng lồ của Lão Cáo chặn kín đầu đường!'],
+  ['bun','Chú Xoài ơi!! Chủ nhà ơi!! Cứu cháu với, con quạ sắt này cứ đòi bắt cháu!!','sitt',{em:'excl',fx:'shake'}],
+  ['cao','Ha ha ha! Cuối cùng cũng chịu chui ra rồi à? Một chủ nhà tay trắng và một con mèo vện đeo băng đô đỏ? Thật nực cười!','',{em:'excl'}],
+  ['you','Thả bé Bún ra ngay, Lão Cáo! Xoài, nạp đạn cá khô — sẵn sàng chiến đấu!'],
+  ['xoai','Nạp đầy băng rồi! Chủ nhà điều khiển tớ chạy, nhảy 2 bậc, bắn 8 hướng và nhặt hộp đạn chữ S (Bắn 3 tia) bay trên trời nhé!','sitt',{em:'spark',ch:[
+    ['“Xông lên thôi! Cho Xe Lồng Sắt thành sắt vụn!”','xoai','RÕ THƯA CHỦ NHÀ!! BẮN NÀO!!','sitt',{em:'excl',fx:'flash'}],
+    ['“Giữ khoảng cách né đạn lưới trước, nhắm đúng lõi xe!”','xoai','Chiến thuật chuẩn chỉ! Nhớ dùng nút Lướt (Shift) để né lưới sắt nhé!','sitt',{em:'spark'}],
   ]}],
-  ['may','Vậy mình chụp vài tấm kỷ niệm, rồi chờ xem bạn ngoài kia có ghé chơi không nhé.','sit'],
+  ['nar','Bác Mướp tung khẩu Súng Bắn Cá nâng cấp vào tay Xoài. Tiếng nhạc chiến đấu rực lửa vang lên khắp con ngõ!'],
  ],
  z:[
-  ['nar','Cuốn album bìa vải nâu mở ra trên bàn. Những tấm ảnh cũ hơi ngả vàng, bên dưới mỗi ảnh đều có nét chữ tròn trịa của bà.'],
-  ['bun','Á ha ha! Trang đầu tiên có bác mèo nào tròn quay như quả dưa hấu luôn nè!','sitt',{em:'spark'}],
-  ['xoai','Tớ đấy! Mùa đông năm ấy gió bấc nên lông tớ dựng lên cho ấm, không phải béo!','sitb',{em:'sweat'}],
-  ['may','Nhìn kỹ kìa… Dưới ảnh nào bà cũng chỉ ghi ngày bé ấy đến, chưa từng có một tấm nào ghi ngày đi cả.','sitb',{em:'tear'}],
-  ['nar','Ở trang giữa kẹp một mẩu giấy nhỏ, đánh dấu chỗ bắt đầu của hàng chục trang giấy trắng tinh.'],
-  ['ba','“Đứa nào đi chơi xa thì chừa chỗ, khi nào về thì dán tiếp. Nhà nhỏ nhưng sổ ảnh lúc nào cũng đủ trang.”','',{fx:'warm'}],
-  ['bun','Phía sau còn bao nhiêu trang trắng luôn! Thế là có chỗ cho cháu với các bạn mới rồi!','sitt',{em:'heart'}],
-  ['xoai','Lại đây, dán ảnh Bún ngay cạnh tớ. Mà đừng có cười toe toét quá, làm lấn hết khung hình của tớ.','sitb',{em:'heart'}],
+  ['nar','BÙM!! Phát đạn cuối cùng xuyên thẳng lõi máy! Chiếc Xe Lồng Sắt bốc khói đen kịt, bánh xe văng lăn lóc xuống rãnh nước!','',{fx:'flash'}],
+  ['cao','Khụ… khụ… Không thể tin nổi! Một con mèo với súng đồ chơi lại phá nát cỗ máy của ta?! Rút lui! Lần sau sẽ không dễ thế đâu!!','',{em:'sweat',fx:'shake'}],
+  ['bun','HOAN HÔ!! Chủ nhà với chú Xoài đỉnh quá trời luôn!! Cháu cứ tưởng bị bắt đi mất rồi!!','sitt',{em:'heart'}],
+  ['you','Không sao nữa rồi Bún ơi! Từ hôm nay con cứ ở lại nhà mình, chẳng ai dám bắt nạt con nữa!'],
+  ['xoai','Phù… mệt rã chân mà đã tay thật! Mà này, dưới gầm xe Lão Cáo đánh rơi một cuốn album gia đình của bà bị hắn trộm hồi năm ngoái!','sitb',{em:'spark',ch:[
+    ['“Dán ngay bức ảnh chiến thắng hôm nay vào album!”','bun','Cháu ký tên bằng dấu chân luôn nha!! Bộp!','sitt',{em:'heart'}],
+    ['“Xoài hôm nay ngầu y hệt anh hùng phim hành động!”','xoai','Chuyện nhỏ! Đeo băng đô đỏ vào là khác ngay… ê đừng cười nữa!','sitb',{em:'sweat'}],
+  ]}],
+  ['nar','Cuốn album gia đình đã trở về tay bạn. Lần đầu tiên sau cả năm trời, cả con ngõ reo vang tiếng cười chiến thắng!'],
  ]},
 
-{act:2,sub:'Vết đinh treo giải trên bức tường cũ',bgm:'story_warm',
- n:'Giải nhất xóm năm ấy',lv:6,bg:'garden',c:1800,tk:4,g:[{k:'contest',n:1},{k:'happy',n:75},{k:'play',n:8}],
+{act:2,sub:'Khúc thăng hoa sau trận thắng đầu tiên',bgm:'story_hope',
+ n:'Bữa cơm nóng sau đêm giông',lv:6,bg:'garden',c:1800,tk:4,g:[{k:'contest',n:1},{k:'happy',n:75},{k:'play',n:8}],
  a:[
-  ['tam','Loa loa loa! Hội thi mèo thường niên của xóm mở lại rồi đây! Nhà nào cũng cử đại diện ra sân mau!','sitt',{em:'spark'}],
-  ['bun','Thi gì thế cô Ba? Có thi ăn cá không, cháu đăng ký ba suất!','sitt',{em:'note'}],
-  ['tam','Mỗi ngày một chủ đề hẳn hoi. Mấy năm trước nhà bà thắng giải suốt, trên tường phòng khách còn nguyên hàng đinh treo giấy khen kia kìa.'],
-  ['xoai','Có một năm không thắng.','sitb'],
-  ['tam','À, năm ông Xoài oai phong bước lên bục chấm điểm, ngáp một cái rõ to rồi cuộn tròn ngủ thẳng cẳng giữa sân khấu!','sitt'],
-  ['xoai','Đó là biểu diễn nghệ thuật thư giãn cấp cao. Ban giám khảo thiếu tầm nhìn nên mới không chấm điểm tối đa.','groom0',{em:'sweat'}],
-  ['bun','Lần này cháu đứng hàng đầu vỗ tay! Chú Xoài với mọi người đi thi cho vui cả xóm đi!','sitt',{ch:[
-    ['“Đi chứ! Cả nhà mình vui thì ra sân mới rực rỡ.”','tam','Đấy, khí thế phải thế chứ! Cho cả phố biết ngôi nhà này sống lại rồi!','sitt',{em:'spark'}],
-    ['“Lần này Xoài đừng ngủ trên sân khấu nữa nhé.”','xoai','Tớ chỉ nhắm mắt cảm thụ ánh nắng thôi… được rồi, lần này tớ thức.','sitb',{em:'heart'}],
+  ['nar','Sáng hôm sau nắng lên rực rỡ. Tin Chủ nhà và Xoài đánh bại Xe Lồng Sắt lan nhanh khắp khu phố chỉ sau một đêm.'],
+  ['tam','Cả khu phố đang xôn xao bàn tán kìa! Ban tổ chức Cuộc thi Mèo Xóm vừa gửi giấy mời đích danh nhà mình tham dự luôn!','sitt',{em:'spark'}],
+  ['you','Thật sao Cô Ba? Tuyệt quá! Cả nhà vừa trải qua một đêm căng thẳng, hôm nay mình mở hội vui chơi thả ga luôn!'],
+  ['bun','Chú Xoài ơi cho cháu đi thi với! Cháu tập lộn nhào ba vòng rồi nè… ối đụng chậu hoa!','sitt',{em:'sweat'}],
+  ['may','Nhìn mọi người cười vui thế này em hạnh phúc quá. Cứ như hồi bà còn ở nhà vậy…','sitb',{em:'heart',ch:[
+    ['“Mình cùng giữ niềm vui này cho cả nhà nhé!”','xoai','Chuẩn! Cho các bé dự thi, chơi đùa tưng bừng và giữ độ vui cả nhà thật cao nào!','sitt',{em:'spark'}],
+    ['“Nhưng cũng đừng chủ quan, Lão Cáo chắc chắn sẽ quay lại.”','mun','Đúng. Vui hôm nay, nhưng tôi vẫn để một mắt canh ngoài đầu ngõ.','sit'],
   ]}],
-  ['tam','Nhớ chăm cả đàn cho thật vui vẻ rồi gửi bài dự thi nhé!','sit'],
+  ['you','Được rồi! Hôm nay dành trọn cho lễ hội: dự thi, chơi đùa và làm cả nhà thật hạnh phúc!'],
  ],
  z:[
-  ['nar','Tiếng cười rộn ràng vang khắp con ngõ nhỏ. Đã lâu lắm rồi hàng xóm mới lại đứng chật hai bên hàng rào xem lũ mèo biểu diễn.'],
-  ['tam','Giải mấy chẳng quan trọng. Nhìn cả xóm rộn ràng như Tết thế này, lòng nhẹ hẳn ra.','sit',{em:'heart'}],
-  ['bun','Chú Xoài ơi! Lúc nãy có hai bạn mèo lạ hỏi cháu đường về nhà mình đấy!','sitt',{em:'spark'}],
-  ['xoai','Thế em chỉ đường kiểu gì?'],
-  ['bun','Cháu bảo cứ đi thẳng cuối ngõ, thấy ngôi nhà nào treo đèn vàng sáng trưng là đúng! Xong cháu sực nhớ ra đèn nhà mình có sáng đâu…','sitb',{em:'sweat'}],
-  ['xoai','… Trẻ con nói bâng quơ mà đâm trúng chỗ nhói ghê.','sitb',{em:'tear'}],
-  ['tam','Ông Xoài này. Tôi hỏi thật. Cái đèn bão của bà không phải bị hỏng, đúng không? Ông biết nó ở đâu mà.','sit'],
-  ['xoai','Khuya rồi. Gió lạnh đấy. Về nhà đi ngủ hết đi.','sitb'],
+  ['nar','Tiếng vỗ tay vang dội cả sân vườn. Các bé mèo nhà bạn vừa rinh giải về, vừa quấn quýt bên mâm cá nướng thơm lừng.'],
+  ['you','Nhìn cả nhà vui vẻ thế này, mọi mệt mỏi mấy hôm nay tan biến hết rồi.'],
+  ['tam','Chúc mừng nhé chủ nhà! Mà này… có một vị khách vàng óng từ bến tàu đang đi bộ vào ngõ, trông mặt căng thẳng lắm!','sitt',{em:'excl'}],
+  ['xoai','Hả?! Màu lông vàng rực đó… không lẽ là Nghệ thủy thủ đã trở về sau ba năm đi biển?!','sitt',{em:'spark',ch:[
+    ['“Mời Nghệ vào nhà ngay, chắc cậu ấy đi đường xa mệt lắm!”','xoai','Đi thôi! Có chuyện lớn rồi Nghệ mới vội vàng trở về đất liền như thế!','sitt',{em:'excl'}],
+    ['“Linh cảm bảo mình chuỗi ngày bình yên sắp thử thách rồi…”','mun','Gió đang đổi chiều rồi chủ nhà. Mây đen kéo từ phía cảng về nhanh lắm.','sit',{em:'sweat'}],
+  ]}],
+  ['nar','Tiếng chuông vỏ ốc khẽ rung lên trong tay một chú mèo vàng đeo khăn quàng thủy thủ sờn bạc đứng trước cổng.'],
+  ['nghe','Xoài… Chủ nhà… Tôi về rồi đây. Nhưng tôi mang theo một tin cực xấu từ dưới khu cảng…','sitb',{em:'sweat'}],
  ]},
 
-/* ===== HỒI III ===== */
-{act:3,sub:'Hạt bắp vàng nhỏ xíu nhìn từ ngoài khơi',bgm:'story_rain',
- n:'Tiếng chuông từ bến cảng',lv:8,bg:'sea',c:1800,tk:2,fid:'stbell',g:[{k:'tripcoin',n:2500},{k:'wish',n:5},{k:'room',n:4}],
+/* ===== HỒI III: CƠN BÃO LỚN & CỐNG NGẦM (Ch.7–10, Lv 7–10) — CONTRA BOSS #2 Ở CH.9 ===== */
+{act:3,sub:'Người thủy thủ trở về cùng lời cảnh báo từ ngoài khơi',bgm:'story_warm',
+ n:'Chiếc chuông gió và lá thư biển',lv:7,bg:'sea',c:2000,tk:2,fid:'stbell',g:[{k:'tripcoin',n:2500},{k:'wish',n:5},{k:'room',n:4}],
  a:[
-  ['nar','Mùi muối biển thoang thoảng trước hiên. Một con mèo lông vàng bụi bặm, vai vác túi vải sờn rách, dừng lại ngước nhìn mái ngói.'],
-  ['nghe','Ê hô! Xin hỏi đây có phải nhà bà cụ hay để đĩa cá khô bên bậc cửa không?','sitt',{em:'spark'}],
-  ['xoai','Nghệ?! Trời đất ơi, cậu theo tàu cá ra biển biệt tăm ba năm nay rồi còn gì!','sitt',{em:'excl'}],
-  ['nghe','Ba năm hai tháng lẻ sáu ngày. Tôi đi qua mười bảy bến cảng. Bến nào cũng có cá tươi, tiếng sóng và gió mặn…'],
-  ['nghe','Chỉ là chẳng có bến nào có người đứng ở cửa gọi tên tôi về ăn cơm chiều cả.','sitb',{em:'tear'}],
-  ['nghe','Trước lúc xuống tàu, tôi hứa mang về tặng bà một chiếc chuông gió kết bằng vỏ ốc đẹp nhất. Tôi giữ lời. Chỉ là… rơi mất nửa túi dọc đường về.','sitb',{em:'sweat'}],
-  ['xoai','Rơi tận đâu cơ?'],
-  ['nghe','Đâu đó giữa Bờ hồ, Bến cảng với Rừng núi. Tôi đi biển giỏi chứ tìm đường trên bờ hơi… loằng ngoằng.','sit',{ch:[
-    ['“Để cả nhà đi viễn chinh tìm giúp cậu nhé!”','nghe','Quý hóa quá! Bạn là cháu bà phải không? Nụ cười giống hệt lúc bà gói cơm nắm cho tôi.','sitt',{em:'heart'}],
-    ['“Ở lại nghỉ chân đi, nhà mình dọn thêm phòng cho cậu.”','nghe','Nghe câu đó thôi đã thấy hết say sóng rồi. Cảm ơn hai người nhiều lắm.','sitb',{em:'heart'}],
+  ['nar','Nghệ đặt chiếc ba-lô vải bạt nặng trĩu xuống bậc thềm, móc ra một chùm vỏ ốc trắng muốt kêu lanh canh trong gió.'],
+  ['nghe','Ba năm theo tàu qua mười bảy bến cảng, tôi luôn giữ chiếc chuông gió này định mang về tặng bà… Không ngờ vừa về đã nghe chuyện Lão Cáo.','sitb',{em:'sweat'}],
+  ['you','Cảm ơn Nghệ đã lặn lội về nhà. Tin xấu cậu nhắc tới ngoài cảng là chuyện gì vậy?'],
+  ['nghe','Lão Cáo chỉ là một nhánh nhỏ thôi! Đêm qua ở bến tàu, tôi nghe thấy hắn thuê cả **Băng Chuột Cống Thiết Giáp** chuyên đào hầm phá điện các khu dân cư cũ!','sitt',{em:'excl'}],
+  ['xoai','Thảo nào mấy hôm nay dưới nắp cống đầu ngõ cứ có tiếng khoan rền rền! Tụi nó định đánh úp từ dưới lòng đất!','sit',{em:'excl',ch:[
+    ['“Mình phải mở rộng nhà, tích lũy xu và chiều lòng các bé để tăng sức mạnh!”','nghe','Chủ nhà tỉnh táo lắm! Phải vững hậu phương trước khi bão ập tới!','sitt',{em:'spark'}],
+    ['“Cậu nghỉ ngơi ăn bữa cơm nhà đã Nghệ, chuyện gì có cả nhà lo.”','nghe','Cảm ơn chủ nhà… ba năm trên biển chỉ thèm đúng một câu nói ấm áp thế này.','sitb',{em:'heart'}],
   ]}],
-  ['xoai','Thủy thủ gì mà lên bờ là lạc. Thôi, để mấy đứa chạy đi nhặt giúp, rồi dọn thêm phòng đón khách xa về.','sit'],
+  ['you','Mọi người cùng chuẩn bị nào: mở rộng thêm phòng, tích trữ ngân quỹ viễn chinh và thực hiện ước muốn của các bé!'],
  ],
  z:[
-  ['nar','Mười hai chiếc vỏ ốc trắng đục được xâu thành chùm, treo lên ngay khung cửa đón gió. Một cơn gió chiều khẽ lùa qua.'],
-  ['nghe','Leng keng… Đủ cả mười hai chiếc rồi. Nghe trong trẻo chưa kìa.','sit',{em:'note',fx:'chime'}],
-  ['xoai','Tiếng nó vang lên… giống hệt tiếng thìa nhỏ bà khuấy chén trà sáng.','sitb',{em:'heart'}],
-  ['nghe','Dưới bến cảng, mấy bác mèo già vẫn hay nhắc tới ngọn đèn vàng nhà mình. Đêm nào tàu cập bến muộn, đứng từ boong nhìn vào bờ, nó bé như hạt bắp mà ấm lạ.'],
-  ['xoai','Thế… đêm ngọn đèn đó tắt, cậu có ở ngoài khơi không?','sitb'],
-  ['nghe','Có. Đêm đó trời không mây, tôi nhìn mãi vào bờ mà chỉ thấy một khoảng tối. Tôi thức trắng tới sáng.','sitb',{em:'tear'}],
-  ['nar','Cả hai con mèo ngồi im cạnh nhau nhìn ra khoảng trời xanh thẫm. Tiếng chuông gió vỏ ốc lại khẽ ngân lên một nhịp dịu dàng.'],
-  ['nghe','Ban đầu tôi chỉ định ghé ngủ nhờ một đêm rồi lại đi. Nhưng cơm nhà này thơm quá… Cho tôi ở lại lâu một chút nhé.','sitt',{em:'heart'}],
+  ['nar','Chiếc chuông gió vỏ ốc được treo lên trước khung cửa, ngân lên tiếng lanh canh trong trẻo mỗi khi gió biển thổi qua.'],
+  ['nghe','Tặng chủ nhà chiếc chuông gió này. Nghe tiếng vỏ ốc reo, các bé đi viễn chinh xa cũng kiếm được nhiều xu hơn đấy!','sitb',{em:'heart'}],
+  ['you','Đẹp lắm Nghệ ơi! Cậu chính thức là thành viên của ngôi nhà này rồi.'],
+  ['nar','Bỗng nhiên — ĐÙNG! Một tiếng nổ trầm đục rung chuyển dưới lòng đất, toàn bộ đèn điện trong con ngõ phụt tắt!','',{fx:'shake'}],
+  ['may','Á!! Tối om rồi! Cái gì đang gầm gừ dưới sàn nhà vậy?!','sitt',{em:'excl',ch:[
+    ['“Mọi người bình tĩnh, tụ lại gần mình!”','mun','Băng Chuột Thiết Giáp đã cắn đứt đường dây điện và cướp kho cá dự trữ của cả xóm rồi!!','sit',{em:'excl'}],
+    ['“Bật đèn dự phòng lên, kiểm tra xem các bé có đủ không!”','xoai','Chết rồi chủ nhà ơi… kho lương thực bị khoét một lỗ to tướng, mùi phô-mai khét lẹt dẫn thẳng xuống cống ngầm!','sitt',{em:'sweat'}],
+  ]}],
+  ['nar','Cơn bão lớn nhất năm trút nước xối xả xuống mái ngói. Ngôi nhà bước vào những ngày khó khăn nhất kể từ khi bạn trở về…'],
  ]},
 
-{act:3,sub:'Cuộn len vàng giấu dưới khe đệm mây',bgm:'story_rain',
- n:'Chiếc ghế chờ người',lv:10,bg:'room',c:2500,tk:2,fid:'stchair',g:[{k:'rup',n:1},{k:'heart',n:5,h:1},{k:'feed',n:25}],
+{act:3,sub:'Khúc trầm giữa đêm bão mất điện',bgm:'story_rain',
+ n:'Đêm mất điện và tiếng gầm dưới cống',lv:8,bg:'rain',c:2400,tk:3,g:[{k:'feed',n:18},{k:'heart',n:3,h:2},{k:'trip',n:18}],
  a:[
-  ['muop','Chào trong nhà. Tôi là Mướp, thợ mộc xóm trên. Nghe nói nhà này có chiếc ghế mây kêu cót két cần đóng lại chân?','sit'],
-  ['may','Dạ là em nhắn gọi bác ạ. Ghế của bà gãy một chân mà anh Xoài cứ ngồi chặn ở đó, không cho ai động tay vào.','sitb'],
-  ['xoai','Vì đó là ghế của bà! Tớ ngồi canh nó từ hôm bà đi. Canh gác đàng hoàng, không phải ngủ trưa.','sleep0',{em:'sweat'}],
-  ['muop','Ghế này mười lăm năm trước chính tay tôi uốn mây giúp bà đấy. Cùng đợt tôi đóng chiếc giá treo đèn ngoài hiên.','sit'],
-  ['muop','Chân ghế thì sửa trong một buổi là xong. Nhưng tấm ván sàn chỗ này ọp ẹp quá rồi, kê đâu cũng khập khiễng. Phải tu sửa lại phòng đã.'],
-  ['may','Mình nâng cấp một phòng nhé? Nhà vững hơn, rộng hơn, mà các bé thân thiết với mình hơn cũng thấy yên tâm.','sitt',{ch:[
-    ['“Làm thật cẩn thận nhé bác Mướp, đừng đổi tấm đệm.”','xoai','… Cảm ơn bạn. Trong tấm đệm đó vẫn còn vết lõm cũ với mùi của bà.','sitb',{em:'heart'}],
-    ['“Bác kể thêm về hồi bác làm giá đèn cho bà đi.”','muop','Bà bảo phải làm cho thật chắc, gió bão cấp mấy cũng không tắt nổi. Cái giá vẫn còn bền lắm, chỉ thiếu ngọn đèn thôi.','sit'],
+  ['nar','Mưa xối xả suốt hai ngày liền. Nước dâng mấp mé bậc cửa, mấy bé mèo con co ro ôm nhau trên tấm chăn vá.'],
+  ['you','Đường điện hỏng, kho cá bị cướp, ngoài trời thì mưa không ngớt… Mình có làm hỏng lời hứa với bà không Xoài?','',{em:'sweat'}],
+  ['xoai','Này, ngẩng mặt lên xem nào chủ nhà! Hồi bà một mình chống bão năm ngoái, bà chưa từng thở dài quá ba giây đâu.','sitb',{em:'heart'}],
+  ['may','Đúng rồi ạ! Dù tối om nhưng có chủ nhà ngồi cạnh, tụi em chẳng sợ chút nào cả!','sitb',{em:'heart'}],
+  ['mun','Tôi đã lần theo dấu bùn xuống cửa cống ngầm phía cuối ngõ. Cầm đầu bọn phá hoại là **Vua Chuột Thiết Giáp** — hắn chất hết đồ cướp được ở đó.','sit',{em:'excl',ch:[
+    ['“Vậy mình sẽ chăm các bé thật khỏe rồi xuống cống đòi lại tất cả!”','xoai','Đúng thế! Phải ăn no, gắn kết tình cảm thật chặt rồi mới đủ sức lội cống ngầm!','sitt',{em:'spark'}],
+    ['“Xin lỗi mọi người vì để nhà mình rơi vào cảnh này…”','bun','Chủ nhà đừng buồn! Có chủ nhà thì mưa bão mấy cháu cũng thấy ấm ạ!','sitb',{em:'heart'}],
   ]}],
-  ['xoai','Được rồi, tớ nhường chỗ cho bác làm việc. Nhưng mà nhớ sửa nhẹ tay đấy.','sitb'],
+  ['you','Cảm ơn cả nhà… Nhất định mình sẽ vượt qua cơn bão này cùng mọi người!'],
  ],
  z:[
-  ['muop','Xong xuôi. Bốn chân đứng thẳng tắp, không lệch một ly. Mời ông chủ nhà ngồi thử.','sit',{fx:'chime'}],
-  ['xoai','Khoan để tớ kiểm tra kỹ… Ừm. Êm. Chỗ lõm ở giữa vẫn y nguyên dáng lưng tớ.','sleep0',{em:'heart'}],
-  ['may','Ơ kìa anh Xoài! Khi nãy lật đệm phủi bụi, em thấy rơi ra một cuộn len vàng với đôi kim đan bằng tre!','sitt',{em:'spark'}],
-  ['muop','Cái bà đang đan dở bé xíu thế kia… Lại chừa đúng hai cái lỗ nhỏ hai bên. Mũ len cho mèo đấy!','sit'],
-  ['nar','Gài trên mũi kim đan cuối cùng là một mảnh giấy gấp nhỏ, nét chữ hơi vội như viết ngay trước giờ ra xe.'],
-  ['ba','“Mũ của Xoài. Phải tranh thủ đan xong trước mùa đông, nó hay lạnh hai vành tai mà lúc nào cũng chối.”','',{fx:'warm'}],
-  ['xoai','… Cái phòng này bác bào gỗ kiểu gì mà lắm bụi quá. Bay cay hết cả hai mắt tớ rồi.','sitb',{em:'tear'}],
-  ['muop','Ừ. Tại bụi gỗ đấy. Ngồi im đó đi, tôi đi pha ấm trà nóng.','sitb',{em:'heart'}],
+  ['nar','Nhờ sự chăm sóc bền bỉ của bạn, cả đàn mèo lại no ấm, bộ lông khô ráo và ánh mắt sáng rực quyết tâm.'],
+  ['mun','Mưa đã ngớt một chút. Nắp cống ngầm ngay cuối ngõ vừa mở — lũ chuột tuần tra đang đổi ca!','sit',{em:'spark'}],
+  ['you','Thời cơ đến rồi! Lần này Mun dẫn đường, mình cùng cả đội tiến xuống đường hầm!'],
+  ['xoai','Bác Mướp vừa nâng cấp thêm đạn tia Laser Cá Thu (chữ L) có thể bắn xuyên giáp chuột nữa đấy!','sitt',{em:'spark',ch:[
+    ['“Tuyệt vời! Sẵn sàng cho trận chiến cống ngầm!”','mun','Đi sát theo tôi. Dưới đó sàn trơn và có bom phô-mai nảy — chủ nhà phải phản xạ thật nhanh đấy!','sit',{em:'excl'}],
+    ['“Nhất định phải lấy lại kho lương thực cho cả xóm!”','nghe','Xong trận này tôi nấu một nồi súp cá thật to chiêu đãi toàn đội!','sitt',{em:'heart'}],
+  ]}],
+  ['nar','Bạn cài chặt chiếc đèn pin lên cổ áo, còn Mun và Xoài nhảy xuống bậc thang sắt dẫn vào đường hầm tối om bên dưới con ngõ.'],
+  ['mun','Lên Cấp 9 là bắt đầu đột nhập cống ngầm hạ Vua Chuột Thiết Giáp nhé chủ nhà!','sit'],
  ]},
 
-{act:3,sub:'Không để bất kỳ ai phải đứng ngoài mưa',bgm:'story_rain',
- n:'Đêm cả phố mất điện',lv:12,bg:'rain',c:4500,tk:5,g:[{k:'adopt',n:1},{k:'room',n:6},{k:'trip',n:25}],
+{act:3,sub:'Đột nhập đường hầm — Trận bắn súng 2D kiểu Contra #2!',bgm:'story_boss',boss:1,
+ n:'Tiến vào đường hầm mưa bão!',lv:9,bg:'rain',c:3200,tk:4,g:[{k:'boss',n:1,b:1},{k:'adopt',n:1},{k:'room',n:6}],
  a:[
-  ['nar','Một tiếng sấm rền vang cắt ngang bầu trời đêm. Cả dãy đèn đường ngoài ngõ phụt tắt cùng một lúc.','',{fx:'shake'}],
-  ['bun','Chú Xoài ơi tối thui à! Cháu quay ba vòng mà không thấy cái đuôi của cháu đâu hết!','sitt',{em:'excl'}],
-  ['mun','Giông lớn đổ về rồi. Cả khu phố mất điện hoàn toàn.','sit'],
-  ['xoai','Bình tĩnh nào cả đám. Mèo mình nhìn trong tối rõ mồn một, lo gì — ối, đứa nào vừa giẫm lên đuôi tớ?!','sitt',{em:'sweat'}],
-  ['mun','Suỵt. Im lặng một giây. Ngoài đầu ngõ có tiếng kêu yếu lắm. Có bé nào đó đang lạc trong mưa.','sitt',{em:'excl'}],
-  ['bun','Hu hu, trời tối thế này bạn ấy làm sao thấy đường… Giá mà ngọn đèn vàng trước hiên còn sáng thì tốt biết mấy.','sitb',{em:'tear'}],
-  ['mun','Không có đèn thì mình dùng tiếng gọi. Cả nhà đứng ra hiên, cùng kêu thật to cho bạn ấy nghe thấy.','sit',{ch:[
-    ['Mở rộng cửa hiên và gọi lớn ra ngoài mưa','xoai','Đúng rồi! Đêm nay ngôi nhà này không để bất kỳ ai phải đứng ngoài mưa lạnh!','sitt',{em:'spark'}],
-    ['Chuẩn bị khăn ấm và bát cơm nóng đón bạn vào','may','Em trải sẵn chăn vá ngay cửa rồi ạ! Vào tới nơi là ấm ngay!','sitb',{em:'heart'}],
+  ['nar','Tiếng nước chảy ào ào vang vọng trong đường hầm gạch rêu phong. Những ánh mắt đỏ rực của bầy chuột máy lấp ló trên các bệ ống nước!'],
+  ['chuot','Chít chít khà khà! Mèo mà cũng dám mò xuống vương quốc cống ngầm của ta sao?! Lão Cáo trả hậu hĩnh để ta biến khu phố nhà ngươi thành bãi tối!','',{em:'excl',fx:'shake'}],
+  ['you','Trả lại điện và lương thực cho cả con ngõ ngay, Vua Chuột!'],
+  ['mun','Chủ nhà! Hắn mặc giáp thép và ném bom phô-mai nảy khắp sàn! Hãy tận dụng các đường ống trên cao để nhảy né và nhặt đạn chữ L hoặc chữ S nhé!','sitt',{em:'spark',ch:[
+    ['“Tiến lên Mun! Quét sạch băng chuột thiết giáp!”','mun','Không một tiếng động… chỉ còn tiếng súng vang! Xông lên!','sitt',{em:'excl',fx:'flash'}],
+    ['“Nhảy lên ống cao bắn xuống, đừng để bị dồn góc!”','mun','Đọc trận địa chuẩn xác lắm chủ nhà! Bắt đầu thôi!','sit',{em:'spark'}],
   ]}],
-  ['xoai','Đi thôi mọi người! Gọi bạn ấy về nhà!','sitt'],
+  ['nar','Vua Chuột Thiết Giáp gầm vang, đập chiếc búa sắt xuống sàn khiến nước cống bắn tung tóe. Trận chiến cống ngầm bùng nổ!'],
  ],
  z:[
-  ['nar','Giữa màn mưa trắng xóa, một chú mèo lông xám xanh run rẩy bước qua bậc thềm, mắt tròn xoe nhìn căn nhà ấm áp.'],
-  ['khoi','Cháu… cháu cảm ơn mọi người nhiều lắm ạ. Cháu đi tìm ngôi nhà có đèn vàng suốt ba đêm liền mà không thấy…','sitb',{em:'tear'}],
-  ['bun','Chính là nhà này đó bạn ơi! Chỉ tại ngọn đèn đang tắt thôi, bạn tìm đúng chỗ rồi!','sitt',{em:'heart'}],
-  ['khoi','Mẹ cháu kể hồi mẹ còn nhỏ xíu từng bị lạc giữa đêm bão, có một bà cụ để đèn vàng sáng tới tận bình minh để đón mẹ vào ăn cơm.'],
-  ['khoi','Mẹ dặn cháu: sau này lỡ có đi lạc hay mệt quá, cứ tìm ngôi nhà có ngọn đèn màu hạt bắp ấy. Ở đó lúc nào cũng có chỗ cho mình.','sitb',{em:'heart'}],
-  ['mun','Nghe rõ chưa, Xoài? Ngọn đèn tắt cả một năm rồi, mà ngoài kia vẫn có những đứa đi tìm nó.','sit'],
-  ['xoai','Tớ nghe. Tớ có bị điếc đâu.','sitb',{em:'tear'}],
-  ['xoai','Lau thật khô cho Khói, múc bát đầy cho thằng bé ăn đi. Sáng mai… tớ có chuyện cần làm với chiếc đồng hồ quả lắc.','sit'],
+  ['nar','RẦM!! Bộ giáp của Vua Chuột nứt toác, bay tung thành hàng chục bánh răng! Đàn chuột con cuống cuồng tháo chạy tán loạn!','',{fx:'flash'}],
+  ['chuot','Chít!! Đau quá!! Thôi ta xin thua, trả hết cá với dây điện cho các ngươi đấy… Đừng nói với Tập Đoàn Hắc Miêu kẻo ta mất thưởng!!','',{em:'sweat',fx:'shake'}],
+  ['you','Khoan đã — “Tập Đoàn Hắc Miêu” là ai?!'],
+  ['nar','Chưa kịp hỏi thêm, tên Vua Chuột đã nhảy tùm xuống ống thoát nước mất hút, bỏ lại toàn bộ kho đồ và một tờ biên lai đóng dấu hình đầu mèo đen!'],
+  ['mun','Đèn đường trên phố vừa sáng trở lại rồi! Nghe tiếng reo hò phía trên kia kìa!','sitb',{em:'heart',ch:[
+    ['“Chiến thắng rồi! Mang hết lương thực về mở tiệc nào!”','xoai','Đỉnh cao luôn chủ nhà với Mun ơi! À, lúc tụi mình về còn có một bé mèo lạ bị bọn chuột dọa đang đứng trước cổng xin ở lại nữa!','sitt',{em:'spark'}],
+    ['“Giữ kỹ tờ biên lai dấu mèo đen này lại…”','mun','Chắc chắn phía sau Lão Cáo và Vua Chuột còn một kẻ lớn hơn nhiều.','sit',{em:'excl'}],
+  ]}],
+  ['nar','Ánh điện ấm áp bật sáng khắp con ngõ sau cơn bão. Cả khu phố đã vượt qua cơn khủng hoảng lớn nhất!'],
  ]},
 
-/* ===== HỒI IV ===== */
+{act:3,sub:'Chữa lành mái nhà và người thợ mộc già',bgm:'story_warm',
+ n:'Chiếc ghế mây và vết nứt cũ',lv:10,bg:'room',c:3500,tk:3,fid:'stchair',g:[{k:'rup',n:1},{k:'heart',n:5,h:3},{k:'feed',n:25}],
+ a:[
+  ['nar','Sau trận bão lớn, Bác Mướp thợ mộc vác hòm đồ nghề gỗ mít tới tận hiên nhà, tỉ mỉ gõ thử từng cột kèo.'],
+  ['muop','Chà, chủ nhà trẻ mà gan dạ lắm! Dám kéo đàn mèo xuống tận cống ngầm đòi lại điện cho cả xóm!','sit',{em:'spark'}],
+  ['you','Nhờ súng bắn cá của Bác Mướp chế tạo đấy ạ! Mà chiếc ghế mây của bà trong góc bị nước mưa làm nứt mất một chân rồi…'],
+  ['muop','Để lão xử lý! Lão đóng ghế này cho bà từ hai mươi năm trước, thuộc từng sợi mây. Sẵn tiện lão chỉ cháu cách **Nâng cấp phòng** cho kiên cố, đón được nhiều bé hơn!','sitt',{em:'heart',ch:[
+    ['“Nhờ Bác Mướp chỉ dạy! Nhà mình sẽ vững như pháo đài!”','muop','Ha ha, vững để mưa bão hay ác nhân nào tới cũng không lay nổi!','sitt',{em:'spark'}],
+    ['“Xoài cứ nhìn chiếc ghế mây buồn từ sáng tới giờ đấy bác ạ.”','xoai','Đâu có! Tớ chỉ lo ghế sập thì mất chỗ phơi nắng buổi trưa thôi…','sitb',{em:'sweat'}],
+  ]}],
+  ['you','Mình cùng nâng cấp phòng, vun đắp tình cảm với các bé và chăm bữa thật ngon cho cả nhà nào!'],
+ ],
+ z:[
+  ['nar','Tiếng bào gỗ sột soạt dừng lại. Chiếc ghế mây cũ nay sáng bóng, chắc nịch, phần đệm lót vẫn giữ nguyên mùi nắng quen thuộc.'],
+  ['muop','Xong rồi! Ngồi thử đi ông Xoài, lần này có nhảy hai vòng trên đệm cũng không gãy nổi đâu!','sitt',{em:'spark'}],
+  ['xoai','… Êm thật. Giống hệt lúc bà vừa đan len vừa gãi cằm cho tớ…','sleep0',{em:'heart'}],
+  ['you','Cảm ơn Bác Mướp nhiều lắm! Tấm ghế mây này sẽ đặt ngay cạnh cửa sổ đón nắng đẹp nhất phòng!'],
+  ['muop','À chủ nhà này… lúc sửa mái nhà, lão thấy chiếc **Đồng hồ quả lắc** ở hành lang cứ đứng im ở đúng 7 giờ 15 phút suốt cả năm rồi.','sit',{em:'sweat',ch:[
+    ['“Lạ thật, sao đồng hồ lại dừng đúng giờ đó nhỉ?”','may','Em nhớ ạ… 7 giờ 15 phút là đúng giờ chuyến xe đón bà lên phố năm ngoái…','sitb',{em:'sweat'}],
+    ['“Để hôm sau mình cùng Xoài kiểm tra chiếc đồng hồ xem sao.”','xoai','Khoan… đừng mở cửa kính đồng hồ vội nhé chủ nhà! Chuyện đó… để tớ chuẩn bị tinh thần đã.','sitb',{em:'sweat'}],
+  ]}],
+  ['nar','Ngôi nhà ngày càng khang trang, nhưng sâu trong lòng Xoài vẫn còn một nút thắt thời gian chưa được gỡ bỏ.'],
+ ]},
+
+/* ===== HỒI IV: ÁNH ĐÈN VÀNG & ÂM MƯU GIẢI TỎA (Ch.11–14, Lv 11–14) — CONTRA BOSS #3 Ở CH.14 ===== */
 {act:4,sub:'Bảy giờ mười lăm không thể đứng yên mãi',bgm:'story_rain',
- n:'Chiếc đồng hồ ngừng lúc bảy giờ',lv:14,bg:'night',c:4500,tk:3,fid:'stclock',g:[{k:'room',n:7},{k:'rup',n:5},{k:'tripcoin',n:12000}],
+ n:'Bảy giờ mười lăm sáng',lv:11,bg:'room',c:4500,tk:3,fid:'stclock',g:[{k:'room',n:7},{k:'rup',n:4},{k:'tripcoin',n:10000}],
  a:[
-  ['nar','Chiếc đồng hồ cây bằng gỗ nâu đứng lặng lẽ ở góc tường. Hai kim đồng hồ chỉ đúng 7 giờ 15 phút, phủ một lớp bụi mỏng.'],
-  ['muop','Tôi mở cửa kính xem rồi. Bộ máy đồng hồ này chẳng hỏng một cái răng nào cả. Chỉ có ai đó nhét nguyên một chiếc tất len vào chặn quả lắc.','sit'],
-  ['may','Bảy giờ mười lăm phút sáng… Đúng cái phút chiếc xe chở bà rẽ khỏi đầu ngõ hôm mùa mưa năm ngoái.','sitb',{em:'tear'}],
-  ['xoai','Là tớ nhét đấy.','sitb'],
-  ['xoai','Hôm đó bà vừa đi khỏi, nhà im ắng quá. Tớ cứ nghĩ dại… nếu đồng hồ không chạy nữa thì buổi sáng hôm ấy sẽ chưa bao giờ hết.'],
-  ['xoai','Bà chỉ mới bước ra đầu ngõ thôi. Chưa đi xa đâu.','sitb',{em:'tear',ch:[
-    ['Ngồi xuống cạnh Xoài và đặt tay lên đầu Xoài','xoai','… Tay bạn ấm quá. Tớ biết là ngốc mà. Một năm qua tớ tự thấy mình ngốc suốt.','sitb',{em:'heart'}],
-    ['“Để tớ với cậu cùng lấy chiếc tất ra nhé.”','xoai','Ừ… Tớ không đủ can đảm gỡ một mình. Nhưng có bạn ở đây thì khác.','sit',{em:'heart'}],
+  ['nar','Buổi chiều yên ắng, bạn nhẹ nhàng mở cánh cửa kính của chiếc đồng hồ quả lắc gỗ nâu. Bên dưới quả lắc đồng kẹt chặt một chiếc tất len nhỏ xíu.'],
+  ['you','Ôi… hóa ra đồng hồ không hỏng, mà có ai đó cố tình chèn chiếc tất len vào quả lắc?'],
+  ['xoai','… Là tớ đấy.','sitb',{em:'sweat'}],
+  ['nar','Xoài cúi đầu, đôi tai vện cụp xuống thật thấp. Lần đầu tiên anh chàng đội trưởng cứng đầu nói bằng giọng nhỏ đến thế.'],
+  ['xoai','Sáng hôm bà lên xe là đúng 7 giờ 15. Tớ cứ nghĩ… nếu làm đồng hồ đứng im ở phút đó, thì buổi sáng ấy sẽ không bao giờ qua đi, và bà chưa từng rời xa ngôi nhà này…','sitb',{em:'sweat',ch:[
+    ['Ngồi xuống ôm Xoài: “Thời gian chạy tiếp thì bà mới có ngày trở về chứ.”','xoai','… Ừ nhỉ. Nếu kim cứ đứng yên mãi thì Tết cũng chẳng bao giờ tới được…','sitb',{em:'heart'}],
+    ['“Cậu đã giữ ngôi nhà này quá giỏi rồi, giờ có mình gánh cùng cậu.”','xoai','Chủ nhà này… sao nói câu nào cũng làm cay mắt thế không biết!','sitb',{em:'heart'}],
   ]}],
-  ['may','Anh Xoài ơi…','sitb'],
-  ['xoai','Mà kế hoạch chặn thời gian của tớ có một lỗ hổng lớn lắm: đồng hồ đứng yên nhưng bụng tớ vẫn cứ đói đúng giờ.','groom0',{em:'sweat'}],
-  ['muop','Một năm không chạy thì dầu khô, bụi bám đầy trục. Muốn nó chạy êm lại phải lau từng bánh răng một. Tốn công, tốn cả xu đấy.'],
-  ['xoai','Thì làm. Căn nhà này đứng yên đủ lâu rồi. Cho thời gian chạy tiếp thôi.','sitt'],
+  ['you','Mình cùng mở rộng ngôi nhà, nâng cấp thật đẹp để khi đồng hồ chạy lại, mỗi tích tắc đều là niềm vui mới nhé!'],
  ],
  z:[
-  ['nar','Bác Mướp khẽ đẩy quả lắc đồng. Sau một năm câm lặng, tiếng tích tắc trầm ấm vang lên giữa căn phòng.','',{fx:'chime'}],
-  ['may','Tích tắc… tích tắc… Nghe như ngôi nhà của mình vừa có nhịp tim đập lại vậy.','sitb',{em:'heart'}],
-  ['muop','Khoan đã. Lúc lau ngăn kéo nhỏ dưới đáy đồng hồ, tôi thấy một phong bì dán kín. Ngoài bì viết rõ: “Gửi Xoài”.','sit',{em:'spark'}],
-  ['xoai','Cho tớ á? Bạn… bạn mở ra đọc hộ tớ đi. Tớ để quên kính ở đâu rồi không nhớ nữa.','sitb',{em:'sweat'}],
-  ['nar','Bức thư viết bằng nét bút mực xanh quen thuộc, giấy còn thơm nhẹ mùi lá trà khô.'],
-  ['ba','“Xoài thương của bà, bà vặn tắt ngọn đèn trước hiên không phải vì bà quên đâu. Bà sợ một mình con phải thức đêm trực đèn sẽ vất vả và cô đơn lắm.”','',{fx:'warm'}],
-  ['ba','“Bao giờ trong nhà lại có tiếng người, có tiếng lũ nhỏ chạy rộn ràng, con hãy cùng người ấy thắp lại ngọn đèn giúp bà nhé. Bà ở quê luôn nhớ hai đứa.”','',{fx:'warm'}],
-  ['xoai','… Thế mà suốt cả một năm trời tớ cứ giận bà, tưởng bà bỏ quên tụi tớ.','sitb',{em:'tear'}],
-  ['may','Bây giờ nhà có người rồi, anh Xoài ạ.','sit',{em:'heart'}],
-  ['xoai','Ừ. Có cả một đại gia đình luôn. Ồn ào không chịu được… mà thích lắm.','sitt',{em:'heart'}],
+  ['nar','Bạn nhẹ nhàng rút chiếc tất len ra và đẩy nhẹ quả lắc đồng. Tích… tắc… Tích… tắc… Tiếng chuông trầm ấm ngân vang khắp căn nhà!','',{fx:'chime'}],
+  ['xoai','Nghe hay quá… Không đáng sợ như tớ tưởng. Ngược lại còn thấy nhẹ lòng hẳn ra.','sitb',{em:'heart'}],
+  ['nar','Từ khe dưới cùng của hộp đồng hồ rơi ra một phong thư dán tem hoa giấy, bên ngoài viết: “Mở khi nhà đã đủ ấm.”'],
+  ['ba','“Nếu con đọc được lá thư này, nghĩa là Xoài đã chịu cho đồng hồ chạy tiếp rồi! Hãy thắp lại ngọn Đèn Vàng trước hiên nhà nhé — ngọn đèn ấy không chỉ dẫn mèo đi lạc, mà còn giữ lời thề bảo vệ cả con ngõ này.”'],
+  ['you','Ngọn Đèn Vàng trước hiên! Vậy là đã đến lúc thắp sáng lại biểu tượng của ngôi nhà bà rồi!','',{em:'spark',ch:[
+    ['“Ngày mai mình làm lễ thắp đèn mời cả xóm tới dự!”','bun','Ôi thích quá!! Cháu đi vẽ thiệp mời ngay đây!!','sitt',{em:'spark'}],
+    ['“Bà nhắc ‘lời thề bảo vệ cả con ngõ’ — chắc chắn ngọn đèn có ý nghĩa rất lớn!”','mun','Dù sắp có sóng gió gì, cứ thắp đèn lên trước đã. Ánh sáng luôn thắng bóng tối.','sit',{em:'heart'}],
+  ]}],
+  ['nar','Tiếng tích tắc đều đặn vang lên trong nắng chiều. Ngôi nhà cũ thực sự bước sang một trang mới.'],
  ]},
 
-{act:4,sub:'Bốn mươi hai dấu chân gửi tới mọi góc phố',bgm:'story_hope',
- n:'Những tấm thiệp in dấu chân',lv:16,bg:'dusk',c:7000,tk:6,g:[{k:'breed',n:25},{k:'heart',n:5,h:2},{k:'trip',n:40}],
+{act:4,sub:'Ánh sáng hạt bắp bừng lên giữa màn đêm',bgm:'story_hope',
+ n:'Thắp lại ngọn đèn vàng',lv:12,bg:'night',c:8000,tk:5,fid:'stlantern',g:[{k:'room',n:9},{k:'happy',n:80},{k:'feed',n:35}],
  a:[
-  ['xoai','Thú thật với cả nhà một chuyện nhé. Ngọn đèn bão của bà vẫn còn nguyên trên gác xép. Chính tớ đem cất lên đó.','sitb'],
-  ['bun','Ủa sao chú lại giấu đi? Cháu tìm muốn mờ mắt luôn!','sitt',{em:'excl'}],
-  ['xoai','Tại tớ sợ. Thắp đèn lên là cả xóm, cả mấy đứa đi xa sẽ kéo về. Về mà thấy ghế bà trống không thì tớ biết ăn nói sao?'],
-  ['tam','Thì nói thật một câu, rồi mời tất cả ngồi xuống ăn một bữa cơm nóng. Mèo chứ có phải người xa lạ đâu mà khách sáo!','sit'],
-  ['nghe','Để tôi chạy một vòng xuống mười bảy bến cảng báo tin. Tàu nào cũng có mèo, mà mèo bến cảng thì đồn tin nhanh hơn gió mùa.','sitt',{em:'spark'}],
-  ['bun','Còn cháu lấy mực nâu in dấu chân làm thiệp mời gửi khắp khu phố!','sitt',{em:'note',ch:[
-    ['“Không để sót bất kỳ bạn nào trong cuốn album của bà!”','xoai','Đúng ý tớ! Gặp cho đủ, mời cho khắp, làm một bữa hội tụ thật ra trò!','sitt',{em:'spark'}],
-    ['“Nhớ đừng in mực lên mũi chú Xoài nhé Bún.”','bun','Cháu hứa! Cháu chỉ in lên giấy thôi… trừ khi chú ấy ngủ gật ngay cạnh hộp mực!','sitt',{em:'heart'}],
+  ['nar','Hoàng hôn buông xuống, cả con ngõ tấp nập bước chân mèo từ khắp các mái nhà kéo về trước hiên gỗ.'],
+  ['khoi','Em… em là Khói. Đêm mưa trước em bị lạc mẹ, mẹ dặn cứ đi tìm ngôi nhà có ngọn đèn màu hạt bắp… Có phải chỗ này không ạ?','sitb',{em:'sweat'}],
+  ['you','Đúng chỗ này rồi Khói ơi! Tối nay cả nhà mình sẽ cùng nhau thắp sáng lại ngọn đèn vàng của bà!'],
+  ['xoai','Chủ nhà! Kiểm tra lại các phòng, giữ cả nhà thật vui và chuẩn bị bữa tiệc linh đình nhất từ trước tới nay để đón mọi người nào!','sitt',{em:'spark',ch:[
+    ['“Đêm nay ánh đèn vàng sẽ rọi sáng tận đầu ngõ!”','khoi','Em sẽ ngồi canh đèn cùng anh Xoài mỗi tối để không bạn nào bị lạc nữa ạ!','sitb',{em:'heart'}],
+    ['“Mọi người cùng nhau làm nên đêm đáng nhớ nhất nhé!”','nghe','Tôi chuẩn bị sẵn cả thùng cá nướng rồi, chỉ chờ ánh đèn bật lên thôi!','sitt',{em:'spark'}],
   ]}],
-  ['xoai','Vậy thì tỏa ra khắp nẻo đi! Gặp thêm nhiều bạn mới, thắt chặt tình cảm cả nhà rồi mình chuẩn bị thắp đèn.','sitt'],
+  ['you','Nào, chuẩn bị mọi thứ thật chu toàn rồi tụi mình cùng bật ngọn đèn vàng nhé!'],
  ],
  z:[
-  ['nghe','Tin đã lan tới tận bến cảng xa nhất rồi! Có mấy cụ mèo già bước chậm lắm, bảo sẽ đi từ sớm để kịp tối nay về tới nơi.','sitt',{em:'spark'}],
-  ['tam','Ra mà xem kìa, cả con phố đang tự động quét sạch lá khô trước ngõ! Tôi thề tôi chỉ kể nhỏ với đúng một nhà thôi đấy.','sit'],
-  ['bun','Báo cáo! Cháu in xong đúng bốn mươi hai tấm thiệp dấu chân! Với lại… lỡ thêm một dấu nhỏ xíu lên trán chú Xoài ạ.','sitt',{em:'sweat'}],
-  ['xoai','Tớ biết rồi. Tớ vừa soi gương ngoài chậu nước. Trông cũng… khá phong trần.','groom0'],
-  ['nar','Trên bàn gỗ, chiếc đèn bão bằng đồng đã được lau sạch lớp bụi phủ một năm. Bấc đèn mới thay thấm đẫm chai dầu bà để dành sẵn.'],
-  ['xoai','Mọi thứ sẵn sàng hết rồi. Lần này… mình làm thật đàng hoàng nhé bạn.','sitt',{em:'heart'}],
+  ['nar','Gió đêm lặng đi một nhịp. Bạn châm lửa, chụp lồng đồng khẽ khép lại — ngọn đèn vàng bừng sáng rực rỡ, tràn ánh ấm ra tận đầu ngõ!','',{lit:1,fx:'flash'}],
+  ['bun','Đẹp quá trời ơi!! Một bạn… năm bạn… mười bạn đang nhìn lên đèn kìa chú Xoài!!','sitt',{em:'spark'}],
+  ['khoi','Đúng ánh sáng màu hạt bắp mẹ kể rồi… Em tìm thấy nhà rồi!','sitb',{em:'heart'}],
+  ['nar','Giữa tiếng reo hò, chiếc điện thoại bàn trong nhà reo vang — giọng bà ấm áp vang qua đầu dây!','',{fx:'chime'}],
+  ['ba','“Alô cháu thương! Cô hàng xóm vừa gọi khoe nhà mình sáng đèn rực cả con ngõ! Bà vui lắm… Chân bà sắp lành hẳn rồi!”','',{as:'Bà, qua điện thoại'}],
+  ['xoai','Meo! … Cảm ơn chủ nhà. Cảm ơn vì đã biến nơi này thành ngôi nhà tuyệt vời nhất.','sitb',{em:'heart',ch:[
+    ['“Tất cả là nhờ cả nhà mình cùng cố gắng!”','you','Nhưng mà… khoan đã, có tiếng loa phóng thanh gì ở ngoài đầu ngõ sáng sớm thế?!','',{em:'excl'}],
+    ['“Đèn đã sáng rồi, từ nay chẳng còn gì phải lo nữa!”','tam','Chết rồi chủ nhà ơi!! Đừng vội mừng — có đám người mặc vest đen vừa dán GIẤY GIẢI TỎA ngay đầu cổng nhà mình kìa!!','sitt',{em:'excl',fx:'shake'}],
+  ]}],
+  ['nar','Ánh đèn vàng vẫn sáng ấm trên hiên, nhưng tờ giấy đóng dấu đỏ chót dán trên cánh cổng gỗ lại báo hiệu một cơn bão còn lớn hơn gấp bội…','',{lit:1}],
  ]},
 
-{act:4,sub:'Ánh sáng màu hạt bắp tràn ra tận đầu ngõ',bgm:'story_hope',
- n:'Ngôi nhà có đèn vàng',lv:18,bg:'night',c:8000,tk:5,fid:'stlantern',g:[{k:'room',n:9},{k:'happy',n:80},{k:'feed',n:40}],
+{act:4,sub:'Cú sốc lệnh giải tỏa và thế lực đứng sau bóng tối',bgm:'story_rain',
+ n:'Tấm biển giải tỏa ở đầu ngõ',lv:13,bg:'dusk',c:5000,tk:4,g:[{k:'breed',n:18},{k:'photo',n:4},{k:'trip',n:25}],
  a:[
-  ['nar','Đêm xuống dịu dàng, bầu trời quang mây đầy sao. Ngoài hàng rào gỗ thấp thoáng tiếng bước chân rì rầm từ khắp các ngả đường đổ về.'],
-  ['xoai','Tối nay tớ chải lông kỹ lắm rồi nhé. Này… bạn nhìn xem tớ có bị run không?','groom0',{em:'sweat'}],
-  ['may','Anh run từ chóp tai xuống tận chóp đuôi luôn rồi anh Xoài ạ.','sit'],
-  ['xoai','Đã bảo đó là rung để giữ ấm mà! Tớ giải thích khoa học từ chương hai rồi!','sitt'],
-  ['mun','Ngoài đầu ngõ đông lắm rồi. Hàng chục đôi mắt đang lấp lánh sau rặng hoa giấy, chỉ chờ tín hiệu để bước vào.','sit',{em:'spark'}],
-  ['tam','Cơm phải đủ đầy, phòng ốc phải ấm áp, cả nhà phải vui vẻ thì khách đường xa mới thấy ấm lòng.','sit'],
-  ['bun','Rồi mình thắp đèn lên! Cháu giữ diêm được không chú? Cháu thắp cùng nhé?','sitt',{em:'note',ch:[
-    ['“Cùng thắp nhé: tớ, Xoài và cả nhà mình!”','xoai','Ừ! Bún đứng bên trái, tớ đứng bên phải, còn bạn cầm bật lửa — vì bạn là cháu của bà, và là người giữ ngọn đèn mới.','sitt',{em:'heart'}],
-    ['“Lần này đèn sẽ sáng mãi, không ai phải đi lạc nữa.”','khoi','Cháu sẽ ngồi canh đèn cùng anh Xoài mỗi tối, để bạn nào ngoài mưa cũng thấy đường về ạ!','sitb',{em:'heart'}],
+  ['nar','Trên cổng gỗ dán một tờ thông báo đóng dấu mực đỏ: “THÔNG BÁO THU HỒI ĐẤT KHU NGÕ CŨ — TẬP ĐOÀN BẤT ĐỘNG SẢN HẮC MIÊU”.'],
+  ['you','Cái gì thế này?! Đất này bà ở suốt năm mươi năm, có sổ đỏ đàng hoàng mà sao họ dám dán lệnh giải tỏa?!','',{em:'excl',fx:'shake'}],
+  ['tam','Họ bảo hồ sơ sổ đỏ gốc của cả con ngõ đã bị mất dấu! Chính tên **Thuyền Trưởng Hắc Hải** đang giữ lô hồ sơ đó trên con tàu hơi nước ngoài bến cảng!','sitt',{em:'excl'}],
+  ['nghe','Thuyền Trưởng Hắc Hải?! Gã thuyền trưởng khét tiếng gian ác ngoài cảng cá ấy sao?! Hóa ra Lão Cáo và Vua Chuột đều làm thuê cho Tập Đoàn Hắc Miêu!','sitt',{em:'sweat'}],
+  ['xoai','Hèn gì bọn chúng cứ tìm mọi cách đuổi tụi mình đi suốt mấy tháng qua! Chủ nhà, tụi mình không thể để mất ngôi nhà bà gửi gắm được!','sitt',{em:'excl',ch:[
+    ['“Chụp ảnh lưu bằng chứng, gọi thêm bạn mèo khắp nơi và điều tra bến cảng!”','tam','Chuẩn luôn! Càng nhiều giống mèo chứng kiến và nhiều ảnh lưu lại thì bọn chúng càng không thể chối cãi!','sitt',{em:'spark'}],
+    ['“Nghệ, cậu dẫn đường ra bến cảng nhé — mình đi lấy lại sổ đỏ gốc!”','nghe','Giao cho tôi! Cho tôi chuẩn bị ít đồ từ các chuyến viễn chinh rồi đêm mai xuất phát!','sitt',{em:'spark'}],
   ]}],
-  ['xoai','Chuẩn bị đủ phòng, đủ cơm, đủ niềm vui cho cả nhà rồi mình bước ra hiên nhé!','sitt'],
+  ['you','Ngôi nhà này là mái ấm của cả đàn mèo. Dù Tập Đoàn Hắc Miêu có lớn đến đâu, chúng ta quyết giữ bằng được!'],
  ],
  z:[
-  ['nar','Gió đêm ngừng thổi một nhịp. Cả đàn mèo đứng vòng quanh bậc thềm gỗ, nín thở nhìn chiếc đèn bão bằng đồng.'],
-  ['xoai','Sẵn sàng chưa? Một… hai… ba!','sitt'],
-  ['nar','Ngọn lửa bùng lên, chớp nhẹ một cái rồi tỏa sáng rực rỡ. Ánh vàng màu hạt bắp tràn qua bậc thềm, phủ ấm hàng rào và rọi dài ra tận đầu ngõ.','',{lit:1,fx:'flash'}],
-  ['bun','Một bạn! Hai bạn! Năm… mười… Chú Xoài ơi cháu hết cả ngón chân để đếm rồi!','sitt',{em:'spark'}],
-  ['nghe','Đúng cái màu hạt bắp ấy. Đứng ngay dưới hiên còn ấm hơn cả trong ký ức ba năm đi biển của tôi.','sitb',{em:'heart'}],
-  ['khoi','Đẹp quá… Mẹ ơi, con tìm thấy ngôi nhà có đèn vàng rồi!','sitb',{em:'heart'}],
-  ['nar','Đúng lúc ấy, chiếc điện thoại bàn trong phòng khách bỗng reo vang giữa tiếng cười rộn rã.','',{fx:'chime'}],
-  ['ba','“Alô, cháu đấy à? Cô hàng xóm vừa gọi bảo tối nay nhà mình sáng đèn rực cả con ngõ! Xoài có đứng cạnh đó không con? Chân bà khỏi gần hết rồi… Tết này bà về với cả nhà nhé!”','',{as:'Bà, qua điện thoại',fx:'warm'}],
-  ['xoai','Meo.','sitb',{em:'heart'}],
-  ['xoai','… Nhìn gì mà nhìn dữ thế? Tớ nói hết cả lòng dạ trong một tiếng đó rồi.','sitb',{em:'sweat',ch:[
-    ['Ôm Xoài một cái thật chặt','xoai','Ê ê làm rối hết lông tớ vừa chải! … Nhưng mà… cảm ơn bạn đã về nhà.','sitb',{em:'heart'}],
-    ['“Vào ăn cơm thôi cả nhà ơi!”','xoai','Đúng rồi, cơm nguội hết bây giờ! Đứa nào về sau nhớ khép cổng… Mà thôi, cứ để ngỏ đi.','sitt',{em:'spark'}],
+  ['nar','Tập ảnh bằng chứng dày cộp đã sẵn sàng, còn Nghệ vừa chạy về với tin tình báo nóng hổi từ bến tàu.'],
+  ['nghe','Đúng như dự đoán! Chiến Thuyền Hơi Nước Đen đang neo ở Cầu Cảng số 4, chuẩn bị nhổ neo lúc nửa đêm để tẩu tán toàn bộ hồ sơ đất cổ!','sitt',{em:'excl',fx:'shake'}],
+  ['you','Nếu tàu rời bến thì coi như mất sạch chứng cứ! Tối nay tụi mình ra bến cảng chặn tàu ngay!'],
+  ['xoai','Lần này Nghệ là người thuộc địa hình bến cảng nhất — Nghệ với tớ sẽ thay nhau yểm trợ chủ nhà!','sitt',{em:'spark',ch:[
+    ['“Lên đường ra Bến Cảng Đêm Trăng!”','nghe','Để xem đại bác hơi nước của lão Thuyền Trưởng cứng hơn hay Súng Bắn Cá của nhà mình mạnh hơn!','sitt',{em:'excl'}],
+    ['“Các bé ở nhà khóa cổng cẩn thận nhé, tụi mình sẽ thắng trở về!”','may','Chủ nhà và mọi người nhất định phải bình an trở về ạ!','sitb',{em:'heart'}],
   ]}],
-  ['nar','Ngọn đèn vàng trước hiên vẫn cháy dịu dàng trong đêm. Từ nay, bất cứ chú mèo nào đi qua con ngõ này đều biết: phía sau cánh cửa gỗ luôn có một bát cơm ấm chờ sẵn.','',{lit:1}],
+  ['nar','Tiếng còi tàu trầm đục rền vang từ phía biển. Mặt trăng tròn treo cao trên những chiếc cần cẩu sắt lạnh lẽo của cầu cảng…'],
+  ['nghe','Lên Cấp 14 là mình đột kích Bến Cảng Đêm Trăng bắn hạ Chiến Thuyền Đen nhé chủ nhà!','sitt'],
+ ]},
+
+{act:4,sub:'Vượt cầu cảng bốc lửa — Trận bắn súng 2D kiểu Contra #3!',bgm:'story_boss',boss:2,
+ n:'Đột kích bến cảng đêm trăng!',lv:14,bg:'sea',c:5800,tk:5,g:[{k:'boss',n:1,b:2},{k:'harvest',n:6},{k:'mini',n:5}],
+ a:[
+  ['nar','Gió biển thổi rát mặt trên Cầu Cảng số 4. Con Chiến Thuyền Hơi Nước Đen khổng lồ phả khói mù mịt, các họng pháo đồng chĩa thẳng vào bờ!'],
+  ['thuyen','Ha ha ha! Lũ mèo đất liền bé như hạt tiêu cũng đòi lên tàu của Thuyền Trưởng Hắc Hải sao?! Bắn chìm chúng xuống biển cho ta!!','',{em:'excl',fx:'shake'}],
+  ['you','Trả lại tập hồ sơ sổ đỏ của cả con ngõ đây!! Nghệ, nhảy lên thùng gỗ — áp sát mạn tàu!'],
+  ['nghe','Cẩn thận pháo đại bác và bầy máy bay lao móc nhé chủ nhà! Nhảy lên giàn thùng hàng tránh luồng hơi nước nóng và nhặt đạn chữ R (Bắn siêu tốc) hoặc S!','sitt',{em:'spark',ch:[
+    ['“Bắn nát ống khói con tàu đen đó đi Nghệ!”','nghe','Rõ thưa thuyền trưởng chủ nhà!! Khai hỏa!!','sitt',{em:'excl',fx:'flash'}],
+    ['“Né loạt đạn pháo trước, phản công khi tàu xả hơi!”','nghe','Đúng điệu thủy thủ lão luyện! Xông lên nào!!','sitt',{em:'spark'}],
+  ]}],
+  ['nar','Còi tàu hú dài chói tai, đạn pháo rền vang trên mặt biển ánh trăng. Trận đột kích bến cảng chính thức khai hỏa!'],
+ ],
+ z:[
+  ['nar','ĐÙNG!! ĐÙNG!! Ba ống khói lớn của Chiến Thuyền Hơi Nước Đen nổ tung trong màn pháo hoa tia lửa, con tàu nghiêng hẳn vào cầu cảng!','',{fx:'flash'}],
+  ['thuyen','Khoan đã!! Đừng bắn nữa, tàu chìm mất!! Ta chỉ là người chở thuê thôi, hồ sơ gốc đã bị **Lão Cáo** mang giao cho sếp tổng từ chiều rồi!!','',{em:'sweat',fx:'shake'}],
+  ['you','Cái gì?! Hồ sơ không còn trên tàu sao?!'],
+  ['nghe','Trời đất ơi… vậy bọn mình bị đánh lạc hướng rồi! Lão Cáo đang đứng ngay đằng kia kìa — hắn không chạy mà đang đợi tụi mình?!','sitt',{em:'excl'}],
+  ['nar','Giữa làn khói tan dần cuối cầu cảng, Lão Cáo Bóng Đêm đứng lặng lẽ một mình dưới ánh trăng, trên tay ôm một chiếc hộp thiếc cũ kỹ.'],
+  ['cao','… Đừng giương súng vội, chủ nhà. Ta có thứ cần trả lại cho các ngươi… và một sự thật cần nói ra.','',{em:'sweat',ch:[
+    ['“Lão Cáo? Sao ngươi không chạy trốn?”','cao','Vì ta vừa nhận ra Tập Đoàn Hắc Miêu chưa bao giờ định giữ lời hứa với ta… Nghe ta nói một lần này thôi.','',{em:'sweat'}],
+    ['“Trả sổ đỏ cho nhà bà ngay!”','cao','Bản sao ở đây, còn bản gốc đã bị **Đại Tướng Mecha-Kuro** mang lên đỉnh Tháp Đồng Hồ rồi…','',{em:'excl'}],
+  ]}],
+ ]},
+
+/* ===== HỒI V: NƯỚC MẮT KẺ PHẢN DIỆN & THÁP SẤM (Ch.15–17, Lv 15–17) — CONTRA BOSS #4 Ở CH.17 ===== */
+{act:5,sub:'Khúc trầm nhân văn — Quá khứ bị bỏ rơi dưới lớp áo đen',bgm:'story_rain',
+ n:'Giọt nước mắt của gã phản diện',lv:15,bg:'dusk',c:6200,tk:4,g:[{k:'pet',n:30},{k:'wish',n:8},{k:'fav',n:10}],
+ a:[
+  ['nar','Trên bậc thềm gỗ nhà bà, Lão Cáo Bóng Đêm tháo chiếc mũ đen xuống — lộ ra một vết sẹo nhỏ sau tai giống hệt vết cắt của chiếc lồng sắt cũ.'],
+  ['cao','Mười năm trước, ta cũng từng là một đứa nhỏ sống ngay đầu con ngõ này… cho đến mùa đông chủ cũ chuyển đi và đóng sầm cánh cửa trước mặt ta.','',{em:'sweat'}],
+  ['you','Hóa ra… đó là lý do ông luôn căm ghét những ngôi nhà ấm áp và đi làm thuê cho Tập Đoàn Hắc Miêu?'],
+  ['cao','Ta tự nhủ nếu không còn ngôi nhà nào nữa thì sẽ chẳng ai phải đau vì bị bỏ lại… Nhưng khi nhìn thấy các ngươi liều mình cứu bé Bún, thấy Xoài đợi bà suốt một năm… ta sai rồi.','',{em:'sweat',ch:[
+    ['Đẩy một bát cá nóng sang cho Lão Cáo: “Ngôi nhà này không đuổi ai đi cả.”','cao','… Ngươi điên rồi sao chủ nhà? Ta từng muốn phá nhà ngươi đấy… Nhưng… cảm ơn bát cơm này.','',{em:'heart'}],
+    ['“Muốn chuộc lỗi thì giúp tụi mình giành lại Sổ Đỏ từ Mecha-Kuro!”','cao','Nhất định! Ta biết rõ điểm yếu của Tháp Pháo và Pháo Đài Hắc Miêu!','',{em:'spark'}],
+  ]}],
+  ['xoai','Hừm… Tớ vẫn chưa tha lỗi vụ Xe Lồng Sắt đâu nhé! Nhưng nể tình ông chịu quay đầu, tạm cho đứng ngoài hiên ăn cơm chung!','sitb',{em:'sweat'}],
+  ['you','Trước khi đánh vào sào huyệt của Mecha-Kuro, mình cùng chăm sóc cả nhà thật chu đáo để mọi người vững tinh thần đã nhé!'],
+ ],
+ z:[
+  ['nar','Lão Cáo lặng lẽ ăn sạch bát cá nóng, rồi trải tấm bản đồ xanh của Tập Đoàn Hắc Miêu lên bàn gỗ.'],
+  ['cao','Nghe kỹ đây: kẻ đứng đầu thực sự không phải con người mà là **Đại Tướng Mecha-Kuro** — cỗ máy mèo thép lập trình để san phẳng mọi con ngõ cổ.','',{em:'excl'}],
+  ['cao','Hắn đặt **Tháp Pháo Đồng Hồ** trên đỉnh tháp cũ làm trạm phát sóng nhiễu khóa chặt toàn bộ khu phố, rồi cất Sổ Đỏ gốc trong Pháo Đài Đèn Đỏ.',''],
+  ['you','Vậy bước đầu tiên là phá hủy Tháp Pháo Đồng Hồ để giải phóng tín hiệu cho cả con ngõ!'],
+  ['khoi','Em đi với chủ nhà và anh Xoài nữa! Em leo trèo rất giỏi, em có thể cắt dây ăng-ten trên đỉnh tháp!','sitt',{em:'spark',ch:[
+    ['“Hoan nghênh Khói! Đội đặc nhiệm nhà mèo đầy đủ anh tài rồi!”','xoai','Chú nhóc hồi trước run rẩy dưới mưa giờ gan dạ ra phết!','sitt',{em:'heart'}],
+    ['“Lão Cáo ở lại trông cổng bảo vệ các bé nhỏ nhé.”','cao','Yên tâm. Đụng vào một sợi lông của tụi nhỏ thì phải bước qua xác ta trước!','',{em:'spark'}],
+  ]}],
+  ['nar','Ngoài chân trời, một cột sét đỏ bất ngờ đánh xuống đỉnh Tháp Đồng Hồ bỏ hoang, nhuộm đỏ cả bầu trời đêm…'],
+ ]},
+
+{act:5,sub:'Bầu trời đỏ sấm sét và tín hiệu nhiễu khắp khu phố',bgm:'story_rain',
+ n:'Cảnh báo đỏ từ Tháp Đồng Hồ',lv:16,bg:'night',c:6800,tk:5,g:[{k:'room',n:12},{k:'tripcoin',n:18000},{k:'cats',n:14}],
+ a:[
+  ['nar','Tiếng ù ù chói tai từ Tháp Đồng Hồ phát ra khiến cả đài cát-sét lẫn đèn đường chập chờn liên hồi.'],
+  ['mecha','[TÍN HIỆU PHÁT LOA]: KHU NGÕ CŨ SẼ BỊ SAN PHẲNG TRONG 24 GIỜ. MỌI KHÁNG CỰ ĐỀU VÔ NGHĨA. — ĐẠI TƯỚNG MECHA-KURO.','',{em:'excl',fx:'shake'}],
+  ['may','Sợ quá… giọng kim loại lạnh băng đó vang khắp phố làm mấy bé nhỏ không ngủ được!','sitb',{em:'sweat'}],
+  ['you','Đừng sợ mọi người ơi! Lão Cáo đã đưa bản đồ, Bác Mướp cũng đang chế giày nhảy kép giúp đội mình leo tháp rồi!'],
+  ['muop','Ta cần thêm vốn và một đại gia đình đông đủ tiếp sức hậu cần. Mở rộng thêm phòng, gom đủ xu viễn chinh và đón thêm đồng đội về nhà nào!','sitt',{em:'spark',ch:[
+    ['“Cả khu phố đồng lòng thì không cỗ máy nào thắng nổi!”','xoai','Chuẩn! Mỗi căn phòng mới mở là thêm một điểm tựa cho đại gia đình mèo!','sitt',{em:'heart'}],
+    ['“Mecha-Kuro sẽ phải trả giá vì dám dọa cả nhà mình!”','khoi','Em sẵn sàng leo lên đỉnh tháp ngay khi bác Mướp xong đồ nghề ạ!','sitt',{em:'spark'}],
+  ]}],
+  ['you','Cùng nhau chuẩn bị thật kỹ càng trước khi tiến lên Tháp Đồng Hồ bão sấm!'],
+ ],
+ z:[
+  ['nar','Ngôi nhà giờ đã mở rộng rực rỡ với hàng chục chú mèo khỏe mạnh, đầy ắp tinh thần đoàn kết.'],
+  ['muop','Đôi giày gỗ lò xo và khẩu Súng Bắn Cá thế hệ 3 đã hoàn thiện! Nào Khói, Xoài, Chủ nhà — lên đỉnh Tháp Đồng Hồ thôi!','sitt',{em:'spark'}],
+  ['cao','Nhớ kỹ: Tháp Pháo Đồng Hồ có **2 giai đoạn**! Khi máu nó xuống dưới một nửa, nó sẽ nổi điên phóng tia sét xoay vòng — phải nhảy đúng nhịp đấy!','',{em:'excl'}],
+  ['you','Ghi nhớ rồi! Cảm ơn ông, Lão Cáo!'],
+  ['khoi','Nhìn tia sét trên tháp kìa… Hơi run một chút, nhưng có chủ nhà dẫn đường thì em không sợ nữa!','sitb',{em:'heart',ch:[
+    ['“Bám sát mình nhé Khói, tụi mình sẽ phá tan tháp pháo!”','khoi','Vâng ạ!! Lên đường thôi!!','sitt',{em:'spark'}],
+    ['“Phá xong tháp này là tiến thẳng vào Pháo Đài Hắc Miêu!”','xoai','Chờ đấy Mecha-Kuro, tụi mình sắp gõ cửa nhà ngươi rồi!','sitt',{em:'excl'}],
+  ]}],
+  ['nar','Sấm rền vang trên đỉnh tháp cao vút. Lên Cấp 17 là bắt đầu trận leo tháp Contra kịch tính!'],
+ ]},
+
+{act:5,sub:'Leo giàn giáo giữa sấm sét — Trận bắn súng 2D kiểu Contra #4!',bgm:'story_boss',boss:3,
+ n:'Cuộc leo tháp giữa bão sấm!',lv:17,bg:'night',c:7500,tk:6,g:[{k:'boss',n:1,b:3},{k:'play',n:12},{k:'photo',n:5}],
+ a:[
+  ['nar','Gió giật điên cuồng trên giàn giáo sắt của Tháp Đồng Hồ. Ở giữa mặt đồng hồ khổng lồ là một khẩu Tháp Pháo Lõi Sét đang xoay nòng rít lên!'],
+  ['mecha','[PHÁT HIỆN XÂM NHẬP]: MÈO XANH XÁM VÀ CHỦ NHÀ. KÍCH HOẠT THÁP PHÁO ĐỒNG HỒ — TIÊU DIỆT!','',{em:'excl',fx:'shake'}],
+  ['you','Khói ơi, bám chắc giàn giáo! Tránh các máy bay tia điện và nhắm thẳng vào lõi đồng hồ ở giữa!'],
+  ['khoi','Em thấy hộp đạn S và Cá Hồi hồi máu đang bay ngang bầu trời bão rồi! Chủ nhà điều khiển em bắn rớt xuống nhặt nhé!!','sitt',{em:'spark',ch:[
+    ['“Nhắm thẳng lõi sét! Phá tan Tháp Pháo Đồng Hồ!”','khoi','Dạ rõ!! Sấm sét cũng không cản nổi tụi mình đâu!!','sitt',{em:'excl',fx:'flash'}],
+    ['“Chú ý Phase 2 lúc tháp đổi màu đỏ, lướt né tia xoay!”','khoi','Em nhớ lời chú Cáo dặn rồi! Xông lên chủ nhà ơi!!','sitt',{em:'spark'}],
+  ]}],
+  ['nar','Một tia sét chói lòa giáng xuống đỉnh tháp. Trận chiến hai giai đoạn trên Tháp Đồng Hồ bắt đầu!'],
+ ],
+ z:[
+  ['nar','OẦM!! Quả lắc khổng lồ gãy rời, Tháp Pháo Đồng Hồ bùng nổ trong cơn mưa tia lửa xanh tím rồi tắt ngấm hoàn toàn!','',{fx:'flash'}],
+  ['khoi','Thành công rồi!! Em cắt đứt luôn dây ăng-ten chính rồi chủ nhà ơi!! Sóng nhiễu toàn khu phố biến mất sạch!','sitt',{em:'heart'}],
+  ['you','Khói giỏi quá trời luôn!! Chụp ngay một tấm ảnh kỷ niệm trên đỉnh tháp lộng gió nào!'],
+  ['mecha','[CẢNH BÁO]: THÁP PHÁO BỊ HỦY. TOÀN BỘ LỰC LƯỢNG RÚT VỀ PHÁO ĐÀI ĐÈN ĐỎ. CHỦ NHÀ — NẾU DÁM, HÃY TỚI LẤY LẠI SỔ ĐỎ BẰNG CHÍNH TAY NGƯƠI!','',{em:'excl',fx:'shake'}],
+  ['nar','Phía bên kia bầu trời, cánh cổng sắt đỏ rực của **Pháo Đài Hắc Miêu** từ từ mở ra như một lời khiêu chiến cuối cùng.'],
+  ['xoai','Tới hồi cuối rồi chủ nhà ơi… Về nhà ăn một bữa thật ấm với tất cả mọi người trước đêm quyết chiến nhé.','sitb',{em:'heart',ch:[
+    ['“Về nhà thôi! Ngày mai cả nhà mình cùng kết thúc tất cả!”','khoi','Dạ! Mọi người chắc chắn đang đợi tin vui của tụi mình ở nhà!','sitt',{em:'heart'}],
+    ['“Một trận nữa thôi là con ngõ này được bình yên mãi mãi.”','xoai','Tớ tin chắc tụi mình sẽ thắng!','sitt',{em:'spark'}],
+  ]}],
+ ]},
+
+/* ===== HỒI VI: PHÁO ĐÀI ĐÈN ĐỎ & BÌNH MINH (Ch.18–20, Lv 18–20) — TRÙM CUỐI CONTRA #5 Ở CH.19 ===== */
+{act:6,sub:'Bữa cơm đoàn viên trước giờ G',bgm:'story_warm',
+ n:'Đêm trước trận chiến cuối cùng',lv:18,bg:'room',c:8500,tk:6,g:[{k:'rup',n:7},{k:'heart',n:6,h:4},{k:'breed',n:25}],
+ a:[
+  ['nar','Ánh đèn vàng trước hiên hắt qua khung cửa sổ. Cả tám chú mèo cùng Lão Cáo quây quần bên mâm cơm nghi ngút khói trong căn phòng ấm áp.'],
+  ['you','Ngày mai chúng ta sẽ tiến vào Pháo Đài Đèn Đỏ đối đầu trực diện với Đại Tướng Mecha-Kuro. Mình chỉ muốn nói… cảm ơn vì đã đi cùng nhau tới tận hôm nay.','',{em:'heart'}],
+  ['may','Em đã khâu xong khăn cổ may mắn cho từng người rồi ạ! Ai cũng phải bình an trở về ăn cơm tối mai nhé!','sitb',{em:'heart'}],
+  ['bun','Cháu sẽ đẩy xe đạn chạy ngay sau lưng chủ nhà với chú Xoài! Hết đạn cứ gọi cháu nha!','sitt',{em:'spark'}],
+  ['cao','Còn ta biết mật mã mở cửa sập Pháo Đài. Lần này ta sẽ đi hàng đầu mở đường cho các ngươi!','',{em:'spark'}],
+  ['xoai','Nhìn đại gia đình của mình kìa chủ nhà… Từ căn nhà vắng hoe ngày đầu, giờ mình đã có một đội quân đầy yêu thương!','sitb',{em:'heart',ch:[
+    ['“Nâng bát sữa! Vì ngôi nhà của bà và vì cả con ngõ!”','xoai','VÌ NGÔI NHÀ CÓ ĐÈN VÀNG!! CẠN LY SỮA NÀO!!','sitt',{em:'spark'}],
+    ['“Dù ngày mai khó khăn thế nào, chỉ cần có nhau là mình thắng.”','mun','Cỗ máy thép không bao giờ hiểu nổi sức mạnh của một mái nhà.','sit',{em:'heart'}],
+  ]}],
+  ['you','Mình cùng hoàn thiện ngôi nhà, gắn kết hết mức với các bé và chuẩn bị đội hình mạnh nhất cho ngày mai nhé!'],
+ ],
+ z:[
+  ['nar','Bình minh chưa lên, nhưng trong lòng mỗi thành viên đều rực sáng ngọn lửa tự tin ấm áp.'],
+  ['muop','Toàn bộ vũ khí, hộp đạn S/R/L và thuốc hồi máu đã chất đầy xe đẩy của bé Bún!','sitt',{em:'spark'}],
+  ['tam','Cả khu phố đang đứng dọc hai bên ngõ vẫy tay cổ vũ nhà mình kìa chủ nhà ơi!!','sitt',{em:'heart'}],
+  ['you','Mọi người sẵn sàng chưa?! Xoài, buộc chặt băng đô đỏ lên!'],
+  ['xoai','Chặt rồi! Chủ nhà ơi, trận cuối cùng này — mình làm nên lịch sử luôn nhé!!','sitt',{em:'excl',ch:[
+    ['“Toàn quân xuất phát! Tiến vào Pháo Đài Đèn Đỏ!!”','xoai','TIẾN LÊN!! GIÀNH LẠI SỔ ĐỎ CHO BÀ!!','sitt',{em:'spark',fx:'flash'}],
+    ['“Nhớ giữ lời hứa với Mây: thắng trận rồi về ăn tiệc tối!”','may','Em bật sẵn bếp chờ mọi người về đó ạ!','sitb',{em:'heart'}],
+  ]}],
+  ['nar','Cả đàn mèo đồng loạt phóng qua cổng gỗ, hướng thẳng tới Pháo Đài Đèn Đỏ sừng sững cuối đường chân trời…'],
+ ]},
+
+{act:6,sub:'TRẬN QUYẾT CHIẾN CUỐI CÙNG — Trùm Cuối Contra 2D (2 Phase)!',bgm:'story_boss',boss:4,
+ n:'Pháo Đài Đèn Đỏ — Trận Chiến Cuối!',lv:19,bg:'night',c:10000,tk:8,g:[{k:'boss',n:1,b:4},{k:'happy',n:85},{k:'trip',n:35}],
+ a:[
+  ['nar','Cánh cửa thép Pháo Đài Đèn Đỏ mở toang! Giữa sảnh rực lửa đứng sừng sững **Đại Tướng Mecha-Kuro** — cỗ máy mèo khổng lồ với đôi mắt laser đỏ rực, kẹp cuốn Sổ Đỏ Cổ trong tay!'],
+  ['mecha','CHÀO MỪNG CHỦ NHÀ VÀ ĐÀN MÈO NHỎ BÉ. NGÔI NHÀ CŨ KỸ ĐÓ KHÔNG CÓ GIÁ TRỊ KINH TẾ. HÔM NAY TẤT CẢ SẼ CHẤM DỨT TẠI ĐÂY!','',{em:'excl',fx:'shake'}],
+  ['you','Giá trị của một mái nhà không tính bằng sắt thép hay bê tông — mà bằng tình thương của những người sống trong đó!'],
+  ['xoai','Nghe rõ chưa đồ sắt vụn?! Bún tiếp đạn! Mun, Nghệ, Khói, Lão Cáo yểm trợ hai cánh! Chủ nhà — ĐÁNH SẬP CỖ MÁY NÀY THÔI!!','sitt',{em:'spark',ch:[
+    ['“VÌ NGÔI NHÀ CỦA BÀ!! KHAI HỎA TOÀN LỰC!!”','xoai','KHAI HỎA!! ĐỪNG NHƯỜNG MỘT BƯỚC NÀO!!','sitt',{em:'excl',fx:'flash'}],
+    ['“Tập trung né tia laser Phase 2 và xả đạn S vào lõi ngực!”','xoai','Hiểu rồi chủ nhà!! Cùng chiến đấu tới giây cuối cùng nào!!','sitt',{em:'spark'}],
+  ]}],
+  ['nar','Mecha-Kuro gầm rú làm rung chuyển cả pháo đài! Đàn mèo đồng thanh cổ vũ từ phía sau. Trận chiến Contra lớn nhất lịch sử Mèo Xu bắt đầu!'],
+ ],
+ z:[
+  ['nar','BÙM!! BÙM!! ĐÙNG!! Lõi năng lượng của Đại Tướng Mecha-Kuro quá tải, nổ tung thành một biển tia sáng vàng kim rực rỡ!','',{fx:'flash'}],
+  ['mecha','[LỖI HỆ THỐNG]… TẦN SỐ RỪ RỪ QUÁ CAO… KHÔNG THỂ TÍNH TOÁN… SỨC MẠNH CỦA… MỘT GIA ĐÌNH… *xì khói, tắt nguồn*','',{em:'sweat',fx:'shake'}],
+  ['nar','Cuốn Sổ Đỏ Cổ của bà bay lên không trung — Xoài nhảy vọt lên ngoạm gọn trong miệng rồi đáp xuống gọn gàng trước chân bạn!'],
+  ['you','CHÚNG TA THẮNG RỒI!! SỔ ĐỎ VỀ TAY RỒI CẢ NHÀ ƠI!!','',{em:'heart',fx:'flash'}],
+  ['bun','HOAN HÔ!! CHỦ NHÀ MUÔN NĂM!! CHÚ XOÀI MUÔN NĂM!!','sitt',{em:'spark'}],
+  ['cao','… Tuyệt lắm. Cả đời ta chưa từng thấy một chiến thắng đẹp tới thế. Tập Đoàn Hắc Miêu từ nay hết cửa bén mảng tới con ngõ này rồi!','',{em:'heart',ch:[
+    ['“Về nhà thôi mọi người ơi! Bình minh sắp lên rồi!”','xoai','Đi thôi! Lần này về nhà không còn lo âu gì nữa cả!','sitt',{em:'heart'}],
+    ['“Cảm ơn ông nhiều lắm Lão Cáo, không có ông mở cửa thì khó thắng lắm.”','cao','Đừng khách sáo… nếu nhà còn dư cái chổi, mai cho ta quét sân phụ nhé.','',{em:'spark'}],
+  ]}],
+  ['nar','Cánh cửa Pháo Đài Đèn Đỏ khép lại phía sau. Ánh mặt trời đầu tiên của buổi bình minh rọi vàng lên bóng dáng Chủ nhà và đàn mèo trở về…'],
+ ]},
+
+{act:6,sub:'Đại kết thúc — Mãi mãi là ngôi nhà có đèn vàng',bgm:'story_hope',
+ n:'Bình minh ngôi nhà của chúng ta',lv:20,bg:'garden',c:12000,tk:10,g:[{k:'room',n:14},{k:'cats',n:18},{k:'feed',n:45}],
+ a:[
+  ['nar','Nắng sớm rực rỡ tràn ngập con ngõ nhỏ. Giấy giải tỏa đã bị xé bỏ hoàn toàn, thay bằng dãy cờ hoa và hàng chục chiếc đèn lồng vàng phất phơ trong gió.'],
+  ['you','Nhìn kìa Xoài… Ngôi nhà cũ năm nào giờ trở thành nơi ấm áp và rộn rã nhất cả khu phố rồi!'],
+  ['xoai','Hừm… nhìn lại chặng đường từ ngày bạn vấp bậc thềm tới lúc hai đứa mình đánh sập cả Pháo Đài Đèn Đỏ — kể ra cũng oanh liệt ra phết!','sitt',{em:'spark'}],
+  ['may','Bác Mướp vừa báo bà sắp bắt chuyến xe sớm về thăm cả nhà rồi đấy ạ!!','sitt',{em:'heart'}],
+  ['tam','Cả xóm đang chuẩn bị Lễ Hội Đèn Lồng lớn nhất lịch sử để chào đón bà và ăn mừng chiến thắng của nhà mình!','sitt',{em:'spark',ch:[
+    ['“Mình chuẩn bị lễ hội thật rực rỡ để đón bà về nhé!”','xoai','Chắc chắn rồi! Mở rộng mái ấm, đón thêm các bé và bày tiệc cá nướng thơm lừng cả phố!','sitt',{em:'heart'}],
+    ['“Từ nay mỗi ngày ở đây sẽ là một trang nhật ký thật đẹp.”','bun','Cháu giữ sẵn bút lông để viết Nhật Ký Mèo Xu cùng chủ nhà mỗi ngày nha!!','sitt',{em:'spark'}],
+  ]}],
+  ['you','Chặng cuối cùng trước lễ hội sum họp — cùng nhau hoàn thiện ngôi nhà mơ ước nào!'],
+ ],
+ z:[
+  ['nar','Tiếng chuông gió vỏ ốc ngân vang. Ngoài cổng gỗ, bóng dáng quen thuộc của bà mỉm cười đứng nhìn ngôi nhà rực rỡ ánh vàng và cả đàn mèo ùa ra đón.','',{lit:1,fx:'flash'}],
+  ['ba','“Cháu thương… Xoài ơi… Cả nhà đã giữ ngôi nhà này còn đẹp hơn cả trong giấc mơ của bà!”','',{as:'Bà đã về nhà',fx:'chime'}],
+  ['xoai','Meo!! … Bà về rồi!! Chủ nhà ơi nhìn kìa, bà mang theo nguyên một giỏ cá khô nữa!!','sitt',{em:'heart'}],
+  ['cao','Chào bà ạ… Cháu xin phép đứng gác cổng và quét lá sân vườn cho nhà mình mỗi sáng, mong bà nhận cho cháu chuộc lỗi cũ.','',{em:'sweat'}],
+  ['ba','“Đứa nào chịu quay về thì cánh cửa này luôn rộng mở. Vào ăn cơm chung với cả nhà đi con!”','',{as:'Bà'}],
+  ['you','Nhìn mọi người quây quần bên nhau thế này — từ những ngày bình yên tới những đêm giông bão — tất cả đều thật xứng đáng.','',{em:'heart',ch:[
+    ['“Cảm ơn cả nhà đã ở bên mình suốt 20 chương hành trình!”','xoai','Chưa hết đâu chủ nhà! Từ hôm nay mình viết tiếp **Nhật Ký Mèo Xu** vô tận, và rảnh thì cứ mở Sổ truyện đánh lại mấy trận Contra cho đỡ ngứa tay nhé!','sitt',{em:'spark'}],
+    ['“Vào tiệc thôi!! Đèn vàng tối nay sáng thâu đêm luôn!!”','bun','YEAH!! Tiệc cá nướng bất tận!!','sitt',{em:'heart'}],
+  ]}],
+  ['nar','Ngọn đèn vàng trước hiên sáng dịu dàng giữa buổi bình minh. Hành trình chính đã khép lại trọn vẹn — nhưng những trang Nhật Ký Mèo Xu bên Chủ nhà và đàn mèo vẫn sẽ còn tiếp nối mãi mãi…','',{lit:1}],
  ]},
 ];
 
-/* ---------- Nhật ký Mèo Xu (sau chương 12, không có trang cuối) ----------
+/* ---------- Nhật ký Mèo Xu (sau chương 20, không có trang cuối) ----------
    Mỗi trang lấy một mục ở mỗi hàng STORY_PG; số cần đạt tăng STORY_PGUP mỗi trang, tối đa gấp đôi. */
 const STORY_PG=[[{k:'trip',n:16},{k:'tripcoin',n:8000}],[{k:'feed',n:15},{k:'fav',n:10},{k:'pet',n:40}],
   [{k:'mini',n:5},{k:'play',n:8},{k:'catch',n:8},{k:'wish',n:5},{k:'harvest',n:4},{k:'photo',n:3}]],STORY_PGUP=.05;
@@ -507,16 +719,16 @@ const STORY_NK=[
   ['nghe','Có con tàu cũ ghé bến, bác thủy thủ trên tàu vẫn nhớ bà. Tôi gửi lời chào thay. Bác gửi lại ba con cá nục. Về tới cổng còn hai.','sitt'],
   ['muop','Đóng xong chiếc bậc gỗ thấp cho mấy cụ mèo già trèo lên ghế mây. Cụ nào cũng bảo không cần. Tối đến cụ nào cũng dùng trước.'],
   ['mun','Đêm qua trăng sáng tới mức cái bóng của tôi in trên sân cũng có thêm một cái bóng nhỏ xíu.'],
-  ['xoai','Bà gọi điện hỏi dạo này tớ có chịu ăn không. Tớ cố tình kêu một tiếng thật mảnh mai. Chiều nay có ngay bưu phẩm cá khô.','sitt'],
+  ['xoai','Bà hỏi dạo này tớ còn tập bắn súng cá không. Tớ bảo chỉ dùng để bắn hạt cỏ mèo ra vườn cho đều thôi!','sitt'],
   ['khoi','Cháu thử ngồi tựa bậc thềm trông ngọn đèn suốt một đêm. Không có ai đi lạc cả. Bình yên lạ lùng.','sitb'],
   ['xoai','Có đứa làm vỡ chậu hoa giấy ngoài hiên. Cả nhà im phăng phắc. Trên đầu mũi Bún dính nguyên một cục đất nâu.'],
-  ['may','Tấm chăn vá của bà hôm nay có thêm một ô vải mới. Lần này là mảnh khăn quàng cũ của cháu bà.','sitb'],
+  ['may','Tấm chăn vá của bà hôm nay có thêm một ô vải mới. Lần này là mảnh băng đô đỏ dự phòng của anh Xoài.','sitb'],
   ['nghe','Mở lớp dạy lũ nhỏ xem sao trời để tìm đường về nhà. Tụi nó học nhanh lắm, chỉ đúng năm phút đã tìm được đường vào bếp.'],
-  ['tam','Cả phố đang đồn nhà mình có con mèo biết tự vặn chìa mở cửa. Tin này do tôi tung ra từ sáng nên độ chính xác là tuyệt đối.','sitt'],
+  ['tam','Cả phố đang đồn nhà mình có đội đặc nhiệm mèo biết đánh bại cả rô-bốt khổng lồ. Tin này hoàn toàn chính xác nhé!','sitt'],
   ['muop','Đồng hồ quả lắc chạy nhanh hơn giờ thật hai phút. Ông Xoài nhất quyết không cho chỉnh, bảo thế thì cả nhà được ăn sớm hai phút.'],
   ['xoai','Hôm nay không có chuyện gì lớn lao để ghi. Tớ ghi lại câu này để nhớ là đã có những ngày êm đềm như thế.','sleep0'],
   ['bun','Cháu mới lớn thêm đúng một đốt ngón chân! Chú Xoài nhìn kỹ rồi bảo đó là đất vườn dính dưới đệm chân.'],
-  ['mun','Mưa tạnh lúc nửa đêm. Trên mái ngói có mùi đất ẩm và mùi trà hoa cúc thoang thoảng từ khung cửa sổ khép hờ.'],
+  ['mun','Mưa tạnh lúc nửa đêm. Lão Cáo quét sạch lá rụng ngoài ngõ rồi lặng lẽ đặt thêm một chậu cúc vàng bên cổng.'],
   ['may','Em phát hiện anh Xoài lén đội thử chiếc mũ len vàng bà đan khi tưởng mọi người đi ngủ hết rồi. Hai lỗ tai vừa in luôn ạ.','sitb'],
   ['nghe','Chuông gió vỏ ốc sáng nay reo khác mọi hôm. Hóa ra gió đông nam về — ngoài khơi chắc trời trong lắm.'],
   ['khoi','Hôm nay cháu dẫn một bạn mèo con từ góc chợ về ăn ké. Bạn ấy nhìn ngọn đèn vàng mãi không chớp mắt, giống hệt cháu đêm đó.','sitb'],
@@ -526,5 +738,5 @@ const STORY_NK=[
   ['bun','Cháu đếm được mười hai ngôi sao trên sân thượng, xong ngủ quên. Sáng dậy thấy chăn vá đã đắp ngang người từ lúc nào.','sleep0'],
   ['nghe','Lật lại cuốn album, những trang trắng hồi trước giờ đã kín quá nửa. Tấm nào cũng có ít nhất một cái đuôi lọt vào góc ảnh.'],
   ['may','Gió se lạnh rồi. Chiếc ghế mây bên cửa sổ trở thành chỗ đắt khách nhất nhà — muốn ngồi phải xếp hàng từ sau bữa trưa.','sitb'],
-  ['xoai','Tết sắp tới rồi. Tớ đã quét sạch bậc thềm, lau bóng chụp đèn, chỉ chờ tiếng bước chân quen thuộc ngoài cổng gỗ thôi.','sitt'],
+  ['you','Một ngày bình dị nữa trôi qua bên tiếng rừ rừ của cả đàn mèo. Chỉ cần mở cửa ra thấy mọi người khỏe mạnh là đủ hạnh phúc rồi.'],
 ];

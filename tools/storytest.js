@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process')
 let STORE=null;globalThis.localStorage={getItem(k){return k==='meoxu_v2'?STORE:null},setItem(k,v){if(k==='meoxu_v2')STORE=v},removeItem(){}};
 (0,eval)(['data','wx-data','pw-data','med-data','garden-data','event-data','visit-data','story-data','price','game','wx','pw','med','meal','stray','garden','bond','visit','roomup','story','contest'].map(f=>rd('js/'+f+'.js')).join('\n;\n')+
   `\n;globalThis.T={get S(){return S},fresh,newCat,load,save,SP,FURN,FCATS,FEATS,BREEDS,ROOMS,MEDS,BOND,STORY,STORY_G,STORY_V,STORY_WHO,STORY_PG,STORY_NK,
-    storyS,storyAt,storyPage,storyGoals,storyPhase,storyStart,storySync,storyClaim,storyXp,buyItem,buySupply,buyRoom,setNotify:f=>{notify=f}};`);
+    storyS,storyAt,storyPage,storyGoals,storyPhase,storyStart,storySync,storyClaim,storyXp,storyBeatBoss,STORY_BOSSES,buyItem,buySupply,buyRoom,setNotify:f=>{notify=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null&&info!==''?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
 const {STORY,STORY_G,STORY_WHO,STORY_PG,STORY_NK}=T,ALL=STORY.flatMap(c=>c.g),PG=STORY_PG.flat();
@@ -27,13 +27,15 @@ const reach=g=>{const S=T.S,n=g.n;
     adopt:()=>{S.vis={g:{},ad:['1.0.0']}},
     contest:()=>{S.ct={e:{u:[1]},n:{}}},
     rup:()=>{S.rup={living:Math.min(3,n),bedroom:Math.max(0,n-3)}},
+    boss:()=>{T.storyBeatBoss(g.b)},
   })[g.k]()};
 
 // 1. dữ liệu
-{ok('12 chương',STORY.length===12,STORY.length);
+{ok('20 chương',STORY.length===20,STORY.length);
   ok('Mỗi chương đúng 3 mục tiêu khác nhau',STORY.every(c=>c.g.length===3&&new Set(c.g.map(g=>g.k)).size===3));
-  ok('Cấp mở đúng bảng',STORY.map(c=>c.lv).join()==='1,2,3,4,5,6,8,10,12,14,16,18');
-  ok('Cảnh mở đầu 6–18 câu, cảnh kết 6–18 câu',STORY.every(c=>c.a.length>=6&&c.a.length<=18&&c.z.length>=6&&c.z.length<=18),STORY.map(c=>c.a.length+'/'+c.z.length).join(' '));
+  ok('Cấp mở đúng bảng 1..20',STORY.map(c=>c.lv).join()==='1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20');
+  ok('Cảnh mở đầu 5–18 câu, cảnh kết 5–18 câu',STORY.every(c=>c.a.length>=5&&c.a.length<=18&&c.z.length>=5&&c.z.length<=18),STORY.map(c=>c.a.length+'/'+c.z.length).join(' '));
+  ok('5 màn Contra Boss khớp với chương',T.STORY_BOSSES.length===5&&T.STORY_BOSSES.every(b=>STORY[b.ch]&&STORY[b.ch].boss===b.id&&STORY[b.ch].g.some(g=>g.k==='boss'&&g.b===b.id)));
   const L=STORY.flatMap(c=>[...c.a,...c.z]).concat(STORY_NK);
   ok('Người nói có trong STORY_WHO, giống mèo có thật',L.every(l=>STORY_WHO[l[0]]&&l[1])&&Object.values(STORY_WHO).every(w=>!w.sp||T.BREEDS.some(b=>b.id===w.sp)));
   ok('Dáng mèo hợp lệ',L.every(l=>!l[2]||['sit','sitb','sitt','sleep0','groom0'].includes(l[2])));
@@ -63,7 +65,7 @@ const reach=g=>{const S=T.S,n=g.n;
 // 3. chơi từ chương 1 tới hết rồi sang nhật ký
 {const S=reset(1);let xu=0,bad=[];
   ok('Bản lưu không có S.story: bắt đầu ở cảnh mở đầu chương 1',!S.story&&T.storyPhase()==='intro'&&S.story.ch===0);
-  for(let i=0;i<12;i++){const C=STORY[i];
+  for(let i=0;i<STORY.length;i++){const C=STORY[i];
     if(i&&C.lv>1){S.level=C.lv-1;if(T.storyPhase()!=='lock'||T.storyStart())bad.push('khóa '+(i+1))}
     S.level=C.lv;if(T.storyPhase()!=='intro'||!T.storyStart())bad.push('mở '+(i+1));
     if(!T.storyClaim(i).err)bad.push('nhận sớm '+(i+1));
@@ -72,15 +74,15 @@ const reach=g=>{const S=T.S,n=g.n;
     if(r.err||S.coins-c0<C.c||S.tickets-t0<C.tk||S.items.length-n0!==(C.fid?1:0))bad.push('thưởng '+(i+1));
     const c1=S.coins,n1=S.items.length;if(!T.storyClaim(i).err||!T.storyClaim().err||S.coins!==c1||S.items.length!==n1)bad.push('nhận hai lần '+(i+1));
   }
-  ok('Đủ 12 chương: khóa cấp, mở, xong mục tiêu, thưởng đúng một lần',!bad.length,bad.join(', ')||xu+' xu');
+  ok('Đủ 20 chương: khóa cấp, mở, xong mục tiêu, thưởng đúng một lần',!bad.length,bad.join(', ')||xu+' xu');
   const rel=S.items.filter(i=>T.FURN[i.fid].cat==='story');
   ok('Có đủ 8 kỷ vật trong Kho đồ, mã món không trùng',rel.length===8&&rel.every(i=>i.room===null)&&new Set(S.items.map(i=>i.iid)).size===S.items.length);
   let pb=[];for(let p=1;p<=40;p++){
-    if(S.story.ch!==11+p||T.storyPhase()!=='on'){pb.push('mở '+p);break}
+    if(S.story.ch!==STORY.length-1+p||T.storyPhase()!=='on'){pb.push('mở '+p);break}
     const C=T.storyAt(S.story.ch);C.g.forEach(reach);T.storySync();const t0=S.tickets,r=T.storyClaim();
     if(r.err||r.coins!==2000||r.fid||S.tickets-t0!==C.tk||!T.storyClaim().err)pb.push('trang '+p)}
   ok('40 trang nhật ký nối tiếp, mỗi trang thưởng một lần',!pb.length,pb.join(', '));
-  ok('got chỉ ghi chương, không phình theo trang',S.story.got.length===12);
+  ok('got chỉ ghi chương, không phình theo trang',S.story.got.length===STORY.length);
   const n=p=>T.storyPage(p).g.reduce((a,g)=>a+g.n/PG.find(x=>x.k===g.k).n,0);
   ok('Mục tiêu nhật ký tăng dần, tối đa gấp đôi',n(13)>n(1)&&T.storyPage(1e6).g.every(g=>g.n<=2*PG.find(x=>x.k===g.k).n),T.storyPage(1e6).g.map(g=>g.k+' '+g.n).join(', '));
   ok('Mọi loại mục tiêu nhật ký đều có lượt',new Set(Array.from({length:72},(_,i)=>T.storyPage(i+1).g.map(g=>g.k)).flat()).size===PG.length);
@@ -105,16 +107,16 @@ const reach=g=>{const S=T.S,n=g.n;
 {const S=reset(1);T.storyStart();S.st.feed=2;S.st.pet=3;T.storySync();T.save();T.load();
   const G=T.storyGoals();ok('Tải lại giữa chương giữ tiến độ',T.S.story.st==='on'&&G[0].done&&G[1].v===3,G.map(g=>g.v).join());
   T.S.story={ch:-4,st:'x',g:null,got:5};ok('S.story hỏng thì về đầu truyện',T.storyPhase()==='intro'&&T.S.story.ch===0);
-  T.S.story={ch:12,st:'intro',g:[],got:[0,1,2,3,4,5,6,7,8,9,10,11]};ok('Trang nhật ký có st=intro tự đổi sang on',T.storyPhase()==='on'&&T.S.story.st==='on');
+  T.S.story={ch:STORY.length,st:'intro',g:[],got:STORY.map((_,i)=>i)};ok('Trang nhật ký có st=intro tự đổi sang on',T.storyPhase()==='on'&&T.S.story.st==='on');
   const S2=reset(2);S2.story={ch:1,st:'intro',got:[0]};T.storyStart();S2.st.match=(S2.st.match||0)+2;T.storySync();
   ok('Ghép đôi mặt mèo (S.st.match) được tính cho mục tiêu mini chương 2',T.storyGoals().find(x=>x.g.k==='mini').done);
 }
 // 7. trọng tài thật nhận bản lưu sau mỗi lần nhận thưởng
 {const guard=(old,neu)=>{const o=spawnSync(process.execPath,[path.join(R,'tools/guard.js')],{input:JSON.stringify({old,neu,dt:60,issued:[],ack:0,pity:0,gift:{coins:0,tickets:0,cats:[]}})+'\n',encoding:'utf8'});
     const l=o.stdout.trim().split('\n');return JSON.parse(l[l.length-1])};
-  let bad=[];for(const i of [0,4,11,20]){const S=reset(i<12?STORY[i].lv:18);S.coins=5000;S.story={ch:i,st:'end',g:[1,1,1]};const old=JSON.parse(JSON.stringify(S));
+  let bad=[];for(const i of [0,4,11,19,24]){const S=reset(i<STORY.length?STORY[i].lv:20);S.coins=5000;S.story={ch:i,st:'end',g:[1,1,1]};const old=JSON.parse(JSON.stringify(S));
     const r=T.storyClaim(i),g=guard(old,JSON.parse(JSON.stringify(S)));if(r.err||g.ok!==1)bad.push((i+1)+': '+(r.err||g.why))}
-  ok('Trọng tài nhận thưởng chương 1, 5, 12 và một trang nhật ký',!bad.length,bad.join('; '));
+  ok('Trọng tài nhận thưởng chương 1, 5, 12, 20 và một trang nhật ký',!bad.length,bad.join('; '));
   const S=reset(18),old=JSON.parse(JSON.stringify(S));S.coins+=500000;ok('Tự cộng xu vẫn bị bắt',guard(old,JSON.parse(JSON.stringify(S))).ok===0);
 }
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);

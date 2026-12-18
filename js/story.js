@@ -40,7 +40,15 @@ const STORY_V={
   adopt:()=>Math.max(S.vis&&S.vis.ad?S.vis.ad.length:0,storyCnt('adopt')),
   contest:()=>S.ct&&(S.ct.e||Object.values(S.ct.n||{}).some(n=>n>0))?1:0,
   rup:()=>Object.values(S.rup||{}).reduce((a,n)=>a+(n|0),0),
+  boss:g=>(S.story&&S.story.boss&&S.story.boss[g.b])?1:0,
 };
+function storyBeatBoss(b){
+  const s=storyS();
+  if(!s.boss||typeof s.boss!=='object')s.boss={};
+  s.boss[b]=1;
+  storySync();
+  save();
+}
 function storyVal(g){
   if(!STORY_G[g.k].cnt)return STORY_V[g.k](g);
   const b=storyS().base,v=storyCnt(g.k);

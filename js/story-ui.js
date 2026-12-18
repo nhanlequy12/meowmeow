@@ -48,6 +48,7 @@ const STORY_GO={
   med(){closeModal();openMed('shop')},
   visit(){openVisits()},
   contest(){openContest()},
+  boss(g){if(typeof contraOpen==='function')contraOpen(g&&g.b!=null?g.b:0);else toast('Chế độ chiến đấu đang tải…',{icon:'⚔️'})},
   // đã có chậu đặt trong phòng thì tới thẳng chậu; nằm trong Kho đồ thì dẫn sang phòng trồng cây và mở Sắp xếp đồ; chưa có thì ra cửa hàng
   pot(){const it=S.items.find(i=>i.room&&S.rooms[i.room]&&FURN[i.fid]&&FURN[i.fid].gd);
     if(it){stHome();if(cur!==it.room)setRoom(it.room);openGarden(it.iid);return}
@@ -57,7 +58,7 @@ const STORY_GO={
       return stShop('rooms')}
     return stShop('garden')},
 };
-function storyGo(k){const f=STORY_GO[k];if(f)f()}
+function storyGo(k,g){const f=STORY_GO[k];if(f)f(g)}
 function stReward(C,i){return '<div class="sy-rw">Phần thưởng: 🪙 '+stFmt(C.c)+' · 🎟 '+C.tk+' vé · '+storyXp(i)+' kinh nghiệm'+(C.fid?' · <b>1 kỷ vật của bà</b>':'')+'</div>'}
 
 function stNow(){
@@ -68,7 +69,7 @@ function stNow(){
   h+=storyGoals().map(o=>{const D=STORY_G[o.g.k];
     return '<div class="sy-g'+(o.done?' ok':'')+'"><span class="sy-ck" aria-hidden="true">'+(o.done?'✅':'⬜')+'</span><div class="g"><div>'+D.t(o.g.n,o.g)+'</div>'+
       (o.done?'<small class="sy-ok">Đã xong</small>':'<div class="bar"><i style="width:'+Math.floor(o.v/o.g.n*100)+'%"></i></div><small class="dim">'+stFmt(o.v)+'/'+stFmt(o.g.n)+'</small>')+'</div>'+
-      (o.done?'':'<button class="sm" onclick="storyGo(\''+D.go+'\')">Đi tới</button>')+'</div>'}).join('');
+      (o.done?'':'<button class="sm'+(o.g.k==='boss'?' p':'')+'" onclick="storyGo(\''+D.go+'\','+JSON.stringify(o.g).replace(/"/g,'&quot;')+')">'+(o.g.k==='boss'?'⚔️ Chiến đấu!':'Đi tới')+'</button>')+'</div>'}).join('');
   return h+stReward(C,i)+(p==='end'?'<button class="go sy-b" onclick="storyPlay('+i+',\'z\')">▶ '+(C.page?'Đọc trang nhật ký':'Xem cảnh kết & nhận thưởng')+'</button>':C.page?'':'<button class="sm sy-b" onclick="storyPlay('+i+',\'a\',1)">Xem lại cảnh mở đầu</button>');
 }
 
@@ -124,18 +125,43 @@ function stGoRelic(fid){
   stHome(FURN[fid].n+' đang ở Kho đồ — chọn món để đặt vào phòng nhé.','✏️');if(typeof openArrange==='function')openArrange();
 }
 
+function stWhoIcon(W,sc){
+  if(!W)return '';
+  if(W.sp)return catTag(W.sp,sc||1.25);
+  const ic=W.human?'🏠':W.vil==='cao'?'🦊':W.vil==='chuot'?'🐭':W.vil==='thuyen'?'🏴‍☠️':W.vil==='mecha'?'🤖':'✨';
+  return '<div class="sy-port'+(W.vil?' vil':' hum')+'" style="--pc:'+(W.col||'#d48c32')+'">'+ic+'</div>';
+}
+
+function stBosses(){
+  const s=storyS(),B=typeof STORY_BOSSES!=='undefined'?STORY_BOSSES:[],beaten=s.boss||{};
+  const doneN=B.filter(b=>beaten[b.id]).length;
+  return '<h4>⚔️ Chiến dịch Contra 2D · Đã hạ '+doneN+'/'+B.length+' ác nhân</h4>'+
+    '<p class="dim sy-p">Điều khiển mèo đeo băng đô đỏ chạy, nhảy kép, ngắm bắn 8 hướng, nhặt đạn <b>[S]</b> 5 tia / <b>[R]</b> Siêu tốc / <b>[L]</b> Laser Cá Thu để hạ ác nhân!</p>'+
+    '<div class="sy-bossl">'+B.map(b=>{
+      const open=S.level>=b.lv||s.ch>=b.ch||s.got.includes(b.ch)||!!beaten[b.id];
+      const ok=!!beaten[b.id];
+      return '<div class="sy-bc'+(ok?' ok':'')+(open?'':' lk')+'">'+
+        '<div class="sy-bc-ic">'+(open?stWhoIcon(STORY_WHO[b.hero],1.25):'<div class="sy-port">🔒</div>')+'</div>'+
+        '<div class="g"><b>Màn '+(b.id+1)+': '+esc(b.name)+'</b> <small class="dim">· Chương '+(b.ch+1)+' (Cấp '+b.lv+')</small>'+
+        '<div class="sy-bc-b">💀 Boss: <b>'+esc(b.boss)+'</b>'+(b.phases>1?' · ⚡ 2 Phase':'')+(ok?' · <span class="sy-ok">🏆 Đã hạ</span>':'')+'</div>'+
+        '<p>'+esc(open?b.desc:'Đạt Cấp '+b.lv+' hoặc tới Chương '+(b.ch+1)+' để mở khóa trận chiến này.')+'</p></div>'+
+        (open?'<button class="sm '+(ok?'':'p')+'" onclick="contraOpen('+b.id+')">'+(ok?'🔄 Đánh lại':'⚔️ Vào trận!')+'</button>':'<span class="dim">🔒 Cấp '+b.lv+'</span>')+
+      '</div>';
+    }).join('')+'</div>';
+}
+
 function stCast(){
   const s=storyS(),bios=typeof STORY_BIOS!=='undefined'?STORY_BIOS:[],maxCh=Math.max(s.ch,...(s.got.length?s.got:[-1]));
   const met=bios.filter(b=>maxCh>=b.at||s.got.includes(b.at));
-  return '<h4>Những người bạn quanh ngôi nhà · '+met.length+'/'+bios.length+'</h4><div class="sy-cast">'+bios.map(b=>{
+  return '<h4>Nhân vật & Ác nhân · '+met.length+'/'+bios.length+'</h4><div class="sy-cast">'+bios.map(b=>{
     const W=STORY_WHO[b.id];if(!W)return '';
     const open=maxCh>=b.at||s.got.includes(b.at);
-    if(!open)return '<div class="sy-bio lock"><div class="sy-bio-ic unk">'+catTag(W.sp,1.2)+'</div><div class="g"><b>???</b> <small class="dim">· Gặp ở Chương '+(b.at+1)+'</small></div></div>';
+    if(!open)return '<div class="sy-bio lock"><div class="sy-bio-ic unk">'+stWhoIcon(W,1.2)+'</div><div class="g"><b>???</b> <small class="dim">· Gặp ở Chương '+(b.at+1)+'</small></div></div>';
     const secs=(b.secrets||[]).map(([ch,txt])=>{
       const ok=s.got.includes(ch);
       return '<div class="sy-sec'+(ok?'':' lk')+'">'+(ok?'✦ '+esc(txt):'🔒 Mở khóa sau Chương '+(ch+1))+'</div>';
     }).join('');
-    return '<div class="sy-bio"><div class="sy-bio-ic">'+catTag(W.sp,1.3)+'</div><div class="g"><b style="color:'+(W.col||'var(--ink)')+'">'+esc(W.n)+'</b> <small class="dim">· '+esc(b.role)+'</small><p>'+esc(b.bio)+'</p>'+secs+'</div></div>';
+    return '<div class="sy-bio'+(W.vil?' vil':'')+'"><div class="sy-bio-ic">'+stWhoIcon(W,1.3)+'</div><div class="g"><b style="color:'+(W.col||'var(--ink)')+'">'+esc(W.n)+'</b> <small class="dim">· '+esc(b.role)+'</small><p>'+esc(b.bio)+'</p>'+secs+'</div></div>';
   }).join('')+'</div>';
 }
 
@@ -144,13 +170,16 @@ function openStory(t){
   if(t)stTab=t;
   storySync();const s=storyS();if(s.st==='intro'&&storyPhase()!=='lock')s.seen=s.ch;
   const doneR=STORY.filter((C,i)=>C.fid&&s.got.includes(i)).length,totR=STORY.filter(C=>C.fid).length;
-  const maxCh=Math.max(s.ch,...(s.got.length?s.got:[-1])),metC=(typeof STORY_BIOS!=='undefined'?STORY_BIOS:[]).filter(b=>maxCh>=b.at||s.got.includes(b.at)).length;
+  const bios=typeof STORY_BIOS!=='undefined'?STORY_BIOS:[];
+  const maxCh=Math.max(s.ch,...(s.got.length?s.got:[-1])),metC=bios.filter(b=>maxCh>=b.at||s.got.includes(b.at)).length;
+  const totB=typeof STORY_BOSSES!=='undefined'?STORY_BOSSES.length:0,doneB=s.boss?Object.keys(s.boss).filter(k=>s.boss[k]).length:0;
   const B=(k,lb)=>'<button class="sm'+(stTab===k?' on':'')+'" onclick="openStory(\''+k+'\')">'+lb+'</button>';
-  const tabs='<div class="sy-tabs">'+B('story','📖 Câu chuyện')+B('relics','🏺 Kỷ vật ('+doneR+'/'+totR+')')+B('cast','🐾 Nhân vật ('+metC+'/8)')+'</div>';
+  const tabs='<div class="sy-tabs">'+B('story','📖 Câu chuyện')+B('boss','⚔️ Trận chiến ('+doneB+'/'+totB+')')+B('relics','🏺 Kỷ vật ('+doneR+'/'+totR+')')+B('cast','🐾 Nhân vật ('+metC+'/'+bios.length+')')+'</div>';
   let body='';
-  if(stTab==='relics')body='<div class="sy-single">'+stRelics(false)+'</div>';
+  if(stTab==='boss')body='<div class="sy-single">'+stBosses()+'</div>';
+  else if(stTab==='relics')body='<div class="sy-single">'+stRelics(false)+'</div>';
   else if(stTab==='cast')body='<div class="sy-single">'+stCast()+'</div>';
-  else body='<div class="sy-pages"><section class="sy-pl">'+stNow()+stRelics(true)+'</section><section class="sy-pr">'+stDiary()+'<h4>Hành trình 4 hồi</h4>'+stChapters()+'</section></div>';
+  else body='<div class="sy-pages"><section class="sy-pl">'+stNow()+stRelics(true)+'</section><section class="sy-pr">'+stDiary()+'<h4>Hành trình 6 hồi · 20 chương</h4>'+stChapters()+'</section></div>';
   stOwn=1;try{modal('<div class="sy-book"><h3>📖 Ngôi nhà có đèn vàng</h3>'+tabs+body+'</div>')}finally{stOwn=0}
   $('modal').classList.add('stw');
 }
@@ -309,16 +338,16 @@ function stNext(){
   clearTimeout(o.autoTm);
   if(o.tm){o.full();return}
   if(++o.n>=o.L.length){stEnd();return}
-  const [who,tx,pose,x]=o.L[o.n],W=STORY_WHO[who]||STORY_WHO.nar,q=s=>o.el.querySelector(s),side=who==='xoai'?'l':'r';
+  const [who,tx,pose,x]=o.L[o.n],W=STORY_WHO[who]||STORY_WHO.nar,q=s=>o.el.querySelector(s),side=(who==='xoai'||who==='you')?'l':'r';
   if(x&&x.lit)o.el.classList.add('lit');
   if(x&&x.bgm){o.bgm=x.bgm;if(typeof bgmCheck==='function')bgmCheck()}
   if(x&&x.fx==='shake'&&!stRM()){o.el.classList.remove('shk');void o.el.offsetWidth;o.el.classList.add('shk')}
   if(x&&x.fx==='flash'&&!stRM()){o.el.classList.remove('fls');void o.el.offsetWidth;o.el.classList.add('fls')}
   if(x&&x.fx==='chime'&&typeof sfx==='function')sfx('story_chime',{force:1});
   o.el.querySelectorAll('.sy-cat').forEach(e=>e.classList.remove('on'));
-  if(W.sp){
+  if(W.sp||W.vil||W.human){
     const e=q('.sy-cat.'+side),emoTag=x&&x.em&&ST_EMO[x.em]?'<i class="sy-em">'+ST_EMO[x.em]+'</i>':'';
-    e.innerHTML=emoTag+stCat(W.sp,pose||'sit');void e.offsetWidth;e.classList.add('on');
+    e.innerHTML=emoTag+(W.sp?stCat(W.sp,pose||'sit'):stWhoIcon(W,1.8));void e.offsetWidth;e.classList.add('on');
   }
   const whoEl=q('.sy-who'),nm=x&&x.as||W.n;
   whoEl.textContent=nm;whoEl.style.color=W.col||'var(--gold)';
@@ -344,7 +373,15 @@ function stClose(){
 // hết cảnh hoặc bấm Bỏ qua: mở đầu thì bắt đầu chương, kết thì sang màn nhận thưởng
 function stEnd(){
   const o=ST_SC;if(!o||o.rw)return;clearInterval(o.tm);clearTimeout(o.autoTm);clearTimeout(o.cardTm);o.tm=0;o.waitCh=null;
-  if(o.re||o.part==='a'){stClose();if(!o.re){storyStart();render()}openStory();return}
+  if(o.re||o.part==='a'){
+    const C=storyAt(o.i),bIdx=!o.re&&o.part==='a'&&C&&C.boss!=null?C.boss:null;
+    stClose();
+    if(!o.re){storyStart();render()}
+    if(bIdx!=null&&typeof contraOpen==='function'&&!(storyS().boss&&storyS().boss[bIdx])){
+      contraOpen(bIdx);return;
+    }
+    openStory();return;
+  }
   const C=storyAt(o.i),f=C.fid&&FURN[C.fid],lore=f&&typeof STORY_LORE!=='undefined'?STORY_LORE[f.id]:null;o.rw=1;
   if(o.L.some(l=>l[3]&&l[3].lit))o.el.classList.add('lit');
   o.el.classList.add('rw');

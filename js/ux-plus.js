@@ -227,6 +227,7 @@ function uxCanHotkey(e){
   const gz=document.getElementById('gz');if(gz&&gz.classList.contains('on'))return false;
   const pop=document.getElementById('pop');if(pop&&pop.classList.contains('on'))return false;
   if(document.getElementById('mxtitle'))return false;
+  const ct=document.getElementById('stcontra');if(ct&&ct.classList.contains('on'))return false;
   if(typeof PL!=='undefined'&&PL&&PL.on)return false;
   return true;
 }

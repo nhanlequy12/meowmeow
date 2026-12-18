@@ -1,6 +1,13 @@
-## Mèo Xu cho Windows, bản 1.2.14 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.15 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.15
+
+- **Cốt truyện mở rộng lên 6 Hồi · 20 Chương (Cấp 1 → 20):** Hành trình kiểu Stardew Valley giàu thăng trầm cùng **Bạn (Chủ nhà)** và cả đàn mèo (Xoài, Mun, Mây, Cô Ba, Bún, Nghệ, Bác Mướp, Khói) — từ những ngày ấm áp đầu tiên, đêm bão mất điện, bí mật đồng hồ 7 giờ 15, lệnh giải tỏa của Tập Đoàn Hắc Miêu, khúc trầm cảm động của Lão Cáo cho tới đại kết thúc sum họp bình minh.
+- **Chế độ bắn súng hành động 2D kiểu Contra (5 màn Boss độc lập):** Tại các chương đụng độ ác nhân (Chương 5, 9, 14, 17, 19), bạn trực tiếp điều khiển mèo đeo băng đô đỏ chạy, ngồi bắn, nhảy kép, ngắm 8 hướng và lướt né đạn (`WASD`/Mũi tên, `J`/`Z` bắn, `Space`/`K` nhảy, `Shift`/`L` lướt — có đủ phím cảm ứng trên điện thoại).
+- **Hộp đạn bay chuẩn Contra & 5 Trùm nhiều chiêu thức:** Bắn rớt hộp đạn bay để nhặt **`[S]` Bắn 5 tia**, **`[R]` Siêu tốc**, **`[L]` Laser Cá Thu xuyên giáp** và **`♥` Cá Hồi hồi máu**. Đối đầu Xe Lồng Sắt Lão Cáo, Vua Chuột Thiết Giáp, Chiến Thuyền Hơi Nước Đen, Tháp Pháo Đồng Hồ (2 Phase) và Trùm Cuối Đại Tướng Mecha-Kuro (2 Phase). Có chế độ **Dễ (5 tim)** để ai cũng vượt qua nhẹ nhàng.
+- **Nhạc Boss Rock-Chiptune & Sổ truyện 4 tab:** Thêm bản nhạc chiến đấu riêng `Chiến trận Contra` (136 BPM), trọn bộ hiệu ứng súng/laser/nổ/chiến thắng, chân dung Chủ nhà & 4 Ác nhân trong sân khấu thoại, và tab **`⚔️ Trận chiến`** trong Sổ truyện để đánh lại bất kỳ màn Boss nào đã mở.
 
 ### Có gì mới ở 1.2.14
 
@@ -149,8 +156,8 @@ Cài bản 1.2.12 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.14.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,0 MB |
-| `MeoXu-1.2.14-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,2 MB |
+| `MeoXu-Setup-1.2.15.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,0 MB |
+| `MeoXu-1.2.15-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,3 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -160,14 +167,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.14.exe` | `e19b3abe98a15ec56e804678ced04d12cb0da130af9004613cb464a4940eacc8` |
-| `MeoXu-1.2.14-portable.exe` | `f407cd6a2930a47e27507efafd80be1ee3dac7b67dee54f167b2e10914ae1c22` |
+| `MeoXu-Setup-1.2.15.exe` | `237c8fa677605d2ebf658a042eea5be0a511ed6afbdce8e23d2f5765cd35b842` |
+| `MeoXu-1.2.15-portable.exe` | `55d0d412b9166a4c54480bc03b01aa94ea20a086bbba644352ccf86dd3506669` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.14.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.14-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.15.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.15-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.

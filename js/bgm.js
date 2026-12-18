@@ -66,6 +66,11 @@ const BGM_T={
     {w:'triangle',v:.095,r:.85,notes:'G2 . . G2 D3 . . .  E2 . . E2 B2 . . .  C3 . . C3 G2 . . .  G2 . . G2 D3 . . .  C3 . . C3 G2 . . .  A2 . . A2 E3 . . .  D3 . . D3 A2 . F#2 .  G2 . . D3 G2 . . .'},
     {w:'sine',v:.022,a:.12,r:1,notes:'G3+B3+D4 - - - - - - -  E3+G3+B3 - - - - - - -  C4+E4+G4 - - - - - - -  G3+B3+D4 - - - - - - -  C4+E4+G4 - - - - - - -  A3+C4+E4 - - - - - - -  D4+F#4+A4 - - - - - - -  G3+B3+D4 - - - - - - -'},
   ]},
+  story_boss:{n:'Chiến trận Contra',bpm:136,sub:2,parts:[
+    {w:'square',v:.038,r:.85,notes:'E5 E5 G5 A5 B5 - A5 G5  A5 . G5 F#5 E5 - . .  G5 G5 A5 B5 D6 - C6 B5  A5 - B5 - E6 - . .  E5 . B5 A5 G5 F#5 E5 D5  C5 . G5 F#5 E5 . D5 C5  B4 . F#5 E5 D#5 . F#5 B5  E5 - - . . . . .'},
+    {w:'triangle',v:.11,r:.75,notes:'E2 E2 E3 E2 E2 E2 E3 E2  C2 C2 C3 C2 D2 D2 D3 D2  G2 G2 G3 G2 G2 G2 G3 G2  A2 A2 A3 A2 B2 B2 B3 B2  E2 E2 E3 E2 D2 D2 D3 D2  C2 C2 C3 C2 A2 A2 A3 A2  B1 B1 B2 B1 B1 B1 B2 B1  E2 E2 G2 B2 E3 . . .'},
+    {w:'square',v:.018,r:.45,notes:'. E4 . B4 . E4 . B4  . C4 . G4 . D4 . A4  . G4 . D5 . G4 . D5  . A4 . E5 . B4 . F#5  . E4 . B4 . D4 . A4  . C4 . G4 . A3 . E4  . B3 . F#4 . B3 . F#4  . E4 . G4 . B4 . .'},
+  ],hat:{v:.011,p:'x x x . x x x .'}},
 };
 Object.keys(BGM_T).forEach(k=>BGM_T[k].id=k);
 const BGM_VOLK=1.2;   // âm lượng thật = S.set.bgmv × BGM_VOLK × độ to từng nốt: mức mặc định 0,6 cho đỉnh khoảng 0,09–0,14, tối đa (1) khoảng 0,15–0,24
@@ -136,7 +141,7 @@ const bgmVolOf=()=>{const v=S&&S.set&&S.set.bgmv;return typeof v==='number'?clam
 const BGM_SONGS={nang:{n:'Nắng trên đệm mèo',src:'audio/nang-tren-dem-meo.mp3'}};
 const BGM_SONGK=.85;
 const bgmSrc=()=>{const s=S&&S.set&&S.set.bgms;return s==='auto'||s==='mine'||BGM_SONGS[s]?s:'nang'};
-const bgmStoryCue=()=>typeof storyBgmCue==='function'?storyBgmCue():null;
+const bgmStoryCue=()=>typeof contraBgmActive==='function'&&contraBgmActive()?'story_boss':(typeof storyBgmCue==='function'?storyBgmCue():null);
 bgmHook(bgmStoryCue);
 const bgmSongMode=()=>{if(BGM.force||bgmStoryCue())return false;const s=bgmSrc();return s!=='auto'&&!BGM.err[s]&&(s!=='mine'||!!BGM.mine)};
 const bgmGain=()=>bgmVolOf()*(bgmSongMode()?BGM_SONGK:BGM_VOLK);
