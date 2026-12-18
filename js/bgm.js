@@ -86,6 +86,16 @@ const BGM_T={
     {w:'sine',v:.09,r:.9,notes:'F2 - . C3 . .  A2 - . E3 . .  Bb2 - . F3 . .  C3 - . G2 . .  D2 - . A2 . .  Bb2 - . F3 . .  G2 - . C3 . .  F2 - - . . .'},
     {w:'triangle',v:.022,a:.06,r:1.05,notes:'. . F3+A3+C4 . F3+A3+C4 .  . . E3+A3+C4 . E3+A3+C4 .  . . F3+Bb3+D4 . F3+Bb3+D4 .  . . E3+G3+C4 . E3+G3+C4 .  . . F3+A3+D4 . F3+A3+D4 .  . . F3+Bb3+D4 . F3+Bb3+D4 .  . . G3+Bb3+D4 . G3+C4+E4 .  F3+A3+C4 - - . . .'},
   ]},
+  story_festival:{n:'Đêm Hội Ngõ Đèn Vàng',bpm:120,sub:2,parts:[
+    {w:'triangle',v:.078,r:1.05,bell:1,notes:'G5 . A5 C6 D6 - C6 A5  G5 E5 G5 A5 G5 - . .  C6 . D6 E6 D6 - C6 A5  G5 . A5 G5 E5 - . .  A5 . C6 D6 E6 - D6 C6  A5 G5 E5 G5 A5 - . .  G5 . E5 D5 C5 . D5 E5  G5 - C6 - . . . .'},
+    {w:'triangle',v:.11,r:.72,notes:'C3 . G2 . C3 . G2 .  A2 . E2 . A2 . E2 .  F2 . C3 . G2 . D3 .  C3 . G2 . C3 . . .  F2 . C3 . F2 . C3 .  A2 . E2 . A2 . E2 .  D2 . A2 . G2 . D3 .  C3 . G2 . C3 . . .'},
+    {w:'sine',v:.024,r:.55,bell:1,notes:'. E4+G4 . E4+G4 . E4+G4 . .  . C4+E4 . C4+E4 . C4+E4 . .  . F4+A4 . F4+A4 . G4+D5 . .  . E4+G4 . C4+E4 . E4+G4 . .  . F4+A4 . F4+A4 . F4+A4 . .  . C4+E4 . C4+E4 . C4+E4 . .  . D4+A4 . D4+A4 . G4+B4 . .  . E4+G4 . E4+G4 C5 . . .'},
+  ],hat:{v:.01,p:'x . x x x . x .'}},
+  story_chrono:{n:'Đồng Hồ Cát Thời Gian',bpm:142,sub:2,parts:[
+    {w:'square',v:.036,r:.88,bell:1,notes:'D5 . F5 A5 Bb5 - A5 G5  A5 - F5 . E5 . C#5 E5  D5 . A5 . D6 - C#6 Bb5  A5 - - . G5 F5 E5 C#5  F5 . A5 D6 C#6 - Bb5 A5  G5 - Bb5 . A5 G5 F5 E5  D5 . F5 A5 C#6 - A5 E5  D6 - - . A5 . . .'},
+    {w:'triangle',v:.115,r:.7,notes:'D2 D3 D2 D3 D2 D3 D2 D3  A1 A2 A1 A2 A1 C#2 E2 A2  Bb1 Bb2 Bb1 Bb2 G2 G3 G2 G3  A1 A2 A1 A2 A1 A2 E2 A2  D2 D3 D2 D3 Bb1 Bb2 Bb1 Bb2  G2 G3 G2 G3 C2 C3 C2 C3  F2 F3 F2 F3 A1 A2 C#2 E2  D2 D3 A2 D3 D2 . . .'},
+    {w:'triangle',v:.024,r:.42,notes:'A4 . E5 . A4 . E5 .  A4 . C#5 . E5 . C#5 .  Bb4 . F5 . Bb4 . D5 .  A4 . C#5 . E5 . A5 .  D5 . A4 . D5 . Bb4 .  G4 . D5 . G4 . C5 .  F4 . A4 . E4 . C#5 .  D4+F4+A4 . . D4+F4+A4 . . . .'},
+  ],hat:{v:.012,p:'x . x . x x x .'}},
 };
 Object.keys(BGM_T).forEach(k=>BGM_T[k].id=k);
 const BGM_VOLK=1.2;   // âm lượng thật = S.set.bgmv × BGM_VOLK × độ to từng nốt: mức mặc định 0,6 cho đỉnh khoảng 0,09–0,14, tối đa (1) khoảng 0,15–0,24
@@ -162,6 +172,7 @@ const bgmStoryCue=()=>{
     if(typeof c==='string'&&BGM_T[c])return c;
     if(c)return 'story_boss';
   }
+  if(typeof festivalBgmActive==='function'&&festivalBgmActive())return 'story_festival';
   if(typeof heartBgmActive==='function'&&heartBgmActive())return 'story_heart';
   return typeof storyBgmCue==='function'?storyBgmCue():null;
 };

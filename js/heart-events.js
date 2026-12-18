@@ -1,9 +1,10 @@
 "use strict";
-/* ============ TÂM SỰ RIÊNG (HEART EVENTS · v1.2.17) ============
-   9 nhân vật × 2 tập tâm sự tương tác kiểu Stardew Valley = 18 kỷ niệm ấm áp.
+/* ============ TÂM SỰ RIÊNG (HEART EVENTS · v1.2.19) ============
+   9 nhân vật × 3 tập tâm sự tương tác kiểu Stardew Valley = 27 kỷ niệm ấm áp & Huy hiệu Lời Hứa Trọn Đời.
    Lưu độc lập trong localStorage['meoxu_hearts_v1'] — TUYỆT ĐỐI không ghi vào S.
    API công khai: heartEventsTabHtml(), heartUnreadCount(), openHeartEvents(),
-                  heartPlay(charId, epIdx), heartBgmActive(). */
+                  heartPlay(charId, epIdx), heartBgmActive(),
+                  heartCompletedTotal(), heartEternalCount(). */
 
 const HEART_STORE_KEY = 'meoxu_hearts_v1';
 
@@ -64,6 +65,32 @@ const HEART_EVENTS = [
           quote: '“Có bạn đứng cạnh bên, tớ chẳng còn sợ những buổi sáng phải nói lời chia tay nữa.”',
         },
       },
+      {
+        lv: 31,
+        ch: 29,
+        title: 'Lời hứa dưới ngọn đèn vàng năm mươi năm',
+        sub: 'Tập 3 · Lời Hứa Trọn Đời — Tiếp nối sợi dây gắn kết từ Đêm Tuyết Đầu Tiên.',
+        intro: [
+          ['nar', 'Ngoài sân tuyết đầu mùa lất phất rơi qua quầng sáng vàng ấm. Xoài đặt bức ảnh cụ tổ đứng bên bà năm hai mươi tuổi xuống cạnh ấm trà hoa cúc, rồi ngước đôi mắt ánh mật ong nhìn bạn.'],
+          ['xoai', 'Chủ nhà này… suốt mấy ngày nay tớ cứ nhìn mãi bức ảnh Đêm Tuyết Đầu Tiên. Năm mươi năm trước cụ tổ của tớ gặp bà ở đúng bậc thềm gỗ này, còn bây giờ thì tới lượt tớ gặp bạn.'],
+          ['xoai', 'Hồi đầu tớ cứ nghĩ mình chỉ cần gác cổng, trông nhà cho bà tới khi bà về là xong nhiệm vụ. Tớ chưa từng nghĩ mình sẽ gắn bó với một người đến mức chỉ nghe tiếng chìa khóa ngoài cổng đã thấy tim rộn ràng.'],
+          ['xoai', 'Dù sau này mùa xuân hoa nở, mùa hạ giông về hay năm mươi mùa tuyết nữa có rơi xuống mái ngói này… tớ chỉ muốn được chạy ra đón bạn đầu tiên mỗi ngày, suốt cả đời luôn.'],
+        ],
+        choice: {
+          opts: [
+            ['“Mình cũng hứa: mỗi ngày về nhà, người đầu tiên mình gọi tên sẽ luôn là Xoài.”', 'Hừm… bạn nói thế làm mắt tớ cay xè rồi đấy nhé! Nào, chạm tay vào đệm chân tớ đóng dấu lời thề trọn đời đi — cấm ai được quên đấy!'],
+            ['“Ngọn đèn vàng này thuộc về cả hai đứa mình, sẽ chẳng bao giờ tắt đâu Xoài ơi.”', 'Nghe bạn nói vậy tớ thấy ấm hơn cả nằm cạnh bếp lửa! Tớ lấy danh dự Đội trưởng băng đô đỏ thề sẽ ở bên bạn mãi mãi!'],
+          ],
+        },
+        outro: [
+          ['nar', 'Xoài khẽ áp trán vào lòng bàn tay bạn thật lâu, tiếng rừ rừ trầm ấm hòa cùng tiếng quả lắc đồng hồ đều đặn như một lời hứa vượt qua mọi mùa tuyết rơi.'],
+        ],
+        pledge: 'Huy hiệu Lời Hứa Trọn Đời · Đội Trưởng Đèn Vàng',
+        keepsake: {
+          title: 'Lời thề bậc thềm năm mươi năm',
+          quote: '“Từ thế hệ của bà đến hôm nay và mãi về sau, chỉ cần bạn mở cửa bước vào là tớ vẫn ngồi ngay góc nắng ấm nhất chờ bạn.”',
+        },
+      },
     ],
   },
   {
@@ -120,6 +147,32 @@ const HEART_EVENTS = [
         keepsake: {
           title: 'Ánh hổ phách trên mái ngói',
           quote: '“Trong bóng đêm dài nhất, chỉ cần biết có người đang đợi mình về ăn cơm là đủ dũng khí đi qua mọi cơn bão.”',
+        },
+      },
+      {
+        lv: 22,
+        ch: 20,
+        title: 'Chiếc chuông bạc nhỏ cho người gác đêm',
+        sub: 'Tập 3 · Lời Hứa Trọn Đời — Khi bóng đen im lặng chọn bước song hành dưới ánh đèn.',
+        intro: [
+          ['nar', 'Đêm trăng tròn yên ả trên sân thượng lộng gió. Mun lấy từ dưới viên ngói góc mái ra một sợi dây đỏ buộc chiếc chuông bạc tí hon, đặt nhẹ trước mũi giày bạn.'],
+          ['mun', 'Trước đây tôi ghét nhất là đeo chuông, vì trinh sát bóng đêm mà phát ra tiếng động thì còn gì là bí mật nữa.'],
+          ['mun', 'Nhưng dạo gần đây tôi nhận ra: mỗi lần tôi đi tuần về khuya, chủ nhà hay thức chờ nghe xem tôi đã nhảy xuống hiên chưa. Nếu tôi đi êm quá, bạn lại phải thấp thỏm nhìn ra cửa sổ.'],
+          ['mun', 'Chủ nhà đeo chiếc chuông nhỏ này vào vòng cổ cho tôi được không? Từ giờ chỉ cần nghe tiếng “keng” rất khẽ ngoài cửa, bạn cứ yên tâm ngủ ngon nhé — tôi đã về nhà rồi.'],
+        ],
+        choice: {
+          opts: [
+            ['Nhẹ nhàng buộc sợi dây chuông cho Mun: “Nghe tiếng chuông là mình biết bình yên rồi.”', '… *khẽ nheo mắt mỉm cười* … Tiếng chuông này tôi chỉ để dành cho một mình ngôi nhà này nghe thôi. Cảm ơn bạn vì đã luôn chờ tôi.'],
+            ['“Từ nay dù mưa hay nắng, mình sẽ luôn để dành một góc ấm cạnh cửa sổ cho Mun.”', 'Vậy tôi hứa sẽ không bao giờ lặng lẽ biến mất nữa. Đời này, bước chân đi tuần nào của tôi cũng sẽ quay về đúng bậu cửa có bạn.'],
+          ],
+        },
+        outro: [
+          ['nar', 'Một tiếng chuông bạc nhỏ ngân khẽ trong gió đêm. Mun ngồi sát cạnh vai bạn, đôi mắt hổ phách phản chiếu ánh trăng dịu dàng chưa từng thấy.'],
+        ],
+        pledge: 'Huy hiệu Lời Hứa Trọn Đời · Người Gác Đêm Bình An',
+        keepsake: {
+          title: 'Tiếng chuông bạc dưới hiên trăng',
+          quote: '“Tôi chẳng cần ẩn mình trong bóng tối nữa — bởi vì có người đang lắng nghe từng nhịp chân tôi trở về.”',
         },
       },
     ],
@@ -180,6 +233,32 @@ const HEART_EVENTS = [
           quote: '“Dù ngoài kia có gió lớn cỡ nào, chỉ cần quay về đây là luôn có một bát súp nóng và chiếc khăn ấm chờ sẵn.”',
         },
       },
+      {
+        lv: 23,
+        ch: 21,
+        title: 'Ô vải thêu ánh đèn ở góc tấm chăn vá',
+        sub: 'Tập 3 · Lời Hứa Trọn Đời — Mũi kim dịu dàng khâu trọn bốn mùa ấm áp.',
+        intro: [
+          ['nar', 'Chiều muộn nắng nghiêng qua khung cửa gỗ. Mây trải rộng tấm chăn vá của bà trên thảm, chỉ tay vào một ô vải vàng mật ong mới tinh thêu hình ngọn đèn bão nhỏ xíu ở chính giữa.'],
+          ['may', 'Chủ nhà nhìn nè… em đã hoàn thành ô vải thứ mười ba mà hồi trước hai đứa mình từng nhắc tới rồi đấy ạ!'],
+          ['may', 'Mỗi mũi chỉ vàng này em đều khâu thật chậm, vừa khâu vừa nhớ tới lúc cả nhà cùng trú mưa, lúc đi biển Đảo Mèo, và cả những buổi chiều bình thường chỉ ngồi uống trà hoa cúc cùng nhau.'],
+          ['may', 'Em không giỏi nói những lời lớn lao đâu, nhưng em hứa suốt bốn mùa sau này, dù chủ nhà đi đâu mệt mỏi cỡ nào, về tới đây luôn có một góc chăn thơm nắng và vòng tay ấm áp của em chờ sẵn ạ.'],
+        ],
+        choice: {
+          opts: [
+            ['“Ô vải thứ mười ba này đẹp nhất tấm chăn luôn — cảm ơn Mây đã giữ ấm trái tim cả nhà.”', 'Hihi, chủ nhà chạm vào xem có ấm tay không ạ? Từ nay mỗi năm qua đi mình lại thêu thêm một ngôi sao nhỏ bên cạnh ngọn đèn này nhé!'],
+            ['“Mình hứa cũng sẽ luôn che chở để Mây chẳng bao giờ phải lo lắng một mình nữa.”', 'Dạ… nghe chủ nhà nói câu ấy mà lòng em mềm tan như đám mây chiều luôn! Ở bên chủ nhà chính là giấc mơ dịu dàng nhất của em ạ.'],
+          ],
+        },
+        outro: [
+          ['nar', 'Mây kéo một góc tấm chăn vá đắp nhẹ lên tay bạn rồi cuộn tròn tựa sát bên cạnh, hương hoa cúc khô dịu nhẹ lan khắp căn phòng.'],
+        ],
+        pledge: 'Huy hiệu Lời Hứa Trọn Đời · Hơi Ấm Trăm Mùa',
+        keepsake: {
+          title: 'Ô vải thứ mười ba thêu đèn vàng',
+          quote: '“Chỉ cần còn người để em pha một tách trà hoa cúc mỗi chiều, ngôi nhà này sẽ mãi mãi là mùa xuân dịu êm nhất.”',
+        },
+      },
     ],
   },
   {
@@ -236,6 +315,32 @@ const HEART_EVENTS = [
         keepsake: {
           title: 'Bút ký Biên niên sử con ngõ',
           quote: '“Những niềm vui nho nhỏ nếu có người nhớ giùm, sẽ trở thành ánh sáng sưởi ấm cả một đời.”',
+        },
+      },
+      {
+        lv: 24,
+        ch: 22,
+        title: 'Bìa vàng cho quyển Biên niên sử trọn đời',
+        sub: 'Tập 3 · Lời Hứa Trọn Đời — Lời hẹn viết tiếp chuyện vui khắp con ngõ không có trang cuối.',
+        intro: [
+          ['nar', 'Bên giàn hoa giấy rực nắng, Cô Ba Tam Thể vừa đóng xong một tấm bìa mới bằng giấy lụa vàng óng cho cuốn Biên niên sử con ngõ đã dày cộm.'],
+          ['tam', 'Chủ nhà lại đây duyệt giúp tôi dòng đề tựa mới nào! Tôi ghi là: “Biên niên sử Ngôi Nhà Đèn Vàng — Tập một cho trăm năm đầu tiên”.'],
+          ['tam', 'Thật lòng nhé, hồi trước tôi hay leo hàng rào hóng chuyện khắp phố là vì sợ nỗi cô đơn lúc con ngõ vắng tanh. Chạy đông chạy tây cho đỡ thấy nhà cửa im ắng quá thôi.'],
+          ['tam', 'Bây giờ thì khác hẳn rồi! Tôi vẫn sẽ làm phóng viên số một của khu phố, nhưng không phải để chạy trốn sự vắng vẻ nữa — mà để ghi lại từng ngày hạnh phúc của chủ nhà và cả đại gia đình mình suốt đời luôn!'],
+        ],
+        choice: {
+          opts: [
+            ['“Hẹn Cô Ba trăm năm nữa mình vẫn ngồi bên giàn hoa giấy đọc lại quyển sổ này nhé!”', 'Chốt đơn ngay lập tức!! Đến lúc đó chữ ký của chủ nhà ở trang đầu tiên sẽ thành cổ vật quý nhất khu phố luôn cho xem!'],
+            ['“Con ngõ này rộn ràng vui vẻ được như hôm nay đều nhờ tấm lòng của Cô Ba đấy.”', 'Ui giời ơi, hôm nay chủ nhà nói câu nào cũng làm tôi muốn ghi thẳng lên trang nhất bằng mực son hết! Thương quá đi mất!'],
+          ],
+        },
+        outro: [
+          ['tam', 'Đóng dấu hai dấu chân tam thể ngay góc bìa vàng xong xuôi! Từ nay có chuyện vui buồn gì, nhớ kể cho Cô Ba nghe đầu tiên nhé chủ nhà!'],
+        ],
+        pledge: 'Huy hiệu Lời Hứa Trọn Đời · Người Giữ Chuyện Ngõ Nhỏ',
+        keepsake: {
+          title: 'Tấm bìa lụa vàng trăm năm',
+          quote: '“Tôi sẽ còn viết mãi những bản tin ấm áp nhất con ngõ này — chừng nào tiếng cười của nhà mình vẫn ngân vang bên hiên.”',
         },
       },
     ],
@@ -296,6 +401,32 @@ const HEART_EVENTS = [
           quote: '“Dù chân còn ngắn xíu, chỉ cần chạy về phía gia đình là cháu chẳng biết mệt là gì!”',
         },
       },
+      {
+        lv: 25,
+        ch: 23,
+        title: 'Bức tranh sáp màu của bé tân binh',
+        sub: 'Tập 3 · Lời Hứa Trọn Đời — Ước mơ ngây thơ mà chân thành nhất trong ngôi nhà.',
+        intro: [
+          ['nar', 'Giữa sàn phòng khách ngập nắng, Bún đang nằm sấp hí hoáy vẽ bằng mấy cây bút sáp màu ngắn ngủn. Thấy bạn bước tới, bé vội giơ cao tờ giấy vẽ lấm lem phấn hồng lên khoe.'],
+          ['bun', 'Chủ nhà ơi!! Cháu vẽ xong bức tranh đại gia đình mình dưới ngọn đèn vàng rồi nè! Người cao nhất cười tươi nhất ở chính giữa là chủ nhà, còn bé có tai bò sữa đứng sát bên cầm bánh quy là cháu đó!'],
+          ['bun', 'Cháu hỏi chị Mây là mai mốt cháu lớn bằng anh Xoài rồi thì có còn được chủ nhà bế lên lòng mỗi tối nữa không… Chị Mây cười bảo chủ nhà thương cháu tới già luôn!'],
+          ['bun', 'Cháu hứa sau này cháu lớn thật khỏe, chạy nhanh thật nhanh, cháu vẫn sẽ là bé Bún chạy vù ra ôm chân chủ nhà đầu tiên mỗi khi chủ nhà mở cửa về nha!!'],
+        ],
+        choice: {
+          opts: [
+            ['“Dù Bún lớn cỡ nào, vòng tay của mình vẫn luôn có chỗ êm nhất dành cho Bún!”', 'Oa!! Cháu biết ngay mà!! Vậy cháu đóng dấu năm ngón chân hồng lên góc tranh làm hợp đồng trọn đời với chủ nhà luôn nha!!'],
+            ['“Bức tranh này mình sẽ đóng khung treo ngay chỗ đẹp nhất trong phòng khách!”', 'Thật hả chủ nhà?! Hihi, mai cháu vẽ thêm mặt trời, hoa biển với cả bầu trời sao tặng chủ nhà phủ kín một bức tường luôn!'],
+          ],
+        },
+        outro: [
+          ['nar', 'Bún chạy lại dụi cái mũi hồng bé xíu vào mu bàn tay bạn rồi cười khanh khách, tiếng cười trong veo như nắng mới buổi sớm.'],
+        ],
+        pledge: 'Huy hiệu Lời Hứa Trọn Đời · Tia Nắng Bé Nhỏ',
+        keepsake: {
+          title: 'Bức tranh sáp màu cả nhà đèn vàng',
+          quote: '“Mai này chân cháu có dài hơn, nhảy có cao hơn, thì chỗ cháu thích nhất thế gian vẫn là vòng tay ấm của chủ nhà!”',
+        },
+      },
     ],
   },
   {
@@ -352,6 +483,32 @@ const HEART_EVENTS = [
         keepsake: {
           title: 'La bàn đồng của thủy thủ Nghệ',
           quote: '“Đại dương rộng lớn đến đâu cũng chẳng đáng sợ, miễn là mũi kim trong tim luôn biết đường quay về ánh đèn vàng.”',
+        },
+      },
+      {
+        lv: 26,
+        ch: 24,
+        title: 'Chiếc mỏ neo bạc treo dưới chuông gió',
+        sub: 'Tập 3 · Lời Hứa Trọn Đời — Người thủy thủ mười bảy bến cảng tìm thấy bến bờ vĩnh viễn.',
+        intro: [
+          ['nar', 'Gió biển đầu mùa thoang thoảng qua hiên nhà, làm chùm chuông gió vỏ ốc ngân lên khúc nhạc rì rào. Nghệ đưa cho bạn một chiếc móc mỏ neo nhỏ gọt từ gỗ lũa đánh bóng sáng như ngà.'],
+          ['nghe', 'Chủ nhà cầm lấy đi! Mảnh gỗ này tôi nhặt được từ con tàu đầu tiên đưa mình tới Đảo Mèo Huyền Thoại, tự tay mài cả tháng trời mới thành hình chiếc mỏ neo nhỏ này đấy!'],
+          ['nghe', 'Cả đời thủy thủ tôi đi qua mười bảy bến cảng ngoài biển, nay lại đi thêm tới tận bến cảng trên tầng mây… nhưng càng đi xa tôi càng thấy chẳng nơi nào đẹp bằng khoảnh sân nhỏ có tiếng cười của chủ nhà.'],
+          ['nghe', 'Hôm nay tôi chính thức thả chiếc mỏ neo cuối cùng của đời mình xuống hiên nhà này nhé! Dù mai sau còn bao nhiêu chuyến phiêu lưu nữa, thuyền trưởng Nghệ chỉ nhận một cảng mẹ duy nhất là ngôi nhà của bạn thôi!'],
+        ],
+        choice: {
+          opts: [
+            ['“Treo mỏ neo này ngay dưới chuông gió vỏ ốc — bến đỗ này mãi mãi đón thuyền Nghệ trở về!”', 'Haha, tuyệt cú mèo!! Từ nay cứ nghe vỏ ốc reo cùng mỏ neo khẽ chạm nhau là biết tôi đang giữ gió bình an cho cả nhà đấy!'],
+            ['“Cùng nhau dong buồm qua thêm thật nhiều mùa hè rực rỡ nữa nhé Nghệ!”', 'Rõ thưa thuyền trưởng chủ nhà!! Gió thuận buồm xuôi, có bạn cầm lái thì biển nào trời nào tôi cũng theo sát cánh trọn đời!'],
+          ],
+        },
+        outro: [
+          ['nar', 'Nghệ vỗ nhẹ vai bạn một cái thật sảng khoái, ánh nắng chiều chiếu qua chiếc mỏ neo gỗ lũa lấp lánh như ánh sóng bình minh ngoài khơi xa.'],
+        ],
+        pledge: 'Huy hiệu Lời Hứa Trọn Đời · Mỏ Neo Bến Đèn Vàng',
+        keepsake: {
+          title: 'Mỏ neo gỗ lũa Đảo Mèo',
+          quote: '“Mười bảy bến cảng là hành trình tuổi trẻ, còn mái hiên đèn vàng bên bạn mới là bến đỗ suốt đời của người thủy thủ.”',
         },
       },
     ],
@@ -412,6 +569,32 @@ const HEART_EVENTS = [
           quote: '“Chừng nào còn có người tin vào những giấc mơ đẹp, đôi tay già này vẫn còn đóng được cả thuyền vượt biển lẫn cánh bay lên trời.”',
         },
       },
+      {
+        lv: 30,
+        ch: 28,
+        title: 'Tấm biển gỗ mít khắc hai thế hệ',
+        sub: 'Tập 3 · Lời Hứa Trọn Đời — Người thợ mộc già trao trọn tâm huyết cho thế hệ giữ đèn.',
+        intro: [
+          ['nar', 'Trong xưởng mộc sáng ánh đèn vàng, Bác Mướp vừa hoàn tất những nét chạm cuối cùng lên một tấm biển gỗ mít nhỏ thơm ngào ngạt, khắc hình ngôi nhà, chiếc cờ lê vàng và dấu chân của cả đàn mèo.'],
+          ['muop', 'Lại đây xem nào cháu ơi! Đêm nay chuẩn bị cầm Cờ Lê Vàng ra trận cùng đội băng đô đỏ, tự dưng bác nhớ lại Đêm Tuyết Đầu Tiên năm mươi năm trước khi ông nội với bác ngồi chạm tấm biển đầu tiên cho ngôi nhà này.'],
+          ['muop', 'Hồi ông đi xa, bác từng lo nghề mộc già của mình chẳng còn ai nối nhịp, những món đồ cũ trong nhà rồi cũng phủ bụi theo năm tháng.'],
+          ['muop', 'Ai ngờ cháu về không chỉ giữ sáng lại ngọn đèn của bà, mà còn cho một ông lão thợ mộc như bác được đứng chung chiến tuyến thêm lần nữa! Tấm biển gỗ mít này bác làm riêng để tặng lời hứa trọn đời của xưởng mộc với gia đình cháu!'],
+        ],
+        choice: {
+          opts: [
+            ['“Cháu sẽ treo tấm biển này ngay bên cạnh chùm chìa khóa của bà để nhớ công bác suốt đời!”', 'Khà khà, cháu làm mắt bác cay cay rồi đấy! Có thế hệ trẻ tình nghĩa như cháu, ông nội ở xa chắc chắn yên lòng lắm!'],
+            ['“Xưởng mộc của Bác Mướp mãi mãi là trái tim vững chắc của ngôi nhà đèn vàng ạ!”', 'Đôi tay già này còn cầm được búa, cầm được Cờ Lê Vàng ngày nào thì bác còn đứng sau che chở và sửa sang từng góc nhà cho cháu ngày ấy!'],
+          ],
+        },
+        outro: [
+          ['nar', 'Bác Mướp đặt tấm biển gỗ mít ấm áp mùi dầu bóng vào tay bạn, nở nụ cười hiền hậu vững chãi như tán cây cổ thụ che nắng cho cả con ngõ.'],
+        ],
+        pledge: 'Huy hiệu Lời Hứa Trọn Đời · Nghệ Nhân Đêm Tuyết',
+        keepsake: {
+          title: 'Tấm biển gỗ mít hai thế hệ',
+          quote: '“Gỗ mít chịu mưa nắng nửa thế kỷ mới lên nước vàng đẹp nhất — lời hứa giữa xưởng mộc già và ngôi nhà này cũng bền chặt y như thế.”',
+        },
+      },
     ],
   },
   {
@@ -470,6 +653,32 @@ const HEART_EVENTS = [
           quote: '“Hóa ra ngôi sao sáng nhất chẳng ở cách xa ngàn dặm — nó nằm ngay nơi cả nhà mình cùng ngước lên mỉm cười.”',
         },
       },
+      {
+        lv: 27,
+        ch: 25,
+        title: 'Chiếc đèn lồng sao nhỏ trước hiên',
+        sub: 'Tập 3 · Lời Hứa Trọn Đời — Từ đứa nhỏ được ánh đèn cứu lấy tới người cùng bạn thắp đèn.',
+        intro: [
+          ['nar', 'Dưới bầu trời đầy sao vừa quang mây, Khói cẩn thận nâng một chiếc đèn lồng giấy nhỏ xếp từ giấy sao trời, bên trong đặt một hạt sáng vàng ấm áp hệt như ngọn đèn bão nhà bà.'],
+          ['khoi', 'Chủ nhà ơi… em tự tay gấp chiếc đèn sao nhỏ này để treo ở mép hiên thấp hơn ngọn đèn lớn một chút ạ.'],
+          ['khoi', 'Đêm xưa lúc em còn bé xíu đi lạc trong mưa, em phải kiễng chân mãi mới thấy ánh đèn vàng trên cao. Nếu có chiếc đèn nhỏ treo ngang tầm mắt mèo con thế này, các bạn nhỏ lạc đường sẽ thấy ngay từ xa luôn!'],
+          ['khoi', 'Ngày trước ánh đèn vàng của chủ nhà đã cho em một cuộc đời mới. Từ giờ cho tới mãi về sau, em hứa sẽ luôn ở bên cạnh cùng chủ nhà châm dầu, lau kính và giữ ánh sáng dịu dàng này cho thật nhiều bạn nhỏ nữa ạ!'],
+        ],
+        choice: {
+          opts: [
+            ['Cùng Khói treo chiếc đèn sao lên hiên: “Ánh sáng của Khói làm cả ngôi nhà đẹp hơn nữa rồi!”', 'Dạ!! Nhìn hai ngọn đèn — một lớn một nhỏ — tỏa sáng cạnh nhau giống hệt chủ nhà và em đang nắm tay vậy ạ!'],
+            ['“Cảm ơn Khói đã biến ký ức đêm mưa năm xưa thành món quà ấm áp cho mọi người.”', 'Em sẽ không bao giờ quên hơi ấm đầu tiên chủ nhà trao cho em đâu. Được làm người giữ đèn nhỏ bên cạnh chủ nhà là hạnh phúc nhất đời em rồi!'],
+          ],
+        },
+        outro: [
+          ['nar', 'Ánh vàng dịu từ chiếc đèn sao tí hon hòa vào quầng sáng trước hiên. Khói mỉm cười an yên, đôi mắt sáng trong như hai vì sao đêm.'],
+        ],
+        pledge: 'Huy hiệu Lời Hứa Trọn Đời · Sao Trời Dẫn Lối',
+        keepsake: {
+          title: 'Chiếc đèn sao ngang tầm mắt',
+          quote: '“Từng được một ngọn đèn cứu lấy giữa đêm mưa, nay em xin ở lại trọn đời để cùng bạn thắp thêm ánh sáng cho những bước chân nhỏ.”',
+        },
+      },
     ],
   },
   {
@@ -526,6 +735,32 @@ const HEART_EVENTS = [
         keepsake: {
           title: 'Băng đô đỏ viền vàng',
           quote: '“Dấu hiệu đẹp nhất trên đời không phải huy hiệu của kẻ mạnh, mà là sợi chỉ đỏ buộc mình vào một mái ấm để trở về.”',
+        },
+      },
+      {
+        lv: 29,
+        ch: 27,
+        title: 'Chiếc khóa đồng & đêm tuyết không còn lạnh',
+        sub: 'Tập 3 · Lời Hứa Trọn Đời — Kẻ từng sợ mùa đông tìm thấy mái ấm vĩnh viễn.',
+        intro: [
+          ['nar', 'Gió đông khẽ lùa qua đầu ngõ, mang theo vài bông tuyết nhỏ đầu mùa. Lão Cáo đang kiểm tra lại bản lề chiếc cổng gỗ mới tra dầu, trên cổ tay vẫn buộc ngay ngắn dải băng đô đỏ viền vàng.'],
+          ['cao', 'Chủ nhà ra ngoài này sao không khoác thêm khăn len? Tuyết bắt đầu rơi rồi đấy… Nào, đứng nép vào dưới mái hiên cho đỡ gió.'],
+          ['cao', 'Cả chục năm trời tôi căm ghét mỗi khi gió mùa đông thổi về — vì nó luôn nhắc tôi nhớ buổi tối cánh cửa trước mặt mình đóng sập lại. Tôi từng nghĩ đời này mình chỉ hợp đứng ngoài bóng tối nhìn vào hơi ấm của người khác.'],
+          ['cao', 'Nhưng đêm nay, nghe tiếng trà sôi trong nhà, nghe tiếng gọi tên tôi vào ăn cơm tối… tôi chợt nhận ra mùa đông hóa ra chẳng còn lạnh nữa. Chủ nhà cho phép tôi được giữ lời thề bảo vệ cánh cổng và mọi người trong ngôi nhà này suốt trọn đời nhé?'],
+        ],
+        choice: {
+          opts: [
+            ['Trao cho Lão Cáo chiếc chìa cổng phụ: “Từ nay đây cũng là nhà của cậu — đừng đứng ngoài gió nữa.”', '… *nắm chặt chiếc chìa đồng trong lòng bàn tay ấm nóng* … Cả đời này tôi chưa từng nhận món quà nào quý hơn thế. Tôi xin thề sẽ không bao giờ phụ niềm tin của chủ nhà.'],
+            ['“Cùng vào nhà uống trà nóng với bà và cả đàn nào — thiếu cậu là bàn trà không trọn vẹn!”', 'Khà… được mời vào bàn trà gia đình thế này, kẻ lạnh lùng năm xưa đúng là thua hoàn toàn trước tấm lòng của chủ nhà rồi. Đi thôi!'],
+          ],
+        },
+        outro: [
+          ['nar', 'Ánh đèn vàng trước hiên rọi ấm lên chiếc áo khoác đen điểm dải băng đô đỏ viền vàng. Lão Cáo khép cổng thật nhẹ rồi bước vào sân cùng bạn, để lại mùa đông cô độc mãi mãi phía sau lưng.'],
+        ],
+        pledge: 'Huy hiệu Lời Hứa Trọn Đời · Hộ Vệ Ánh Đèn Vàng',
+        keepsake: {
+          title: 'Chiếc chìa đồng cổng đèn vàng',
+          quote: '“Mùa đông lạnh giá nhất đời tôi đã kết thúc từ khoảnh khắc có người mở cửa và nói: vào nhà đi, ngoài ấy gió lắm.”',
         },
       },
     ],
@@ -599,15 +834,19 @@ function heartEpUnlocked(ep) {
 }
 
 function heartDoneCount(charId, store) {
+  const ch = HEART_MAP[charId];
+  if (!ch || !Array.isArray(ch.eps)) return 0;
   const st = store || heartLoad();
   let n = 0;
-  if (st.done[heartKey(charId, 0)]) n++;
-  if (st.done[heartKey(charId, 1)]) n++;
+  for (let i = 0; i < ch.eps.length; i++) {
+    if (st.done[heartKey(charId, i)]) n++;
+  }
   return n;
 }
 
 function heartTier(charId, store) {
   const n = heartDoneCount(charId, store);
+  if (n >= 3) return { ic: '💍', label: '💍 Trọn Đời', cls: 't-eternal' };
   if (n >= 2) {
     const ss = heartStoryState();
     const got = Array.isArray(ss.got) ? ss.got : [];
@@ -677,10 +916,21 @@ function heartCompletedTotal(store) {
   return done;
 }
 
+function heartEternalCount(store) {
+  const st = store || heartLoad();
+  let n = 0;
+  for (let i = 0; i < HEART_EVENTS.length; i++) {
+    const ch = HEART_EVENTS[i];
+    if (heartDoneCount(ch.id, st) >= ch.eps.length) n++;
+  }
+  return n;
+}
+
 function heartEventsTabHtml() {
   const store = heartLoad();
-  const totalEps = HEART_EVENTS.length * 2;
+  const totalEps = HEART_EVENTS.reduce((sum, ch) => sum + ch.eps.length, 0);
   const doneTot = heartCompletedTotal(store);
+  const eternalTot = heartEternalCount(store);
   const unread = heartUnreadCount();
   const pct = Math.min(100, Math.round((doneTot / Math.max(1, totalEps)) * 100));
 
@@ -688,7 +938,9 @@ function heartEventsTabHtml() {
     const W = heartWhoObj(c.id);
     const tier = heartTier(c.id, store);
     const doneN = heartDoneCount(c.id, store);
-    const hearts = '♥'.repeat(doneN) + '♡'.repeat(2 - doneN);
+    const epTot = c.eps.length;
+    const isEternal = doneN >= epTot;
+    const hearts = '♥'.repeat(doneN) + '♡'.repeat(Math.max(0, epTot - doneN));
     const epBtns = c.eps.map((ep, idx) => {
       const open = heartEpUnlocked(ep);
       const rec = store.done[heartKey(c.id, idx)];
@@ -701,10 +953,13 @@ function heartEventsTabHtml() {
       const btnHtml = open
         ? '<button type="button" class="sm htev-btn' + (isNew ? ' htev-btn-new' : '') + '" onclick="heartPlay(\'' + c.id + '\',' + idx + ')">' + btnLabel + '</button>'
         : '<button type="button" class="sm htev-btn htev-btn-lk" disabled aria-disabled="true">' + btnLabel + '</button>';
-      const ksHtml = rec && ep.keepsake
-        ? '<div class="htev-ks-mini"><span>🔖 ' + heartEsc(ep.keepsake.title) + ':</span> <em>' + heartEsc(ep.keepsake.quote) + '</em></div>'
+      const pledgeHtml = rec && ep.pledge
+        ? '<div class="htev-pledge">💍 ' + heartEsc(ep.pledge) + '</div>'
         : '';
-      return '<div class="htev-ep' + stateCls + '">' +
+      const ksHtml = rec && ep.keepsake
+        ? '<div class="htev-ks-mini' + (ep.pledge ? ' is-eternal' : '') + '">' + pledgeHtml + '<span>🔖 ' + heartEsc(ep.keepsake.title) + ':</span> <em>' + heartEsc(ep.keepsake.quote) + '</em></div>'
+        : '';
+      return '<div class="htev-ep' + stateCls + (idx === 2 ? ' ep-eternal' : '') + '">' +
         '<div class="htev-ep-top">' +
           '<div class="htev-ep-meta">' +
             '<div class="htev-ep-row"><b>Tập ' + (idx + 1) + ': ' + heartEsc(ep.title) + '</b> ' + statusBadge + '</div>' +
@@ -716,7 +971,7 @@ function heartEventsTabHtml() {
       '</div>';
     }).join('');
 
-    return '<article class="htev-card" style="--hc:' + heartEsc(W.col || c.col) + '">' +
+    return '<article class="htev-card' + (isEternal ? ' is-eternal' : '') + '" style="--hc:' + heartEsc(W.col || c.col) + '">' +
       '<div class="htev-head">' +
         '<div class="htev-ava">' + heartPortrait(c.id, 1.35) + '</div>' +
         '<div class="htev-info">' +
@@ -724,7 +979,7 @@ function heartEventsTabHtml() {
             '<b class="htev-name">' + heartEsc(W.n || c.name) + '</b>' +
             '<span class="htev-tier ' + tier.cls + '">' + heartEsc(tier.label) + '</span>' +
           '</div>' +
-          '<div class="htev-tag">' + heartEsc(c.tag) + ' · <span class="htev-hearts" aria-label="Đã hoàn thành ' + doneN + ' trên 2 tập">' + hearts + '</span> (' + doneN + '/2)</div>' +
+          '<div class="htev-tag">' + heartEsc(c.tag) + ' · <span class="htev-hearts" aria-label="Đã hoàn thành ' + doneN + ' trên ' + epTot + ' tập">' + hearts + '</span> (' + doneN + '/' + epTot + ')</div>' +
         '</div>' +
       '</div>' +
       '<div class="htev-eps">' + epBtns + '</div>' +
@@ -736,11 +991,12 @@ function heartEventsTabHtml() {
       '<div class="htev-banner-top">' +
         '<div>' +
           '<h4 class="htev-h">💌 Tâm sự riêng · Góc thư tay đèn vàng</h4>' +
-          '<p class="htev-lead">Những khoảnh khắc trò chuyện riêng tư cùng 9 thành viên thân thương — lắng nghe bí mật, chọn câu đáp và lưu giữ kỷ niệm chữ viết.</p>' +
+          '<p class="htev-lead">Những khoảnh khắc trò chuyện riêng tư cùng 9 thành viên thân thương — hoàn thành cả 3 tập để mở khóa Huy hiệu <b>💍 Lời Hứa Trọn Đời</b>.</p>' +
         '</div>' +
         '<div class="htev-stat">' +
           '<b>' + doneTot + '/' + totalEps + '</b>' +
           '<small>' + (unread ? unread + ' tập mới chờ mở' : (doneTot === totalEps ? 'Trọn vẹn kỷ niệm ✨' : 'Tiếp tục đồng hành')) + '</small>' +
+          (eternalTot > 0 ? '<small class="htev-stat-et">💍 ' + eternalTot + '/' + HEART_EVENTS.length + ' Trọn Đời</small>' : '') +
         '</div>' +
       '</div>' +
       '<div class="htev-prog" aria-label="Tiến độ tâm sự ' + doneTot + '/' + totalEps + '"><i style="width:' + pct + '%"></i></div>' +
@@ -771,9 +1027,9 @@ function heartBuildLines(charObj, ep) {
 function heartPlay(charId, epIdx) {
   // Whitelist chặt chẽ chống XSS và chỉ số không hợp lệ
   if (typeof charId !== 'string' || !Object.prototype.hasOwnProperty.call(HEART_MAP, charId)) return false;
-  const idx = Number(epIdx);
-  if (idx !== 0 && idx !== 1) return false;
   const charObj = HEART_MAP[charId];
+  const idx = Number(epIdx);
+  if (!Number.isInteger(idx) || idx < 0 || idx >= charObj.eps.length) return false;
   const ep = charObj.eps[idx];
   if (!ep) return false;
 
@@ -804,7 +1060,7 @@ function heartPlay(charId, epIdx) {
     '<div class="htev-backdrop" onclick="heartClose()"></div>' +
     '<div class="htev-stage" style="--hc:' + heartEsc(W.col || charObj.col) + '">' +
       '<div class="htev-topbar">' +
-        '<div class="htev-crumb">💌 Tâm sự riêng · Tập ' + (idx + 1) + '/2 · <span>' + heartEsc(ep.title) + '</span></div>' +
+        '<div class="htev-crumb">💌 Tâm sự riêng · Tập ' + (idx + 1) + '/' + charObj.eps.length + (ep.pledge ? ' · 💍 Lời Hứa Trọn Đời' : '') + ' · <span>' + heartEsc(ep.title) + '</span></div>' +
         '<button type="button" class="sm htev-btn htev-close" onclick="heartClose()" aria-label="Đóng tâm sự">✕ Đóng</button>' +
       '</div>' +
       '<div class="htev-hero">' +
@@ -997,23 +1253,28 @@ function heartFinishEpisode() {
   const stepEl = o.el.querySelector('#htev-step');
   const nxBtn = o.el.querySelector('#htev-next');
 
-  if (whoEl) whoEl.textContent = '✨ Kỷ niệm đã lưu giữ';
+  if (whoEl) whoEl.textContent = o.ep.pledge ? '💍 Huy hiệu Lời Hứa Trọn Đời đã khai mở!' : '✨ Kỷ niệm đã lưu giữ';
   if (txEl) txEl.textContent = '';
   if (ksBox && ks) {
+    ksBox.classList.toggle('is-eternal', !!o.ep.pledge);
     ksBox.innerHTML =
-      '<div class="htev-ks-badge">💌 Thẻ kỷ niệm · ' + heartEsc(o.charObj.name) + '</div>' +
+      '<div class="htev-ks-badge">' + (o.ep.pledge ? '💍 Lời Hứa Trọn Đời · ' : '💌 Thẻ kỷ niệm · ') + heartEsc(o.charObj.name) + '</div>' +
+      (o.ep.pledge ? '<div class="htev-ks-pledge">🏅 ' + heartEsc(o.ep.pledge) + '</div>' : '') +
       '<div class="htev-ks-ttl">🔖 ' + heartEsc(ks.title) + '</div>' +
       '<blockquote class="htev-ks-q">' + heartEsc(ks.quote) + '</blockquote>' +
       '<div class="htev-ks-tier">Mối gắn kết hiện tại: <b>' + heartEsc(newTier.label) + '</b></div>';
     ksBox.hidden = false;
   }
-  if (stepEl) stepEl.textContent = 'Hoàn tất tâm sự';
+  if (stepEl) stepEl.textContent = o.ep.pledge ? 'Hoàn tất Lời Hứa Trọn Đời' : 'Hoàn tất tâm sự';
   if (nxBtn) {
     nxBtn.disabled = false;
-    nxBtn.textContent = 'Lưu kỷ niệm ♥';
+    nxBtn.textContent = o.ep.pledge ? 'Giữ trọn lời hứa 💍' : 'Lưu kỷ niệm ♥';
   }
 
   heartPlaySfx('heart_chime');
+  if (o.ep.pledge && typeof fxpFireworks === 'function') {
+    try { fxpFireworks(4); } catch (e) {}
+  }
 }
 
 function heartNext() {
@@ -1103,14 +1364,7 @@ function heartClose(silentRefresh) {
   }
 }
 
-function heartCompletedTotal() {
-  const st = heartLoad();
-  let n = 0;
-  for (const ch of HEART_EVENTS) {
-    for (let i = 0; i < ch.eps.length; i++) {
-      if (st.done[heartKey(ch.id, i)]) n++;
-    }
-  }
-  return n;
+if (typeof window !== 'undefined') {
+  window.heartCompletedTotal = heartCompletedTotal;
+  window.heartEternalCount = heartEternalCount;
 }
-if (typeof window !== 'undefined') window.heartCompletedTotal = heartCompletedTotal;

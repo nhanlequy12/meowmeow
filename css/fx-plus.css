@@ -60,11 +60,11 @@ html[data-theme=dark] .ux-urg{
   padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;
   border:1px solid var(--line);background:rgba(128,96,64,.08);
 }
-.ux-b.sick{border-color:#d95b5b;color:#c23838;background:rgba(217,91,91,.14)}
-.ux-b.hung{border-color:#d98b2b;color:#a86012;background:rgba(217,139,43,.14)}
-.ux-b.thir{border-color:#3b93cc;color:#1e6fa6;background:rgba(59,147,204,.14)}
-.ux-b.ripe{border-color:#4f9d60;color:#2f7840;background:rgba(79,157,96,.14)}
-.ux-b.pet{border-color:#d46c8e;color:#b24368;background:rgba(212,108,142,.13)}
+.ux-b.sick{border-color:#d95b5b;color:#a62626;background:rgba(217,91,91,.14)}
+.ux-b.hung{border-color:#d98b2b;color:#8a4b08;background:rgba(217,139,43,.14)}
+.ux-b.thir{border-color:#3b93cc;color:#145b8a;background:rgba(59,147,204,.14)}
+.ux-b.ripe{border-color:#4f9d60;color:#216330;background:rgba(79,157,96,.14)}
+.ux-b.pet{border-color:#d46c8e;color:#992e54;background:rgba(212,108,142,.13)}
 html[data-theme=dark] .ux-b.sick{color:#ff9b9b}
 html[data-theme=dark] .ux-b.hung{color:#ffd08a}
 html[data-theme=dark] .ux-b.thir{color:#9ad8ff}
@@ -111,6 +111,17 @@ html[data-theme=dark] .ux-b.pet{color:#ffb3cc}
   flex:none;min-width:74px;text-align:center;padding:3px 7px;border-radius:7px;
   background:var(--panel);border:1.5px solid var(--line);
   box-shadow:0 2px 0 var(--line);font-family:inherit;font-weight:700;font-size:11.5px;
+}
+
+/* --- Ánh sáng ấm nhẹ quanh khung phòng vào chiều tà / ban đêm --- */
+body[data-tod=dusk] #roomwrap{
+  box-shadow:0 1px 0 rgba(255,232,190,.55) inset,0 8px 24px rgba(196,112,38,.18);
+}
+body[data-tod=night] #roomwrap{
+  box-shadow:0 1px 0 rgba(255,222,150,.38) inset,0 10px 28px rgba(42,36,78,.26),0 0 18px rgba(255,204,112,.14);
+}
+html[data-theme=dark] body[data-tod=night] #roomwrap{
+  box-shadow:0 1px 0 rgba(255,224,158,.14) inset,0 14px 36px rgba(0,0,0,.52),0 0 22px rgba(246,196,98,.12);
 }
 
 @media (prefers-reduced-motion: reduce){

@@ -198,16 +198,16 @@ if(typeof addXp==='function'){
   };
 }
 
-/* ---------- 3b. Máy hát ấm cúng (Jukebox — 13 bản nhạc nền) ---------- */
+/* ---------- 3b. Máy hát ấm cúng (Jukebox — 15 bản nhạc nền) ---------- */
 const UXP_JB_GROUPS=[
   {title:'🏠 Phòng & Thời tiết',ids:['day','eve','night','rain','snow','fest']},
-  {title:'📖 Cốt truyện & Cảm xúc',ids:['story_warm','story_rain','story_hope','story_heart']},
-  {title:'⚔️ Chiến trận Contra',ids:['story_boss','story_epic','story_sky']},
+  {title:'📖 Cốt truyện & Lễ hội',ids:['story_warm','story_rain','story_hope','story_heart','story_festival']},
+  {title:'⚔️ Chiến trận Contra',ids:['story_boss','story_epic','story_sky','story_chrono']},
 ];
 const UXP_JB_IC={
   day:'☀️',eve:'🌅',night:'🌙',rain:'🌧️',snow:'❄️',fest:'🎉',
-  story_warm:'🏮',story_rain:'☔',story_hope:'🌤️',story_heart:'💌',
-  story_boss:'⚔️',story_epic:'🔥',story_sky:'🐲',
+  story_warm:'🏮',story_rain:'☔',story_hope:'🌤️',story_heart:'💌',story_festival:'🎆',
+  story_boss:'⚔️',story_epic:'🔥',story_sky:'🐲',story_chrono:'⏳',
 };
 
 function uxJbValidId(id){
@@ -303,10 +303,14 @@ function uxOpenKeys(){
     ['1 – 7','Chuyển nhanh 7 mục chính (Phòng, Gacha, Viễn chinh, Cửa hàng, Sưu tập, Thành tựu, Mèo)'],
     ['[ / ]','Đổi sang phòng trước / phòng sau'],
     ['S','Mở Sổ câu chuyện (Câu chuyện · Trận chiến · Tâm sự · Kỷ vật · Nhân vật)'],
-    ['J','Mở Máy hát (chọn trong 13 bản nhạc nền)'],
+    ['J','Mở Máy hát (chọn trong 15 bản nhạc nền)'],
     ['B','Mở Bản tin con ngõ hôm nay'],
+    ['H','Mở Lễ hội bốn mùa'],
+    ['K','Mở Bếp nhà mèo'],
+    ['T','Mở Huy chương & Danh hiệu'],
     ['F','Mở bảng Cho ăn'],
     ['M','Mở Trò chơi nhỏ'],
+    ['Contra 2D','WASD/Mũi tên di chuyển · Space/K nhảy kép · J/Z bắn · Shift/L lướt · X/V Chém/Parry · C Gọi Đồng Đội · Q/E Tuyệt chiêu'],
     ['Space / Enter','Đi tiếp câu thoại khi xem cảnh truyện (1 / 2 để chọn câu trả lời)'],
     ['Esc','Đóng hộp thoại hoặc cảnh đang mở'],
     ['?','Hiện bảng phím tắt này'],
@@ -317,14 +321,14 @@ function uxOpenKeys(){
 }
 
 function uxCanHotkey(e){
-  if(e.ctrlKey||e.metaKey||e.altKey)return false;
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return false;
   const tg=e.target;
   if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable))return false;
   if(typeof S==='undefined'||!S||!(S.tut&&S.tut.done))return false;
   const m=document.getElementById('modal');if(m&&m.style.display==='flex')return false;
   if(document.getElementById('stsc')||document.getElementById('appwel'))return false;
-  if(document.getElementById('htev'))return false;
-  if(document.querySelector('.mxd-ov,#wxbook.on,#pwbook.on,#medbook.on,#phalb.on'))return false;
+  if(document.getElementById('htev')||document.getElementById('fest-ov'))return false;
+  if(document.querySelector('.mxd-ov,#wxbook.on,#pwbook.on,#medbook.on,#phalb.on,#ct-arm-ov.on'))return false;
   const gz=document.getElementById('gz');if(gz&&gz.classList.contains('on'))return false;
   const pop=document.getElementById('pop');if(pop&&pop.classList.contains('on'))return false;
   if(document.getElementById('mxtitle'))return false;

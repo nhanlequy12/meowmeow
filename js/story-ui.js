@@ -27,13 +27,14 @@ function storyLine(){
 /* ---------- sách truyện (5 mục: Câu chuyện · Trận chiến · Tâm sự · Kỷ vật · Nhân vật) ---------- */
 let stOwn=0,stTab='story',stRelSel=null,stOpenActs={};
 const ST_HERO_KEY='meoxu_contra_hero_v1';
-const ST_HERO_IDS=['xoai','mun','nghe','khoi','cao'];
+const ST_HERO_IDS=['xoai','mun','nghe','khoi','cao','muop'];
 const ST_HERO_FALLBACK=[
   {id:'xoai',name:'Xoài',stat:'Cân bằng · Băng đô đỏ',ult:'Bão Cá Khô'},
   {id:'mun',name:'Mun',stat:'Tốc độ cao · Ảnh sát',ult:'Ảnh Bộ Bóng Đêm'},
   {id:'nghe',name:'Nghệ',stat:'Bền bỉ · +1❤️ Pháo thủ',ult:'Đại Bác Sóng Thần'},
   {id:'khoi',name:'Khói',stat:'Bắn nhanh · Lôi thần',ult:'Lôi Đình Bầu Trời'},
-  {id:'cao',name:'Lão Cáo',stat:'Nhanh nhạy · Kiếm ảnh',ult:'Bóng Đêm Chuộc Lỗi',unlockLv:15},
+  {id:'cao',name:'Lão Cáo',stat:'Nhanh nhạy · Kiếm ảnh',ult:'Bóng Đêm Chuộc Lỗi',unlockLv:15,unlockCh:14},
+  {id:'muop',name:'Bác Mướp',stat:'Kỹ sư · +1❤️ Thợ máy',ult:'Tháp Pháo Cơ Khí',unlockLv:10,unlockCh:9},
 ];
 function stHeroUnlocked(id){
   if(!ST_HERO_IDS.includes(id))return false;
@@ -181,7 +182,7 @@ function stGoRelic(fid){
 function stWhoIcon(W,sc){
   if(!W)return '';
   if(W.sp)return catTag(W.sp,sc||1.25);
-  const ic=W.human?'🏠':W.vil==='cao'?'🦊':W.vil==='chuot'?'🐭':W.vil==='thuyen'?'🏴‍☠️':W.vil==='mecha'?'🤖':W.vil==='levi'?'🐉':W.vil==='sky'?'🐲':'✨';
+  const ic=W.human?'🏠':W.vil==='cao'?'🦊':W.vil==='chuot'?'🐭':W.vil==='thuyen'?'🏴‍☠️':W.vil==='mecha'?'🤖':W.vil==='levi'?'🐉':W.vil==='sky'?'🐲':W.vil==='chrono'?'⏳':'✨';
   return '<div class="sy-port'+(W.vil?' vil':' hum')+'" style="--pc:'+(W.col||'#d48c32')+'">'+ic+'</div>';
 }
 
@@ -227,11 +228,12 @@ function stBosses(){
     const unlocked=stHeroUnlocked(id);
     const on=unlocked&&hero===id;
     if(!unlocked){
-      const ulv=h.unlockLv||15;
+      const ulv=h.unlockLv||(id==='muop'?10:15);
+      const uch=h.unlockCh!=null?h.unlockCh+1:ulv;
       return '<button type="button" class="sy-hero lk" style="--hc:'+(W.col||'#d48c32')+'" disabled aria-disabled="true">'+
         '<div class="sy-hero-ic">'+stWhoIcon(W,1.0)+'</div>'+
         '<div class="sy-hero-t"><b>'+esc(nm)+'</b>'+
-        '<small class="sy-hero-lk">🔒 Mở ở Chương 15 (Cấp '+ulv+')</small>'+
+        '<small class="sy-hero-lk">🔒 Mở ở Chương '+uch+' (Cấp '+ulv+')</small>'+
         '<span class="sy-hero-q"><b>[Q]</b> '+esc(ult)+'</span></div></button>';
     }
     return '<button type="button" class="sy-hero'+(on?' on':'')+'" style="--hc:'+(W.col||'#d48c32')+'" onclick="stHeroPick(\''+esc(id)+'\')" aria-pressed="'+(on?'true':'false')+'">'+
@@ -241,7 +243,16 @@ function stBosses(){
       '<span class="sy-hero-q"><b>[Q]</b> '+esc(ult)+'</span></div></button>';
   }).join('')+'</div>';
 
-  const rushTot=B.length||7;
+  const armTokens=typeof contraTokens==='function'?contraTokens():0;
+  const armoryCard='<div class="sy-rush sy-armory">'+
+    '<div class="sy-rush-in">'+
+      '<div class="sy-rush-top"><b>🛠️ Kho Vũ Khí Contra (Armory)</b><span class="sy-rank s">🎖️ '+stFmt(Math.max(0,armTokens|0))+' Huy hiệu</span></div>'+
+      '<p>Dùng Huy hiệu 🎖️ kiếm được từ chiến đấu để nâng cấp vũ khí lên Lv.3, tăng sức mạnh đạn và tối ưu đòn [X] Chém Móng phản đạn!</p>'+
+    '</div>'+
+    '<button type="button" class="sm p sy-rush-go" onclick="typeof contraOpenArmory===\'function\'?contraOpenArmory():toast(\'Kho Vũ Khí đang tải…\',{icon:\'🛠️\'})">🛠️ Mở Kho Vũ Khí</button>'+
+  '</div>';
+
+  const rushTot=B.length||8;
   const rushOpen=doneN>=1||S.level>=5;
   const rushBadge=stRecBadge(rushRec);
   const rushCard='<div class="sy-rush'+(rushOpen?'':' lk')+'">'+
@@ -263,8 +274,8 @@ function stBosses(){
   '</div>';
 
   return '<h4>⚔️ Chiến dịch Contra 2D · Đã hạ '+doneN+'/'+B.length+' ác nhân</h4>'+
-    '<p class="dim sy-p">Chọn chiến binh mèo bên dưới rồi vào trận! Chạy, nhảy kép, bắn 8 hướng, kích hoạt <b>[Q]</b> Tuyệt chiêu & nhặt đạn <b>[S]</b> / <b>[R]</b> / <b>[L]</b> / <b>[H]</b> (Tên Lửa Cá Đuổi) để hạ ác nhân.</p>'+
-    heroStrip+rushCard+endCard+
+    '<p class="dim sy-p">Chọn chiến binh mèo bên dưới rồi vào trận! Chạy, nhảy kép, bắn 8 hướng, chém phản đạn <b>[X]</b>, kích hoạt <b>[Q]</b> Tuyệt chiêu & nhặt đạn <b>[S]</b> / <b>[R]</b> / <b>[L]</b> / <b>[H]</b> (Tên Lửa Cá Đuổi) để hạ ác nhân.</p>'+
+    heroStrip+armoryCard+rushCard+endCard+
     '<div class="sy-bossl">'+B.map(b=>{
       const open=S.level>=b.lv||s.ch>=b.ch||s.got.includes(b.ch)||!!beaten[b.id];
       const ok=!!beaten[b.id];
@@ -311,7 +322,7 @@ function openStory(t){
   else if(stTab==='heart')body='<div class="sy-single">'+(typeof heartEventsTabHtml==='function'?heartEventsTabHtml():'<p class="dim">Đang tải Tâm sự…</p>')+'</div>';
   else if(stTab==='relics')body='<div class="sy-single">'+stRelics(false)+'</div>';
   else if(stTab==='cast')body='<div class="sy-single">'+stCast()+'</div>';
-  else body='<div class="sy-pages"><section class="sy-pl">'+stNow()+stRelics(true)+'</section><section class="sy-pr">'+stDiary()+'<h4>Hành trình '+(typeof STORY_ACTS!=='undefined'?STORY_ACTS.length:7)+' hồi · '+STORY.length+' chương</h4>'+stChapters()+'</section></div>';
+  else body='<div class="sy-pages"><section class="sy-pl">'+stNow()+stRelics(true)+'</section><section class="sy-pr">'+stDiary()+'<h4>Hành trình '+(typeof STORY_ACTS!=='undefined'?STORY_ACTS.length:9)+' hồi · '+STORY.length+' chương</h4>'+stChapters()+'</section></div>';
   stOwn=1;try{modal('<div class="sy-book"><h3>📖 Ngôi nhà có đèn vàng</h3>'+tabs+body+'</div>')}finally{stOwn=0}
   $('modal').classList.add('stw');
 }
@@ -545,7 +556,7 @@ addEventListener('keydown',ev=>{
 },true);
 
 /* ---------- báo mục tiêu xong, mời chương mới ---------- */
-const stQuiet=()=>!document.hidden&&$('modal').style.display!=='flex'&&!$('gz').className&&!popOn&&!popQ.length&&!stBusy()&&!document.querySelector('.tut-tip.on,.mxd-ov,#phalb.on,#wxbook.on,#pwbook.on,#medbook.on,#stsc,#htev');
+const stQuiet=()=>!document.hidden&&$('modal').style.display!=='flex'&&!$('gz').className&&!popOn&&!popQ.length&&!stBusy()&&!document.querySelector('.tut-tip.on,.mxd-ov,#phalb.on,#wxbook.on,#pwbook.on,#medbook.on,#stsc,#htev,#fest-ov,#stcontra.on,#ct-arm-ov.on,#mxtitle');
 let stIdle=0,stFit=storyOn();
 setInterval(()=>{
   if(!S||!storyOn())return;
@@ -570,7 +581,7 @@ if(typeof achSer==='function'){
   const i=P.findIndex(p=>p.id==='quest'),lv=STORY.map(c=>c.lv);
   P.splice(i<0?P.length:i+1,0,{id:'story',ic:'📖',t:'Cốt truyện',p:[
     'Xoài, mèo vện xám giữ nhà, cùng bạn tìm lại những kỷ vật của bà trong ngôi nhà có đèn vàng. Bấm dòng 📖 trên đầu tab Phòng (hoặc phím S) để mở sách truyện.',
-    'Truyện gồm '+(typeof STORY_ACTS!=='undefined'?STORY_ACTS.length:7)+' hồi, '+STORY.length+' chương, mở ở các cấp '+lv.join(', ')+'. Trong mỗi cảnh có lựa chọn thoại tương tác, nút Tự động và Nhật ký thoại.',
+    'Truyện gồm '+(typeof STORY_ACTS!=='undefined'?STORY_ACTS.length:9)+' hồi, '+STORY.length+' chương, mở ở các cấp '+lv.join(', ')+'. Trong mỗi cảnh có lựa chọn thoại tương tác, nút Tự động và Nhật ký thoại.',
     'Sách truyện có năm mục: Câu chuyện, Trận chiến (chiến dịch Contra 2D, Boss Rush & Sinh Tồn Vô Tận), Tâm sự (thư tâm sự ấm áp cùng các bé mèo), Kỷ vật (bấm từng món để đọc ký ức của bà) và Nhân vật (mở dần bí mật của các chú mèo theo từng chương).',
     'Mục tiêu như cho mèo ăn hay viễn chinh được đếm từ lúc bắt đầu chương. Mục tiêu như số phòng, độ vui thì đạt sẵn là xong ngay; đã xong thì không mất nữa. Nút "Đi tới" đưa bạn đến đúng chỗ.',
     'Xem cảnh kết rồi bấm Nhận thưởng để lấy xu, vé, kinh nghiệm. Tám chương có kỷ vật của bà: đặt trong phòng và chạm vào để xem phản ứng riêng.',

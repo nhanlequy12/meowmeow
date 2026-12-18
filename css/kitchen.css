@@ -1,0 +1,588 @@
+/* ============ BẾP NHÀ MÈO (js/kitchen.js) ============
+   Hòa hợp bảng màu Storybook Studio Sáng & Tối, tương phản chữ >= 4.5:1 (WCAG AA).
+   Không chạm #pop, #gz, RUNK. */
+
+/* --- Nút #mxd-kitchen trên thanh thao tác nhanh (#mxdock) --- */
+.mxdock button.mxd-kitchen {
+  position: relative;
+  background: linear-gradient(180deg, #ffefd9, #f7d5a8);
+  color: #542805;
+  border-color: #c88636;
+}
+html[data-theme=dark] .mxdock button.mxd-kitchen,
+body.dark .mxdock button.mxd-kitchen {
+  background: linear-gradient(180deg, #5c3a1a, #422811);
+  color: #ffe8c2;
+  border-color: #c98a3b;
+}
+.mxdock button.mxd-kitchen.on-buff {
+  box-shadow: 0 0 0 2px rgba(232, 152, 46, .34), 0 3px 10px rgba(186, 110, 22, .22);
+}
+.mxd-kdot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #238648;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .82);
+}
+html[data-theme=dark] .mxd-kdot,
+body.dark .mxd-kdot {
+  background: #72e69c;
+  box-shadow: 0 0 0 2px rgba(34, 24, 18, .9);
+}
+
+/* --- Viên thuốc Buff trực tiếp trên #top (#mxk-buff) --- */
+#top .chip.mxk-buff {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  background: linear-gradient(180deg, #fff3d6, #f8dfaa);
+  color: #4f2a06;
+  border-color: #c78b2a;
+  font-weight: 700;
+  padding: 5px 10px;
+}
+html[data-theme=dark] #top .chip.mxk-buff,
+body.dark #top .chip.mxk-buff {
+  background: linear-gradient(180deg, #4b3519, #362511);
+  color: #ffe8b5;
+  border-color: #c99238;
+}
+#top .chip.mxk-buff:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+.mxk-bi {
+  font-size: 14px;
+  line-height: 1;
+}
+.mxk-bn {
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mxk-bt {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  background: rgba(110, 62, 10, .14);
+  color: #4a2604;
+}
+html[data-theme=dark] .mxk-bt,
+body.dark .mxk-bt {
+  background: rgba(255, 226, 150, .16);
+  color: #fff0c7;
+}
+
+/* --- Hộp thoại Bếp Nhà Mèo (#modal.mxk-m) --- */
+#modal.mxk-m .mwrap,
+#modal.mxk-m .box {
+  max-width: min(860px, 100%);
+}
+
+.mxk-wrap {
+  --k-bg: var(--panel, #fbf5ea);
+  --k-card: var(--panel2, #f0e3ce);
+  --k-ink: var(--ink, #392417);
+  --k-dim: var(--dim, #654b38);
+  --k-line: var(--line, #c8ad8d);
+  --k-acc: var(--acc, #c97f26);
+  --k-warm-bg: #fff1d2;
+  --k-warm-bd: #d19336;
+  --k-warm-ink: #522b06;
+  text-align: left;
+  color: var(--k-ink);
+}
+html[data-theme=dark] .mxk-wrap,
+body.dark .mxk-wrap {
+  --k-bg: var(--panel, #282126);
+  --k-card: var(--panel2, #352c32);
+  --k-ink: var(--ink, #f6ede2);
+  --k-dim: var(--dim, #d0bfb0);
+  --k-line: var(--line, #5a4a54);
+  --k-acc: var(--acc, #e5a94c);
+  --k-warm-bg: #3b2b1a;
+  --k-warm-bd: #c68e3b;
+  --k-warm-ink: #ffe7b8;
+}
+
+/* --- Tiêu đề & số dư --- */
+.mxk-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.mxk-hd-l h3 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--k-ink);
+}
+.mxk-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--k-dim);
+}
+.mxk-hd-r {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mxk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  border: 1.5px solid var(--k-line);
+  background: var(--k-card);
+  color: var(--k-ink);
+}
+.mxk-pill.free.has {
+  background: #ddf4e4;
+  border-color: #4d9c66;
+  color: #124724;
+}
+html[data-theme=dark] .mxk-pill.free.has,
+body.dark .mxk-pill.free.has {
+  background: #1d402a;
+  border-color: #5bb578;
+  color: #cdf7da;
+}
+
+/* --- Sân khấu bếp lửa & hoạt ảnh nấu ăn 1,6s --- */
+.mxk-stage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 15px;
+  background: var(--k-warm-bg);
+  border: 1.5px solid var(--k-warm-bd);
+  color: var(--k-warm-ink);
+}
+.mxk-stage.is-idle {
+  background: var(--k-card);
+  border-color: var(--k-line);
+  color: var(--k-ink);
+}
+.mxk-act-ic {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  background: rgba(255, 255, 255, .52);
+  border: 1.5px solid rgba(180, 122, 42, .38);
+}
+html[data-theme=dark] .mxk-act-ic,
+body.dark .mxk-act-ic {
+  background: rgba(255, 232, 188, .09);
+  border-color: rgba(232, 178, 86, .35);
+}
+.mxk-act-bd {
+  flex: 1;
+  min-width: 0;
+}
+.mxk-act-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .8px;
+  opacity: .88;
+}
+.mxk-act-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+.mxk-act-tm {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  background: rgba(110, 56, 8, .16);
+  color: inherit;
+}
+html[data-theme=dark] .mxk-act-tm,
+body.dark .mxk-act-tm {
+  background: rgba(255, 224, 148, .18);
+}
+.mxk-act-desc {
+  font-size: 12.5px;
+  line-height: 1.38;
+}
+
+/* Nồi đất rung + bọt sôi + khói thơm */
+.mxk-pot-scene {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+.mxk-pot {
+  font-size: 36px;
+  line-height: 1;
+  z-index: 2;
+  animation: mxkWobble .38s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+.mxk-dish-pop {
+  position: absolute;
+  top: 4px;
+  font-size: 20px;
+  z-index: 3;
+  animation: mxkPop .75s ease-in-out infinite;
+}
+.mxk-steam {
+  position: absolute;
+  top: 6px;
+  font-size: 13px;
+  opacity: 0;
+  color: #fff9ec;
+  text-shadow: 0 1px 4px rgba(130, 74, 16, .35);
+  animation: mxkSteam 1.15s ease-out infinite;
+}
+.mxk-steam.s1 { left: 14px; animation-delay: 0s; }
+.mxk-steam.s2 { left: 30px; animation-delay: .35s; }
+.mxk-steam.s3 { left: 46px; animation-delay: .7s; }
+.mxk-bubbles {
+  position: absolute;
+  top: 22px;
+  left: 18px;
+  right: 18px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 3;
+}
+.mxk-bubbles i {
+  position: absolute;
+  bottom: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffe99d;
+  border: 1px solid #d48c28;
+  animation: mxkBub .7s ease-in infinite;
+}
+.mxk-bubbles i:nth-child(1) { left: 4px; animation-delay: 0s; }
+.mxk-bubbles i:nth-child(2) { left: 16px; animation-delay: .22s; }
+.mxk-bubbles i:nth-child(3) { left: 26px; animation-delay: .45s; }
+.mxk-hearth {
+  width: 52px;
+  height: 8px;
+  margin-top: -2px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse, #ff8b2b 0%, #e04d18 55%, transparent 100%);
+  animation: mxkGlow .45s ease-in-out infinite alternate;
+}
+.mxk-cook-info {
+  flex: 1;
+  min-width: 0;
+}
+.mxk-cook-ttl {
+  font-size: 15.5px;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+.mxk-cook-lbl {
+  font-size: 12.5px;
+  margin-bottom: 8px;
+}
+.mxk-prog {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(112, 66, 16, .18);
+  overflow: hidden;
+  border: 1px solid rgba(154, 92, 22, .35);
+}
+html[data-theme=dark] .mxk-prog,
+body.dark .mxk-prog {
+  background: rgba(255, 228, 168, .14);
+}
+.mxk-prog i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e58e28, #f8c64e);
+  transition: width .07s linear;
+}
+
+@keyframes mxkWobble {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-2px); }
+}
+@keyframes mxkPop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.12); }
+}
+@keyframes mxkSteam {
+  0% { transform: translateY(10px) scale(.7); opacity: 0; }
+  35% { opacity: .82; }
+  100% { transform: translateY(-16px) scale(1.15); opacity: 0; }
+}
+@keyframes mxkBub {
+  0% { transform: translateY(4px) scale(.5); opacity: 0; }
+  45% { opacity: 1; }
+  100% { transform: translateY(-10px) scale(1.1); opacity: 0; }
+}
+@keyframes mxkGlow {
+  from { opacity: .72; transform: scaleX(.92); }
+  to { opacity: 1; transform: scaleX(1.06); }
+}
+
+/* --- Thanh lọc nhóm món --- */
+.mxk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.mxk-tab {
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--k-bg);
+  color: var(--k-ink);
+  border: 1.5px solid var(--k-line);
+}
+.mxk-tab.on {
+  background: linear-gradient(180deg, #f9d896, #ecb75c);
+  color: #462304;
+  border-color: #b87c1e;
+}
+html[data-theme=dark] .mxk-tab.on,
+body.dark .mxk-tab.on {
+  background: linear-gradient(180deg, #744f1c, #593b12);
+  color: #fff0c8;
+  border-color: #d69d42;
+}
+.mxk-cnt {
+  display: inline-block;
+  margin-left: 3px;
+  font-size: 11px;
+  opacity: .82;
+}
+
+/* --- Lưới 12 món ăn --- */
+.mxk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+  gap: 9px;
+}
+.mxk-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 11px;
+  border-radius: 14px;
+  background: var(--k-bg);
+  border: 1.5px solid var(--k-line);
+  box-shadow: 0 2px 6px rgba(64, 38, 16, .06);
+}
+html[data-theme=dark] .mxk-card,
+body.dark .mxk-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .28);
+}
+.mxk-card.active {
+  border-color: #cf8a24;
+  box-shadow: 0 0 0 2px rgba(226, 158, 48, .28);
+}
+.mxk-card-hd {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mxk-ic {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  background: var(--k-card);
+  border: 1px solid var(--k-line);
+}
+.mxk-card-ttl {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mxk-card-ttl b {
+  font-size: 13.5px;
+  line-height: 1.25;
+  color: var(--k-ink);
+}
+.mxk-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--k-dim);
+}
+.mxk-done {
+  color: #1d6f3c;
+  font-weight: 700;
+}
+html[data-theme=dark] .mxk-done,
+body.dark .mxk-done {
+  color: #82e0a5;
+}
+.mxk-new {
+  color: #8c5208;
+}
+html[data-theme=dark] .mxk-new,
+body.dark .mxk-new {
+  color: #f4c86a;
+}
+.mxk-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--k-dim);
+}
+.mxk-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mxk-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  border: 1px solid transparent;
+}
+.mxk-tag.care { background: #e3f3e8; color: #15522c; border-color: #93cfa5; }
+.mxk-tag.pet { background: #fde9f0; color: #7d193d; border-color: #e4a3bc; }
+.mxk-tag.happy { background: #fff2d4; color: #6c3e05; border-color: #e5be6d; }
+.mxk-tag.mini { background: #e4f1fc; color: #164875; border-color: #95bfe4; }
+.mxk-tag.contra { background: #fce8e4; color: #7e2015; border-color: #e5a398; }
+
+html[data-theme=dark] .mxk-tag.care,
+body.dark .mxk-tag.care { background: #1c3d29; color: #bbf2ce; border-color: #3d7d55; }
+html[data-theme=dark] .mxk-tag.pet,
+body.dark .mxk-tag.pet { background: #472133; color: #ffd0e2; border-color: #914768; }
+html[data-theme=dark] .mxk-tag.happy,
+body.dark .mxk-tag.happy { background: #483518; color: #ffe7ad; border-color: #9b7330; }
+html[data-theme=dark] .mxk-tag.mini,
+body.dark .mxk-tag.mini { background: #1c3650; color: #cce7ff; border-color: #4678a8; }
+html[data-theme=dark] .mxk-tag.contra,
+body.dark .mxk-tag.contra { background: #4a221d; color: #ffd2cb; border-color: #9c4a40; }
+
+.mxk-act {
+  margin-top: auto;
+  padding-top: 2px;
+  display: flex;
+  gap: 6px;
+}
+.mxk-btn {
+  flex: 1;
+  min-height: 36px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mxk-btn.pay {
+  background: linear-gradient(180deg, #ffe8b0, #f3c464);
+  color: #492504;
+  border-color: #ba8120;
+}
+html[data-theme=dark] .mxk-btn.pay,
+body.dark .mxk-btn.pay {
+  background: linear-gradient(180deg, #76511c, #593b12);
+  color: #fff2cc;
+  border-color: #d69c3e;
+}
+.mxk-btn.free {
+  background: linear-gradient(180deg, #cbeed5, #9ad6aa);
+  color: #124222;
+  border-color: #539e68;
+}
+html[data-theme=dark] .mxk-btn.free,
+body.dark .mxk-btn.free {
+  background: linear-gradient(180deg, #245736, #194026);
+  color: #d3fae0;
+  border-color: #58b477;
+}
+.mxk-btn.free.full {
+  flex: 1 1 100%;
+}
+.mxk-btn.lock {
+  opacity: .68;
+  cursor: not-allowed;
+  background: var(--k-card);
+  color: var(--k-dim);
+  border-color: var(--k-line);
+}
+
+.mxk-foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1.5px solid var(--k-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mxk-foot small {
+  font-size: 12px;
+  color: var(--k-dim);
+  line-height: 1.35;
+}
+
+@media (max-width: 560px) {
+  .mxk-grid {
+    grid-template-columns: 1fr;
+  }
+  .mxk-stage {
+    padding: 10px 11px;
+    gap: 10px;
+  }
+  #top .chip.mxk-buff .mxk-bn {
+    max-width: 78px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mxk-pot,
+  .mxk-dish-pop,
+  .mxk-steam,
+  .mxk-bubbles i,
+  .mxk-hearth {
+    animation: none !important;
+  }
+  .mxk-prog i {
+    transition: none !important;
+  }
+}

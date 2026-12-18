@@ -1,14 +1,14 @@
 "use strict";
-/* ============ CỐT TRUYỆN "NGÔI NHÀ CÓ ĐÈN VÀNG": 8 HỒI · 28 CHƯƠNG · 7 TRẬN BOSS CONTRA 2D ============
+/* ============ CỐT TRUYỆN "NGÔI NHÀ CÓ ĐÈN VÀNG": 9 HỒI · 32 CHƯƠNG · 8 TRẬN BOSS CONTRA 2D ============
    Nạp sau js/visit-data.js, trước js/price.js (cần FURNS, FURN, FEATS). Luật: js/story.js. Giao diện: js/story-ui.js. Chiến đấu 2D: js/story-contra.js.
-   Trọng tài tools/guard.js cũng nạp file này (để biết các kỷ vật và phần thưởng của cả 28 chương).
+   Trọng tài tools/guard.js cũng nạp file này (để biết các kỷ vật và phần thưởng của cả 32 chương).
    Mỗi chương gồm:
-     - act: hồi truyện (1..8), sub: dòng đề từ ngắn, bgm: nhạc chủ đề ('story_warm'|'story_rain'|'story_hope'|'story_boss'|'story_epic'|'story_sky')
-     - boss: chỉ số trận Contra 2D (0..6) nếu chương có chạm trán ác nhân
+     - act: hồi truyện (1..9), sub: dòng đề từ ngắn, bgm: nhạc chủ đề ('story_warm'|'story_rain'|'story_hope'|'story_boss'|'story_epic'|'story_sky'|'story_chrono')
+     - boss: chỉ số trận Contra 2D (0..7) nếu chương có chạm trán ác nhân
      - a / z: danh sách câu thoại [người nói, lời, dáng, tùy chọn {as, lit, em, fx, bgm, ch}]
        ch: lựa chọn tương tác của người chơi [[nhãn nút, người đáp, lời đáp, dáng, {em, fx, lit}?], ...]
-   STORY_BOSSES: dữ liệu 7 màn hành động bắn súng 2D kiểu Contra.
-   STORY_BIOS: hồ sơ 8 chú mèo + 6 ác nhân mở dần ký ức theo chương.
+   STORY_BOSSES: dữ liệu 8 màn hành động bắn súng 2D kiểu Contra.
+   STORY_BIOS: hồ sơ 8 chú mèo + 7 ác nhân/hộ vệ mở dần ký ức theo chương.
    STORY_LORE: ký ức chi tiết của 8 kỷ vật và lời phản hồi khi chạm kỷ vật trong phòng. */
 {
   const X=(id,n,price,kind,w,h,o)=>Object.assign({id,n,price,kind,w,h,cat:'story',art:id,a:[],ul:1},o);
@@ -23,9 +23,9 @@
     X('stlantern','Đèn vàng trước hiên',3000,'floor',18,40,{happy:8,g:{coin:.03},d:'Kỷ vật cốt truyện. +8 độ vui, +3% xu viễn chinh. Ngọn đèn dẫn mọi bé về nhà.'}),
   ].forEach(f=>{if(FURN[f.id])throw new Error('trùng id nội thất '+f.id);FURNS.push(f);FURN[f.id]=f});
 }
-FEATS.push({lv:1,id:'story',ic:'📖',n:'Cốt truyện',d:'Hành trình 8 hồi, 28 chương mở theo từng cấp cùng Chủ nhà và đàn mèo — đan xen thăng trầm ấm áp cùng 7 trận bắn súng 2D kiểu Contra hạ ác nhân.'});
+FEATS.push({lv:1,id:'story',ic:'📖',n:'Cốt truyện',d:'Hành trình 9 hồi, 32 chương mở theo từng cấp cùng Chủ nhà và đàn mèo — đan xen thăng trầm ấm áp cùng 8 trận bắn súng 2D kiểu Contra hạ ác nhân.'});
 
-/* ---------- 7 màn bắn súng 2D kiểu Contra ---------- */
+/* ---------- 8 màn bắn súng 2D kiểu Contra ---------- */
 const STORY_BOSSES=[
   {id:0,ch:4,lv:5,name:'Đêm Đột Kích Đầu Ngõ',boss:'Xe Lồng Sắt Lão Cáo',theme:'alley',hero:'xoai',hp:42,phases:1,
    desc:'Lão Cáo Bóng Đêm lái Xe Lồng Sắt cùng bầy quạ máy rình bắt bé Bún ngay đầu ngõ! Chạy, nhảy 2 bậc, nhặt đạn S/R/L và bắn tan cỗ xe!'},
@@ -41,6 +41,8 @@ const STORY_BOSSES=[
    desc:'Cơn bão thép gầm rú ngoài khơi Đảo Mèo! Chiến đấu trên boong tàu chòng chành giữa mưa giông, tích đầy 100% SP tung Tuyệt chiêu [Q] hạ Rồng Cơ Khí 2 giai đoạn!'},
   {id:6,ch:26,lv:27,name:'Vượt Tầng Mây — Pháo Đài Hắc Long',boss:'Sky-Dreadnought',theme:'sky_cloud',hero:'cao',hp:175,phases:2,
    desc:'Pháo Đài Bay Hắc Long chắn ngang Thành Phố Trên Mây! Nhảy qua sàn thép lơ lửng giữa tầng mây, nhặt Tên Lửa Cá Đuổi [H] và tung Tuyệt chiêu [Q] hạ chiến hạm 2 giai đoạn!'},
+  {id:7,ch:30,lv:31,name:'Tháp Đồng Hồ Cát Thời Gian',boss:'Chrono-Sphinx',theme:'chrono_tower',hero:'muop',hp:205,phases:2,
+   desc:'Cổ máy Pharaoh Đồng Hồ Cát tỉnh giấc giữa tháp tuyết! Dùng [X] Chém Móng phản đạn cát vàng, nâng cấp vũ khí Lv.3 và cùng Bác Mướp vượt qua Phase 2 đảo ngược thời gian!'},
 ];
 
 /* ---------- mục tiêu ----------
@@ -73,7 +75,7 @@ const STORY_G={
   boss:{s:'Đánh bại ác nhân',t:(n,g)=>{const b=STORY_BOSSES[g.b];return 'Chiến đấu 2D kiểu Contra: hạ '+(b?b.boss:'Ác nhân')},go:'boss'},
 };
 
-/* ---------- tám hồi truyện (Thăng trầm kiểu Stardew Valley + Chiến đấu Contra) ---------- */
+/* ---------- chín hồi truyện (Thăng trầm kiểu Stardew Valley + Chiến đấu Contra) ---------- */
 const STORY_ACTS=[
   {id:1,n:'Hồi I · Nắng Sớm Trên Hiên Cũ',d:'Bạn về tiếp quản ngôi nhà cổ của bà cùng Xoài, Mun và Mây. Những ngày bình dị đầu tiên đầy tiếng rừ rừ ấm áp.'},
   {id:2,n:'Hồi II · Bóng Đen Đầu Con Ngõ',d:'Khi mái nhà vừa rộn tiếng cười, Lão Cáo Bóng Đêm lái Xe Lồng Sắt tràn vào khu phố. Đã tới lúc đeo băng đô đỏ lên đường!'},
@@ -83,6 +85,7 @@ const STORY_ACTS=[
   {id:6,n:'Hồi VI · Pháo Đài Đèn Đỏ & Bình Minh',d:'Chủ nhà và toàn bộ đàn mèo sát cánh trong trận quyết chiến cuối cùng để giữ lấy ngôi nhà và đón ngày sum họp.'},
   {id:7,n:'Hồi VII · Đảo Mèo Huyền Thoại & Khúc Ca Bốn Mùa',d:'Khi sóng gió tưởng đã lắng, bức hải đồ cổ của bà dẫn đại gia đình mèo ra khơi đối mặt Rồng Cơ Khí Bão Biển — rồi trở về đón bốn mùa bất tận.'},
   {id:8,n:'Hồi VIII · Bầu Trời Sao & Thành Phố Trên Mây',d:'Một tín hiệu sao trời rơi xuống mái hiên đèn vàng, dẫn cả đại gia đình đóng khí cầu vượt tầng mây đối mặt Pháo Đài Bay Hắc Long.'},
+  {id:9,n:'Hồi IX · Tháp Đồng Hồ Cát & Đêm Tuyết Đầu Tiên',col:'#e6b84c',d:'Ngăn bí mật sau mặt đồng hồ quả lắc hé lộ bức ảnh bà năm hai mươi tuổi trước Tháp Đồng Hồ Cát. Bác Mướp mở hộp đồ nghề gỗ mít nâng cấp vũ khí Lv.3, cùng cả nhà băng qua đêm tuyết đầu tiên.'},
 ];
 
 /* ---------- người kể ----------
@@ -103,11 +106,12 @@ const STORY_WHO={
   mecha:{n:'Đại Tướng Mecha-Kuro',vil:'mecha',pitch:180,col:'#d92e4b'},
   levi:{n:'Rồng Bão Leviathan-Mecha',vil:'levi',pitch:160,col:'#2fa8cc'},
   sky:{n:'Pháo Đài Hắc Long',vil:'sky',pitch:150,col:'#e85d75'},
+  chrono:{n:'Chrono-Sphinx',vil:'chrono',pitch:145,col:'#e6b84c'},
   ba:{n:'Thư của bà',pitch:520,col:'#c9961c'},
   nar:{n:'',pitch:0,col:''},
 };
 
-/* ---------- hồ sơ nhân vật (mở dần bí mật theo tiến độ 28 chương) ---------- */
+/* ---------- hồ sơ nhân vật (mở dần bí mật theo tiến độ 32 chương) ---------- */
 const STORY_BIOS=[
   {id:'xoai',at:0,role:'Mèo vện xám · Đội trưởng băng đô đỏ',
    bio:'Lớn lên trên bậc thềm gỗ nhà bà. Bình thường miệng cứng hay càu nhàu, nhưng hễ có ác nhân đụng tới bạn bè là Xoài đeo băng đô đỏ lao ra đầu tiên.',
@@ -118,6 +122,8 @@ const STORY_BIOS=[
      [19,'Sau chiến thắng ở Pháo Đài Đèn Đỏ, Xoài cất khẩu súng bắn cá vào hộp gỗ và bảo: “Mong từ nay chỉ dùng để bắn pháo hoa thôi.”'],
      [23,'Xoài tự tay tưới khóm hoa biển từ Đảo Mèo mỗi sáng sớm, bảo hoa này nở đẹp nhất khi ánh đèn vàng vừa tắt lúc bình minh.'],
      [25,'Chiếc băng đô đỏ viền vàng Xoài trao cho Lão Cáo trước chuyến bay lên tầng mây được chính Xoài thức hai đêm khâu tay lại từ dải lụa hộp trà của bà.'],
+     [28,'Trong bức ảnh Đêm Tuyết Đầu Tiên sau mặt đồng hồ, chú mèo vện xám đeo khăn đỏ đứng cạnh bà năm hai mươi tuổi chính là cụ tổ của Xoài — hóa ra sợi dây gắn kết hai thế hệ đã bắt đầu từ nửa thế kỷ trước.'],
+     [31,'Đêm nghe lại cuộn băng giọng bà năm hai mươi tuổi, Xoài lặng lẽ lau sạch mặt đồng hồ rồi đặt thêm một chiếc gối nhỏ bên cạnh, bảo để cụ tổ về thăm có chỗ nằm ấm.'],
    ]},
   {id:'mun',at:1,role:'Mèo đen cuối ngõ · Trinh sát bóng đêm',
    bio:'Đi không thành tiếng, mắt sáng như hổ phách trong bóng tối. Thực ra Mun thuộc từng lối tắt, từng cống ngầm và cả lịch mưa gió của khu phố.',
@@ -156,6 +162,8 @@ const STORY_BIOS=[
      [9,'Bác Mướp giữ hộp đồ nghề gỗ mít từ năm hai mươi tuổi, chỉ lấy ra khi làm đồ cho người bác thật sự thương.'],
      [16,'Bác mất đúng một đêm để độ thêm nấc nhảy kép vào đôi giày gỗ giúp Xoài leo lên Tháp Đồng Hồ.'],
      [25,'Bác Mướp từng là thợ phụ đóng mô hình khinh khí cầu giấy cho ông nội năm hai mươi lăm tuổi, nên chỉ nhìn bản vẽ cũ của ông là bác biết cách chắp khung ngay.'],
+     [29,'Chiếc Cờ Lê Vàng nằm dưới đáy hộp đồ nghề gỗ mít là quà kỷ niệm ông nội tặng Bác Mướp sau đêm tuyết dựng Tháp Đồng Hồ Cát năm xưa.'],
+     [30,'Dù luôn tự nhận mình đã có tuổi, khi Tháp Pháo Cơ Khí bật sáng giữa bão tuyết, Bác Mướp là chiến binh bình tĩnh nhất trước dòng cát đảo ngược thời gian của Chrono-Sphinx.'],
    ]},
   {id:'khoi',at:11,role:'Mèo xanh xám · Đứa nhỏ tìm thấy ngọn đèn',
    bio:'Lạc mẹ giữa đêm bão và được ánh đèn vàng dẫn lối về nhà. Nhỏ nhắn nhưng cực kỳ dũng cảm, luôn xung phong trinh sát những nơi cao nhất.',
@@ -188,6 +196,12 @@ const STORY_BIOS=[
    secrets:[
      [26,'Trong khoang chỉ huy của Pháo Đài Bay Hắc Long vẫn còn bản đồ sao vẽ tay của ông nội, ghi rõ đường dẫn về ngôi nhà có đèn vàng dưới mặt đất.'],
    ]},
+  {id:'chrono',at:30,role:'Hộ vệ cổ đại · Pharaoh Đồng Hồ Cát Thời Gian',
+   bio:'Cỗ máy hộ vệ bằng đồng vàng và pha lê cát thức giấc giữa đỉnh Tháp Đồng Hồ Cát mỗi mùa tuyết đầu. Điều khiển bão cát thời gian để thử thách xem ai xứng đáng mở khoang ký ức.',
+   secrets:[
+     [30,'Bên trong vương miện đồng hồ cát của Chrono-Sphinx có gắn đúng bánh răng dự phòng do ông nội và Bác Mướp tiện tay cách đây năm mươi năm.'],
+     [31,'Khoang pha lê giữa ngực Chrono-Sphinx thực chất là hộp thời gian lưu giữ cuộn băng thu âm giọng bà năm hai mươi tuổi trong Đêm Tuyết Đầu Tiên.'],
+   ]},
 ];
 
 /* ---------- ký ức chi tiết & phản hồi chạm cho 8 kỷ vật của bà ---------- */
@@ -218,9 +232,9 @@ const STORY_LORE={
     taps:['Ánh đèn vàng bừng sáng ấm áp, tràn qua bậc thềm và nhuộm dịu cả căn phòng.','Ngọn đèn rung nhẹ — bên ngoài cửa sổ như có vài bóng mèo dừng lại mỉm cười.']},
 };
 
-/* ---------- 28 CHƯƠNG (8 Hồi · Cấp 1 → 28 · 7 Trận Boss Contra 2D) ----------
-   lv: cấp mở chương; bg: nền cảnh (dusk, night, rain, room, garden, sea); boss: chỉ số màn Contra (0..6);
-   a: cảnh mở đầu; g: ba mục tiêu khác nhau; z: cảnh kết; c, tk: xu, vé; fid: kỷ vật.
+/* ---------- 32 CHƯƠNG (9 Hồi · Cấp 1 → 32 · 8 Trận Boss Contra 2D) ----------
+   lv: cấp mở chương; bg: nền cảnh (dusk, night, rain, room, garden, sea); boss: chỉ số màn Contra (0..7);
+   a: cảnh mở đầu; g: ba mục tiêu khác nhau; z: cảnh kết; c, tk: xu, vé; fid: kỷ vật (đúng 8 kỷ vật cố định).
    Lưu ý: Chương 12 (index 11) giữ nguyên c:8000, tk:5, fid:'stlantern' để tương thích hoàn toàn với bản lưu cũ & guardtest. */
 const STORY=[
 /* ===== HỒI I: NẮNG SỚM TRÊN HIÊN CŨ (Ch.1–3, Lv 1–3) ===== */
@@ -945,9 +959,117 @@ const STORY=[
   ['you','Ánh đèn vàng trước hiên, hương trà ấm của bà, vòng tay của cả đàn mèo và dải ngân hà lấp lánh trên mái ngói — thế giới đẹp nhất hóa ra ở ngay trong ngôi nhà nhỏ này.','',{lit:1,em:'heart'}],
   ['nar','Tám hồi cốt truyện khép lại trong ánh sáng dịu dàng của dải ngân hà trên mái hiên. Từ đây, Nhật Ký Mèo Xu, Tâm sự riêng và Bản tin con ngõ sẽ tiếp tục viết mãi những ngày bình yên cùng gia đình bạn…','',{lit:1,fx:'chime'}],
  ]},
+
+/* ===== HỒI IX: THÁP ĐỒNG HỒ CÁT & ĐÊM TUYẾT ĐẦU TIÊN (Ch.29–32, Lv 29–32) ===== */
+{act:9,sub:'Ngăn bí mật sau mặt đồng hồ quả lắc và bức ảnh Đêm Tuyết Đầu Tiên',bgm:'story_warm',
+ n:'Bức thư sau mặt đồng hồ',lv:29,bg:'night',c:38000,tk:18,g:[{k:'trip',n:18},{k:'harvest',n:8},{k:'wish',n:7}],
+ a:[
+  ['nar','Đêm đầu đông gió se lạnh, bông tuyết đầu mùa lất phất đậu ngoài khung cửa. Chiếc đồng hồ quả lắc cổ bỗng điểm mười hai tiếng trầm vang, rồi một lẫy đồng nhỏ sau mặt số khẽ bật mở!'],
+  ['xoai','Ôi chủ nhà ơi, lại đây xem nhanh lên!! Sau mặt đồng hồ quả lắc có giấu một ngăn bí mật rơi ra cả tấm ảnh cũ lẫn một phong thư niêm sáp vàng kìa!','sitt',{em:'excl',fx:'chime'}],
+  ['nar','Trong bức ảnh đen trắng ngả màu mật ong, bà hồi hai mươi tuổi đang mỉm cười dưới Đêm Tuyết Đầu Tiên trước một ngọn tháp đồng hồ cát khổng lồ — bên chân bà là một chú mèo vện xám giống hệt Xoài!'],
+  ['you','Chú mèo vện xám đeo khăn đỏ đứng cạnh bà năm hai mươi tuổi kia… chẳng lẽ là cụ tổ của Xoài sao?!','',{em:'spark'}],
+  ['xoai','Trời đất ơi, nhìn cái dáng vểnh tai với vệt vện trên trán kia kìa! Đích thị là cụ tổ của tớ rồi! Thảo nào ngày bé tớ cứ thích nằm cạnh chiếc đồng hồ này mãi!','sitb',{em:'heart',ch:[
+    ['“Đọc lá thư đằng sau bức ảnh xem bà viết gì nhé Xoài!”','xoai','Để tớ giữ mép giấy cho bạn đọc! Chữ bà hồi trẻ nắn nót y như bây giờ luôn, còn thoang thoảng mùi gỗ mít nữa!','sitt',{em:'spark'}],
+    ['“Hóa ra duyên phận giữa nhà mình và Xoài đã bắt đầu từ tận Đêm Tuyết Đầu Tiên năm xưa!”','xoai','Hừm… nghe câu đó tớ thấy mũi cay cay rồi đấy nhé! Cụ tổ tớ đúng là có mắt chọn chủ nhà số một luôn!','sitb',{em:'heart'}],
+  ]}],
+  ['ba','“Gửi người giữ đèn tương lai: khi tuyết đầu mùa rơi lại sau nửa thế kỷ, Tháp Đồng Hồ Cát trên đỉnh đồi cũ sẽ tỉnh giấc. Hãy mang thảo mộc ấm, đủ vật tư đường xa và tình thương của đàn mèo đến mở khoang pha lê bà gửi lại.”','',{as:'Thư cổ của bà'}],
+  ['you','Cả nhà mình cùng đi viễn chinh gom vật tư chống rét, thu hoạch thảo mộc vườn nhà và làm tròn các ước muốn của tụi nhỏ để chuẩn bị hành trình lên Tháp Đồng Hồ Cát nhé!'],
+ ],
+ z:[
+  ['nar','Mười tám chuyến đường xa mang về đủ dây đồng, nến ấm cùng tám giỏ thảo mộc khô thơm nồng. Giữa bàn gỗ, bức ảnh Đêm Tuyết Đầu Tiên ánh lên sắc vàng dịu như vừa được sưởi ấm lại.'],
+  ['mun','Tôi vừa leo lên mái ngói quan sát về phía ngọn đồi tuyết phía bắc. Từ đỉnh Tháp Đồng Hồ Cát cổ đang bốc lên một cột cát ánh vàng xoay tròn giữa trời đêm.','sit',{em:'excl'}],
+  ['khoi','Em nghe thấy tiếng chuông cát ngân vang từ tận đỉnh đồi ạ… Giống như có một cỗ máy cổ đại rất lớn vừa mở mắt nhìn xuống ngôi nhà đèn vàng!','sitb',{em:'spark'}],
+  ['muop','Khà… nhìn dấu bánh răng in trên con dấu sáp vàng của bà kia! Đó là ký hiệu của **Chrono-Sphinx** — cỗ máy Pharaoh Đồng Hồ Cát mà năm xưa ông nội với bác từng cùng nhau lắp bánh răng đồng!','sitb',{em:'excl'}],
+  ['xoai','Hả?! Bác Mướp quen cả cỗ máy đó luôn ạ?! Thế bác có biết cách vượt qua bão cát thời gian của nó không bác ơi?','sitt',{em:'spark',ch:[
+    ['“Bác Mướp dẫn tụi cháu giải mã bí mật của Tháp Đồng Hồ Cát nhé!”','muop','Cháu yên tâm! Đã tới lúc bác mở ngăn đáy của hộp đồ nghề gỗ mít gia truyền rồi!','sitb',{em:'heart',fx:'chime'}],
+    ['“Bão cát thời gian chắc chắn mạnh hơn cả Pháo Đài Bay Hắc Long nữa!”','cao','Lần này đừng coi thường — đạn cát vàng có thể bị đánh bật lại nếu mình rèn được đòn cận chiến phản đạn kịp nhịp!','',{em:'excl'}],
+  ]}],
+  ['nar','Ngoài hiên, gió đông thổi qua làm quả lắc đồng hồ gõ đều một nhịp vững vàng. Dưới xưởng mộc cuối ngõ, ánh đèn lò rèn của Bác Mướp bất ngờ bừng sáng xuyên màn đêm…'],
+ ]},
+
+{act:9,sub:'Bác Mướp mở hộp đồ nghề gia truyền, rèn Vũ Khí Lv.3 và chính thức gia nhập đội Contra!',bgm:'story_rain',
+ n:'Hộp đồ nghề gỗ mít & Cờ lê vàng',lv:30,bg:'rain',c:40000,tk:19,g:[{k:'rup',n:10},{k:'fav',n:14},{k:'photo',n:5}],
+ a:[
+  ['nar','Mưa tuyết lất phất gõ lên mái xưởng mộc. Giữa hương gỗ mít thơm nồng, Bác Mướp thận trọng mở khóa ngăn đáy hộp đồ nghề gia truyền, nâng ra một chiếc **Cờ Lê Vàng** chạm hình đồng hồ cát lấp lánh!'],
+  ['muop','Chiếc Cờ Lê Vàng này ông nội tặng bác đúng Đêm Tuyết Đầu Tiên năm hai mươi tuổi. Hôm nay bác mang nó ra để nâng cấp toàn bộ **Kho Vũ Khí Contra lên Lv.3** và dựng **Tháp Pháo Cơ Khí**!','sitb',{em:'spark',fx:'chime'}],
+  ['nghe','Ồi giời ơi nhìn nòng pháo đồng mạ vàng kia kìa!! Đạn S/R/L/H mà lên Lv.3 thì xuyên cả bão cát dày đặc luôn chứ đùa à!!','sitt',{em:'spark'}],
+  ['muop','Chưa hết đâu nhé! Bác còn rèn thêm cặp vuốt hợp kim giúp cả đội tung đòn **[X] Chém Móng** cận chiến — đúng nhịp chạm là phản ngược đạn cát vàng thẳng về phía Chrono-Sphinx luôn!','sitt',{em:'excl'}],
+  ['xoai','Khoan đã Bác Mướp… bác đang buộc băng đô thợ máy lên trán luôn kìa!! Bác định tự mình ra trận cùng tụi tớ thật sao?!','sitt',{em:'heart',ch:[
+    ['“Chào mừng Chiến binh Kỹ sư Bác Mướp gia nhập đội hình Contra!”','muop','Khà khà, già thì già chứ đặt Tháp Pháo Cơ Khí [Q] với đỡ đòn +1 trái tim thì bác còn dẻo dai lắm cháu ơi!','sitb',{em:'heart',fx:'flash'}],
+    ['“Có Bác Mướp và Kho Vũ Khí Lv.3, cả nhà chắc chắn sẽ vượt qua Phase 2!”','may','Em đã nấu sẵn nồi súp cá hồi nóng hổi và món khoái khẩu cho cả xưởng tẩm bổ trước giờ xuất phát rồi ạ!','sitt',{em:'heart'}],
+  ]}],
+  ['you','Mình cùng cả đội nâng cấp mở rộng phòng xưởng, chiêu đãi các bé những món khoái khẩu tiếp sức và chụp 5 tấm ảnh lưu lại khoảnh khắc lịch sử khi Bác Mướp xuất quân nhé!'],
+  ['nar','Tiếng búa gõ nhịp nhàng hòa cùng tiếng mưa tuyết ngoài hiên. Tia lửa vàng từ chiếc Cờ Lê Vàng bừng lên ấm áp khắp xưởng mộc đêm đông.'],
+ ],
+ z:[
+  ['nar','Bản nâng cấp vũ khí Lv.3 hoàn tất trong ánh lửa rực rỡ! Năm tấm ảnh kỷ niệm chụp Bác Mướp đeo băng đô thợ máy nâng cao Cờ Lê Vàng được dán ngay ngắn lên bảng gỗ đầu xưởng.'],
+  ['muop','Tất cả đã vào khớp hoàn hảo! Từ giờ trong mục Trận chiến, cháu có thể mở **Kho Vũ Khí Contra (Armory)** dùng Huy hiệu để nâng cấp từng khẩu súng và chọn chính bác làm chiến binh xuất trận!','sitb',{em:'spark',fx:'chime'}],
+  ['cao','Tôi vừa trinh sát con đường lên Tháp Đồng Hồ Cát. Bão tuyết đang xoáy mạnh quanh chân tháp, và Chrono-Sphinx đã dựng kết giới cát vàng đón sẵn đội của mình.','',{em:'excl'}],
+  ['bun','Bác Mướp ơi!! Lúc nào vào trận bác thả Tháp Pháo Cơ Khí bắn phụ tụi cháu xem với nha!! Bác ngầu chẳng kém gì anh Xoài với chú Nghệ luôn đó ạ!!','sitt',{em:'heart'}],
+  ['xoai','Tớ nhận nhiệm vụ chạy cánh yểm trợ, còn Bác Mướp đứng mũi tiên phong chỉ huy trận Tháp Đồng Hồ Cát này nhé! Tớ tin vào chiếc Cờ Lê Vàng của bác tuyệt đối luôn!','sitt',{em:'spark',ch:[
+    ['“Nhớ tập thuần thục [X] Chém Móng phản đạn cát vàng trước khi lên tháp!”','muop','Chuẩn bài cháu ạ! Đợi đạn vàng áp sát rồi bấm [X] một nhát dứt khoát — cả cỗ máy Pharaoh cũng phải giật mình!','sitb',{em:'spark'}],
+    ['“Lên Cấp 31 là cả đại gia đình tiến thẳng vào Tháp Đồng Hồ Cát!”','mun','Áo ấm, đèn bão và hộp tiếp tế đã xếp đủ trên xe trượt tuyết. Chỉ chờ lệnh xuất phát của chủ nhà.','sit',{em:'heart'}],
+  ]}],
+  ['nar','Trên đỉnh đồi tuyết phía bắc, chiếc đồng hồ cát khổng lồ xoay ngược một vòng. Tiếng ầm vang cổ đại của Chrono-Sphinx vọng qua màn tuyết trắng, báo hiệu trận chiến Contra đỉnh cao nhất…'],
+ ]},
+
+{act:9,sub:'Bão cát đảo ngược thời gian giữa tháp tuyết — Trận chiến Contra 2D #8!',bgm:'story_chrono',boss:7,
+ n:'Pharaoh Đồng Hồ Cát — Chrono-Sphinx!',lv:31,bg:'night',c:44000,tk:20,g:[{k:'boss',n:1,b:7},{k:'play',n:20},{k:'mini',n:12}],
+ a:[
+  ['nar','Tuyết đêm xoáy tít quanh những cột đá chạm vàng cao vút! Trên đài pha lê giữa đỉnh tháp, **Pharaoh Đồng Hồ Cát — Chrono-Sphinx** mở bừng đôi mắt hổ phách rực lửa, giơ cao quyền trượng cát thời gian!'],
+  ['chrono','[PHÉP THỬ NỬA THẾ KỶ KÍCH HOẠT]: CHỈ KẺ GIỮ VỮNG NHỊP TIM DƯỚI BÃO CÁT THỜI GIAN MỚI ĐƯỢC PHÉP MỞ KHOANG KÝ ỨC ĐÊM TUYẾT ĐẦU TIÊN!','',{em:'excl',fx:'shake'}],
+  ['muop','Tất cả giữ vững đội hình! Nó vẫn là cỗ máy hộ vệ nghiêm khắc đúng như bản vẽ của ông nội năm xưa — không đánh thắng phép thử này thì khoang pha lê sẽ không mở đâu!','sitb',{em:'excl'}],
+  ['xoai','Chủ nhà ơi, nhìn mấy quả cầu cát vàng đang tụ sáng kìa!! Canh đúng lúc nó bay tới rồi bấm **[X] Chém Móng** đánh bật ngược thẳng vào mặt nạ Pharaoh luôn nhé!','sitt',{em:'spark'}],
+  ['nghe','Vũ khí Lv.3 trong Kho Vũ Khí sẵn sàng phát huy uy lực rồi! Còn sang Phase 2 lúc nó đảo ngược dòng thời gian làm chậm không gian, Bác Mướp nhớ thả **[Q] Tháp Pháo Cơ Khí** giữ nhịp hỏa lực nhé!','sitt',{em:'spark',ch:[
+    ['“Bác Mướp và cả đội tiến lên! Vượt qua phép thử của Chrono-Sphinx nào!”','muop','Cờ Lê Vàng đã nắm chắc! Cho Pharaoh cổ đại thấy sức mạnh của ngôi nhà đèn vàng hôm nay!!','sitb',{em:'excl',fx:'flash'}],
+    ['“Bình tĩnh phản đạn bằng [X] và giữ nhịp nhảy qua bệ tuyết!”','khoi','Em đang soi đèn bão đánh dấu hướng tia cát rơi! Cố lên Bác Mướp với chủ nhà ơi!!','sitt',{em:'spark'}],
+  ]}],
+  ['you','Mình sát cánh cùng Bác Mướp và cả đại gia đình lao vào trận chiến Contra 2D #8 — đối đầu Pharaoh Đồng Hồ Cát giữa bão tuyết rực sáng!'],
+  ['nar','Cát vàng và bông tuyết trắng cuốn xoáy thành một vòng tròn lấp lánh trên đỉnh tháp. Tiếng chuông đồng hồ cát điểm hồi chuông xuất trận!'],
+ ],
+ z:[
+  ['nar','CHOANG!! Cú phản đạn [X] Chém Móng kết hợp loạt đạn từ Tháp Pháo Cơ Khí của Bác Mướp làm vỡ tan chiếc khóa cát cuối cùng trên quyền trượng! Bão tuyết lập tức dịu xuống thành những bông tuyết rơi êm như nhung!','',{fx:'flash'}],
+  ['chrono','[PHÉP THỬ HOÀN TẤT]… *kính coong*… Nhận diện Cờ Lê Vàng của thợ mộc năm xưa và nhịp rừ rừ ấm áp từ ngôi nhà đèn vàng. Xin chào mừng những người thừa kế xứng đáng!','',{lit:1,fx:'chime'}],
+  ['nar','Đôi mắt rực lửa của Chrono-Sphinx chuyển sang màu vàng mật ong dịu dàng. Cỗ máy Pharaoh chậm rãi quỳ một gối xuống sàn đá, mở ra khoang pha lê ấm áp giữa lồng ngực để lộ một **cuộn băng thu âm cổ** nguyên vẹn!','',{lit:1}],
+  ['muop','Ôi trời ơi… bao nhiêu năm qua bác cứ tưởng cuộn băng Đêm Tuyết Đầu Tiên đã thất lạc mất rồi! Hóa ra ông nội với bà đã nhờ Chrono-Sphinx giữ hộ suốt nửa thế kỷ qua!','sitb',{em:'heart'}],
+  ['xoai','Khoan đã, trên vỏ hộp cuộn băng có khắc dấu chân một chú mèo vện xám nhỏ xíu kìa!! Chắc chắn là dấu chân cụ tổ của tớ ấn lên trước khi đóng hộp đấy!','sitt',{em:'heart',ch:[
+    ['“Cảm ơn Chrono-Sphinx đã gìn giữ báu vật này suốt năm mươi năm!”','chrono','Sứ mệnh của ta là giữ trọn thời gian cho tới khi ngọn đèn vàng lại rực sáng. Từ đêm nay, Tháp Đồng Hồ Cát sẽ mãi rung chuông chúc bình an cho ngôi nhà dưới đồi.','',{em:'heart',fx:'chime'}],
+    ['“Mình mang cuộn băng quý này về phát trên chiếc đài cát-sét cũ của bà thôi!”','may','Em với Bún về chuẩn bị sẵn trà nóng và chăn ấm ngoài vườn đón cả nhà nghe cuộn băng đêm tuyết ạ!','sitt',{em:'heart'}],
+  ]}],
+  ['you','Nâng niu cuộn băng pha lê còn ấm hơi cát vàng trong tay, mình cùng Bác Mướp, Xoài và cả đội trở về ngôi nhà có đèn vàng trong tiếng chuông tuyết ngân vang.'],
+  ['nar','Phía sau lưng, đỉnh Tháp Đồng Hồ Cát tỏa xuống một luồng sáng ấm dịu hòa cùng ánh đèn vàng trước hiên, dẫn lối cho cả đại gia đình về nhà…','',{lit:1}],
+ ]},
+
+{act:9,sub:'Cuộn băng giọng bà năm hai mươi tuổi và đêm sum vầy dưới ánh đèn vàng',bgm:'story_hope',
+ n:'Lời thề Đêm Tuyết Đầu Tiên',lv:32,bg:'garden',c:50000,tk:22,g:[{k:'room',n:17},{k:'cats',n:26},{k:'happy',n:94}],
+ a:[
+  ['nar','Tuyết đầu mùa phủ một lớp phấn trắng mỏng lên mái ngói và tán cây ngoài sân vườn. Dưới ánh đèn vàng rực ấm, cả nhà quây quần quanh chiếc đài cát-sét cũ cùng cuộn băng pha lê vừa mang về từ Tháp Đồng Hồ Cát.'],
+  ['ba','“Ôi… đó đúng là cuộn băng đêm tuyết năm bà tròn hai mươi tuổi! Khi ấy bà mới chuyển về căn nhà nhỏ này, chỉ có một ngọn đèn bão và chú mèo vện xám đầu tiên ngồi bên hiên.”','',{as:'Bà',em:'heart',lit:1}],
+  ['muop','Tôi vừa lau sạch đầu từ của chiếc đài rồi. Chỉ cần cả đại gia đình mình sum họp thật đông đủ, ấm áp và hạnh phúc hết cỡ, mình sẽ nhấn nút phát lại tiếng nói của nửa thế kỷ trước!','sitb',{em:'spark'}],
+  ['cao','Gió tuyết ngoài ngõ đã có hàng rào chắn gió và mấy ngọn đèn nhỏ tôi treo dọc lối đi lo hết rồi. Đêm nay không ai phải lạnh một chút nào cả.','',{em:'heart'}],
+  ['xoai','Tớ vừa nhìn quanh sân một lượt… mười bảy căn phòng đều sáng đèn, hai mươi sáu thành viên quây quần bên nhau, cả Bác Mướp lẫn Lão Cáo đều ở đây! Tớ thấy tự hào quá đi mất chủ nhà ơi!','sitb',{em:'heart',ch:[
+    ['“Hoàn thiện nốt không gian thật ấm áp để cả nhà cùng nghe giọng bà năm xưa nhé!”','xoai','Nhất trí luôn!! Mình chăm cho mọi bé đều vui hết cỡ để đêm tuyết đầu tiên này trở thành đêm đẹp nhất đời tụi mình!','sitt',{em:'spark'}],
+    ['“Bà ngồi ngay chiếc ghế mây ấm nhất nghe cùng tụi cháu nhé!”','may','Em đắp tấm chăn vá thơm nắng lên gối bà rồi rót trà hoa cúc mật ong cho từng người một ạ!','sitt',{em:'heart'}],
+  ]}],
+  ['you','Mình cùng cả gia đình giữ trọn mười bảy căn phòng ấm áp, đón đủ hai mươi sáu bé mèo và nâng niềm vui cả nhà rạng rỡ để lắng nghe Lời thề Đêm Tuyết Đầu Tiên!'],
+  ['nar','Từng bông tuyết nhỏ rơi chậm rãi qua quầng sáng vàng trước hiên, tan nhẹ trên mái ngói ấm áp hơi trà.'],
+ ],
+ z:[
+  ['nar','*Tách…* Nút phát trên chiếc đài cát-sét cũ hạ xuống. Giữa khoảng sân im phăng phắc chỉ còn tiếng tuyết rơi khẽ, một giọng nói trẻ trung, trong trẻo từ năm mươi năm trước dịu dàng cất lên…','',{lit:1,fx:'chime'}],
+  ['ba','“Đêm tuyết đầu tiên trong ngôi nhà nhỏ… Nếu năm mươi năm sau có ai đó mở lại cuộn băng này, xin đừng bao giờ để ngọn đèn vàng trước hiên tắt nhé. Chỉ cần còn một ánh đèn ấm và một bát cơm chờ sẵn, mọi chú mèo trên đời này đều sẽ có nơi gọi là nhà.”','',{as:'Giọng bà năm 20 tuổi',lit:1,em:'heart'}],
+  ['nar','Cuối đoạn băng vang lên tiếng “meo” giòn tan của cụ tổ nhà Xoài hòa cùng tiếng cười trong veo của bà thời trẻ. Cả khoảng sân lặng đi một nhịp rồi vỡ òa trong những cái dụi đầu ấm áp!','',{lit:1}],
+  ['muop','Nghe lại giọng nói năm ấy mà sống mũi bác cay xè… Ông nội với bà năm xưa gieo một đốm lửa nhỏ, hôm nay cháu và đàn mèo đã giữ nó thành cả một mùa xuân giữa đêm tuyết rồi!','sitb',{em:'heart'}],
+  ['cao','Nếu năm xưa tôi biết trên đời thật sự có những lời thề bền bỉ qua tận năm mươi mùa đông thế này, chắc tôi đã gõ cửa ngôi nhà này sớm hơn nhiều. Cảm ơn mọi người đã cho tôi một gia đình.','',{em:'heart'}],
+  ['bun','Bà ơi, Chủ nhà ơi, Bác Mướp ơi, chú Cáo ơi!! Từ nay mỗi năm tới bốn mùa Xuân Hạ Thu Đông mình đều mở Lễ Hội Bốn Mùa ăn tiệc dưới ánh đèn vàng nha!!','sitt',{em:'spark'}],
+  ['xoai','Chín hồi truyện, ba mươi hai chương dài, từ bậc thềm nắng đầu tiên tới tận Đêm Tuyết Đầu Tiên hôm nay… Tớ xin tiếp nối lời thề của cụ tổ năm xưa: chừng nào còn bạn, tớ sẽ mãi giữ ngọn đèn vàng này sáng rực cùng bạn!','sitb',{em:'heart',ch:[
+    ['“Lời thề Đêm Tuyết Đầu Tiên — Ngọn đèn vàng này sẽ không bao giờ tắt!”','xoai','Chốt lời thề trọn đời nhé chủ nhà!! Cả nhà cùng nâng bát súp cá nóng mừng Đêm Tuyết Đầu Tiên nào!!','sitt',{em:'heart',fx:'flash'}],
+    ['“Cảm ơn Bà, Xoài, Bác Mướp, Lão Cáo và tất cả các bé mèo đã ở bên mình!”','may','Tiếng rừ rừ của cả đại gia đình đêm nay ấm hơn cả nghìn bếp lửa luôn ạ! Chúc cả nhà mình mãi mãi sum vầy!!','sitt',{em:'heart',fx:'chime'}],
+  ]}],
+  ['you','Ngoài trời tuyết vẫn rơi nhẹ, nhưng bên trong ngôi nhà có đèn vàng, hơi ấm từ năm mươi năm trước và tương lai phía trước đang ôm lấy cả gia đình trong một vòng tay không bao giờ rời xa.','',{lit:1,em:'heart',fx:'chime'}],
+ ]},
 ];
 
-/* ---------- Nhật ký Mèo Xu (sau chương 28, không có trang cuối) ----------
+/* ---------- Nhật ký Mèo Xu (sau chương 32, không có trang cuối) ----------
    Mỗi trang lấy một mục ở mỗi hàng STORY_PG; số cần đạt tăng STORY_PGUP mỗi trang, tối đa gấp đôi. */
 const STORY_PG=[[{k:'trip',n:16},{k:'tripcoin',n:8000}],[{k:'feed',n:15},{k:'fav',n:10},{k:'pet',n:40}],
   [{k:'mini',n:5},{k:'play',n:8},{k:'catch',n:8},{k:'wish',n:5},{k:'harvest',n:4},{k:'photo',n:3}]],STORY_PGUP=.05;
@@ -998,4 +1120,14 @@ const STORY_NK=[
   ['nghe','Từ hôm đài sao trời trên mây sáng lại, ngoài biển đêm không còn sương mù dày nữa. Các bác thủy thủ ngoài cảng còn gửi tặng nhà mình một giỏ cá cơm phơi nắng.','sitt'],
   ['bun','Cháu gấp thử năm chiếc máy bay giấy gửi lên Thành Phố Trên Mây, nhưng gió thổi cả năm chiếc bay thẳng vào nồi súp cá đang nguội của Mây. Cháu xin lỗi ạ!','sitt'],
   ['mun','Đứng trên nóc nhà nhìn ánh đèn vàng hòa với vệt sáng từ tầng mây cao, tôi bỗng hiểu vì sao những kẻ từng đi lạc lại thương ngôi nhà này đến thế.','sit'],
+  ['xoai','Sáng nay tớ đứng trước gương bắt chước đúng dáng vểnh tai của cụ tổ trong bức ảnh Đêm Tuyết Đầu Tiên. Mun đi ngang bảo giống y đúc, chỉ khác cái bụng tớ tròn hơn một chút!','sitt'],
+  ['muop','Tôi vừa đánh bóng lại chiếc Cờ Lê Vàng rồi treo ngay cạnh khung ảnh ông nội. Mấy bé nhỏ đi qua cứ đòi mượn vặn thử ốc vít của ghế mây làm tôi cười đau cả bụng.','sitb'],
+  ['chrono','Từ đỉnh Tháp Đồng Hồ Cát nhìn xuống, ngọn đèn vàng dưới con ngõ nhỏ vẫn cháy bền bỉ hơn bất kỳ dòng cát thời gian nào. Đêm nay chuông tháp sẽ ngân thêm một hồi chúc bình an.'],
+  ['cao','Tuyết đầu mùa rơi dày ngoài ngõ nên tôi rải sẵn mấy tấm ván gỗ chống trượt từ cổng vào hiên. Xoài đi qua khen đúng một câu rồi chạy mất vì ngượng.'],
+  ['may','Em ghi lại công thức trà hoa cúc gừng ấm vào cuối sổ tay bà để dành cho Đêm Tuyết Chuông Vàng năm nay. Ai rung chuông ngoài sân về uống một ngụm là ấm ngay tới đầu đuôi ạ.','sitb'],
+  ['nghe','Hội Đêm Đèn Lồng Bến Cảng vừa rồi có tới năm chiếc hoa đăng nhà mình trôi thẳng ra tận gần hải đăng. Các bác thuyền chài bảo chưa thấy mùa hè nào cảng đẹp như thế.','sitt'],
+  ['tam','Bản tin đặc biệt của khu phố: từ khi Bác Mướp mở Kho Vũ Khí nâng cấp đồ lên Lv.3, cả lũ chuột quậy ngoài đầu chợ tự động chuyển sang bán rau sạch hết rồi!','sitt'],
+  ['khoi','Em nghe lại cuộn băng giọng bà năm hai mươi tuổi lần thứ tư rồi mà lần nào cũng thấy ấm ngực. Tiếng meo giòn tan của cụ tổ anh Xoài ở cuối băng dễ thương lắm ạ.','sitb'],
+  ['bun','Cháu tập gõ trống lân cho Hội Trăng Rằm bằng cái nắp xoong trong bếp! Kết quả là Cô Ba tưởng báo động cháy chạy vù lên hàng rào, còn cháu bị tịch thu nắp xoong năm phút ạ!','sitt'],
+  ['you','Mỗi mùa đi qua lại có thêm một lễ hội nhỏ, thêm một lời hứa trọn đời và thêm những bức ảnh mới. Ngôi nhà có đèn vàng thực sự đã trở thành cả thế giới bình yên của mình.'],
 ];

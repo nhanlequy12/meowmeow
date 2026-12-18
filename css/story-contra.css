@@ -45,6 +45,9 @@
 .ct-wpn.R{background:rgba(76,174,255,.28);border-color:#6bc2ff;color:#d6eeff}
 .ct-wpn.L{background:rgba(255,212,68,.28);border-color:#ffe066;color:#fff6c2}
 .ct-wpn.H{background:linear-gradient(135deg,rgba(46,232,255,.28),rgba(255,108,184,.28));border-color:#56f0ff;color:#e0fbff}
+.ct-wpn.lv2{box-shadow:0 0 10px rgba(255,222,92,.45)}
+.ct-wpn.lv3{box-shadow:0 0 14px rgba(255,134,54,.75);border-color:#ffe466}
+.ct-btns button.ct-arm-btn{background:linear-gradient(180deg,#5b3f22,#3a2614);border-color:#f0b842;color:#ffe69a;font-weight:800}
 
 .ct-sp{
   position:relative;display:inline-flex;align-items:center;gap:5px;
@@ -165,6 +168,10 @@
 .ct-acts button.fire{background:linear-gradient(180deg,#e85a5a,#b93131);border-color:#ff9494;width:66px}
 .ct-acts button.jump{background:linear-gradient(180deg,#52a872,#317a4d);border-color:#8be4ab}
 .ct-acts button.dash{background:linear-gradient(180deg,#5888d4,#365da0);border-color:#9bc0ff}
+.ct-acts button.parry{background:linear-gradient(180deg,#127485,#0c525e);border-color:#66f2ff;color:#f2feff}
+.ct-acts button.parry.cd{opacity:.58}
+.ct-acts button.assist{background:linear-gradient(180deg,#6b3ba3,#472473);border-color:#d4a6ff;color:#f8eeff;opacity:.62}
+.ct-acts button.assist.ready{opacity:1;box-shadow:0 0 10px rgba(206,154,255,.55)}
 .ct-acts button.ult{
   background:linear-gradient(180deg,#483c5c,#2c233a);border-color:rgba(255,214,110,.35);
   color:#cfc4de;opacity:.62;
@@ -174,6 +181,52 @@
   color:#2b1200;opacity:1;box-shadow:0 0 14px rgba(255,210,72,.75);
   animation:ctSpPulse 1s ease-in-out infinite;
 }
+
+/* Modal Kho Vũ Khí Contra (Armory — Xu Chiến Công độc lập) */
+#ct-arm-ov{
+  position:fixed;inset:0;z-index:96;
+  display:none;align-items:center;justify-content:center;
+  padding:12px;background:rgba(10,6,18,.8);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  color:#fff4e2;
+}
+#ct-arm-ov.on{display:flex}
+.ct-arm-box{
+  width:min(94vw,520px);max-height:90dvh;overflow-y:auto;
+  padding:16px 18px;border-radius:18px;
+  background:linear-gradient(170deg,#2b1e39,#171022);
+  border:2px solid #f0b238;box-shadow:0 18px 48px rgba(0,0,0,.68);
+}
+.ct-arm-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.ct-arm-hd h3{margin:0;font-size:18px;color:#ffe28a}
+.ct-arm-tok{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 11px;border-radius:999px;font-weight:900;font-size:13px;
+  background:rgba(255,204,72,.18);border:1.5px solid #ffd257;color:#ffea9e;
+}
+.ct-arm-sub{margin:0 0 12px;font-size:12.5px;line-height:1.4;color:#d6c6e4}
+.ct-arm-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ct-arm-card{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-radius:13px;
+  background:rgba(255,255,255,.06);border:1.5px solid rgba(255,204,120,.26);
+}
+.ct-arm-info{min-width:0;flex:1}
+.ct-arm-info b{display:block;font-size:13.5px;color:#fff4da;margin-bottom:2px}
+.ct-arm-info small{display:block;font-size:11.5px;color:#cdbce0;line-height:1.35}
+.ct-arm-pips{display:flex;gap:4px;margin-top:5px}
+.ct-arm-pip{width:22px;height:6px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,220,140,.25)}
+.ct-arm-pip.on{background:linear-gradient(90deg,#ffb834,#ffe870);border-color:#fff2a8}
+.ct-arm-buy{
+  flex:none;min-width:92px;min-height:38px;padding:6px 10px;border-radius:11px;
+  font-size:12px;font-weight:800;cursor:pointer;
+  background:linear-gradient(180deg,#f5b938,#c97a16);border:1.5px solid #ffe998;color:#261200;
+}
+.ct-arm-buy:disabled{
+  background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#9f92b2;cursor:not-allowed;
+}
+.ct-arm-ft{display:flex;justify-content:flex-end;gap:8px}
+.ct-arm-ft button{min-height:38px;padding:6px 16px;border-radius:11px;font-size:13px;font-weight:800;background:#3a284c;border:1.5px solid rgba(255,214,140,.38);color:#fff4e2;cursor:pointer}
 
 @media(prefers-reduced-motion:reduce){
   .ct-sp.ready,.ct-acts button.ult.ready{animation:none}
@@ -186,18 +239,19 @@
   .ct-bar{padding:6px 8px;font-size:11.5px;gap:5px}
   .ct-hud{gap:5px}
   .ct-sp{min-width:86px;padding:2px 7px;font-size:11px}
-  .ct-stage{max-height:50vh}
-  .ct-dpad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,40px);gap:4px}
-  .ct-acts button{width:50px;height:48px;font-size:11px}
-  .ct-acts button.fire{width:58px}
+  .ct-stage{max-height:48vh}
+  .ct-dpad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px);gap:4px}
+  .ct-acts{display:grid;grid-template-columns:repeat(3,56px);gap:4px}
+  .ct-acts button{width:56px;height:40px;min-height:40px;font-size:10.5px}
+  .ct-acts button.fire{width:56px}
 }
 @media(max-width:480px){
   .ct-pad{gap:4px;padding:2px 0}
-  .ct-dpad{grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,38px);gap:3px}
-  .ct-dpad button{min-height:38px;font-size:14px}
-  .ct-acts{gap:4px}
-  .ct-acts button{width:44px;height:44px;min-height:44px;font-size:10.5px}
-  .ct-acts button.fire{width:50px}
+  .ct-dpad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:3px}
+  .ct-dpad button{min-height:36px;font-size:13.5px}
+  .ct-acts{display:grid;grid-template-columns:repeat(3,52px);gap:3px}
+  .ct-acts button{width:52px;height:36px;min-height:36px;font-size:10px}
+  .ct-acts button.fire{width:52px}
 }
 @media(orientation:landscape) and (max-height:520px){
   #stcontra{padding:4px 8px;overflow:hidden}
@@ -209,9 +263,9 @@
   .ct-pad{padding:2px 0;gap:6px}
   .ct-dpad{grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,34px);gap:3px}
   .ct-dpad button{min-height:34px;font-size:13px}
-  .ct-acts{gap:5px}
-  .ct-acts button{width:48px;height:42px;min-height:42px;font-size:10.5px}
-  .ct-acts button.fire{width:54px}
+  .ct-acts{display:flex;gap:4px}
+  .ct-acts button{width:46px;height:40px;min-height:40px;font-size:10px}
+  .ct-acts button.fire{width:52px}
   .ct-ov{padding:6px;justify-content:flex-start}
   .ct-ov-box{margin:auto;max-height:100%;overflow-y:auto;padding:10px 12px}
   .ct-ov-box h2{font-size:16px;margin-bottom:3px}

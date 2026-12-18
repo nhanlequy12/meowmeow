@@ -1,6 +1,13 @@
-## Mèo Xu cho Windows, bản 1.2.18 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.19 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.19
+
+- **Cốt truyện mở rộng lên 9 Hồi · 32 Chương (Cấp 1 → 32), 56 trang Nhật ký & 27 Sự kiện Tim:** Thêm trọn **Hồi IX · Tháp Đồng Hồ Cát & Đêm Tuyết Đầu Tiên** (Chương 29–32) hé lộ bức thư năm xưa của bà trong Đêm Tuyết Đầu Tiên và cuộc chạm trán **Boss #8 Chrono-Sphinx**; bổ sung **Tập 3 (*Lời Hứa Trọn Đời*)** cho đủ 9 nhân vật (27 Sự kiện Tim) cùng bậc tình thân mới **`💍 Trọn Đời`**.
+- **🏮 4 Lễ Hội Bốn Mùa tương tác kiểu Stardew Valley (phím `H`):** Tham gia *Hội Hoa Anh Đào (Xuân)*, *Đêm Đèn Lồng Bến Cảng (Hạ)*, *Hội Trăng Rằm Ngõ Đèn Vàng (Thu)* và *Đêm Tuyết Chuông Vàng (Đông)* với lời chúc riêng của đàn mèo, 4 mini-hoạt động tương tác (bắt cánh đào, thả hoa đăng, gõ trống lân, rung chuông & tặng quà bí mật), kỷ niệm độc quyền và bản nhạc lễ hội riêng.
+- **⚔️ Contra 2D Ultimate Combat — Parry Phản Đạn `[X]`, Vũ Khí Overdrive Lv.3, Chiến Binh #6 🔧 Bác Mướp, Gọi Đồng Đội `[C]`, Boss #8 & Kho Vũ Khí Armory:** Chém móng `[X]` cận chiến và đánh bật đạn địch/Boss bay ngược lại gây sát thương chí mạng kèm hồi SP; nhặt trùng hộp đạn nâng cấp vũ khí lên **Lv.2 / Lv.3 OVERDRIVE**; thêm báo động **`⚠ WARNING!!`** kiểu Mega Man X trước khi Boss lộ diện; mở khóa **Bác Mướp** (Tuyệt chiêu *Tháp Pháo Cơ Khí* xả đạn 5 giây + mưa cờ lê) cùng tính năng **Tag-Team Gọi Đồng Đội `[C]`**; đối đầu **Boss #8 Chrono-Sphinx** (2 Phase đảo ngược thời gian, đồ họa HD đa bộ phận), nâng **Boss Rush lên 8 Trùm**, thêm **Kho Vũ Khí Armory** nâng cấp vĩnh viễn bằng **Xu Chiến Công `🎖️`**, và nâng Jukebox lên **15 bản nhạc** (+4 SFX mới).
+- **🍳 Bếp Nhà Mèo (phím `K`), Phòng Sống Động & 🏅 16 Huy Chương Danh Hiệu (phím `T`):** Nấu 12 món ăn lấy cảm hứng Việt Nam cho mèo (có 2 Phiếu Bếp Ấm miễn phí mỗi ngày theo giờ VN) kèm hoạt ảnh nồi đất sôi bốc khói để nhận Buff thực chiến (+Khiên/+SP đầu trận Contra, giảm tụt no/năng lượng, tăng xu Minigame, hào quang vuốt ve ×2); bổ sung đom đóm đêm, nốt nhạc nhảy múa khi phát Jukebox và vầng sáng đèn vàng trong phòng; mở khóa & đeo **16 Danh hiệu Chủ nhà** hiện ngay trên thanh đầu màn hình.
 
 ### Có gì mới ở 1.2.18
 
@@ -179,8 +186,8 @@ Cài bản 1.2.12 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.18.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,15 MB |
-| `MeoXu-1.2.18-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,39 MB |
+| `MeoXu-Setup-1.2.19.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,21 MB |
+| `MeoXu-1.2.19-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,46 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -190,14 +197,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.18.exe` | `ff581fa008d85feab65fd1be972cbfddc92b9517c75dcb2264617ab37ebf1a1b` |
-| `MeoXu-1.2.18-portable.exe` | `8a248b2540ac6a590646778b8aef2bb0c5400419fc53b66c6892902bb593a813` |
+| `MeoXu-Setup-1.2.19.exe` | `7ef5210d9fa36f1876e5ca2e6bd49ea476c168e24a08e8a2ebfe26230806884f` |
+| `MeoXu-1.2.19-portable.exe` | `4ebc9e226ea369a22c9daf7346a3e4ec9384de7b34c4b0079f0382115cf0222d` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.18.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.18-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.19.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.19-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.

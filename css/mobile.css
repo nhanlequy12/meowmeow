@@ -88,7 +88,7 @@ html.need-land #app,html.need-land .tabs,html.need-land #toast,html.need-land #t
 html,body{overscroll-behavior:none}
 html{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 /* lớp phủ và vùng cuộn bên trong: cuộn tới cuối không kéo trang phía sau cuộn theo */
-#modal,#wxbook,#pwbook,#medbook,#phalb{overscroll-behavior:contain}
+#modal,#wxbook,#pwbook,#medbook,#phalb,#fest-ov,#htev,#stcontra.on,#ct-arm-ov.on{overscroll-behavior:contain}
 #modal .box,#grev,.tut-card,.md-body,.wb-l,.wb-fc,.wb-det,.ml-ls,.ml-r{overscroll-behavior:contain}
 /* nhấn giữ nút, chip, thẻ không bôi đen chữ, không bật menu ảnh (ô mã chuyển máy giữ user-select:all trong style riêng) */
 button,.tap,.chip,.tabs,.card[onclick],.rchip,#roomwrap,#zoomb,#photobar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -97,7 +97,7 @@ button img,.tap img,.card img,img.px{-webkit-touch-callout:none;-webkit-user-dra
   /* ô nhập 16px: Safari iOS không tự phóng to trang khi chạm vào ô */
   input,select,textarea{font-size:16px}
   /* khóa cuộn trang khi đang mở hộp thoại hoặc sách (chỉ màn cảm ứng: thanh cuộn ở đây nổi nên không làm xô bố cục) */
-  html:has(#modal[style*="flex"]),html:has(#wxbook.on),html:has(#pwbook.on),html:has(#medbook.on),html:has(#phalb.on){overflow:hidden}
+  html:has(#modal[style*="flex"]),html:has(#wxbook.on),html:has(#pwbook.on),html:has(#medbook.on),html:has(#phalb.on),html:has(#fest-ov),html:has(#htev),html:has(#stcontra.on),html:has(#ct-arm-ov.on){overflow:hidden}
   /* vùng chạm tối thiểu 40px */
   button.sm,.hdr button{min-height:40px}
   #top>.chip:not(.xp){min-height:40px;display:flex;align-items:center;column-gap:.3em}
