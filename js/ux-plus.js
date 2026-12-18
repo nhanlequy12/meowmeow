@@ -198,16 +198,16 @@ if(typeof addXp==='function'){
   };
 }
 
-/* ---------- 3b. Máy hát ấm cúng (Jukebox — 15 bản nhạc nền) ---------- */
+/* ---------- 3b. Máy hát ấm cúng (Jukebox — 16 bản nhạc nền) ---------- */
 const UXP_JB_GROUPS=[
   {title:'🏠 Phòng & Thời tiết',ids:['day','eve','night','rain','snow','fest']},
   {title:'📖 Cốt truyện & Lễ hội',ids:['story_warm','story_rain','story_hope','story_heart','story_festival']},
-  {title:'⚔️ Chiến trận Contra',ids:['story_boss','story_epic','story_sky','story_chrono']},
+  {title:'⚔️ Chiến trận Contra',ids:['story_boss','story_epic','story_sky','story_chrono','story_finale']},
 ];
 const UXP_JB_IC={
   day:'☀️',eve:'🌅',night:'🌙',rain:'🌧️',snow:'❄️',fest:'🎉',
   story_warm:'🏮',story_rain:'☔',story_hope:'🌤️',story_heart:'💌',story_festival:'🎆',
-  story_boss:'⚔️',story_epic:'🔥',story_sky:'🐲',story_chrono:'⏳',
+  story_boss:'⚔️',story_epic:'🔥',story_sky:'🐲',story_chrono:'⏳',story_finale:'🌑',
 };
 
 function uxJbValidId(id){
@@ -303,7 +303,9 @@ function uxOpenKeys(){
     ['1 – 7','Chuyển nhanh 7 mục chính (Phòng, Gacha, Viễn chinh, Cửa hàng, Sưu tập, Thành tựu, Mèo)'],
     ['[ / ]','Đổi sang phòng trước / phòng sau'],
     ['S','Mở Sổ câu chuyện (Câu chuyện · Trận chiến · Tâm sự · Kỷ vật · Nhân vật)'],
-    ['J','Mở Máy hát (chọn trong 15 bản nhạc nền)'],
+    ['J','Mở Máy hát (chọn trong 16 bản nhạc nền)'],
+    ['G','Mở Bản đồ Khu Phố'],
+    ['P','Mở Studio Ảnh Gia Đình'],
     ['B','Mở Bản tin con ngõ hôm nay'],
     ['H','Mở Lễ hội bốn mùa'],
     ['K','Mở Bếp nhà mèo'],
@@ -328,7 +330,7 @@ function uxCanHotkey(e){
   const m=document.getElementById('modal');if(m&&m.style.display==='flex')return false;
   if(document.getElementById('stsc')||document.getElementById('appwel'))return false;
   if(document.getElementById('htev')||document.getElementById('fest-ov'))return false;
-  if(document.querySelector('.mxd-ov,#wxbook.on,#pwbook.on,#medbook.on,#phalb.on,#ct-arm-ov.on'))return false;
+  if(document.querySelector('.mxd-ov,#wxbook.on,#pwbook.on,#medbook.on,#phalb.on,#ct-arm-ov.on,#town-ov,#fphoto-ov'))return false;
   const gz=document.getElementById('gz');if(gz&&gz.classList.contains('on'))return false;
   const pop=document.getElementById('pop');if(pop&&pop.classList.contains('on'))return false;
   if(document.getElementById('mxtitle'))return false;

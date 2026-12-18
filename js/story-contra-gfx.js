@@ -32,6 +32,7 @@ const STCT_GFX = (function () {
     storm_sea:    { sky1: '#061020', sky2: '#163452', ground: '#3b281c', top: '#6e4d36', acc: '#4ee6ff', moon: '#c6f4ff' },
     sky_cloud:    { sky1: '#102248', sky2: '#3b598a', ground: '#3f485e', top: '#8899ba', acc: '#ff7a92', moon: '#fff2c8' },
     chrono_tower: { sky1: '#0c0f24', sky2: '#382a20', ground: '#4a3b26', top: '#c49a4c', acc: '#66f0ff', moon: '#ffe49c' },
+    eclipse_void: { sky1: '#0a0418', sky2: '#340d2d', ground: '#1c1528', top: '#d8a63c', acc: '#ffd95e', moon: '#ffd254' },
   };
 
   function num(v, d) {
@@ -1447,6 +1448,300 @@ const STCT_GFX = (function () {
     }
   }
 
+  function drawBgEclipseVoid(g, G, T, t, camX, floorY) {
+    const bossPh = (G && G.boss) ? num(G.boss.phase, 1) : 1;
+    const isP3 = bossPh >= 3;
+    const isP2 = bossPh === 2;
+
+    // 0. Total Solar Eclipse Sky: abyssal indigo -> royal violet -> crimson-red eclipse twilight
+    const sky = g.createLinearGradient(0, 0, 0, floorY);
+    sky.addColorStop(0, '#070312');
+    sky.addColorStop(0.32, isP3 ? '#2c0a26' : '#1b0930');
+    sky.addColorStop(0.68, isP3 ? '#5e142c' : '#42102f');
+    sky.addColorStop(1, isP3 ? '#882c26' : '#631d2c');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, W, H);
+
+    // Subtle cosmic nebula wash
+    const neb = g.createRadialGradient(W * 0.28, 72, 12, W * 0.28, 72, 240);
+    neb.addColorStop(0, 'rgba(176,72,255,0.22)');
+    neb.addColorStop(0.55, 'rgba(120,28,150,0.08)');
+    neb.addColorStop(1, 'rgba(120,28,150,0)');
+    g.fillStyle = neb;
+    g.fillRect(0, 0, W, floorY);
+
+    drawStars(g, t, 46, 178, 0.94);
+
+    // Focal Total Eclipse Sun with Slow-Rotating Radiant Golden Corona!
+    const ex = W * 0.53 - mod(camX * 0.035, 70) + 22;
+    const ey = 96;
+    const pulse = 1 + Math.sin(t * (isP3 ? 4.2 : 2.1)) * 0.04;
+
+    // Wide outer atmospheric eclipse glow
+    const outG = g.createRadialGradient(ex, ey, 28, ex, ey, 195 * pulse);
+    outG.addColorStop(0, isP3 ? 'rgba(255,212,92,0.68)' : 'rgba(255,196,76,0.52)');
+    outG.addColorStop(0.32, isP3 ? 'rgba(255,82,92,0.34)' : 'rgba(196,74,196,0.26)');
+    outG.addColorStop(0.68, 'rgba(98,20,76,0.12)');
+    outG.addColorStop(1, 'rgba(98,20,76,0)');
+    g.fillStyle = outG;
+    g.beginPath();
+    g.arc(ex, ey, 195 * pulse, 0, TAU);
+    g.fill();
+
+    // Slow-rotating golden solar-flare corona rays (2 counter-rotating layers)
+    g.save();
+    g.translate(ex, ey);
+    g.save();
+    g.rotate(t * (isP3 ? 0.24 : 0.11));
+    const rayCount = 20;
+    for (let i = 0; i < rayCount; i++) {
+      const a = (i / rayCount) * TAU;
+      const major = i % 2 === 0;
+      const len = (major ? 92 : 66) * (0.92 + 0.08 * Math.sin(t * 2.5 + i));
+      const hw = major ? 0.12 : 0.08;
+      const rg = g.createLinearGradient(Math.cos(a) * 32, Math.sin(a) * 32, Math.cos(a) * len, Math.sin(a) * len);
+      rg.addColorStop(0, major ? 'rgba(255,244,180,0.85)' : 'rgba(255,192,72,0.62)');
+      rg.addColorStop(0.55, isP3 ? 'rgba(255,108,76,0.38)' : 'rgba(222,124,255,0.24)');
+      rg.addColorStop(1, 'rgba(255,180,64,0)');
+      g.fillStyle = rg;
+      g.beginPath();
+      g.moveTo(Math.cos(a - hw) * 34, Math.sin(a - hw) * 34);
+      g.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+      g.lineTo(Math.cos(a + hw) * 34, Math.sin(a + hw) * 34);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
+
+    // Counter-rotating arcane celestial golden ring around eclipse
+    g.save();
+    g.rotate(-t * (isP3 ? 0.36 : 0.16));
+    g.strokeStyle = isP2 ? 'rgba(216,140,255,0.52)' : 'rgba(255,222,118,0.48)';
+    g.lineWidth = 1.6;
+    g.setLineDash([12, 8]);
+    g.beginPath();
+    g.arc(0, 0, 56, 0, TAU);
+    g.stroke();
+    g.setLineDash([]);
+    for (let k = 0; k < 8; k++) {
+      const ka = (k / 8) * TAU;
+      g.fillStyle = k % 2 === 0 ? '#ffe87c' : '#d88cff';
+      g.beginPath();
+      g.arc(Math.cos(ka) * 56, Math.sin(ka) * 56, 2.3, 0, TAU);
+      g.fill();
+    }
+    g.restore();
+
+    // Blazing golden solar rim + pitch-black eclipsed core + diamond ring flare
+    const rimG = g.createRadialGradient(0, 0, 30, 0, 0, 44);
+    rimG.addColorStop(0, '#fffbe0');
+    rimG.addColorStop(0.45, '#ffd04c');
+    rimG.addColorStop(1, 'rgba(255,120,56,0)');
+    g.fillStyle = rimG;
+    g.beginPath();
+    g.arc(0, 0, 44, 0, TAU);
+    g.fill();
+
+    g.fillStyle = '#080312';
+    g.beginPath();
+    g.arc(0, 0, 33, 0, TAU);
+    g.fill();
+
+    g.strokeStyle = '#fff0a4';
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.arc(0, 0, 33.6, 0, TAU);
+    g.stroke();
+
+    // Diamond-ring glint on upper-left limb of eclipse
+    const dx = -24, dy = -23;
+    const diaG = g.createRadialGradient(dx, dy, 1, dx, dy, 18);
+    diaG.addColorStop(0, '#ffffff');
+    diaG.addColorStop(0.35, 'rgba(255,232,126,0.9)');
+    diaG.addColorStop(1, 'rgba(255,180,64,0)');
+    g.fillStyle = diaG;
+    g.beginPath();
+    g.arc(dx, dy, 18, 0, TAU);
+    g.fill();
+    g.restore();
+
+    // Parallax Layer 1 (Far, 0.08x): Floating Shattered Clock-Tower Fragments in Deep Sky!
+    const step1 = 152;
+    const off1 = mod(camX * 0.08, step1);
+    for (let i = -1; i <= 5; i++) {
+      const idx = Math.floor((camX * 0.08) / step1) + i;
+      const fx = i * step1 - off1 + 26;
+      const bob = Math.sin(t * 0.85 + idx * 1.9) * 8;
+      const fy = 128 + mod(idx * 47, 54) + bob;
+      const tilt = Math.sin(idx * 2.3) * 0.14;
+      const tw = 34 + mod(idx * 13, 18);
+      const th = 72 + mod(idx * 29, 44);
+
+      g.save();
+      g.translate(fx, fy);
+      g.rotate(tilt);
+
+      // Soft golden-violet floating rift aura underneath broken spire base
+      const liftG = g.createRadialGradient(0, th * 0.52, 2, 0, th * 0.52, 28);
+      liftG.addColorStop(0, 'rgba(216,136,255,0.34)');
+      liftG.addColorStop(1, 'rgba(216,136,255,0)');
+      g.fillStyle = liftG;
+      g.beginPath();
+      g.arc(0, th * 0.52, 28, 0, TAU);
+      g.fill();
+
+      // Shattered stone clock-tower silhouette with jagged broken bottom
+      const sg = g.createLinearGradient(-tw * 0.5, -th * 0.5, tw * 0.5, th * 0.5);
+      sg.addColorStop(0, '#361a44');
+      sg.addColorStop(0.55, '#1d0f2b');
+      sg.addColorStop(1, '#10081a');
+      g.fillStyle = sg;
+      g.strokeStyle = 'rgba(255,212,102,0.32)';
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.moveTo(-tw * 0.48, -th * 0.3);
+      g.lineTo(0, -th * 0.62); // Gothic roof peak
+      g.lineTo(tw * 0.48, -th * 0.3);
+      g.lineTo(tw * 0.44, th * 0.34);
+      g.lineTo(tw * 0.14, th * 0.54);
+      g.lineTo(-tw * 0.08, th * 0.38);
+      g.lineTo(-tw * 0.34, th * 0.5);
+      g.closePath();
+      g.fill();
+      g.stroke();
+
+      // Glowing golden-amber cracked clockface on alternating fragments
+      if (mod(idx, 2) === 0) {
+        const cr = Math.min(11, tw * 0.28);
+        g.fillStyle = 'rgba(255,218,108,0.22)';
+        g.strokeStyle = 'rgba(255,222,124,0.68)';
+        g.lineWidth = 1.2;
+        g.beginPath();
+        g.arc(0, -th * 0.04, cr, 0, TAU);
+        g.fill();
+        g.stroke();
+        g.beginPath();
+        g.moveTo(0, -th * 0.04);
+        g.lineTo(Math.cos(t * 0.5 + idx) * cr * 0.72, -th * 0.04 + Math.sin(t * 0.5 + idx) * cr * 0.72);
+        g.moveTo(0, -th * 0.04);
+        g.lineTo(Math.cos(-t * 1.1 + idx) * cr * 0.52, -th * 0.04 + Math.sin(-t * 1.1 + idx) * cr * 0.52);
+        g.stroke();
+      } else {
+        // Pointed gothic lantern window glowing warm gold
+        g.fillStyle = 'rgba(255,212,102,0.52)';
+        g.beginPath();
+        g.moveTo(-5, 6);
+        g.lineTo(-5, -8);
+        g.quadraticCurveTo(0, -16, 5, -8);
+        g.lineTo(5, 6);
+        g.closePath();
+        g.fill();
+      }
+
+      // Tiny orbiting rubble pebbles beneath each shattered clock tower
+      g.fillStyle = '#2d163c';
+      for (let p = 0; p < 3; p++) {
+        const rx = (p - 1) * 11 + Math.sin(t * 1.4 + idx + p) * 3;
+        const ry = th * 0.56 + p * 6 + Math.cos(t * 1.8 + p) * 2.5;
+        g.fillRect(rx - 2, ry - 1.5, 4.5, 3);
+      }
+      g.restore();
+    }
+
+    // Parallax Layer 2 (Mid, 0.26x): Obsidian-Gold Celestial Columns, Broken Arches & Gears
+    const step2 = 176;
+    const off2 = mod(camX * 0.26, step2);
+    for (let i = -1; i <= 5; i++) {
+      const idx = Math.floor((camX * 0.26) / step2) + i;
+      const px = i * step2 - off2;
+      const colH = 115 + mod(idx * 31, 68);
+      const topY = floorY - colH;
+
+      // Floating dark-gold gear tucked behind every other obsidian arch
+      if (mod(idx, 2) === 0) {
+        drawGear(g, px + 88, topY + 28, 30, 24, 10, (idx % 4 === 0 ? 1 : -1) * t * 0.42, '#221132', '#8f6824', '#ffd864');
+      }
+
+      // Polished obsidian monolith pillar with golden trim
+      const cg = g.createLinearGradient(px, 0, px + 32, 0);
+      cg.addColorStop(0, '#2a183b');
+      cg.addColorStop(0.45, '#170d26');
+      cg.addColorStop(1, '#0c0615');
+      g.fillStyle = cg;
+      g.fillRect(px, topY, 32, colH);
+
+      // Imperial gold side-edges & illuminated rune strip
+      g.fillStyle = 'rgba(255,212,96,0.58)';
+      g.fillRect(px, topY, 2, colH);
+      g.fillRect(px + 30, topY, 2, colH);
+      // Crown capital bar
+      g.fillStyle = '#c8922c';
+      g.fillRect(px - 5, topY - 4, 42, 6);
+      g.fillStyle = '#fff0a8';
+      g.fillRect(px - 3, topY - 3, 38, 1.6);
+
+      // Glowing golden lantern rune inset on column
+      const rgA = 0.45 + 0.35 * Math.sin(t * 2.8 + idx * 1.4);
+      g.fillStyle = 'rgba(255,214,96,' + rgA.toFixed(2) + ')';
+      g.beginPath();
+      g.moveTo(px + 16, topY + 18);
+      g.lineTo(px + 22, topY + 28);
+      g.lineTo(px + 16, topY + 38);
+      g.lineTo(px + 10, topY + 28);
+      g.closePath();
+      g.fill();
+      g.fillStyle = 'rgba(200,110,255,' + (rgA * 0.72).toFixed(2) + ')';
+      g.fillRect(px + 14.5, topY + 46, 3, Math.max(12, colH - 64));
+    }
+
+    // Parallax Layer 3 (Near, 0.48x): Warm Violet-Gold Horizon Mist + Rising Golden-Lantern Petals!
+    const mistG = g.createLinearGradient(0, floorY - 46, 0, floorY);
+    mistG.addColorStop(0, 'rgba(140,42,168,0)');
+    mistG.addColorStop(0.6, 'rgba(182,78,196,0.22)');
+    mistG.addColorStop(1, 'rgba(255,208,92,0.38)');
+    g.fillStyle = mistG;
+    g.fillRect(0, floorY - 46, W, 46);
+
+    // 44 Luminous Golden-Lantern Petals Drifting UPWARD into the Eclipsed Sky!
+    for (let i = 0; i < 44; i++) {
+      const spd = 22 + (i % 5) * 9;
+      const sway = Math.sin(t * (1.3 + (i % 3) * 0.4) + i * 1.7) * 18;
+      const px = mod(i * 59 - camX * 0.35 + sway, W + 32) - 16;
+      const py = floorY - mod(i * 41 + t * spd, floorY + 24);
+      const rot = t * (1.4 + (i % 4) * 0.5) + i;
+      const big = i % 5 === 0;
+      const pw = big ? 4.4 : 2.9;
+      const ph = big ? 2.1 : 1.45;
+      const alpha = clamp(0.45 + 0.45 * Math.sin(t * 3 + i * 2.1), 0.25, 0.95);
+
+      g.save();
+      g.translate(px, py);
+      g.rotate(rot);
+      // Warm golden lantern halo
+      g.fillStyle = i % 6 === 0
+        ? 'rgba(220,138,255,' + (alpha * 0.38).toFixed(2) + ')'
+        : 'rgba(255,214,88,' + (alpha * 0.4).toFixed(2) + ')';
+      g.beginPath();
+      g.arc(0, 0, pw * 1.75, 0, TAU);
+      g.fill();
+
+      // Delicate glowing petal silhouette
+      g.fillStyle = i % 6 === 0
+        ? 'rgba(236,184,255,' + alpha.toFixed(2) + ')'
+        : 'rgba(255,232,126,' + alpha.toFixed(2) + ')';
+      g.beginPath();
+      g.ellipse(0, 0, pw, ph, 0, 0, TAU);
+      g.fill();
+
+      // Crisp incandescent golden core
+      g.fillStyle = 'rgba(255,252,230,' + (alpha * 0.9).toFixed(2) + ')';
+      g.beginPath();
+      g.ellipse(0.5, 0, pw * 0.45, ph * 0.45, 0, 0, TAU);
+      g.fill();
+      g.restore();
+    }
+  }
+
   function drawBg(g, G) {
     if (!g || !G) return;
     const T = getTheme(G);
@@ -1463,6 +1758,7 @@ const STCT_GFX = (function () {
     else if (tk === 'storm_sea') drawBgStormSea(g, G, T, t, camX, floorY);
     else if (tk === 'sky_cloud') drawBgSkyCloud(g, G, T, t, camX, floorY);
     else if (tk === 'chrono_tower') drawBgChronoTower(g, G, T, t, camX, floorY);
+    else if (tk === 'eclipse_void') drawBgEclipseVoid(g, G, T, t, camX, floorY);
     else drawBgAlley(g, G, T, t, camX, floorY);
     g.restore();
   }
@@ -1613,6 +1909,39 @@ const STCT_GFX = (function () {
         g.fillStyle = 'rgba(102,240,255,0.42)';
         g.fillRect(x + 18, floorY + 19, 16, 4);
       }
+    } else if (tk === 'eclipse_void') {
+      // Polished Obsidian Stone Floor with Imperial Gold Trim & Violet-Gold Geometric Inlays
+      g.fillStyle = '#ffd85c';
+      g.fillRect(x0, floorY, gw, 3.2);
+      g.fillStyle = '#fff5be';
+      g.fillRect(x0, floorY, gw, 1.2);
+      g.fillStyle = '#9c681c';
+      g.fillRect(x0, floorY + 3.2, gw, 2.2);
+      const e0 = Math.floor(x0 / 56) * 56;
+      for (let x = e0; x < x0 + gw; x += 56) {
+        // Obsidian block bevel seam
+        g.fillStyle = 'rgba(6,2,14,0.68)';
+        g.fillRect(x, floorY + 6, 2.2, gh);
+        // Subtle specular polish on obsidian face
+        g.fillStyle = 'rgba(196,132,255,0.12)';
+        g.fillRect(x + 4, floorY + 9, 48, 3);
+        // Imperial gold inlaid frame & glowing violet-gold diamond rune
+        g.strokeStyle = 'rgba(255,214,96,0.42)';
+        g.lineWidth = 1.2;
+        g.strokeRect(x + 7, floorY + 12, 42, 22);
+        g.fillStyle = 'rgba(255,216,98,0.52)';
+        g.beginPath();
+        g.moveTo(x + 28, floorY + 17);
+        g.lineTo(x + 34, floorY + 23);
+        g.lineTo(x + 28, floorY + 29);
+        g.lineTo(x + 22, floorY + 23);
+        g.closePath();
+        g.fill();
+        g.fillStyle = 'rgba(198,108,255,0.55)';
+        g.beginPath();
+        g.arc(x + 28, floorY + 23, 2.1, 0, TAU);
+        g.fill();
+      }
     }
 
     // One-way beveled platforms
@@ -1657,10 +1986,17 @@ const STCT_GFX = (function () {
       g.fillStyle = 'rgba(255,255,255,0.52)';
       g.fillRect(pl.x + 4, pl.y + 1, pl.w - 8, 1);
 
-      // Fortress & sky_cloud warning stripe inset
+      // Fortress & sky_cloud warning stripe inset; eclipse_void golden rune filigree
       if (tk === 'fortress' || tk === 'sky_cloud') {
         drawHazardChevrons(g, pl.x + 12, pl.y + 4.5, Math.max(0, pl.w - 24), 4.2,
           tk === 'fortress' ? '#f2b830' : '#ff7a92', '#1c1220', 10);
+      } else if (tk === 'eclipse_void') {
+        g.fillStyle = 'rgba(255,216,96,0.28)';
+        g.fillRect(pl.x + 10, pl.y + 5, Math.max(0, pl.w - 20), 2.8);
+        g.fillStyle = '#d88cff';
+        g.beginPath();
+        g.arc(pl.x + pl.w * 0.5, pl.y + 6.4, 2.3, 0, TAU);
+        g.fill();
       }
 
       // Rivets along platform body
@@ -3217,6 +3553,71 @@ const STCT_GFX = (function () {
       g.beginPath(); g.arc(bx, by, rr + 1.3, 0, TAU); g.fill();
 
       // Main vivid orb
+      // Omega-Eclipse special Parryable projectiles: Eclipse Orb & Homing Eclipse Star!
+      if (b.kind === 'eclipse_star') {
+        g.save();
+        g.translate(bx, by);
+        // Shimmering golden comet streak
+        g.strokeStyle = 'rgba(255,222,96,0.68)';
+        g.lineWidth = 3.2;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(-vx * 0.065, -vy * 0.065);
+        g.stroke();
+        // Pulsing outer parryable ring cue
+        g.strokeStyle = 'rgba(216,140,255,0.82)';
+        g.lineWidth = 1.6;
+        g.beginPath();
+        g.arc(0, 0, rr * (1.55 + 0.18 * Math.sin(t * 24)), 0, TAU);
+        g.stroke();
+        // Spinning 4-point golden-white eclipse star
+        g.rotate(t * 9 + bx * 0.05);
+        g.fillStyle = '#ffe058';
+        drawStarburst(g, 0, 0, rr * 1.55, rr * 0.62, 4, 0);
+        g.fill();
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.arc(0, 0, rr * 0.55, 0, TAU);
+        g.fill();
+        g.restore();
+        g.restore();
+        return;
+      }
+      if (b.kind === 'eclipse_orb') {
+        g.save();
+        g.translate(bx, by);
+        // Radiant violet-gold outer aura
+        g.fillStyle = 'rgba(196,107,255,0.34)';
+        g.beginPath();
+        g.arc(0, 0, rr * 1.9, 0, TAU);
+        g.fill();
+        // Pitch-black eclipse core + spinning golden corona rim
+        g.fillStyle = '#120522';
+        g.beginPath();
+        g.arc(0, 0, rr * 0.95, 0, TAU);
+        g.fill();
+        g.strokeStyle = '#ffe066';
+        g.lineWidth = 2.1;
+        g.beginPath();
+        g.arc(0, 0, rr * 1.05, 0, TAU);
+        g.stroke();
+        g.rotate(t * 10);
+        g.strokeStyle = 'rgba(216,140,255,0.85)';
+        g.lineWidth = 1.4;
+        g.setLineDash([4, 4]);
+        g.beginPath();
+        g.arc(0, 0, rr * 1.45, 0, TAU);
+        g.stroke();
+        g.setLineDash([]);
+        g.fillStyle = '#fff8cc';
+        g.beginPath();
+        g.arc(-rr * 0.28, -rr * 0.28, rr * 0.34, 0, TAU);
+        g.fill();
+        g.restore();
+        g.restore();
+        return;
+      }
+
       g.fillStyle = col;
       g.beginPath(); g.arc(bx, by, rr, 0, TAU); g.fill();
 
@@ -4261,8 +4662,13 @@ const STCT_GFX = (function () {
       const bw = 384;
       const bx = (W - bw) * 0.5;
       const by = 10;
-      const isP2 = b.phase === 2;
-      const accent = b.idx === 7 ? '#66f0ff' : b.idx === 5 ? '#4ee6ff' : b.idx === 6 ? '#ff708c' : isP2 ? '#ff4a68' : '#ffb85c';
+      const ph = num(b.phase, 1);
+      const isP3 = ph >= 3;
+      const isP2 = ph === 2;
+      const totalPh = Math.max(num(b.phases, 1), b.idx === 8 ? 3 : b.idx >= 3 ? 2 : 1);
+      const accent = b.idx === 8
+        ? (isP3 ? '#ffe45e' : isP2 ? '#d88cff' : '#ffb84d')
+        : b.idx === 7 ? '#66f0ff' : b.idx === 5 ? '#4ee6ff' : b.idx === 6 ? '#ff708c' : isP2 ? '#ff4a68' : '#ffb85c';
 
       // Dark beveled metallic housing
       g.fillStyle = 'rgba(12,8,24,0.88)';
@@ -4272,12 +4678,13 @@ const STCT_GFX = (function () {
       g.lineWidth = 1.6;
       g.stroke();
 
-      // Boss title & Phase 2 badge
+      // Boss title & Phase 2/3 badge
       g.textBaseline = 'middle';
       g.textAlign = 'left';
       g.font = '800 11px system-ui,sans-serif';
-      g.fillStyle = '#fff2d8';
-      const title = '💀 ' + String(b.name || 'BOSS') + (isP2 ? '  [PHASE 2]' : '');
+      g.fillStyle = isP3 ? '#fff3a8' : '#fff2d8';
+      const phLbl = isP3 ? '  [PHASE 3 ★]' : isP2 ? '  [PHASE 2]' : '';
+      const title = '💀 ' + String(b.name || 'BOSS') + phLbl;
       g.fillText(title, bx, by + 8.5);
 
       // Numeric HP on right
@@ -4299,7 +4706,15 @@ const STCT_GFX = (function () {
       const pct = clamp(num(b.hp, 0) / Math.max(1, num(b.maxHp, 1)), 0, 1);
       if (pct > 0) {
         const fg = g.createLinearGradient(bx, barY, bx, barY + barH);
-        if (isP2) {
+        if (isP3) {
+          fg.addColorStop(0, '#fff4a0');
+          fg.addColorStop(0.45, '#ffaa28');
+          fg.addColorStop(1, '#c81c44');
+        } else if (isP2 && b.idx === 8) {
+          fg.addColorStop(0, '#f2c0ff');
+          fg.addColorStop(0.5, '#a844ff');
+          fg.addColorStop(1, '#58168e');
+        } else if (isP2) {
           fg.addColorStop(0, b.idx === 5 ? '#96f6ff' : '#ff8aa0');
           fg.addColorStop(0.5, b.idx === 5 ? '#36d4f5' : '#ff3a5c');
           fg.addColorStop(1, b.idx === 5 ? '#127a9c' : '#a81430');
@@ -4316,9 +4731,16 @@ const STCT_GFX = (function () {
         g.fillRect(bx + 2, barY + 1.2, Math.max(0, bw * pct - 4), 2.4);
       }
 
-      // 50% Phase-2 notch tick!
-      const hasPhase2 = (num(b.phases, 1) >= 2) || (num(b.idx, 0) >= 3);
-      if (hasPhase2) {
+      // Phase notch ticks (2 notches at 33% & 66% for 3-Phase Boss #9, 1 notch at 50% for 2-Phase bosses)
+      if (totalPh >= 3) {
+        for (const frac of [1 / 3, 2 / 3]) {
+          const nx = bx + bw * frac;
+          g.fillStyle = '#12081a';
+          g.fillRect(nx - 1.5, barY - 1, 3, barH + 2);
+          g.fillStyle = '#ffe878';
+          g.fillRect(nx - 0.6, barY - 2, 1.2, barH + 4);
+        }
+      } else if (totalPh >= 2) {
         const nx = bx + bw * 0.5;
         g.fillStyle = '#12081a';
         g.fillRect(nx - 1.5, barY - 1, 3, barH + 2);

@@ -1,14 +1,14 @@
 "use strict";
-/* ============ CỐT TRUYỆN "NGÔI NHÀ CÓ ĐÈN VÀNG": 9 HỒI · 32 CHƯƠNG · 8 TRẬN BOSS CONTRA 2D ============
+/* ============ CỐT TRUYỆN "NGÔI NHÀ CÓ ĐÈN VÀNG": 10 HỒI · 36 CHƯƠNG · 9 TRẬN BOSS CONTRA 2D ============
    Nạp sau js/visit-data.js, trước js/price.js (cần FURNS, FURN, FEATS). Luật: js/story.js. Giao diện: js/story-ui.js. Chiến đấu 2D: js/story-contra.js.
-   Trọng tài tools/guard.js cũng nạp file này (để biết các kỷ vật và phần thưởng của cả 32 chương).
+   Trọng tài tools/guard.js cũng nạp file này (để biết các kỷ vật và phần thưởng của cả 36 chương).
    Mỗi chương gồm:
-     - act: hồi truyện (1..9), sub: dòng đề từ ngắn, bgm: nhạc chủ đề ('story_warm'|'story_rain'|'story_hope'|'story_boss'|'story_epic'|'story_sky'|'story_chrono')
-     - boss: chỉ số trận Contra 2D (0..7) nếu chương có chạm trán ác nhân
+     - act: hồi truyện (1..10), sub: dòng đề từ ngắn, bgm: nhạc chủ đề ('story_warm'|'story_rain'|'story_hope'|'story_boss'|'story_epic'|'story_sky'|'story_chrono'|'story_finale')
+     - boss: chỉ số trận Contra 2D (0..8) nếu chương có chạm trán ác nhân
      - a / z: danh sách câu thoại [người nói, lời, dáng, tùy chọn {as, lit, em, fx, bgm, ch}]
        ch: lựa chọn tương tác của người chơi [[nhãn nút, người đáp, lời đáp, dáng, {em, fx, lit}?], ...]
-   STORY_BOSSES: dữ liệu 8 màn hành động bắn súng 2D kiểu Contra.
-   STORY_BIOS: hồ sơ 8 chú mèo + 7 ác nhân/hộ vệ mở dần ký ức theo chương.
+   STORY_BOSSES: dữ liệu 9 màn hành động bắn súng 2D kiểu Contra.
+   STORY_BIOS: hồ sơ 8 chú mèo + 6 ác nhân/hộ vệ mở dần ký ức theo chương.
    STORY_LORE: ký ức chi tiết của 8 kỷ vật và lời phản hồi khi chạm kỷ vật trong phòng. */
 {
   const X=(id,n,price,kind,w,h,o)=>Object.assign({id,n,price,kind,w,h,cat:'story',art:id,a:[],ul:1},o);
@@ -23,9 +23,9 @@
     X('stlantern','Đèn vàng trước hiên',3000,'floor',18,40,{happy:8,g:{coin:.03},d:'Kỷ vật cốt truyện. +8 độ vui, +3% xu viễn chinh. Ngọn đèn dẫn mọi bé về nhà.'}),
   ].forEach(f=>{if(FURN[f.id])throw new Error('trùng id nội thất '+f.id);FURNS.push(f);FURN[f.id]=f});
 }
-FEATS.push({lv:1,id:'story',ic:'📖',n:'Cốt truyện',d:'Hành trình 9 hồi, 32 chương mở theo từng cấp cùng Chủ nhà và đàn mèo — đan xen thăng trầm ấm áp cùng 8 trận bắn súng 2D kiểu Contra hạ ác nhân.'});
+FEATS.push({lv:1,id:'story',ic:'📖',n:'Cốt truyện',d:'Hành trình 10 hồi, 36 chương mở theo từng cấp cùng Chủ nhà và đàn mèo — đan xen thăng trầm ấm áp cùng 9 trận Boss Contra 2D hạ ác nhân.'});
 
-/* ---------- 8 màn bắn súng 2D kiểu Contra ---------- */
+/* ---------- 9 màn bắn súng 2D kiểu Contra ---------- */
 const STORY_BOSSES=[
   {id:0,ch:4,lv:5,name:'Đêm Đột Kích Đầu Ngõ',boss:'Xe Lồng Sắt Lão Cáo',theme:'alley',hero:'xoai',hp:42,phases:1,
    desc:'Lão Cáo Bóng Đêm lái Xe Lồng Sắt cùng bầy quạ máy rình bắt bé Bún ngay đầu ngõ! Chạy, nhảy 2 bậc, nhặt đạn S/R/L và bắn tan cỗ xe!'},
@@ -43,6 +43,8 @@ const STORY_BOSSES=[
    desc:'Pháo Đài Bay Hắc Long chắn ngang Thành Phố Trên Mây! Nhảy qua sàn thép lơ lửng giữa tầng mây, nhặt Tên Lửa Cá Đuổi [H] và tung Tuyệt chiêu [Q] hạ chiến hạm 2 giai đoạn!'},
   {id:7,ch:30,lv:31,name:'Tháp Đồng Hồ Cát Thời Gian',boss:'Chrono-Sphinx',theme:'chrono_tower',hero:'muop',hp:205,phases:2,
    desc:'Cổ máy Pharaoh Đồng Hồ Cát tỉnh giấc giữa tháp tuyết! Dùng [X] Chém Móng phản đạn cát vàng, nâng cấp vũ khí Lv.3 và cùng Bác Mướp vượt qua Phase 2 đảo ngược thời gian!'},
+  {id:8,ch:34,lv:35,name:'Bầu Trời Nhật Thực Vô Cực',boss:'Omega-Eclipse',theme:'eclipse_void',hero:'xoai',hp:240,phases:3,
+   desc:'Trùm tối thượng Omega-Eclipse che khuất vầng trăng! Phối hợp Chém Parry [X], vũ khí Lv.3 Overdrive và Gọi Đồng Đội [C] vượt qua 3 Phase bảo vệ Ngọn Đèn Vàng bất diệt!'},
 ];
 
 /* ---------- mục tiêu ----------
@@ -75,7 +77,7 @@ const STORY_G={
   boss:{s:'Đánh bại ác nhân',t:(n,g)=>{const b=STORY_BOSSES[g.b];return 'Chiến đấu 2D kiểu Contra: hạ '+(b?b.boss:'Ác nhân')},go:'boss'},
 };
 
-/* ---------- chín hồi truyện (Thăng trầm kiểu Stardew Valley + Chiến đấu Contra) ---------- */
+/* ---------- mười hồi truyện (Thăng trầm kiểu Stardew Valley + Chiến đấu Contra) ---------- */
 const STORY_ACTS=[
   {id:1,n:'Hồi I · Nắng Sớm Trên Hiên Cũ',d:'Bạn về tiếp quản ngôi nhà cổ của bà cùng Xoài, Mun và Mây. Những ngày bình dị đầu tiên đầy tiếng rừ rừ ấm áp.'},
   {id:2,n:'Hồi II · Bóng Đen Đầu Con Ngõ',d:'Khi mái nhà vừa rộn tiếng cười, Lão Cáo Bóng Đêm lái Xe Lồng Sắt tràn vào khu phố. Đã tới lúc đeo băng đô đỏ lên đường!'},
@@ -86,6 +88,7 @@ const STORY_ACTS=[
   {id:7,n:'Hồi VII · Đảo Mèo Huyền Thoại & Khúc Ca Bốn Mùa',d:'Khi sóng gió tưởng đã lắng, bức hải đồ cổ của bà dẫn đại gia đình mèo ra khơi đối mặt Rồng Cơ Khí Bão Biển — rồi trở về đón bốn mùa bất tận.'},
   {id:8,n:'Hồi VIII · Bầu Trời Sao & Thành Phố Trên Mây',d:'Một tín hiệu sao trời rơi xuống mái hiên đèn vàng, dẫn cả đại gia đình đóng khí cầu vượt tầng mây đối mặt Pháo Đài Bay Hắc Long.'},
   {id:9,n:'Hồi IX · Tháp Đồng Hồ Cát & Đêm Tuyết Đầu Tiên',col:'#e6b84c',d:'Ngăn bí mật sau mặt đồng hồ quả lắc hé lộ bức ảnh bà năm hai mươi tuổi trước Tháp Đồng Hồ Cát. Bác Mướp mở hộp đồ nghề gỗ mít nâng cấp vũ khí Lv.3, cùng cả nhà băng qua đêm tuyết đầu tiên.'},
+  {id:10,n:'Hồi X · Ngọn Đèn Vàng Bất Diệt',col:'#ff7eb3',d:'Bóng tối Nhật Thực Omega-Eclipse tràn xuống muốn xóa sạch mọi ký ức ngôi nhà đèn vàng. Sáu chiến binh mèo cùng cả con ngõ hội tụ bước vào đại chiến 3 Phase vô cực để bảo vệ ánh đèn ấm và đón lá thư cuối cùng của bà.'},
 ];
 
 /* ---------- người kể ----------
@@ -107,11 +110,12 @@ const STORY_WHO={
   levi:{n:'Rồng Bão Leviathan-Mecha',vil:'levi',pitch:160,col:'#2fa8cc'},
   sky:{n:'Pháo Đài Hắc Long',vil:'sky',pitch:150,col:'#e85d75'},
   chrono:{n:'Chrono-Sphinx',vil:'chrono',pitch:145,col:'#e6b84c'},
+  eclipse:{n:'Omega-Eclipse',vil:'eclipse',pitch:118,col:'#ff5c8a'},
   ba:{n:'Thư của bà',pitch:520,col:'#c9961c'},
   nar:{n:'',pitch:0,col:''},
 };
 
-/* ---------- hồ sơ nhân vật (mở dần bí mật theo tiến độ 32 chương) ---------- */
+/* ---------- hồ sơ nhân vật (mở dần bí mật theo tiến độ 36 chương) ---------- */
 const STORY_BIOS=[
   {id:'xoai',at:0,role:'Mèo vện xám · Đội trưởng băng đô đỏ',
    bio:'Lớn lên trên bậc thềm gỗ nhà bà. Bình thường miệng cứng hay càu nhàu, nhưng hễ có ác nhân đụng tới bạn bè là Xoài đeo băng đô đỏ lao ra đầu tiên.',
@@ -124,6 +128,7 @@ const STORY_BIOS=[
      [25,'Chiếc băng đô đỏ viền vàng Xoài trao cho Lão Cáo trước chuyến bay lên tầng mây được chính Xoài thức hai đêm khâu tay lại từ dải lụa hộp trà của bà.'],
      [28,'Trong bức ảnh Đêm Tuyết Đầu Tiên sau mặt đồng hồ, chú mèo vện xám đeo khăn đỏ đứng cạnh bà năm hai mươi tuổi chính là cụ tổ của Xoài — hóa ra sợi dây gắn kết hai thế hệ đã bắt đầu từ nửa thế kỷ trước.'],
      [31,'Đêm nghe lại cuộn băng giọng bà năm hai mươi tuổi, Xoài lặng lẽ lau sạch mặt đồng hồ rồi đặt thêm một chiếc gối nhỏ bên cạnh, bảo để cụ tổ về thăm có chỗ nằm ấm.'],
+     [34,'Giữa lúc Omega-Eclipse tung vòng bóng tối cuối cùng che kín bầu trời, chính Xoài đã buộc chiếc băng đô đỏ thẳng lên ngọn đèn vàng để giữ tia sáng không tắt, rồi gọi đồng loạt cả năm chiến binh còn lại sát cánh.'],
    ]},
   {id:'mun',at:1,role:'Mèo đen cuối ngõ · Trinh sát bóng đêm',
    bio:'Đi không thành tiếng, mắt sáng như hổ phách trong bóng tối. Thực ra Mun thuộc từng lối tắt, từng cống ngầm và cả lịch mưa gió của khu phố.',
@@ -180,6 +185,7 @@ const STORY_BIOS=[
      [19,'Sau khi tỉnh ngộ, Lão Cáo tự nguyện ở lại quét lá đầu ngõ và canh cổng mỗi tối — không lấy một xu lương.'],
      [23,'Mùa đông năm ấy, Lão Cáo tự tay đóng thêm một mái che gió quanh chậu hoa biển ngoài hiên để bông hoa Đảo Mèo không bao giờ héo.'],
      [27,'Từ sau trận chiến trên tầng mây, Lão Cáo luôn buộc chiếc băng đô đỏ viền vàng quanh cổ tay mỗi khi đi tuần tra, bảo đó là huy hiệu đáng tự hào nhất đời mình.'],
+     [34,'Trong khoảnh khắc Bầu Trời Nhật Thực Vô Cực sắp nuốt chửng bậc thềm gỗ, Lão Cáo lao thẳng vào cơn lốc sao tối để che chắn cho Xoài và khẽ nói: “Kẻ từng sợ bị lãng quên nhất như tôi càng không thể để mái nhà này biến mất.”'],
    ]},
   {id:'mecha',at:15,role:'Trùm cuối · Cỗ máy mèo thép không trái tim',
    bio:'Sản phẩm tối tân của Tập Đoàn Bất Động Sản Hắc Miêu, được lập trình để san phẳng mọi con ngõ cũ không sinh lợi nhuận. Không biết mệt, không biết thương xót.',
@@ -201,6 +207,12 @@ const STORY_BIOS=[
    secrets:[
      [30,'Bên trong vương miện đồng hồ cát của Chrono-Sphinx có gắn đúng bánh răng dự phòng do ông nội và Bác Mướp tiện tay cách đây năm mươi năm.'],
      [31,'Khoang pha lê giữa ngực Chrono-Sphinx thực chất là hộp thời gian lưu giữ cuộn băng thu âm giọng bà năm hai mươi tuổi trong Đêm Tuyết Đầu Tiên.'],
+   ]},
+  {id:'eclipse',at:34,role:'Trùm tối thượng · Thực thể Nhật Thực Vô Cực',
+   bio:'Bóng tối cổ xưa tụ lại từ nỗi sợ bị lãng quên của những mái nhà hoang lạnh khắp thế gian. Khi vầng trăng bị che khuất, Omega-Eclipse mang sức mạnh 3 Phase muốn phủ mờ mọi ký ức — cho tới khi đối mặt với Ngọn Đèn Vàng Bất Diệt.',
+   secrets:[
+     [34,'Lõi của Omega-Eclipse không phải đá lạnh mà là hàng nghìn đốm sáng ký ức từng tắt lịm. Khi bị đánh bật bởi Chém Parry [X] và tiếng gọi đồng đội [C], từng mảnh bóng tối lại hóa thành bụi sao ấm áp.'],
+     [35,'Sau khi tan rã dưới ánh bình minh, một vệt sao hồng dịu của Omega-Eclipse vẫn lặng lẽ dõi theo con ngõ từ rìa chân trời — như lời công nhận rằng có những ngọn đèn không bóng tối nào xóa nổi.'],
    ]},
 ];
 
@@ -232,8 +244,8 @@ const STORY_LORE={
     taps:['Ánh đèn vàng bừng sáng ấm áp, tràn qua bậc thềm và nhuộm dịu cả căn phòng.','Ngọn đèn rung nhẹ — bên ngoài cửa sổ như có vài bóng mèo dừng lại mỉm cười.']},
 };
 
-/* ---------- 32 CHƯƠNG (9 Hồi · Cấp 1 → 32 · 8 Trận Boss Contra 2D) ----------
-   lv: cấp mở chương; bg: nền cảnh (dusk, night, rain, room, garden, sea); boss: chỉ số màn Contra (0..7);
+/* ---------- 36 CHƯƠNG (10 Hồi · Cấp 1 → 36 · 9 Trận Boss Contra 2D) ----------
+   lv: cấp mở chương; bg: nền cảnh (dusk, night, rain, room, garden, sea); boss: chỉ số màn Contra (0..8);
    a: cảnh mở đầu; g: ba mục tiêu khác nhau; z: cảnh kết; c, tk: xu, vé; fid: kỷ vật (đúng 8 kỷ vật cố định).
    Lưu ý: Chương 12 (index 11) giữ nguyên c:8000, tk:5, fid:'stlantern' để tương thích hoàn toàn với bản lưu cũ & guardtest. */
 const STORY=[
@@ -1067,9 +1079,124 @@ const STORY=[
   ]}],
   ['you','Ngoài trời tuyết vẫn rơi nhẹ, nhưng bên trong ngôi nhà có đèn vàng, hơi ấm từ năm mươi năm trước và tương lai phía trước đang ôm lấy cả gia đình trong một vòng tay không bao giờ rời xa.','',{lit:1,em:'heart',fx:'chime'}],
  ]},
+
+/* ===== HỒI X: NGỌN ĐÈN VÀNG BẤT DIỆT — ĐẠI KẾT CỤC (Ch.33–36, Lv 33–36) ===== */
+{act:10,sub:'Vầng trăng hóa đỏ thẫm — bóng tối Nhật Thực đe dọa xóa sạch ký ức ngôi nhà đèn vàng',bgm:'story_rain',
+ n:'Bóng tối Nhật Thực tràn về',lv:33,bg:'night',c:48000,tk:22,g:[{k:'trip',n:22},{k:'wish',n:9},{k:'harvest',n:10}],
+ a:[
+  ['nar','Một đêm yên tĩnh sau Đêm Tuyết Đầu Tiên, bầu trời phía trên con ngõ đột ngột tối sầm lại. Vầng trăng tròn bị một vòng hào quang đen viền đỏ hồng nuốt trọn — mặt sân bỗng lạnh ngắt lạ thường!','',{fx:'shake'}],
+  ['mun','Không ổn rồi chủ nhà ơi!! Đèn đường ngoài đầu ngõ vừa đồng loạt tắt lịm, còn sương đen đang tràn qua hàng rào như muốn nuốt chửng mọi vệt sáng trong khu phố!','sit',{em:'excl'}],
+  ['khoi','Em nhìn lên những khung ảnh trên tường kìa… góc ảnh đang mờ dần đi như bị ai xóa mất ký ức vậy!! Cả ngọn đèn vàng trước hiên cũng đang rung bần bật nữa!','sitb',{em:'excl'}],
+  ['nar','Một làn sóng bóng tối cuộn xoáy trên mái ngói, thì thầm rằng mọi mái nhà cũ kỹ rồi cũng sẽ chìm vào quên lãng. Ngọn đèn đồng trước hiên chập chờn tưởng chừng sắp tắt!'],
+  ['xoai','Đừng hòng nhé!! Ngôi nhà này có mồ hôi của bà, có tiếng rừ rừ của từng đứa trong đàn, có cả ba mươi hai chương kỷ niệm tớ với chủ nhà gom góp từng ngày — không thứ bóng tối nào được phép xóa dù chỉ một nét!!','sitt',{em:'excl',ch:[
+    ['“Giữ chặt ngọn đèn vàng nhé Xoài! Cả nhà mình sẽ không lùi một bước nào!”','xoai','Chuẩn luôn chủ nhà!! Chỉ cần bạn đứng ngay bên cạnh, tớ buộc chặt băng đô đỏ lên là bóng tối nào cũng phải dè chừng tụi mình!','sitt',{em:'heart',fx:'chime'}],
+    ['“Bóng tối muốn xóa ký ức thì mình sẽ thắp ký ức sáng hơn gấp mười lần!”','may','Em sẽ giữ ấm tấm chăn vá và nồi súp cá hồi, còn tụi mình cùng nhau tìm lại hơi ấm cho cả khu phố nhé ạ!','sitb',{em:'heart'}],
+  ]}],
+  ['you','Mình nắm chặt tay, cùng đàn mèo chạy ra sân che gió cho ngọn đèn vàng: chúng mình sẽ đi 22 chuyến viễn chinh gom vật tư giữ sáng, làm tròn 9 ước muốn của các bé và thu hoạch 10 mẻ thảo mộc ấm từ vườn nhà!'],
+  ['nar','Trước luồng hơi ấm kiên cường từ sân nhà, màn sương Nhật Thực khựng lại ngoài hàng rào — nhưng trên tầng mây đen thẫm, một đôi mắt đỏ hồng khổng lồ vừa mở bừng lên…'],
+ ],
+ z:[
+  ['nar','Hai mươi hai chuyến đi đường xa mang về đủ nến đồng, bùa giữ ký ức và mười giỏ thảo mộc tỏa hương ấm áp. Từng tấm ảnh trong album sáng rõ trở lại, còn ngọn đèn vàng trước hiên bừng lên vững vàng!','',{lit:1,fx:'chime'}],
+  ['eclipse','[NHẬT THỰC VÔ CỰC THỨC GIẤC]… KỲ LẠ THAY. MỌI NGỌN ĐÈN CŨ KỸ RỒI ĐỀU TẮT DƯỚI BÓNG ĐÊM QUÊN LÃNG — VÌ SAO NGỌN ĐÈN NHỎ BÉ NÀY VẪN CỐ CHẤP CHÁY SÁNG?','',{em:'excl',fx:'shake'}],
+  ['nar','Giọng nói lạnh buốt vọng xuống từ vành trăng bị che khuất: đó chính là **Omega-Eclipse**, thực thể bóng tối tối thượng muốn phủ bóng lên toàn bộ ký ức của con ngõ!'],
+  ['tam','Tin khẩn từ hàng rào đầu phố đây cả nhà ơi!! Không chỉ nhà mình mà hàng xóm khắp con ngõ cũng thấy Nhật Thực rồi — nhưng thay vì đóng cửa sợ hãi, ai cũng đang mang đèn lồng giấy ra hiên tiếp sức cho nhà mình đấy!','sitt',{em:'spark'}],
+  ['cao','Nếu thứ thực thể kia nghĩ chỉ cần dập tắt một vầng trăng là xóa sạch được cả con ngõ này, thì nó tính nhầm rồi. Đã tới lúc triệu tập đủ sáu chiến binh mạnh nhất của ngôi nhà đèn vàng.','',{em:'excl'}],
+  ['xoai','Nghe thấy chưa Omega-Eclipse?! Nhà tớ không chiến đấu một mình đâu — có đủ sáu chiến binh mèo và cả con ngõ đứng sau ngọn đèn vàng này đấy!!','sitt',{em:'excl',ch:[
+    ['“Sáng mai mình tập hợp đủ 6 Chiến Binh Mèo ngay giữa sân vườn!”','muop','Tôi đã sẵn sàng mở nấc cuối cùng cho Kho Vũ Khí Lv.3 Overdrive và pháo hiệu gọi đồng đội rồi đây!','sitb',{em:'spark',fx:'chime'}],
+    ['“Cảm ơn Cô Ba và cả con ngõ đã cùng thắp đèn bảo vệ ký ức của bà!”','bun','Cháu cũng đi treo thêm đèn sao giấy quanh cổng để mấy cô chú hàng xóm nhìn thấy đường chạy sang cổ vũ tụi mình ạ!!','sitt',{em:'heart'}],
+  ]}],
+  ['nar','Dưới bầu trời bị Nhật Thực phủ bóng, hàng chục đốm đèn vàng nhỏ lần lượt bừng sáng dọc theo con ngõ, nối liền thành một dải ngân hà ấm áp hướng thẳng về phía hiên nhà bà…','',{lit:1}],
+ ]},
+
+{act:10,sub:'Sáu chiến binh mèo nâng cao biểu tượng, thề cùng hàng xóm con ngõ giữ sáng ngọn đèn vàng',bgm:'story_hope',
+ n:'Hội tụ 6 Chiến Binh Mèo & Cả Con Ngõ',lv:34,bg:'garden',c:52000,tk:24,g:[{k:'rup',n:12},{k:'fav',n:16},{k:'photo',n:6}],
+ a:[
+  ['nar','Bình minh chật vật ló ra sau vành Nhật Thực tím thẫm, chiếu xuống khu vườn nơi **sáu chiến binh mèo** lần đầu tiên đứng chung một hàng ngũ dưới tán cây đèn vàng!','',{lit:1}],
+  ['xoai','Điểm danh đội hình tối thượng nào!! Đội trưởng băng đô đỏ **Xoài**, trinh sát bóng đêm **Mun**, pháo thủ biển cả **Nghệ**, đứa nhỏ giữ đèn **Khói**, tuần tra băng đô viền vàng **Lão Cáo** và kỹ sư Cờ Lê Vàng **Bác Mướp** — đủ mặt cả sáu!','sitt',{em:'spark',fx:'chime'}],
+  ['muop','Tôi vừa hoàn thiện chế độ **Lv.3 Overdrive** cho toàn bộ Kho Vũ Khí cùng tín hiệu **[C] Gọi Đồng Đội**! Hễ vào trận trên bầu trời Nhật Thực, bấm [C] một cái là đồng đội lập tức lao ra yểm trợ hỏa lực liền tay!','sitb',{em:'spark'}],
+  ['nghe','Haha nghe đã tai chưa kìa!! Sáu anh em tụi mình từng vượt đầu ngõ, cống ngầm, bến cảng, đảo bão, tầng mây tới tận tháp tuyết — giờ lại sát cánh một trận cuối để đời luôn!','sitt',{em:'heart'}],
+  ['cao','Ngoài cổng, bác hàng xóm tiệm tạp hóa, cô bán hoa đầu ngõ và cả lũ mèo phố đều đang treo đèn vàng kín hai bên tường rào. Ai cũng gửi trọn niềm tin vào đội mình đấy.','',{em:'heart'}],
+  ['mun','Trước khi lên đỉnh mây đối mặt Omega-Eclipse, tôi đề nghị cả nhà củng cố lại căn cứ thật vững chắc, ăn bữa tiệc khoái khẩu no nê và chụp ảnh lưu niệm đủ mặt sáu chiến binh cùng con ngõ.','sit',{em:'spark',ch:[
+    ['“Nâng cấp căn nhà vững vàng, chiêu đãi món ngon và chụp 6 bức ảnh kỷ niệm nào!”','xoai','Nhất trí tuyệt đối luôn chủ nhà!! Tớ muốn mọi tấm ảnh hôm nay đều rạng rỡ nụ cười, để sau này lật album ra ai cũng nhớ ngày cả con ngõ đồng lòng!','sitt',{em:'heart',fx:'chime'}],
+    ['“Cảm ơn 6 chiến binh và mọi người trong con ngõ đã đứng bên ngôi nhà này!”','khoi','Em sẽ cài chiếc chuông gió vỏ ốc lên dây diều tín hiệu để ánh đèn vàng dẫn lối cho cả sáu anh em trên bầu trời tối ạ!','sitb',{em:'heart'}],
+  ]}],
+  ['you','Mình cùng cả nhà hoàn thành 12 lần nâng cấp phòng, chiêu đãi 16 bữa món khoái khẩu tiếp sức cho từng bé và chụp 6 bức ảnh hội tụ lịch sử của đại gia đình đèn vàng!'],
+  ['nar','Tiếng cười nói, mùi súp cá thơm lừng và ánh đèn từ khắp con ngõ quyện vào nhau, làm vành Nhật Thực trên cao cũng phải chao đảo trước sức sống rực rỡ dưới sân vườn.'],
+ ],
+ z:[
+  ['nar','Sáu bức ảnh hội tụ rực rỡ vừa được kẹp ngay cạnh cuốn album gia đình. Mười hai lượt nâng cấp khiến từng gian phòng tỏa sáng chắc chắn, còn tiếng rừ rừ no ấm vang vọng khắp khu vườn!','',{lit:1,fx:'chime'}],
+  ['may','Bữa tiệc tiếp sức xong xuôi rồi ạ! Em đã buộc thêm dây lụa vàng may mắn vào hộp đạn dự phòng của cả sáu chiến binh và chuẩn bị sẵn trà nóng đợi mọi người thắng trận trở về!','sitb',{em:'heart'}],
+  ['bun','Sáu siêu anh hùng cố lên nha!! Cháu với Cô Ba ở dưới sân vẫy đèn lồng cổ vũ to nhất khu phố để trên mây mọi người vẫn nghe rõ mồn một luôn ạ!!','sitt',{em:'spark'}],
+  ['xoai','Tớ đặt bàn chân lên giữa vòng tròn trước hiên đây! Cả sáu đứa mình cùng thề trước chủ nhà và cả con ngõ: chừng nào còn hơi thở, ngọn đèn vàng của bà sẽ mãi mãi sáng rực!','sitb',{em:'heart'}],
+  ['nar','Sáu bàn chân — từ Xoài, Mun, Nghệ, Khói, Lão Cáo đến Bác Mướp — đồng loạt đặt chồng lên nhau dưới ánh đèn ấm. Đúng khoảnh khắc ấy, bầu trời phía trên con ngõ nứt toác mở ra cánh cổng tiến vào **Bầu Trời Nhật Thực Vô Cực**!','',{fx:'flash'}],
+  ['muop','Pháo sáng **[C] Gọi Đồng Đội**, đòn **[X] Chém Parry** phản đạn và vũ khí **Lv.3 Overdrive** đều đã nạp 100% năng lượng! Lên Cấp 35 là mình tiến thẳng vào trận quyết chiến tối thượng!','sitb',{em:'excl',ch:[
+    ['“Sáu chiến binh mèo xuất kích! Bảo vệ Ngọn Đèn Vàng Bất Diệt!”','xoai','Đi thôi chủ nhà!! Trận Boss cuối cùng này tớ với bạn và cả đội sẽ viết nên chiến thắng huy hoàng nhất lịch sử Mèo Xu!!','sitt',{em:'excl',fx:'flash'}],
+    ['“Cả con ngõ đang soi đèn cho mình — bình tĩnh vượt qua cả 3 Phase nhé!”','cao','Băng đô đỏ viền vàng đã buộc chặt. Lần này tôi sẽ đứng tuyến đầu cùng Xoài tới giây phút cuối cùng.','',{em:'heart'}],
+  ]}],
+  ['nar','Từ hàng trăm ô cửa sổ dọc con ngõ, từng vệt đèn vàng hội tụ thành một bậc thang ánh sáng vươn thẳng lên vầng trăng Nhật Thực rực lửa…','',{lit:1}],
+ ]},
+
+{act:10,sub:'Trận quyết chiến Contra 2D tối thượng 3 Phase trên Bầu Trời Nhật Thực Vô Cực!',bgm:'story_finale',boss:8,
+ n:'Đại Chiến Vô Cực — Omega-Eclipse!',lv:35,bg:'night',c:58000,tk:26,g:[{k:'boss',n:1,b:8},{k:'play',n:24},{k:'mini',n:14}],
+ a:[
+  ['nar','Trên đỉnh **Bầu Trời Nhật Thực Vô Cực**, những mảnh mây tím xoay cuồng quanh vầng trăng đen rực viền đỏ hồng! Thực thể tối thượng **Omega-Eclipse** dang rộng đôi cánh nhật thực khổng lồ, chắn ngang cả bầu trời đêm!','',{fx:'shake'}],
+  ['eclipse','[GIAI ĐOẠN I — NHẬT THỰC PHỦ BÓNG]: NGỌN ĐÈN VÀNG BÉ NHỎ DÁM THÁCH THỨC CẢ HƯ VÔ SAO? HÃY XEM CÁC NGƯƠI TRỤ ĐƯỢC BAO LÂU TRƯỚC BA TẦNG BÓNG TỐI VÔ CỰC!','',{em:'excl',fx:'shake'}],
+  ['xoai','Tớ buộc chặt băng đô đỏ rồi chủ nhà ơi!! Trùm cuối này có tận **3 Phase** biến hóa liên tục, nhưng tụi mình cũng có đủ vũ khí mạnh nhất của ngôi nhà đèn vàng trong tay!','sitt',{em:'excl'}],
+  ['muop','Nhớ kỹ chiến thuật nhé cả đội!! Dùng **[X] Chém Parry** phản ngược đạn nhật thực phát sáng, khai hỏa vũ khí **Lv.3 Overdrive** và bấm **[C] Gọi Đồng Đội** để cả sáu chiến binh đồng loạt xung kích!!','sitb',{em:'spark'}],
+  ['nghe','Pháo đài hay rồng thép tụi mình còn hạ được hết, huống chi vầng trăng tối này!! Nhịp tim cả con ngõ đang truyền thẳng sức mạnh lên đây rồi!!','sitt',{em:'spark'}],
+  ['cao','Để tôi che cánh trái cùng Mun và Khói! Chủ nhà với Xoài cứ thẳng tiến đánh vỡ lớp vỏ nhật thực — hôm nay nhất định phải giành lại bầu trời bình minh cho ngôi nhà!','',{em:'heart',ch:[
+    ['“Tiến lên nào 6 Chiến Binh Mèo! Hạ gục Omega-Eclipse qua cả 3 Phase!”','xoai','Xung phong!! Cho Omega-Eclipse thấy ánh sáng của tình thương mạnh hơn mọi bóng tối trên đời!!','sitt',{em:'excl',fx:'flash'}],
+    ['“Bình tĩnh căn nhịp Parry [X] và phối hợp [C] Gọi Đồng Đội nhé Xoài!”','xoai','Rõ thưa chủ nhà!! Tớ tin tuyệt đối vào nhịp bấm của bạn — mình cùng vượt qua trận chiến vĩ đại nhất này nào!!','sitt',{em:'spark',fx:'chime'}],
+  ]}],
+  ['you','Mình bước lên bên cạnh Xoài cùng sáu chiến binh mèo, lao vào trận quyết chiến Contra 2D #9 — Đại Chiến Vô Cực chống lại Omega-Eclipse, đồng thời vui chơi và chinh phục các trò chơi giữ lửa tinh thần cả nhà!'],
+  ['nar','Một tia sáng vàng ấm từ ngọn đèn hiên nhà bà vút thẳng xuyên qua tầng mây đen, thắp bừng chiến trường Bầu Trời Nhật Thực Vô Cực!','',{lit:1,fx:'flash'}],
+ ],
+ z:[
+  ['nar','BÙM!! Cú **Chém Parry [X]** hoàn hảo hòa cùng loạt đạn **Lv.3 Overdrive** và tiếng hô **[C] Gọi Đồng Đội** của cả sáu chiến binh xuyên thẳng qua lớp giáp Phase 3! Lõi **Omega-Eclipse** vỡ òa thành hàng vạn bụi sao màu vàng hồng lấp lánh!!','',{lit:1,fx:'flash'}],
+  ['eclipse','…KHÔNG THỂ NÀO… ÁNH SÁNG ẤY KHÔNG PHẢI ĐỂ HỦY DIỆT, MÀ LÀ HƠI ẤM CỦA NHỮNG NGƯỜI KHÔNG BAO GIỜ QUÊN NHAU…','',{lit:1}],
+  ['nar','Bóng tối lạnh lẽo dần tan thành những dải cực quang dịu êm. Trước khi hòa vào ánh bình minh đang lên, giọng nói của Omega-Eclipse bỗng trầm ấm đến lạ thường…','',{lit:1,fx:'chime'}],
+  ['eclipse','Ta sinh ra từ nỗi sợ bị lãng quên của những mái nhà lạnh vắng. Hôm nay, dưới ngọn đèn vàng này, ta biết rồi — chừng nào còn tình thương, bóng tối chẳng bao giờ thắng nổi. Xin trả lại bầu trời sáng cho các ngươi…','',{em:'heart',lit:1}],
+  ['nar','Vầng trăng Nhật Thực tách đôi, nhường chỗ cho dải nắng bình minh vàng óng tràn ngập khắp con ngõ! Cả sáu chiến binh mèo đáp xuống sân vườn trong tiếng reo hò vỡ òa của hàng xóm và đàn mèo!','',{lit:1,fx:'chime'}],
+  ['cao','Cậu làm được thật rồi đấy Xoài… và cả bạn nữa, chủ nhà. Trời sáng rồi — không còn bóng tối nào đe dọa được con ngõ này nữa đâu.','',{em:'heart'}],
+  ['xoai','Tớ… tớ run hết cả hai tai luôn rồi chủ nhà ơi!! Tụi mình thắng thật rồi!! Khoan đã — nhìn dưới chân ngọn đèn vàng kìa, sau trận sáng rực vừa rồi có một phong thư viền vàng của bà vừa hiện ra trong khe đồng!!','sitt',{em:'spark',ch:[
+    ['“Chúc mừng chiến thắng vĩ đại nhất! Mình về sân gọi đủ cả nhà đọc lá thư cuối của bà thôi!”','xoai','Đi thôi bạn ơi!! Chiến thắng này là món quà tuyệt vời nhất tụi mình dâng lên bà và cả đại gia đình mèo!!','sitb',{em:'heart',fx:'flash'}],
+    ['“Cảm ơn cả sáu chiến binh và cả con ngõ đã không bao giờ bỏ cuộc!”','muop','Khà khà, hộp đồ nghề gỗ mít của bác hôm nay hoàn thành sứ mệnh đẹp nhất đời rồi! Mình mau xuống sân sum họp thôi nào!','sitb',{em:'heart',fx:'chime'}],
+  ]}],
+  ['you','Ôm lấy phong thư vàng ấm áp còn vương bụi sao bình minh, mình cùng cả đội trở về khu vườn rực nắng để mở ra trang cuối cùng của hành trình vĩ đại này.','',{lit:1,em:'heart'}],
+ ]},
+
+{act:10,sub:'Ánh bình minh xua tan Nhật Thực và lá thư cuối cùng của bà — Đại Kết Cục ấm áp',bgm:'story_hope',
+ n:'Ngọn Đèn Vàng Bất Diệt — Đại Kết Cục',lv:36,bg:'garden',c:68000,tk:30,g:[{k:'room',n:17},{k:'cats',n:28},{k:'happy',n:96}],
+ a:[
+  ['nar','Nắng bình minh đầu ngày trong vắt như mật ong đổ xuống khu vườn sau đêm Nhật Thực. Tiếng chim hót, tiếng chuông gió vỏ ốc và mùi trà hoa cúc ấm áp lan khắp mười bảy gian phòng.','',{lit:1}],
+  ['you','Cả đại gia đình chín thành viên thân thương đã tụ họp đông đủ dưới tán hiên đèn vàng rồi — Xoài, Mun, Mây, Cô Ba, Bún, Nghệ, Bác Mướp, Khói và Lão Cáo. Trên bàn gỗ là phong thư cuối cùng của bà.','',{em:'heart'}],
+  ['may','Em đã trải tấm chăn vá thơm nắng ra giữa sân, đặt chiếc đài cát-sét cũ bên cạnh và rót đủ tách trà nóng cho từng người rồi ạ. Hôm nay cả khu vườn sáng bừng lên như ngày hội lớn!','sitb',{em:'heart'}],
+  ['tam','Hàng xóm cả con ngõ sáng nay còn mang bánh mật với cá nướng sang chúc mừng nhà mình thắng trận Nhật Thực đấy! Tôi bảo cả phố rồi: ngôi nhà có đèn vàng là niềm tự hào số một của con ngõ!','sitt',{em:'spark'}],
+  ['nghe','Từ ngoài khơi tới tận tầng mây, rồi đêm tuyết với bầu trời Nhật Thực — đi hết mười hồi truyện mới thấy không nơi nào trên đời đẹp bằng khoảng sân đầy nắng sớm này.','sitt',{em:'heart'}],
+  ['xoai','Tớ hồi hộp quá chủ nhà ơi… phong thư cuối cùng của bà cất sâu tận đáy chân đèn vàng suốt bao nhiêu năm. Mình cùng hoàn thiện ngôi nhà thật trọn vẹn, chăm cả đàn vui hết nấc rồi mở thư bà đọc chung nhé!','sitb',{em:'heart',ch:[
+    ['“Để cả 17 căn phòng, 28 bé mèo cùng ngập tràn hạnh phúc rồi mình mở lá thư cuối của bà!”','xoai','Chốt luôn bạn ơi!! Tớ muốn lúc mở thư ra, tiếng rừ rừ hạnh phúc của cả đại gia đình vang lên ấm nhất từ trước tới nay luôn!!','sitt',{em:'spark',fx:'chime'}],
+    ['“Cảm ơn Xoài đã đi cùng mình từ chương đầu tiên cho tới Đại Kết Cục hôm nay!”','xoai','Hì hì… làm mũi tớ cay cay nữa rồi đấy! Từ ngày bạn vấp bậc thềm tới giờ, ngày nào bên bạn cũng là ngày tuyệt nhất đời tớ mà!','sitb',{em:'heart'}],
+  ]}],
+  ['nar','Ánh sáng ban mai khẽ chạm lên con dấu sáp vàng trên phong thư của bà, chờ khoảnh khắc cả ngôi nhà tròn đầy yêu thương để hé mở lời nhắn sau cuối…','',{lit:1}],
+ ],
+ z:[
+  ['nar','Mười bảy căn phòng rộng mở rực nắng, hai mươi tám chú mèo quây quần rừ rừ hạnh phúc bên hiên gỗ. Trong khoảnh khắc lắng đọng nhất của khu vườn, con dấu sáp vàng khẽ mở ra…','',{lit:1,fx:'chime'}],
+  ['ba','“Cháu yêu và cả đại gia đình mèo thương mến của bà. Nếu các con đọc được lá thư này, nghĩa là ngôi nhà cũ đã không còn cô đơn nữa, mà đã trở thành mái ấm rộn tiếng cười của cả con ngõ.”','',{as:'Lá thư cuối của bà',lit:1,em:'heart'}],
+  ['ba','“Ngọn đèn vàng chưa bao giờ là một bóng đèn, mà là nơi các con thương nhau. Chỉ cần các con còn ở bên nhau, chia nhau từng bát cơm ấm và giữ cánh cửa luôn mở cho những bước chân nhỏ bé, ngọn đèn ấy sẽ bất diệt mãi mãi.”','',{as:'Lá thư cuối của bà',lit:1,em:'heart',fx:'chime'}],
+  ['nar','Cả khoảng sân lặng đi một nhịp trong nắng sớm dịu dàng — rồi từng đôi mắt mèo ánh lên niềm hạnh phúc rưng rưng khi chín người bạn cùng khẽ dụi đầu sát bên nhau.','',{lit:1}],
+  ['muop','“Nơi các con thương nhau…” Bà nói một câu mà bác nhớ suốt cả đời thợ mộc này. Cảm ơn cháu đã giữ trọn mái ấm của ông bà đẹp hơn cả những gì bác từng mơ.','sitb',{em:'heart'}],
+  ['cao','Ngày xưa tôi cứ đi tìm một ngọn đèn không bao giờ tắt, hóa ra nó không nằm trên cột điện nào cả — mà nằm ngay trong khu vườn có đủ chín người bạn và chủ nhà ở đây.','',{em:'heart'}],
+  ['khoi','Em với Mây, Mun, Nghệ, Cô Ba và bé Bún đều hứa sẽ mãi giữ gìn từng góc phòng ấm áp này, để bất kỳ bé mèo nào đi lạc cũng tìm thấy đường về ạ!','sitb',{em:'heart'}],
+  ['bun','Hoan hô!! Mười hồi truyện, ba mươi sáu chương dài và chín trận Boss vĩ đại đều đại thắng rồi!! Từ nay tụi cháu viết tiếp Nhật Ký Mèo Xu vui mỗi ngày bên chủ nhà nha!!','sitt',{em:'spark'}],
+  ['xoai','Từ chiếc chùm chìa khóa dưới chậu hoa ngày đầu tới Đại Kết Cục hôm nay… cảm ơn bạn vì đã bước qua bậc thềm ấy và ở lại cùng tụi tớ. Ngọn đèn vàng bất diệt này là của tớ, của bạn và của cả gia đình mình mãi mãi!','sitb',{em:'heart',ch:[
+    ['“Ngọn đèn vàng bất diệt — Chào mừng về nhà, đại gia đình Mèo Xu!”','xoai','Chào mừng về nhà, chủ nhà tuyệt vời nhất thế giới!! Hành trình cốt truyện khép lại thật đẹp, còn những ngày bình yên hạnh phúc trong Nhật Ký Mèo Xu thì chỉ mới bắt đầu thôi nhé!!','sitt',{em:'heart',fx:'flash'}],
+    ['“Cảm ơn bà, cảm ơn Xoài và cả chín thành viên đã cho mình một mái nhà kỳ diệu!”','may','Tiếng rừ rừ ấm áp của cả hai mươi tám bé mèo đang hòa cùng nắng sớm rồi ạ — chúc gia đình đèn vàng mình mãi mãi an yên và hạnh phúc!!','sitb',{em:'heart',fx:'chime'}],
+  ]}],
+  ['you','Gấp gọn lá thư cuối của bà đặt vào trang đẹp nhất cuốn album gia đình, mình mỉm cười nhìn ánh nắng sớm nhuộm vàng mái hiên. Câu chuyện đã tròn đầy — nhưng ngôi nhà có đèn vàng sẽ mãi sáng từ hôm nay cho tới tận mai sau.','',{lit:1,em:'heart',fx:'chime'}],
+ ]},
 ];
 
-/* ---------- Nhật ký Mèo Xu (sau chương 32, không có trang cuối) ----------
+/* ---------- Nhật ký Mèo Xu (sau chương 36, không có trang cuối) ----------
    Mỗi trang lấy một mục ở mỗi hàng STORY_PG; số cần đạt tăng STORY_PGUP mỗi trang, tối đa gấp đôi. */
 const STORY_PG=[[{k:'trip',n:16},{k:'tripcoin',n:8000}],[{k:'feed',n:15},{k:'fav',n:10},{k:'pet',n:40}],
   [{k:'mini',n:5},{k:'play',n:8},{k:'catch',n:8},{k:'wish',n:5},{k:'harvest',n:4},{k:'photo',n:3}]],STORY_PGUP=.05;
@@ -1130,4 +1257,14 @@ const STORY_NK=[
   ['khoi','Em nghe lại cuộn băng giọng bà năm hai mươi tuổi lần thứ tư rồi mà lần nào cũng thấy ấm ngực. Tiếng meo giòn tan của cụ tổ anh Xoài ở cuối băng dễ thương lắm ạ.','sitb'],
   ['bun','Cháu tập gõ trống lân cho Hội Trăng Rằm bằng cái nắp xoong trong bếp! Kết quả là Cô Ba tưởng báo động cháy chạy vù lên hàng rào, còn cháu bị tịch thu nắp xoong năm phút ạ!','sitt'],
   ['you','Mỗi mùa đi qua lại có thêm một lễ hội nhỏ, thêm một lời hứa trọn đời và thêm những bức ảnh mới. Ngôi nhà có đèn vàng thực sự đã trở thành cả thế giới bình yên của mình.'],
+  ['xoai','Sáng nay tớ đặt khung kính lá thư cuối của bà ngay cạnh ngọn đèn vàng trước hiên. Nắng sớm rọi vào chữ nào cũng sáng long lanh như hạt bắp non vậy!','sitb'],
+  ['mun','Từ sau đêm Nhật Thực tan biến, mặt trăng phía trên con ngõ sáng trong hơn hẳn mọi năm. Đêm nào tôi cũng ngồi trên mái ngói canh bình yên cho cả khu phố.','sit'],
+  ['may','Em vừa may thêm một tấm rèm thêu hình chín dấu chân mèo treo ở cửa vườn. Gió thổi qua là cả chín dấu chân rung rinh chào nắng sớm dễ thương lắm ạ.','sitb'],
+  ['nghe','Các bác thuyền chài ngoài cảng đồn nhau rằng từ đêm chiến thắng Omega-Eclipse, ánh đèn vàng đầu ngõ nhà mình nhìn rõ từ tận ngoài khơi luôn đấy!','sitt'],
+  ['muop','Tôi vừa đánh số lại sáu chiếc móc treo băng đô chiến binh ngay cạnh cửa xưởng mộc. Đứa nào đi tuần hay đi chợ về cũng treo gọn gàng đâu ra đấy.','sitb'],
+  ['khoi','Hôm nay em cùng mấy cô chú hàng xóm treo thêm đèn lồng giấy dọc bức tường hoa đầu ngõ. Tối đến cả con ngõ sáng rực như một dải sao vàng rơi xuống đất vậy ạ!','sitb'],
+  ['cao','Chiều nay có một chú mèo nhỏ đi lạc rụt rè đứng ngoài cổng. Tôi kể cho nó nghe câu bà viết trong lá thư cuối, thế là nó chạy ù thẳng vào sân xin ăn liền.'],
+  ['tam','Bản tin vui cuối tháng của con ngõ: danh hiệu “Mái ấm rộn tiếng rừ rừ nhất thành phố” lại thuộc về nhà mình tháng thứ mười hai liên tiếp nhé!','sitt'],
+  ['bun','Cháu mới vẽ bức tranh cả chín thành viên bay lên bầu trời Nhật Thực bằng bút sáp màu! Chủ nhà treo ngay chính giữa phòng khách làm cháu sướng chạy ba vòng quanh sân luôn ạ!','sitt'],
+  ['you','Mười hồi truyện đã khép lại thật trọn vẹn, nhưng cuốn Nhật Ký Mèo Xu vẫn mở ra mỗi sáng nắng đẹp — bởi câu chuyện hạnh phúc của ngôi nhà đèn vàng sẽ chẳng bao giờ có trang cuối.'],
 ];

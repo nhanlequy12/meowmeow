@@ -366,7 +366,7 @@
               if (!r) continue;
               bossSet.add(String(k));
               if (r.rank === 'S') contraElite = true;
-              if (k === '7' || Number(k) === 7) contraElite = true; // Boss #8 (0-indexed 7)
+              if (Number(k) >= 7) contraElite = true; // Boss #8, #9+ (0-indexed 7, 8)
             }
           }
           if (rec.rush && (rec.rush.rank || rec.rush.score > 0 || rec.rush.time > 0)) {
@@ -781,8 +781,11 @@
         if (nowMs - lastCheckAt >= THROTTLE_MS) {
           lastCheckAt = nowMs;
           try { checkMasteryProgress(false); } catch (e) {}
-        } else if (typeof document !== 'undefined' && (!document.getElementById('mx-title-badge') || !document.getElementById('mx-title-desk'))) {
-          try { syncHeaderBadge(); } catch (e) {}
+        } else if (typeof document !== 'undefined') {
+          const topEl = document.getElementById('top');
+          if (!document.getElementById('mx-title-badge') || (topEl && !topEl.querySelector('#mx-title-desk'))) {
+            try { syncHeaderBadge(); } catch (e) {}
+          }
         }
         return r;
       };

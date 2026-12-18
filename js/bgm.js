@@ -96,6 +96,12 @@ const BGM_T={
     {w:'triangle',v:.115,r:.7,notes:'D2 D3 D2 D3 D2 D3 D2 D3  A1 A2 A1 A2 A1 C#2 E2 A2  Bb1 Bb2 Bb1 Bb2 G2 G3 G2 G3  A1 A2 A1 A2 A1 A2 E2 A2  D2 D3 D2 D3 Bb1 Bb2 Bb1 Bb2  G2 G3 G2 G3 C2 C3 C2 C3  F2 F3 F2 F3 A1 A2 C#2 E2  D2 D3 A2 D3 D2 . . .'},
     {w:'triangle',v:.024,r:.42,notes:'A4 . E5 . A4 . E5 .  A4 . C#5 . E5 . C#5 .  Bb4 . F5 . Bb4 . D5 .  A4 . C#5 . E5 . A5 .  D5 . A4 . D5 . Bb4 .  G4 . D5 . G4 . C5 .  F4 . A4 . E4 . C#5 .  D4+F4+A4 . . D4+F4+A4 . . . .'},
   ],hat:{v:.012,p:'x . x . x x x .'}},
+  story_finale:{n:'Ánh Sáng Đèn Vàng Bất Diệt',bpm:150,sub:2,parts:[
+    {w:'square',v:.038,r:.9,bell:1,notes:'D5 . A5 . D6 - C6 Bb5  A5 . F5 . C6 - Bb5 A5  G5 . Bb5 . D6 - C6 Bb5  A5 - E5 . A5 C#6 E6 .  F5 . A5 . C6 - Bb5 A5  Bb5 . D6 . C6 - A5 G5  A5 . F5 . G5 - Bb5 A5  E5 . A5 C#6 D6 - A5 .'},
+    {w:'triangle',v:.115,r:.72,notes:'D2 D3 D2 D3 D2 D3 A2 D3  Bb1 Bb2 Bb1 Bb2 Bb1 Bb2 F2 Bb2  G2 G3 G2 G3 C2 C3 G2 C3  A1 A2 A1 A2 A1 C#2 E2 A2  F2 F3 C3 F3 F2 F3 C3 F3  Bb1 Bb2 F2 Bb2 C2 C3 G2 C3  D2 D3 A2 D3 G2 G3 D3 G3  A1 A2 C#2 E2 D2 D3 A2 .'},
+    {w:'triangle',v:.026,r:.62,bell:1,notes:'D4+F4+A4 . A4 . D5 . F5 E5  D4+F4+Bb4 . F4 . Bb4 . D5 C5  D4+G4+Bb4 . G4 . E4+G4+C5 . C5 .  E4+A4+C#5 - . A4 E4+G4+C#5 . A4 .  F4+A4+C5 . C5 . F5 . E5 D5  F4+Bb4+D5 . Bb4 . E4+G4+C5 . G4 C5  D4+F4+A4 . F4 . D4+G4+Bb4 . G4 .  E4+A4+C#5 . E5 . D4+F4+A4 - - .'},
+    {w:'sine',v:.028,r:1.0,bell:1,notes:'. . . . F5 . E5 D5  . . . . D5 . C5 Bb4  . . . . G5 . E5 .  C#5 - - . . . . .  C5 . F5 . A5 - G5 F5  G5 - D5 . E5 . G5 C6  F5 . D5 . Bb4 . D5 G5  A5 - G5 E5 F5 - - .'},
+  ],hat:{v:.012,p:'x x x . x x x x'}},
 };
 Object.keys(BGM_T).forEach(k=>BGM_T[k].id=k);
 const BGM_VOLK=1.2;   // âm lượng thật = S.set.bgmv × BGM_VOLK × độ to từng nốt: mức mặc định 0,6 cho đỉnh khoảng 0,09–0,14, tối đa (1) khoảng 0,15–0,24

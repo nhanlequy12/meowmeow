@@ -335,38 +335,47 @@ const STCT_BOSS_GFX = (function () {
     g.restore();
   }
 
-  /* -------------------- Phase-2 Aura & Damage-State Flicker -------------------- */
+  /* -------------------- Phase-2/3 Aura & Damage-State Flicker -------------------- */
   function drawPhase2Aura(g, b, cy, rx, ry) {
-    if (b.phase !== 2) return;
+    const ph = num(b.phase, 1);
+    if (ph < 2) return;
     const t = num(b.t, 0);
     const isAqua = b.idx === 5;
     const isChrono = b.idx === 7;
-    const colA = isChrono ? "rgba(102,240,255,0.36)" : isAqua ? "rgba(64,235,255,0.34)" : b.idx === 3 ? "rgba(212,92,255,0.34)" : "rgba(255,46,84,0.36)";
-    const colB = isChrono ? "rgba(255,212,86,0.22)" : isAqua ? "rgba(255,96,158,0.16)" : "rgba(255,180,64,0.18)";
-    const pulse = 1 + Math.sin(t * 9) * 0.08;
+    const isEclipse = b.idx === 8;
+    const isP3 = ph >= 3;
+    const colA = isEclipse
+      ? (isP3 ? "rgba(255,216,86,0.46)" : "rgba(196,92,255,0.40)")
+      : isChrono ? "rgba(102,240,255,0.36)" : isAqua ? "rgba(64,235,255,0.34)" : b.idx === 3 ? "rgba(212,92,255,0.34)" : "rgba(255,46,84,0.36)";
+    const colB = isEclipse
+      ? (isP3 ? "rgba(255,58,88,0.28)" : "rgba(255,212,86,0.24)")
+      : isChrono ? "rgba(255,212,86,0.22)" : isAqua ? "rgba(255,96,158,0.16)" : "rgba(255,180,64,0.18)";
+    const pulse = 1 + Math.sin(t * (isP3 ? 12 : 9)) * (isP3 ? 0.11 : 0.08);
 
     g.save();
     g.translate(0, cy);
-    const maxR = Math.max(rx, ry) * 1.25 * pulse;
-    const rg = g.createRadialGradient(0, 0, maxR * 0.22, 0, 0, maxR);
+    const maxR = Math.max(rx, ry) * (isP3 ? 1.42 : 1.25) * pulse;
+    const rg = g.createRadialGradient(0, 0, maxR * 0.2, 0, 0, maxR);
     rg.addColorStop(0, colA);
     rg.addColorStop(0.62, colB);
     rg.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = rg;
     g.beginPath();
-    g.ellipse(0, 0, rx * 1.28 * pulse, ry * 1.28 * pulse, 0, 0, TAU);
+    g.ellipse(0, 0, rx * (isP3 ? 1.42 : 1.28) * pulse, ry * (isP3 ? 1.42 : 1.28) * pulse, 0, 0, TAU);
     g.fill();
 
     // Rising anime overdrive flame tongues
-    const wisps = 9;
+    const wisps = isP3 ? 12 : 9;
     for (let i = 0; i < wisps; i++) {
-      const ang = (i / wisps) * TAU + t * 1.6;
-      const wx = Math.cos(ang) * rx * 0.92;
-      const wy = Math.sin(ang) * ry * 0.84;
-      const lift = ((t * 2.2 + i * 0.37) % 1) * 18;
-      const alpha = (1 - lift / 18) * 0.65;
+      const ang = (i / wisps) * TAU + t * (isP3 ? 2.2 : 1.6);
+      const wx = Math.cos(ang) * rx * 0.94;
+      const wy = Math.sin(ang) * ry * 0.86;
+      const lift = ((t * (isP3 ? 2.8 : 2.2) + i * 0.37) % 1) * (isP3 ? 24 : 18);
+      const alpha = (1 - lift / (isP3 ? 24 : 18)) * (isP3 ? 0.78 : 0.65);
       g.fillStyle = i % 2 === 0
-        ? (isAqua ? `rgba(110,248,255,${alpha.toFixed(2)})` : `rgba(255,78,108,${alpha.toFixed(2)})`)
+        ? (isEclipse
+          ? (isP3 ? `rgba(255,68,96,${alpha.toFixed(2)})` : `rgba(208,108,255,${alpha.toFixed(2)})`)
+          : isAqua ? `rgba(110,248,255,${alpha.toFixed(2)})` : `rgba(255,78,108,${alpha.toFixed(2)})`)
         : `rgba(255,226,112,${alpha.toFixed(2)})`;
       g.beginPath();
       g.moveTo(wx - 4, wy - lift * 0.25);
@@ -515,16 +524,17 @@ const STCT_BOSS_GFX = (function () {
   }
 
   function drawHorizontalBossLaser(g, b, cy, variant) {
-    // variant: 'mecha' (Boss 4), 'hydro' (Boss 5), 'sky' (Boss 6), 'chrono' (Boss 7)
+    // variant: 'mecha' (Boss 4), 'hydro' (Boss 5), 'sky' (Boss 6), 'chrono' (Boss 7), 'eclipse' (Boss 8)
     if (!(b.laserTele > 0 || b.laserOn > 0)) return;
     const t = num(b.t, 0);
     const by = num(b.y, 200);
     const ly = num(b.laserA, by + cy) - by;
     const beamLen = 580;
-    const startX = variant === "chrono" ? -42 : variant === "sky" ? -46 : variant === "hydro" ? -38 : -18;
+    const startX = variant === "eclipse" ? -40 : variant === "chrono" ? -42 : variant === "sky" ? -46 : variant === "hydro" ? -38 : -18;
     const isHydro = variant === "hydro";
     const isSky = variant === "sky";
     const isChrono = variant === "chrono";
+    const isEclipse = variant === "eclipse";
 
     g.save();
     if (b.laserTele > 0) {
@@ -537,6 +547,10 @@ const STCT_BOSS_GFX = (function () {
         lg.addColorStop(0, "rgba(42,216,255,0.06)");
         lg.addColorStop(0.5, `rgba(76,232,255,${(0.32 * pulse).toFixed(2)})`);
         lg.addColorStop(1, "rgba(42,216,255,0.06)");
+      } else if (isEclipse) {
+        lg.addColorStop(0, "rgba(180,52,255,0.08)");
+        lg.addColorStop(0.5, `rgba(255,44,86,${(0.38 * pulse).toFixed(2)})`);
+        lg.addColorStop(1, "rgba(180,52,255,0.08)");
       } else if (isChrono) {
         lg.addColorStop(0, "rgba(255,204,72,0.06)");
         lg.addColorStop(0.5, `rgba(255,78,96,${(0.34 * pulse).toFixed(2)})`);
@@ -552,9 +566,11 @@ const STCT_BOSS_GFX = (function () {
       // Top & bottom crisp danger boundary lines
       g.strokeStyle = isHydro
         ? `rgba(128,246,255,${(0.55 * pulse).toFixed(2)})`
-        : isChrono
-          ? `rgba(255,224,104,${(0.62 * pulse).toFixed(2)})`
-          : `rgba(255,112,130,${(0.58 * pulse).toFixed(2)})`;
+        : isEclipse
+          ? `rgba(255,72,102,${(0.72 * pulse).toFixed(2)})`
+          : isChrono
+            ? `rgba(255,224,104,${(0.62 * pulse).toFixed(2)})`
+            : `rgba(255,112,130,${(0.58 * pulse).toFixed(2)})`;
       g.lineWidth = 1.4;
       g.beginPath();
       g.moveTo(-beamLen, ly - laneH * 0.5);
@@ -565,7 +581,7 @@ const STCT_BOSS_GFX = (function () {
 
       // Dashed center targeting line
       g.save();
-      g.strokeStyle = isHydro ? "#aef8ff" : isChrono ? "#ff5e74" : "#ffe08a";
+      g.strokeStyle = isHydro ? "#aef8ff" : isEclipse ? "#ff4668" : isChrono ? "#ff5e74" : "#ffe08a";
       g.setLineDash([10, 6]);
       g.lineDashOffset = t * 140;
       g.lineWidth = 2.6;
@@ -576,7 +592,7 @@ const STCT_BOSS_GFX = (function () {
       g.restore();
 
       // Scrolling warning chevrons pointing left
-      g.strokeStyle = isHydro ? "rgba(180,252,255,0.72)" : isChrono ? "rgba(116,246,255,0.78)" : "rgba(255,212,120,0.75)";
+      g.strokeStyle = isHydro ? "rgba(180,252,255,0.72)" : isEclipse ? "rgba(255,224,104,0.82)" : isChrono ? "rgba(116,246,255,0.78)" : "rgba(255,212,120,0.75)";
       g.lineWidth = 2;
       const shift = (t * 160) % 52;
       for (let cx = startX - 24 - shift; cx > -beamLen + 20; cx -= 52) {
@@ -594,16 +610,16 @@ const STCT_BOSS_GFX = (function () {
         ly,
         16 + pulse * 10,
         "#ffffff",
-        isHydro ? "rgba(86,238,255,0.88)" : isChrono ? "rgba(255,214,82,0.92)" : "rgba(255,84,108,0.9)",
+        isHydro ? "rgba(86,238,255,0.88)" : isEclipse ? "rgba(204,92,255,0.92)" : isChrono ? "rgba(255,214,82,0.92)" : "rgba(255,84,108,0.9)",
         "rgba(0,0,0,0)",
         0.95
       );
     } else {
       // ACTIVE ROARING LASER BEAM!
       const wMod = 1 + Math.sin(t * 52) * 0.12;
-      const outerH = (isSky || isChrono ? 44 : 40) * wMod;
-      const midH = (isSky || isChrono ? 22 : 20) * wMod;
-      const coreH = 9 * wMod;
+      const outerH = (isEclipse ? 48 : isSky || isChrono ? 44 : 40) * wMod;
+      const midH = (isEclipse ? 24 : isSky || isChrono ? 22 : 20) * wMod;
+      const coreH = (isEclipse ? 10 : 9) * wMod;
 
       // Outer radiant sheath
       const og = g.createLinearGradient(0, ly - outerH * 0.5, 0, ly + outerH * 0.5);
@@ -613,6 +629,12 @@ const STCT_BOSS_GFX = (function () {
         og.addColorStop(0.5, "rgba(180,252,255,0.95)");
         og.addColorStop(0.76, "rgba(42,216,255,0.68)");
         og.addColorStop(1, "rgba(20,180,255,0)");
+      } else if (isEclipse) {
+        og.addColorStop(0, "rgba(148,40,255,0)");
+        og.addColorStop(0.22, "rgba(176,62,255,0.82)");
+        og.addColorStop(0.5, "rgba(255,218,86,0.98)");
+        og.addColorStop(0.78, "rgba(176,62,255,0.82)");
+        og.addColorStop(1, "rgba(148,40,255,0)");
       } else if (isChrono) {
         og.addColorStop(0, "rgba(66,220,255,0)");
         og.addColorStop(0.22, "rgba(82,232,255,0.72)");
@@ -629,8 +651,8 @@ const STCT_BOSS_GFX = (function () {
       g.fillStyle = og;
       g.fillRect(-beamLen, ly - outerH * 0.5, beamLen + startX, outerH);
 
-      // Scorching mid plasma / hydro / chrono stream
-      g.fillStyle = isHydro ? "rgba(136,248,255,0.88)" : isChrono ? "rgba(255,222,96,0.9)" : "rgba(255,196,76,0.86)";
+      // Scorching mid plasma / hydro / chrono / eclipse stream
+      g.fillStyle = isHydro ? "rgba(136,248,255,0.88)" : isEclipse ? "rgba(255,222,96,0.92)" : isChrono ? "rgba(255,222,96,0.9)" : "rgba(255,196,76,0.86)";
       g.fillRect(-beamLen, ly - midH * 0.5, beamLen + startX, midH);
 
       // Pure white-hot center core
@@ -667,7 +689,7 @@ const STCT_BOSS_GFX = (function () {
           12,
           8,
           seed + 5,
-          isChrono ? "#66f0ff" : isSky ? "#ff4274" : "#ff6848",
+          isEclipse ? "#d278ff" : isChrono ? "#66f0ff" : isSky ? "#ff4274" : "#ff6848",
           "#fff4b8",
           1.7
         );
@@ -680,12 +702,12 @@ const STCT_BOSS_GFX = (function () {
           12,
           8,
           seed + 23,
-          isChrono ? "#ffd858" : isSky ? "#ff285a" : "#ff9c38",
+          isEclipse ? "#ffe058" : isChrono ? "#ffd858" : isSky ? "#ff285a" : "#ff9c38",
           "#ffffff",
           1.6
         );
         const rShift = (t * 420) % 78;
-        g.strokeStyle = isChrono ? "rgba(116,246,255,0.82)" : "rgba(255,244,186,0.75)";
+        g.strokeStyle = isEclipse ? "rgba(255,228,118,0.88)" : isChrono ? "rgba(116,246,255,0.82)" : "rgba(255,244,186,0.75)";
         g.lineWidth = 2;
         for (let rx = startX - 14 - rShift; rx > -beamLen + 20; rx -= 78) {
           g.beginPath();
@@ -700,7 +722,7 @@ const STCT_BOSS_GFX = (function () {
         ly,
         32 * wMod,
         "#ffffff",
-        isHydro ? "rgba(104,244,255,0.95)" : isChrono ? "rgba(255,222,92,0.95)" : "rgba(255,146,66,0.95)",
+        isHydro ? "rgba(104,244,255,0.95)" : isEclipse ? "rgba(214,122,255,0.96)" : isChrono ? "rgba(255,222,92,0.95)" : "rgba(255,146,66,0.95)",
         "rgba(0,0,0,0)",
         1
       );
@@ -2852,15 +2874,423 @@ const STCT_BOSS_GFX = (function () {
     g.restore();
   }
 
+  /* ==================== BOSS 8 (#9): OMEGA-ECLIPSE (3 PHASE HD) ==================== */
+  function drawBoss8(g, G, b, flashArg, cyArg) {
+    if (!g || !b) return;
+    const t = num(b.t, 0);
+    const ph = clamp(num(b.phase, 1), 1, 3);
+    const isP2 = ph >= 2;
+    const isP3 = ph >= 3;
+    const flash = typeof flashArg === "boolean" ? flashArg : num(b.hitT, 0) > 0;
+    const cy = typeof cyArg === "number" && Number.isFinite(cyArg) ? cyArg : -Math.max(40, num(b.h, 112)) * 0.5;
+    const hover = Math.sin(t * (isP3 ? 3.8 : 2.6)) * (isP3 ? 4.5 : 3.2);
+    const spinMul = isP3 ? 2.1 : isP2 ? 1.45 : 1.0;
+    const wingSpread = isP3 ? 1.46 : isP2 ? 1.18 : 0.85;
+    const arcSeed = Math.floor(t * 22);
+
+    // Sweeping Purple-Gold Void Laser (drawn behind core)
+    drawHorizontalBossLaser(g, b, cy, "eclipse");
+
+    g.save();
+    g.translate(0, hover);
+
+    // 1. Two Counter-Rotating Sacred Golden-Violet Halo Rings (plus Phase 3 Supernova Ring)
+    g.save();
+    g.translate(0, cy);
+
+    if (isP3) {
+      // Expanding blazing supernova shock-ring in Phase 3
+      const sr = 72 + Math.sin(t * 8) * 4;
+      g.strokeStyle = "rgba(255,212,86,0.55)";
+      g.lineWidth = 3.2;
+      g.beginPath();
+      g.arc(0, 0, sr, 0, TAU);
+      g.stroke();
+      g.strokeStyle = "rgba(255,68,96,0.48)";
+      g.lineWidth = 1.6;
+      g.setLineDash([10, 8]);
+      g.beginPath();
+      g.arc(0, 0, sr + 7, 0, TAU);
+      g.stroke();
+      g.setLineDash([]);
+    }
+
+    // Outer Halo Ring (Clockwise — Imperial Gold + Violet Zodiac Nodes)
+    g.save();
+    g.rotate(t * 0.48 * spinMul);
+    g.strokeStyle = isP3 ? "#ffe668" : "#ffd252";
+    g.lineWidth = 3.0;
+    g.beginPath();
+    g.arc(0, 0, 62, 0, TAU);
+    g.stroke();
+    g.strokeStyle = "rgba(200,110,255,0.68)";
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.arc(0, 0, 57, 0, TAU);
+    g.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU;
+      const major = i % 3 === 0;
+      const rIn = major ? 50 : 55;
+      const rOut = major ? 69 : 65;
+      g.strokeStyle = major ? (isP3 ? "#ff5a76" : "#fff2a8") : "#d88cff";
+      g.lineWidth = major ? 2.6 : 1.5;
+      g.beginPath();
+      g.moveTo(Math.cos(a) * rIn, Math.sin(a) * rIn);
+      g.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
+      g.stroke();
+      if (major) {
+        g.fillStyle = isP3 ? "#ffe866" : "#d88cff";
+        g.beginPath();
+        g.arc(Math.cos(a) * 62, Math.sin(a) * 62, 4.2, 0, TAU);
+        g.fill();
+        g.fillStyle = "#ffffff";
+        g.beginPath();
+        g.arc(Math.cos(a) * 62, Math.sin(a) * 62, 1.8, 0, TAU);
+        g.fill();
+      }
+    }
+    g.restore();
+
+    // Inner Halo Ring (Counter-Clockwise — Royal Violet + Golden Filigree)
+    g.save();
+    g.rotate(-t * 0.78 * spinMul);
+    g.strokeStyle = isP3 ? "#ff6884" : "#c86eff";
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.arc(0, 0, 46, 0, TAU);
+    g.stroke();
+    g.strokeStyle = "rgba(255,224,116,0.78)";
+    g.lineWidth = 1.6;
+    g.setLineDash([8, 6]);
+    g.beginPath();
+    g.arc(0, 0, 41, 0, TAU);
+    g.stroke();
+    g.setLineDash([]);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU;
+      g.save();
+      g.rotate(a);
+      g.fillStyle = i % 2 === 0 ? "#ffe268" : "#d88cff";
+      g.beginPath();
+      g.moveTo(46, -3.5);
+      g.lineTo(52, 0);
+      g.lineTo(46, 3.5);
+      g.closePath();
+      g.fill();
+      g.restore();
+    }
+    g.restore();
+    g.restore();
+
+    // 2. Four Articulated Multi-Layer Energy Wing-Blades (Widen Dramatically Across Phase 1 -> 2 -> 3!)
+    const wings = [
+      { sx: -1, sy: -1, baseAng: -0.62 },
+      { sx: 1, sy: -1, baseAng: -0.62 },
+      { sx: -1, sy: 1, baseAng: 0.56 },
+      { sx: 1, sy: 1, baseAng: 0.56 },
+    ];
+    for (let w = 0; w < wings.length; w++) {
+      const wg = wings[w];
+      const flap = Math.sin(t * (isP3 ? 5.2 : 3.2) + w * 1.1) * (isP3 ? 0.14 : 0.08);
+      const anchorX = wg.sx * (24 + (wingSpread - 0.85) * 26);
+      const anchorY = cy + wg.sy * (14 + (wingSpread - 0.85) * 18);
+
+      // Crackling energy tether between core and detached wing-blade in Phase 2/3
+      if (isP2) {
+        drawElectricArc(
+          g,
+          wg.sx * 18,
+          cy + wg.sy * 8,
+          anchorX,
+          anchorY,
+          4,
+          6,
+          arcSeed + w * 11,
+          isP3 ? "#ff5874" : "#c86eff",
+          "#fff4b8",
+          1.6
+        );
+      }
+
+      g.save();
+      g.translate(anchorX, anchorY);
+      g.scale(wg.sx, 1);
+      g.rotate(wg.baseAng * (0.82 + wingSpread * 0.2) + flap * wg.sy);
+
+      const bladeLen = 46 * wingSpread;
+      const bladeH = 16 * (0.9 + wingSpread * 0.14);
+
+      // Outer glowing plasma energy blade
+      const wGrad = g.createLinearGradient(0, 0, bladeLen, 0);
+      if (isP3) {
+        wGrad.addColorStop(0, "rgba(255,226,112,0.95)");
+        wGrad.addColorStop(0.45, "rgba(255,74,98,0.88)");
+        wGrad.addColorStop(1, "rgba(182,42,255,0.22)");
+      } else if (isP2) {
+        wGrad.addColorStop(0, "rgba(255,226,112,0.92)");
+        wGrad.addColorStop(0.5, "rgba(196,88,255,0.86)");
+        wGrad.addColorStop(1, "rgba(128,32,216,0.18)");
+      } else {
+        wGrad.addColorStop(0, "rgba(242,196,84,0.85)");
+        wGrad.addColorStop(0.55, "rgba(156,74,228,0.78)");
+        wGrad.addColorStop(1, "rgba(88,24,158,0.15)");
+      }
+      g.fillStyle = wGrad;
+      g.strokeStyle = isP3 ? "#ffe878" : "#e2b0ff";
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(bladeLen * 0.35, -bladeH, bladeLen, -bladeH * 0.25 * wg.sy);
+      g.quadraticCurveTo(bladeLen * 0.45, bladeH * 0.55, 4, bladeH * 0.36);
+      g.closePath();
+      g.fill();
+      g.stroke();
+
+      // Inner incandescent gold razor feather vane
+      g.fillStyle = isP3 ? "#fff4b0" : "rgba(255,232,126,0.85)";
+      g.beginPath();
+      g.moveTo(4, 0);
+      g.quadraticCurveTo(bladeLen * 0.36, -bladeH * 0.46, bladeLen * 0.82, -bladeH * 0.14 * wg.sy);
+      g.quadraticCurveTo(bladeLen * 0.36, bladeH * 0.14, 6, bladeH * 0.16);
+      g.closePath();
+      g.fill();
+
+      // Armored obsidian-gold mechanical wing pinion housing at base
+      bevelPlate(
+        g, -7, -6.5, 16, 13, 3.5,
+        metalGrad(g, -7, -6.5, 9, 6.5, flash ? "#ffffff" : "#3a2252", "#1c0f2c", "#0c0615"),
+        "#ffd85c",
+        "rgba(255,236,156,0.45)"
+      );
+      g.fillStyle = isP3 ? "#ffe668" : "#d88cff";
+      g.beginPath();
+      g.arc(1, 0, 2.8, 0, TAU);
+      g.fill();
+      g.restore();
+    }
+
+    // 3. Central Black-Gold Total-Eclipse Core Sphere
+    const coreR = 28;
+    // Radiant golden solar-flare corona behind core sphere
+    drawEnergyGlow(
+      g,
+      0,
+      cy,
+      coreR * (isP3 ? 2.05 : isP2 ? 1.82 : 1.65),
+      "#fffbe0",
+      isP3 ? "rgba(255,186,58,0.92)" : "rgba(255,204,76,0.82)",
+      isP3 ? "rgba(255,44,82,0)" : "rgba(168,52,255,0)",
+      0.95
+    );
+
+    // Subtle pulsing corona flame tongues right around black sphere limb
+    g.save();
+    g.translate(0, cy);
+    g.rotate(-t * 0.35 * spinMul);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * TAU;
+      const fl = coreR + 6 + Math.sin(t * 9 + i * 1.7) * (isP3 ? 5 : 3);
+      g.fillStyle = i % 2 === 0 ? "rgba(255,228,108,0.82)" : (isP3 ? "rgba(255,74,98,0.75)" : "rgba(206,112,255,0.7)");
+      g.beginPath();
+      g.moveTo(Math.cos(a - 0.12) * coreR, Math.sin(a - 0.12) * coreR);
+      g.lineTo(Math.cos(a) * fl, Math.sin(a) * fl);
+      g.lineTo(Math.cos(a + 0.12) * coreR, Math.sin(a + 0.12) * coreR);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
+
+    // Pitch-black total-eclipse sphere body
+    const coreG = g.createRadialGradient(-7, cy - 8, 3, 0, cy, coreR);
+    if (flash) {
+      coreG.addColorStop(0, "#ffffff");
+      coreG.addColorStop(0.7, "#ffe8a4");
+      coreG.addColorStop(1, "#c88aff");
+    } else {
+      coreG.addColorStop(0, "#24113a");
+      coreG.addColorStop(0.55, "#0d051a");
+      coreG.addColorStop(1, "#04010a");
+    }
+    g.fillStyle = coreG;
+    g.beginPath();
+    g.arc(0, cy, coreR, 0, TAU);
+    g.fill();
+
+    // Blazing imperial-gold total-eclipse corona rim + crescent highlight
+    g.strokeStyle = isP3 ? "#fff3a4" : "#ffd85c";
+    g.lineWidth = 2.8;
+    g.beginPath();
+    g.arc(0, cy, coreR, 0, TAU);
+    g.stroke();
+
+    g.strokeStyle = "rgba(255,252,226,0.72)";
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.arc(0, cy, coreR - 3, -Math.PI * 0.85, -Math.PI * 0.18);
+    g.stroke();
+
+    // Upper & lower floating obsidian-gold collar armor arcs
+    for (const dir of [-1, 1]) {
+      g.save();
+      g.translate(0, cy + dir * (coreR + 5));
+      g.fillStyle = metalGrad(g, -22, -4, 22, 4, flash ? "#ffffff" : "#ffe278", "#b88224", "#4a2c0c");
+      g.strokeStyle = "#160a20";
+      g.lineWidth = 1.3;
+      g.beginPath();
+      g.moveTo(-20, -dir * 3);
+      g.quadraticCurveTo(0, dir * 6, 20, -dir * 3);
+      g.lineTo(14, dir * 4);
+      g.quadraticCurveTo(0, dir * 10, -14, dir * 4);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.restore();
+    }
+
+    // 4. Phase 2+: Crimson-Gold Eclipse Eye Tracking the Player!
+    if (isP2) {
+      const px = (G && G.p) ? num(G.p.x, num(b.x, 1200) - 240) : num(b.x, 1200) - 240;
+      const py = (G && G.p) ? num(G.p.y, 290) - 14 : 276;
+      const bx = num(b.x, 1200);
+      const by = num(b.y, 196) + cy;
+      const lookX = clamp((px - bx) / 240, -1, 1) * 7.2;
+      const lookY = clamp((py - by) / 170, -1, 1) * 4.4;
+      const eyeH = isP3 ? 12.5 : 10.2;
+
+      // Glowing crimson-gold eye aura
+      drawEnergyGlow(g, 0, cy, 22, "#fff5b8", "rgba(255,58,84,0.88)", "rgba(255,40,70,0)", 0.92);
+
+      // Almond eclipse eye socket
+      g.save();
+      g.beginPath();
+      g.moveTo(-19, cy);
+      g.quadraticCurveTo(0, cy - eyeH * 1.45, 19, cy);
+      g.quadraticCurveTo(0, cy + eyeH * 1.45, -19, cy);
+      g.closePath();
+      const sclG = g.createRadialGradient(lookX * 0.5, cy + lookY * 0.5, 2, 0, cy, 19);
+      sclG.addColorStop(0, "#fff29c");
+      sclG.addColorStop(0.5, "#ff485e");
+      sclG.addColorStop(1, "#58081e");
+      g.fillStyle = sclG;
+      g.fill();
+      g.strokeStyle = "#ffe272";
+      g.lineWidth = 1.6;
+      g.stroke();
+
+      // Clip iris & tracking vertical slit pupil inside eye almond
+      g.clip();
+      const ix = lookX;
+      const iy = cy + lookY;
+      // Fiery golden iris ring
+      g.fillStyle = "#ffe054";
+      g.beginPath();
+      g.arc(ix, iy, 8.2, 0, TAU);
+      g.fill();
+      g.strokeStyle = "#ff2e4e";
+      g.lineWidth = 1.8;
+      g.stroke();
+      // Sharp vertical feline-eclipse slit pupil
+      g.fillStyle = "#120312";
+      g.beginPath();
+      g.ellipse(ix, iy, 2.6, 7.6, 0, 0, TAU);
+      g.fill();
+      // Starlight eye specular glint
+      g.fillStyle = "#ffffff";
+      g.beginPath();
+      g.arc(ix - 3, iy - 2.6, 1.9, 0, TAU);
+      g.fill();
+      g.restore();
+    } else {
+      // Phase 1: Dormant sealed golden crescent rune across dark eclipse core
+      g.strokeStyle = "rgba(255,224,108,0.86)";
+      g.lineWidth = 2.2;
+      g.beginPath();
+      g.arc(0, cy, 13, 0.45, Math.PI - 0.45);
+      g.stroke();
+      g.fillStyle = "#ffe678";
+      g.beginPath();
+      g.arc(0, cy - 2, 3.6, 0, TAU);
+      g.fill();
+    }
+
+    // 5. Phase 3: Blazing Gold-Crimson Supernova Crown!
+    if (isP3) {
+      const crownY = cy - coreR - 17 + Math.sin(t * 5.2) * 2.4;
+      g.save();
+      g.translate(0, crownY);
+
+      // Blinding golden-red supernova aura behind crown
+      drawEnergyGlow(g, 0, -4, 34, "#ffffff", "rgba(255,204,68,0.95)", "rgba(255,44,72,0)", 0.96);
+
+      // Radiating supernova crown rays
+      g.strokeStyle = "rgba(255,234,126,0.75)";
+      g.lineWidth = 1.5;
+      for (let r = -2; r <= 2; r++) {
+        const ra = -Math.PI * 0.5 + r * 0.34;
+        const rLen = r === 0 ? 32 : 24;
+        g.beginPath();
+        g.moveTo(r * 7, -4);
+        g.lineTo(r * 7 + Math.cos(ra) * rLen, -4 + Math.sin(ra) * rLen);
+        g.stroke();
+      }
+
+      // 5-Spire Imperial Supernova Crown
+      const crG = g.createLinearGradient(0, -24, 0, 8);
+      crG.addColorStop(0, "#fffbe0");
+      crG.addColorStop(0.45, "#ffc636");
+      crG.addColorStop(1, "#e02446");
+      g.fillStyle = crG;
+      g.strokeStyle = "#240610";
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(-24, 6);
+      g.lineTo(-27, -10);
+      g.lineTo(-15, -2);
+      g.lineTo(-11, -18);
+      g.lineTo(-4, -5);
+      g.lineTo(0, -25); // Central towering supernova spire
+      g.lineTo(4, -5);
+      g.lineTo(11, -18);
+      g.lineTo(15, -2);
+      g.lineTo(27, -10);
+      g.lineTo(24, 6);
+      g.closePath();
+      g.fill();
+      g.stroke();
+
+      // Blazing diamond-star jewel at crown heart
+      g.fillStyle = "#ff2e54";
+      g.beginPath();
+      g.moveTo(0, -14);
+      g.lineTo(5, -6);
+      g.lineTo(0, 2);
+      g.lineTo(-5, -6);
+      g.closePath();
+      g.fill();
+      g.fillStyle = "#ffffff";
+      g.beginPath();
+      g.arc(0, -6, 2.2, 0, TAU);
+      g.fill();
+
+      // Crackling supernova arcs dancing off crown tips
+      drawElectricArc(g, -24, -8, 0, -22, 4, 5, arcSeed + 31, "#ffe668", "#ffffff", 1.4);
+      drawElectricArc(g, 24, -8, 0, -22, 4, 5, arcSeed + 47, "#ff4a68", "#fff6d4", 1.4);
+      g.restore();
+    }
+
+    g.restore();
+  }
+
   /* -------------------- Master Boss Dispatcher -------------------- */
   function drawBossCore(g, G, b, isDying) {
-    const idx = clamp(b.idx | 0, 0, 7);
+    const idx = clamp(b.idx | 0, 0, 8);
     const w = Math.max(40, num(b.w, 80));
     const h = Math.max(40, num(b.h, 74));
     const cy = -h * 0.5;
     const flash = num(b.hitT, 0) > 0;
 
-    // Angry Phase-2 aura behind boss
+    // Angry Phase-2/3 aura behind boss
     if (!isDying) {
       drawPhase2Aura(g, b, cy, w * 0.62, h * 0.6);
     }
@@ -2872,7 +3302,8 @@ const STCT_BOSS_GFX = (function () {
     else if (idx === 4) drawBoss4(g, G, b, flash, cy);
     else if (idx === 5) drawBoss5(g, G, b, flash, cy);
     else if (idx === 6) drawBoss6(g, G, b, flash, cy);
-    else drawBoss7(g, G, b, flash, cy);
+    else if (idx === 7) drawBoss7(g, G, b, flash, cy);
+    else drawBoss8(g, G, b, flash, cy);
 
     // Crisp hit-confirm sheen overlay when hitT > 0
     if (flash) {
@@ -2906,7 +3337,7 @@ const STCT_BOSS_GFX = (function () {
     const d = G.bossDeath;
     const max = Math.max(0.05, num(d.max, 1.6));
     const rawT = Math.max(0, num(d.t, 0));
-    const prog = clamp(rawT / max, 0, 1);
+    const prog = clamp(1 - rawT / max, 0, 1);
     const w = Math.max(50, num(d.w, 86));
     const h = Math.max(50, num(d.h, 78));
     const cy = -h * 0.5;
@@ -2920,18 +3351,20 @@ const STCT_BOSS_GFX = (function () {
       g.translate(num(d.x, 0) + shX, num(d.y, 200) + shY);
 
       // Render defeated boss silhouette shuddering & flashing white/orange
+      const dIdx = clamp(d.idx | 0, 0, 8);
+      const isEclipseDeath = dIdx === 8;
       const hullAlpha = prog > 0.78 ? clamp((1 - prog) / 0.22, 0, 1) : 1;
       if (hullAlpha > 0.02) {
         const flashOn = Math.sin(rawT * 46) > -0.1;
         const dyingBoss = {
-          idx: clamp(d.idx | 0, 0, 7),
+          idx: dIdx,
           x: num(d.x, 0),
           y: num(d.y, 200),
           w,
           h,
           hp: 1,
           maxHp: 100,
-          phase: 2,
+          phase: isEclipseDeath ? 3 : 2,
           t: rawT * 0.4,
           hitT: flashOn ? 0.12 : 0,
           vx: 0,
@@ -2947,8 +3380,10 @@ const STCT_BOSS_GFX = (function () {
         g.globalAlpha = hullAlpha;
         drawBossCore(g, G, dyingBoss, true);
 
-        // Bright white/orange crackle overload wash across silhouette
-        g.fillStyle = flashOn ? "rgba(255,248,214,0.48)" : "rgba(255,112,38,0.34)";
+        // Bright white/orange (or eclipse violet-gold) crackle overload wash across silhouette
+        g.fillStyle = isEclipseDeath
+          ? (flashOn ? "rgba(255,244,180,0.56)" : "rgba(196,86,255,0.42)")
+          : (flashOn ? "rgba(255,248,214,0.48)" : "rgba(255,112,38,0.34)");
         g.beginPath();
         g.ellipse(0, cy, w * 0.54, h * 0.5, 0, 0, TAU);
         g.fill();
@@ -2956,20 +3391,35 @@ const STCT_BOSS_GFX = (function () {
       }
 
       // Radiating bright white-gold overload energy shafts tearing out of hull
-      const rayCount = 8;
+      const rayCount = isEclipseDeath ? 12 : 8;
       g.save();
       g.translate(0, cy);
       for (let i = 0; i < rayCount; i++) {
         const a = (i / rayCount) * TAU + rawT * 0.55;
-        const rayLen = (24 + prog * 74) * (0.65 + 0.35 * Math.sin(rawT * 24 + i * 2.1));
+        const rayLen = (24 + prog * (isEclipseDeath ? 102 : 74)) * (0.65 + 0.35 * Math.sin(rawT * 24 + i * 2.1));
         const spread = 0.06 + prog * 0.06;
-        g.fillStyle = i % 2 === 0 ? "rgba(255,250,210,0.62)" : "rgba(255,146,62,0.52)";
+        g.fillStyle = isEclipseDeath
+          ? (i % 2 === 0 ? "rgba(255,238,142,0.72)" : "rgba(208,112,255,0.58)")
+          : (i % 2 === 0 ? "rgba(255,250,210,0.62)" : "rgba(255,146,62,0.52)");
         g.beginPath();
         g.moveTo(0, 0);
         g.lineTo(Math.cos(a - spread) * rayLen, Math.sin(a - spread) * rayLen);
         g.lineTo(Math.cos(a + spread) * rayLen, Math.sin(a + spread) * rayLen);
         g.closePath();
         g.fill();
+      }
+      if (isEclipseDeath) {
+        // Shattering eclipse rings bursting into warm golden dawn!
+        for (let r = 0; r < 2; r++) {
+          const rp = (prog + r * 0.32) % 1;
+          g.strokeStyle = r === 0
+            ? `rgba(255,224,104,${((1 - rp) * 0.92).toFixed(2)})`
+            : `rgba(204,108,255,${((1 - rp) * 0.85).toFixed(2)})`;
+          g.lineWidth = Math.max(1.4, (1 - rp) * 5.2);
+          g.beginPath();
+          g.arc(0, 0, 26 + rp * 118, 0, TAU);
+          g.stroke();
+        }
       }
       g.restore();
 
@@ -3559,22 +4009,25 @@ const STCT_BOSS_GFX = (function () {
     const x = num(mt.x, 0);
     const y = num(mt.y, -20);
     const r = Math.max(6, num(mt.r, 12));
+    const isGold = mt.style === "golden";
 
     g.save();
     if (num(mt.tele, 0) > 0) {
       const pulse = 0.55 + 0.45 * Math.sin(t * 24);
 
-      // Pulsing red orbital laser targeting corridor
+      // Pulsing red / golden orbital laser targeting corridor
       const lg = g.createLinearGradient(x - 10, 0, x + 10, 0);
-      lg.addColorStop(0, "rgba(255,56,82,0)");
-      lg.addColorStop(0.5, `rgba(255,64,88,${(0.28 * pulse).toFixed(2)})`);
-      lg.addColorStop(1, "rgba(255,56,82,0)");
+      lg.addColorStop(0, isGold ? "rgba(255,212,68,0)" : "rgba(255,56,82,0)");
+      lg.addColorStop(0.5, isGold ? `rgba(255,214,82,${(0.32 * pulse).toFixed(2)})` : `rgba(255,64,88,${(0.28 * pulse).toFixed(2)})`);
+      lg.addColorStop(1, isGold ? "rgba(255,212,68,0)" : "rgba(255,56,82,0)");
       g.fillStyle = lg;
       g.fillRect(x - 10, 0, 20, floorY);
 
       // Dashed orbital targeting laser line
       g.save();
-      g.strokeStyle = `rgba(255,104,116,${(0.65 + 0.32 * pulse).toFixed(2)})`;
+      g.strokeStyle = isGold
+        ? `rgba(255,226,104,${(0.72 + 0.25 * pulse).toFixed(2)})`
+        : `rgba(255,104,116,${(0.65 + 0.32 * pulse).toFixed(2)})`;
       g.setLineDash([9, 6]);
       g.lineDashOffset = -(t * 140);
       g.lineWidth = 2.4;
@@ -3586,7 +4039,7 @@ const STCT_BOSS_GFX = (function () {
 
       // Downward warning chevrons
       const cShift = (t * 95) % 44;
-      g.strokeStyle = "rgba(255,214,130,0.72)";
+      g.strokeStyle = isGold ? "rgba(255,244,168,0.82)" : "rgba(255,214,130,0.72)";
       g.lineWidth = 1.8;
       for (let cy = cShift + 24; cy < floorY - 26; cy += 44) {
         g.beginPath();
@@ -3598,19 +4051,19 @@ const STCT_BOSS_GFX = (function () {
 
       // Ground target reticle at floorY!
       const lockR = 14 + pulse * 5;
-      g.fillStyle = `rgba(255,54,78,${(0.32 * pulse).toFixed(2)})`;
+      g.fillStyle = isGold ? `rgba(255,210,68,${(0.36 * pulse).toFixed(2)})` : `rgba(255,54,78,${(0.32 * pulse).toFixed(2)})`;
       g.beginPath();
       g.ellipse(x, floorY - 2, lockR, 5, 0, 0, TAU);
       g.fill();
 
-      g.strokeStyle = "#ff5e74";
+      g.strokeStyle = isGold ? "#ffe058" : "#ff5e74";
       g.lineWidth = 2;
       g.beginPath();
       g.ellipse(x, floorY - 2, lockR, 5, 0, 0, TAU);
       g.stroke();
 
       // Crisp crosshair bracket ticks
-      g.strokeStyle = "#ffe28a";
+      g.strokeStyle = isGold ? "#d88cff" : "#ffe28a";
       g.lineWidth = 1.8;
       g.beginPath();
       g.moveTo(x - lockR - 5, floorY - 2);
@@ -3624,26 +4077,34 @@ const STCT_BOSS_GFX = (function () {
       g.arc(x, floorY - 2, 2.5, 0, TAU);
       g.fill();
     } else {
-      // Falling blazing jagged volcanic meteor!
-      // 1. Billowing ash & dark-crimson smoke trail rising behind meteor
+      // Falling blazing jagged volcanic / golden supernova meteor!
       for (let s = 0; s < 5; s++) {
         const sp = (t * 4.5 + s * 0.2) % 1;
         const sx = x + Math.sin(t * 14 + s * 2.1) * (3 + sp * 6);
         const sy = y - r * 0.8 - sp * 64;
         const sr = r * (0.72 - sp * 0.35);
-        g.fillStyle = `rgba(54,32,38,${((1 - sp) * 0.56).toFixed(2)})`;
+        g.fillStyle = isGold
+          ? `rgba(186,108,255,${((1 - sp) * 0.48).toFixed(2)})`
+          : `rgba(54,32,38,${((1 - sp) * 0.56).toFixed(2)})`;
         g.beginPath();
         g.arc(sx, sy, Math.max(2, sr), 0, TAU);
         g.fill();
       }
 
-      // 2. Fiery orange-gold plasma flame envelope streaming upward
-      const flameLen = r * 3.6 + Math.sin(t * 36 + x) * 6;
+      // 2. Fiery plasma flame envelope streaming upward
+      const flameLen = r * 3.8 + Math.sin(t * 36 + x) * 6;
       const fg = g.createLinearGradient(x, y + r, x, y - flameLen);
-      fg.addColorStop(0, "#fff8c8");
-      fg.addColorStop(0.28, "#ff9e34");
-      fg.addColorStop(0.68, "rgba(255,58,46,0.82)");
-      fg.addColorStop(1, "rgba(210,24,42,0)");
+      if (isGold) {
+        fg.addColorStop(0, "#ffffff");
+        fg.addColorStop(0.28, "#ffe464");
+        fg.addColorStop(0.68, "rgba(255,164,42,0.84)");
+        fg.addColorStop(1, "rgba(204,76,255,0)");
+      } else {
+        fg.addColorStop(0, "#fff8c8");
+        fg.addColorStop(0.28, "#ff9e34");
+        fg.addColorStop(0.68, "rgba(255,58,46,0.82)");
+        fg.addColorStop(1, "rgba(210,24,42,0)");
+      }
       g.fillStyle = fg;
       g.beginPath();
       g.moveTo(x - r * 1.25, y);
@@ -3654,7 +4115,7 @@ const STCT_BOSS_GFX = (function () {
       g.fill();
 
       // Inner incandescent yellow-white flame tongue
-      g.fillStyle = "rgba(255,232,126,0.88)";
+      g.fillStyle = isGold ? "rgba(255,250,204,0.94)" : "rgba(255,232,126,0.88)";
       g.beginPath();
       g.moveTo(x - r * 0.78, y + 2);
       g.quadraticCurveTo(x, y - flameLen * 0.62, x + r * 0.78, y + 2);
@@ -3662,7 +4123,7 @@ const STCT_BOSS_GFX = (function () {
       g.closePath();
       g.fill();
 
-      // 3. Rotating jagged obsidian-crimson volcanic meteor rock with magma cracks
+      // 3. Rotating jagged meteor rock with molten veins
       g.save();
       g.translate(x, y);
       g.rotate(t * 5.2 + x * 0.08);
@@ -3677,14 +4138,16 @@ const STCT_BOSS_GFX = (function () {
         else g.lineTo(vx, vy);
       }
       g.closePath();
-      g.fillStyle = metalGrad(g, -r, -r, r, r, "#6a2832", "#34141c", "#180a10");
+      g.fillStyle = isGold
+        ? metalGrad(g, -r, -r, r, r, "#ffe67a", "#b8761c", "#341840")
+        : metalGrad(g, -r, -r, r, r, "#6a2832", "#34141c", "#180a10");
       g.fill();
-      g.strokeStyle = "#ff8242";
+      g.strokeStyle = isGold ? "#fff4a8" : "#ff8242";
       g.lineWidth = 1.6;
       g.stroke();
 
       // Glowing molten magma veins across rock core
-      g.strokeStyle = "#ffe884";
+      g.strokeStyle = isGold ? "#ffffff" : "#ffe884";
       g.lineWidth = 1.7;
       g.beginPath();
       g.moveTo(-r * 0.52, -r * 0.25);
@@ -3696,7 +4159,7 @@ const STCT_BOSS_GFX = (function () {
       g.restore();
 
       // Hot atmospheric re-entry leading-edge glow
-      drawEnergyGlow(g, x, y + r * 0.45, r * 1.15, "#ffffff", "rgba(255,196,74,0.85)", "rgba(255,60,24,0)", 0.88);
+      drawEnergyGlow(g, x, y + r * 0.45, r * 1.15, "#ffffff", isGold ? "rgba(255,226,96,0.92)" : "rgba(255,196,74,0.85)", "rgba(255,60,24,0)", 0.88);
     }
     g.restore();
   }
@@ -3706,6 +4169,7 @@ const STCT_BOSS_GFX = (function () {
     const w = Math.max(18, num(sp.w, 34));
     const hw = w * 0.5;
     const fromTop = !!sp.fromTop;
+    const isEclipse = sp.style === "eclipse";
 
     g.save();
     if (num(sp.tele, 0) > 0) {
@@ -3713,19 +4177,21 @@ const STCT_BOSS_GFX = (function () {
       const baseY = fromTop ? 12 : floorY - 3;
       const dir = fromTop ? 1 : -1;
 
-      // Glowing golden-cyan temporal warning seal
+      // Glowing temporal / eclipse warning seal
       const sg = g.createLinearGradient(x - hw, baseY, x + hw, baseY);
-      sg.addColorStop(0, "rgba(255,204,76,0.08)");
-      sg.addColorStop(0.5, `rgba(255,222,102,${(0.86 * pulse).toFixed(2)})`);
-      sg.addColorStop(1, "rgba(255,204,76,0.08)");
+      sg.addColorStop(0, isEclipse ? "rgba(186,78,255,0.10)" : "rgba(255,204,76,0.08)");
+      sg.addColorStop(0.5, isEclipse ? `rgba(216,132,255,${(0.9 * pulse).toFixed(2)})` : `rgba(255,222,102,${(0.86 * pulse).toFixed(2)})`);
+      sg.addColorStop(1, isEclipse ? "rgba(186,78,255,0.10)" : "rgba(255,204,76,0.08)");
       g.fillStyle = sg;
       g.beginPath();
       g.ellipse(x, baseY, hw * 1.15, 6.5, 0, 0, TAU);
       g.fill();
 
-      // Dashed cyan-gold danger column preview
+      // Dashed danger column preview
       g.save();
-      g.strokeStyle = `rgba(102,240,255,${(0.55 * pulse).toFixed(2)})`;
+      g.strokeStyle = isEclipse
+        ? `rgba(255,216,96,${(0.68 * pulse).toFixed(2)})`
+        : `rgba(102,240,255,${(0.55 * pulse).toFixed(2)})`;
       g.setLineDash([7, 6]);
       g.lineDashOffset = -dir * t * 110;
       g.lineWidth = 2;
@@ -3742,7 +4208,9 @@ const STCT_BOSS_GFX = (function () {
       g.lineCap = "round";
       for (let c = 0; c < 3; c++) {
         const cy = baseY + dir * (16 + c * 18 + shift * 0.65);
-        g.strokeStyle = `rgba(255,232,126,${(pulse * (1 - c * 0.22)).toFixed(2)})`;
+        g.strokeStyle = isEclipse
+          ? `rgba(216,140,255,${(pulse * (1 - c * 0.22)).toFixed(2)})`
+          : `rgba(255,232,126,${(pulse * (1 - c * 0.22)).toFixed(2)})`;
         g.lineWidth = 2.4;
         g.beginPath();
         g.moveTo(x - 9, cy - dir * 6);
@@ -3757,13 +4225,21 @@ const STCT_BOSS_GFX = (function () {
       const colH = Math.max(40, yBot - yTop);
       g.globalAlpha = fade;
 
-      // Swirling golden sandstorm pillar
+      // Swirling golden sandstorm / royal violet-gold eclipse energy pillar
       const cg = g.createLinearGradient(x - hw * 1.1, 0, x + hw * 1.1, 0);
-      cg.addColorStop(0, "rgba(182,118,32,0.16)");
-      cg.addColorStop(0.24, "rgba(235,176,62,0.82)");
-      cg.addColorStop(0.5, "rgba(255,242,172,0.95)");
-      cg.addColorStop(0.76, "rgba(235,176,62,0.82)");
-      cg.addColorStop(1, "rgba(182,118,32,0.16)");
+      if (isEclipse) {
+        cg.addColorStop(0, "rgba(120,34,210,0.18)");
+        cg.addColorStop(0.24, "rgba(186,76,255,0.84)");
+        cg.addColorStop(0.5, "rgba(255,238,158,0.98)");
+        cg.addColorStop(0.76, "rgba(186,76,255,0.84)");
+        cg.addColorStop(1, "rgba(120,34,210,0.18)");
+      } else {
+        cg.addColorStop(0, "rgba(182,118,32,0.16)");
+        cg.addColorStop(0.24, "rgba(235,176,62,0.82)");
+        cg.addColorStop(0.5, "rgba(255,242,172,0.95)");
+        cg.addColorStop(0.76, "rgba(235,176,62,0.82)");
+        cg.addColorStop(1, "rgba(182,118,32,0.16)");
+      }
       g.fillStyle = cg;
 
       g.beginPath();
@@ -3784,8 +4260,8 @@ const STCT_BOSS_GFX = (function () {
       g.closePath();
       g.fill();
 
-      // Spiraling cyan-gold temporal vortex ribbons
-      g.strokeStyle = "rgba(102,240,255,0.72)";
+      // Spiraling vortex ribbons
+      g.strokeStyle = isEclipse ? "rgba(255,222,102,0.84)" : "rgba(102,240,255,0.72)";
       g.lineWidth = 2;
       for (let r = 0; r < 5; r++) {
         const ry = yTop + ((t * 220 + r * (colH / 5)) % colH);
@@ -3793,8 +4269,8 @@ const STCT_BOSS_GFX = (function () {
         g.ellipse(x, ry, hw * 0.88, 5, 0, 0, TAU);
         g.stroke();
       }
-      // Sand base / cap glow
-      drawEnergyGlow(g, x, fromTop ? yBot : yTop, hw * 1.35, "#ffffff", "rgba(255,214,82,0.85)", "rgba(0,0,0,0)", 0.9);
+      // Base / cap glow
+      drawEnergyGlow(g, x, fromTop ? yBot : yTop, hw * 1.35, "#ffffff", isEclipse ? "rgba(216,120,255,0.92)" : "rgba(255,214,82,0.85)", "rgba(0,0,0,0)", 0.9);
     }
     g.restore();
   }
@@ -3826,7 +4302,7 @@ const STCT_BOSS_GFX = (function () {
     }
   }
 
-  return { drawBoss, drawBossDeath, drawUltFx, drawHazards };
+  return { drawBoss, drawBossDeath, drawUltFx, drawHazards, drawBoss8 };
 })();
 
 if (typeof window !== "undefined") {

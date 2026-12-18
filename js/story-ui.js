@@ -182,7 +182,7 @@ function stGoRelic(fid){
 function stWhoIcon(W,sc){
   if(!W)return '';
   if(W.sp)return catTag(W.sp,sc||1.25);
-  const ic=W.human?'🏠':W.vil==='cao'?'🦊':W.vil==='chuot'?'🐭':W.vil==='thuyen'?'🏴‍☠️':W.vil==='mecha'?'🤖':W.vil==='levi'?'🐉':W.vil==='sky'?'🐲':W.vil==='chrono'?'⏳':'✨';
+  const ic=W.human?'🏠':W.vil==='cao'?'🦊':W.vil==='chuot'?'🐭':W.vil==='thuyen'?'🏴‍☠️':W.vil==='mecha'?'🤖':W.vil==='levi'?'🐉':W.vil==='sky'?'🐲':W.vil==='chrono'?'⏳':W.vil==='eclipse'?'🌑':'✨';
   return '<div class="sy-port'+(W.vil?' vil':' hum')+'" style="--pc:'+(W.col||'#d48c32')+'">'+ic+'</div>';
 }
 
@@ -252,7 +252,7 @@ function stBosses(){
     '<button type="button" class="sm p sy-rush-go" onclick="typeof contraOpenArmory===\'function\'?contraOpenArmory():toast(\'Kho Vũ Khí đang tải…\',{icon:\'🛠️\'})">🛠️ Mở Kho Vũ Khí</button>'+
   '</div>';
 
-  const rushTot=B.length||8;
+  const rushTot=B.length||9;
   const rushOpen=doneN>=1||S.level>=5;
   const rushBadge=stRecBadge(rushRec);
   const rushCard='<div class="sy-rush'+(rushOpen?'':' lk')+'">'+
@@ -556,7 +556,7 @@ addEventListener('keydown',ev=>{
 },true);
 
 /* ---------- báo mục tiêu xong, mời chương mới ---------- */
-const stQuiet=()=>!document.hidden&&$('modal').style.display!=='flex'&&!$('gz').className&&!popOn&&!popQ.length&&!stBusy()&&!document.querySelector('.tut-tip.on,.mxd-ov,#phalb.on,#wxbook.on,#pwbook.on,#medbook.on,#stsc,#htev,#fest-ov,#stcontra.on,#ct-arm-ov.on,#mxtitle');
+const stQuiet=()=>!document.hidden&&$('modal').style.display!=='flex'&&!$('gz').className&&!popOn&&!popQ.length&&!stBusy()&&!document.querySelector('.tut-tip.on,.mxd-ov,#phalb.on,#wxbook.on,#pwbook.on,#medbook.on,#stsc,#htev,#fest-ov,#stcontra.on,#ct-arm-ov.on,#town-ov,#fphoto-ov,#mxtitle');
 let stIdle=0,stFit=storyOn();
 setInterval(()=>{
   if(!S||!storyOn())return;
@@ -581,7 +581,7 @@ if(typeof achSer==='function'){
   const i=P.findIndex(p=>p.id==='quest'),lv=STORY.map(c=>c.lv);
   P.splice(i<0?P.length:i+1,0,{id:'story',ic:'📖',t:'Cốt truyện',p:[
     'Xoài, mèo vện xám giữ nhà, cùng bạn tìm lại những kỷ vật của bà trong ngôi nhà có đèn vàng. Bấm dòng 📖 trên đầu tab Phòng (hoặc phím S) để mở sách truyện.',
-    'Truyện gồm '+(typeof STORY_ACTS!=='undefined'?STORY_ACTS.length:9)+' hồi, '+STORY.length+' chương, mở ở các cấp '+lv.join(', ')+'. Trong mỗi cảnh có lựa chọn thoại tương tác, nút Tự động và Nhật ký thoại.',
+    'Truyện gồm '+(typeof STORY_ACTS!=='undefined'?STORY_ACTS.length:10)+' hồi, '+STORY.length+' chương, mở ở các cấp '+lv.join(', ')+'. Trong mỗi cảnh có lựa chọn thoại tương tác, nút Tự động và Nhật ký thoại.',
     'Sách truyện có năm mục: Câu chuyện, Trận chiến (chiến dịch Contra 2D, Boss Rush & Sinh Tồn Vô Tận), Tâm sự (thư tâm sự ấm áp cùng các bé mèo), Kỷ vật (bấm từng món để đọc ký ức của bà) và Nhân vật (mở dần bí mật của các chú mèo theo từng chương).',
     'Mục tiêu như cho mèo ăn hay viễn chinh được đếm từ lúc bắt đầu chương. Mục tiêu như số phòng, độ vui thì đạt sẵn là xong ngay; đã xong thì không mất nữa. Nút "Đi tới" đưa bạn đến đúng chỗ.',
     'Xem cảnh kết rồi bấm Nhận thưởng để lấy xu, vé, kinh nghiệm. Tám chương có kỷ vật của bà: đặt trong phòng và chạm vào để xem phản ứng riêng.',

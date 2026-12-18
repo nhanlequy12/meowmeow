@@ -1,6 +1,13 @@
-## Mèo Xu cho Windows, bản 1.2.19 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.20 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.20
+
+- **Hồi X — Đại Kết Cục Ngọn Đèn Vàng Bất Diệt (10 Hồi · 36 Chương, Cấp 1 → 36 & 66 trang Nhật ký):** Khép lại thiên sử thi của Ngôi nhà có đèn vàng với 4 chương cao trào (Chương 33–36), nơi 6 Chiến binh Mèo cùng cả con ngõ đứng lên chống lại bóng tối Nhật Thực và đọc lá thư cuối cùng đầy xúc động của bà.
+- **⚔️ Boss #9 Tối Thượng `Omega-Eclipse` (3 Phase HD), Boss Rush 9/9 & Bản nhạc thứ 16:** Đối đầu trùm cuối **Omega-Eclipse** trên bầu trời Nhật Thực Vô Cực (`eclipse_void`) với 3 giai đoạn biến hình đa bộ phận (vòng cầu Nhật Thực, Sao Đuổi phản đạn Parry `2,5×`, cột năng lượng song song, mưa thiên thạch hoàng kim & vương miện siêu tân tinh Phase 3); nâng **Boss Rush lên 9 Trùm**, **Sinh Tồn Vô Tận** xoay đủ 9 trùm và bổ sung bản nhạc giao hưởng đại kết cục **`Ánh Sáng Đèn Vàng Bất Diệt`** (150 BPM -> tổng **16 bản nhạc** trong Jukebox).
+- **🗺️ Bản Đồ Khu Phố Ngõ Đèn Vàng sống động (phím `G`):** Khám phá bản đồ minh họa tương tác của cả khu phố đổi sắc theo khung giờ (Ngày / Hoàng hôn / Đêm đèn vàng) và thời tiết 4 mùa, kết nối 1 chạm tới 6 địa danh (*Nhà Mèo Đèn Vàng*, *Bếp Ấm*, *Quảng Trường Lễ Hội*, *Đấu Trường Contra & Kho Vũ Khí*, *Quán Nhạc & Bản Tin*, *Hiệu Ảnh Gia Đình & Đài Vinh Danh*) kèm chấm báo trạng thái sống.
+- **📸 Studio Ảnh Kỷ Niệm Gia Đình HD `1200×720` (phím `P`):** Tự chọn 4 phông nền bốn mùa minh họa chi tiết, 3 kiểu khung ảnh kỷ niệm (*Gỗ Đèn Vàng*, *Polaroid*, *Bưu Thiếp Hoàng Kim*), viết lời đề riêng và chụp ảnh nhóm đại gia đình mèo kèm dấu triện Cấp độ & Danh hiệu đang đeo, xuất thẳng ảnh `.PNG` sắc nét về máy.
 
 ### Có gì mới ở 1.2.19
 
@@ -186,8 +193,8 @@ Cài bản 1.2.12 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.19.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,21 MB |
-| `MeoXu-1.2.19-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,46 MB |
+| `MeoXu-Setup-1.2.20.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,25 MB |
+| `MeoXu-1.2.20-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,50 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -197,14 +204,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.19.exe` | `7ef5210d9fa36f1876e5ca2e6bd49ea476c168e24a08e8a2ebfe26230806884f` |
-| `MeoXu-1.2.19-portable.exe` | `4ebc9e226ea369a22c9daf7346a3e4ec9384de7b34c4b0079f0382115cf0222d` |
+| `MeoXu-Setup-1.2.20.exe` | `b2d1375c5bb0ef4e45b45120486c2997312fffc6faa263c99eff93bc139bccb0` |
+| `MeoXu-1.2.20-portable.exe` | `298cf233b844acc171764f9f5efe52fff96c0e15b45594fc00fcbecdc68e37bc` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.19.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.19-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.20.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.20-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.

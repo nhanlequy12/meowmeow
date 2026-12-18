@@ -1,7 +1,7 @@
 "use strict";
 /* ============ MÈO XU: CHẾ ĐỘ BẮN SÚNG 2D KIỂU CONTRA — SUPER ARCADE EDITION (js/story-contra.js) ============
    Nạp sau js/story-ui.js và js/bgm.js.
-   - 7 màn hành động bắn súng 2D (5 màn cốt truyện + Màn 6 Biển Bão Đảo Mèo + Màn 7 Pháo Đài Bay Hắc Long) + Boss Rush 7/7 + Sinh Tồn Vô Tận.
+   - 9 màn hành động bắn súng 2D (từ Đầu Ngõ tới Chrono-Sphinx & Đại Kết Cục Boss #9 Omega-Eclipse 3 Phase) + Boss Rush 9/9 + Sinh Tồn Vô Tận.
    - 5 Chiến binh Mèo/Cáo tùy chọn (Xoài, Mun, Nghệ, Khói, Lão Cáo mở khóa Lv15/Ch14), mỗi nhân vật có chỉ số & Tuyệt chiêu [Q] riêng.
    - Vũ khí [S] 5 tia, [R] Siêu tốc, [L] Laser, [H] Tên Lửa Cá Đuổi tự tìm mục tiêu; Hit-stop, Combo x2/x5/x10, Kỷ lục cục bộ (không ghi vào S).
    - Bàn phím: WASD/Mũi tên, J/Z bắn, K/Space nhảy kép, Shift/L lướt né, Q/E Tuyệt chiêu; và nút cảm ứng trên màn hình. */
@@ -75,6 +75,7 @@ const STCT_TH={
   storm_sea:   {sky1:'#071324',sky2:'#163452',ground:'#3b281c',top:'#6e4d36',acc:'#4ee6ff',moon:'#c6f4ff'},
   sky_cloud:   {sky1:'#14254c',sky2:'#3b598a',ground:'#3f485e',top:'#8899ba',acc:'#ff7a92',moon:'#fff2c8'},
   chrono_tower:{sky1:'#0c0f24',sky2:'#382a20',ground:'#4a3b26',top:'#c49a4c',acc:'#66f0ff',moon:'#ffe49c'},
+  eclipse_void:{sky1:'#0a0418',sky2:'#340d2d',ground:'#1c1528',top:'#d8a63c',acc:'#ffd95e',moon:'#ffd254'},
 };
 
 const STCT_STAGES_FALLBACK=[
@@ -89,6 +90,8 @@ const STCT_STAGES_FALLBACK=[
    desc:'Pháo Đài Bay Hắc Long xé toạc tầng mây! Né tia Hắc Long Laser, mưa thiên thạch đỏ và đánh chìm chiến hạm bầu trời!'},
   {id:7,name:'Tháp Đồng Hồ Cát Thời Gian',boss:'Chrono-Sphinx',theme:'chrono_tower',hero:'muop',hp:205,phases:2,
    desc:'Đại Nhân Sư Thời Gian Chrono-Sphinx thức giấc trên đỉnh Tháp Đồng Hồ Cát! Né trụ cát, tia kim đồng hồ và chém Parry phản bão cầu cát đảo ngược thời gian!'},
+  {id:8,name:'Bầu Trời Nhật Thực Vô Cực',boss:'Omega-Eclipse',theme:'eclipse_void',hero:'xoai',hp:240,phases:3,
+   desc:'Đại Kết Cục trên Bầu Trời Nhật Thực Vô Cực! Đối đầu Omega-Eclipse 3 Phase: chém Parry Vòng Cầu Nhật Thực & Sao Đuổi, né Tia Quét Hư Không, Cột Năng Lượng và Mưa Thiên Thạch Hoàng Kim!'},
 ];
 
 const STCT_ARM_CFG=[
@@ -234,7 +237,7 @@ function contraOpenArmory(){
 window.contraOpenArmory=contraOpenArmory;
 
 function ctStageCfg(stageIdx){
-  const idx=Math.max(0,Math.min(7,stageIdx|0));
+  const idx=Math.max(0,Math.min(8,stageIdx|0));
   if(typeof STORY_BOSSES!=='undefined'&&STORY_BOSSES[idx])return STORY_BOSSES[idx];
   return STCT_STAGES_FALLBACK[idx]||STCT_STAGES_FALLBACK[0];
 }
@@ -279,6 +282,7 @@ function ctSaveHero(id){
 window.contraHeroes=()=>STCT_HEROES.map(h=>Object.assign({},h));
 window.contraBgmActive=()=>{
   if(!STCT.on)return false;
+  if((STCT.G&&STCT.G.cfg&&STCT.G.cfg.id===8)||STCT.stage===8)return 'story_finale';
   if((STCT.G&&STCT.G.cfg&&STCT.G.cfg.id===7)||STCT.stage===7)return 'story_chrono';
   if(STCT.endless||STCT.stage===6)return 'story_sky';
   if(STCT.rush||STCT.stage===5)return 'story_epic';
@@ -326,7 +330,7 @@ function contraRecords(){
     const stages={};
     if(p.stages&&typeof p.stages==='object'){
       for(const k of Object.keys(p.stages)){
-        if(/^[0-9]+$/.test(k)){const n=+k;if(n>=0&&n<=7){const c=ctCleanRec(p.stages[k]);if(c)stages[k]=c}}
+        if(/^[0-9]+$/.test(k)){const n=+k;if(n>=0&&n<=8){const c=ctCleanRec(p.stages[k]);if(c)stages[k]=c}}
       }
     }
     return {
@@ -502,6 +506,14 @@ function ctSfx(k){if(typeof sfx==='function')sfx(k)}
 
 /* ---------- Tạo màn chơi & Boss ---------- */
 function ctMakePlatforms(stageIdx){
+  if(stageIdx===8){
+    // Bầu Trời Nhật Thực Vô Cực — 3 bục bậc thang cân đối trong đấu trường cho trận đại chiến 3 Phase
+    return [
+      {x:145,y:252,w:118},{x:318,y:198,w:122},{x:492,y:248,w:118},{x:668,y:196,w:122},
+      // 3 bục bậc thang cân đối khu đấu trường Omega-Eclipse (arena x: 840..1480)
+      {x:882,y:252,w:116},{x:1038,y:194,w:124},{x:1198,y:252,w:116},
+    ];
+  }
   if(stageIdx===7){
     // Tháp Đồng Hồ Cát Thời Gian — bậc đá cơ khí cân đối để nhảy né trụ cát & tia kim đồng hồ
     return [
@@ -660,7 +672,7 @@ function ctStartStage(stageIdx,opts){
     nmEl.textContent=isEnd
       ?'♾️ Sinh Tồn Vô Tận'
       :STCT.rush
-        ?('🔥 BOSS RUSH '+(STCT.rushIdx+1)+'/8: '+cfg.name)
+        ?('🔥 BOSS RUSH '+(STCT.rushIdx+1)+'/9: '+cfg.name)
         :('⚔️ Màn '+(cfg.id+1)+': '+cfg.name);
   }
   if(sbEl)sbEl.textContent=isEnd?'♾️ SÓNG 1':('Boss: '+cfg.boss);
@@ -685,8 +697,8 @@ function ctSpawnBoss(G,ov){
     phases,
     x:G.arenaX+540,
     y:G.floorY,
-    w:idx===7?108:idx===6?104:idx===5?96:idx===4?82:idx===2?92:74,
-    h:idx===7?100:idx===6?88:idx===5?94:idx===4?98:idx===3?76:66,
+    w:idx===8?116:idx===7?108:idx===6?104:idx===5?96:idx===4?82:idx===2?92:74,
+    h:idx===8?112:idx===7?100:idx===6?88:idx===5?94:idx===4?98:idx===3?76:66,
     hp,
     maxHp:hp,
     phase:1,
@@ -703,6 +715,7 @@ function ctSpawnBoss(G,ov){
   if(idx===5)G.boss.y=205;
   if(idx===6)G.boss.y=192;
   if(idx===7)G.boss.y=196;
+  if(idx===8)G.boss.y=196;
 }
 
 function ctUpdateHud(){
@@ -886,12 +899,12 @@ function ctDamageBoss(G,dmg,hx,hy,opts){
       STCT.rushScore=G.score;
       STCT.rushTime+=G.t;
       STCT.rushMaxCombo=Math.max(STCT.rushMaxCombo,G.maxCombo);
-      if(STCT.rushIdx<7){
+      if(STCT.rushIdx<8){
         G.p.hp=Math.min(G.p.maxHp,G.p.hp+1);
         G.state='rush_next';
         G.rushNextT=1.4;
         G.banner={
-          txt:'🏆 HẠ BOSS '+(STCT.rushIdx+1)+'/8! CHUẨN BỊ BOSS TIẾP THEO...',
+          txt:'🏆 HẠ BOSS '+(STCT.rushIdx+1)+'/9! CHUẨN BỊ BOSS TIẾP THEO...',
           col:'#ffe266',t:1.4,max:1.4
         };
         ctFloat(G,G.p.x,G.p.y-34,'+1 ❤️ Hồi phục!','#ff90b0');
@@ -1145,16 +1158,18 @@ function ctTriggerParry(G){
         }
       }
       const ta=tx!==null?Math.atan2(ty-eb.y,tx-eb.x):ang;
+      const pMul=eb.parryDmgMul&&Number.isFinite(eb.parryDmgMul)?eb.parryDmgMul:1;
+      const superParry=pMul>1.5;
       G.pBullets.push({
         x:eb.x,y:eb.y,
-        vx:Math.cos(ta)*580,vy:Math.sin(ta)*580,
-        r:6.2,dmg:4.5*dmgMul,
-        col:'#5ef2ff',core:'#ffffff',
-        pierce:false,homing:true,turnRate:10.5,spd:580,
-        life:1.9,kind:'parry_orb',crit:true,noSp:true
+        vx:Math.cos(ta)*(superParry?640:580),vy:Math.sin(ta)*(superParry?640:580),
+        r:superParry?7.8:6.2,dmg:4.5*dmgMul*pMul,
+        col:superParry?'#ffe85c':'#5ef2ff',core:'#ffffff',
+        pierce:false,homing:true,turnRate:11.5,spd:superParry?640:580,
+        life:2.0,kind:'parry_orb',crit:true,noSp:true
       });
-      ctRing(G,eb.x,eb.y,30,'#5ef2ff',2.6);
-      ctPart(G,eb.x,eb.y,'#5ef2ff',8,145,3.2);
+      ctRing(G,eb.x,eb.y,superParry?44:30,superParry?'#ffe85c':'#5ef2ff',superParry?3.4:2.6);
+      ctPart(G,eb.x,eb.y,superParry?'#ffe85c':'#5ef2ff',superParry?12:8,155,3.4);
     }else{
       kept.push(eb);
     }
@@ -1484,7 +1499,7 @@ function ctSpawnEndlessWave(G){
     }
   }
   if(isBossWave){
-    const arch=(Math.floor(w/3)-1)%8;
+    const arch=(Math.floor(w/3)-1)%9;
     const cfgArch=ctStageCfg(arch);
     const bossHp=28+w*6;
     ctSpawnBoss(G,{
@@ -1498,34 +1513,57 @@ function ctSpawnEndlessWave(G){
   }
 }
 
-/* ---------- Cập nhật Boss (8 mẫu Boss độc đáo) ---------- */
+/* ---------- Cập nhật Boss (9 mẫu Boss độc đáo — Boss #9 có 3 Phase!) ---------- */
 function ctStepBoss(G,dt){
   const b=G.boss,p=G.p;
   if(!b)return;
   b.t+=dt;
   if(b.hitT>0)b.hitT-=dt;
 
-  // Chuyển Phase 2 cho Boss có 2 phase (Màn 4, 5, 6, 7 & 8)
-  if((b.phases||G.cfg.phases||1)>=2&&b.phase===1&&b.hp<=b.maxHp*.5){
+  const totalPhases=Math.max(1,b.phases||G.cfg.phases||1);
+  // Chuyển Phase 2 cho Boss có 2 hoặc 3 phase (2-Phase: <=50%, 3-Phase Boss #9: <=66%)
+  const p2Threshold=totalPhases>=3?0.66:0.5;
+  if(totalPhases>=2&&b.phase===1&&b.hp<=b.maxHp*p2Threshold){
     b.phase=2;
-    G.hitStop=.04;
-    G.shake=.5;G.flash=.36;
-    if(b.idx===7){
+    G.hitStop=.045;
+    G.shake=.55;G.flash=.38;
+    if(b.idx===8){
+      G.banner={txt:'🌑 PHASE 2: LỒNG ÁNH SÁNG NHẬT THỰC!',col:'#d88cff',t:2.2,max:2.2};
+      ctSfx('warning');
+      ctRing(G,b.x,b.y-b.h/2,92,'#d88cff',3.5);
+      ctPart(G,b.x,b.y-b.h/2,'#ffe066',24,185,4.2);
+    }else if(b.idx===7){
       G.chronoShift=2.4;
       ctSfx('warning');
     }else{
       ctSfx('boss_warn');
     }
     ctSfx('boom');
-    ctPart(G,b.x,b.y-b.h/2,b.idx===7?'#66f0ff':b.idx===5?'#4ee6ff':b.idx===6?'#ff5a7a':'#ff4d6d',34,185,4.5);
+    ctPart(G,b.x,b.y-b.h/2,b.idx===8?'#c86eff':b.idx===7?'#66f0ff':b.idx===5?'#4ee6ff':b.idx===6?'#ff5a7a':'#ff4d6d',34,185,4.5);
     ctFloat(G,b.x,b.y-b.h-14,
-      b.idx===7?'⏳ PHASE 2: ĐẢO NGƯỢC THỜI GIAN!':b.idx===6?'🔥 PHASE 2: BÃO MÂY HẮC LONG!':b.idx===5?'🌊 PHASE 2: BÃO ĐẠI DƯƠNG!':'⚡ PHASE 2: CUỒNG NỘ!',
-      b.idx===7?'#66f0ff':b.idx===5?'#64f2ff':'#ff6e85');
+      b.idx===8?'🌑 PHASE 2: LỒNG ÁNH SÁNG NHẬT THỰC!':b.idx===7?'⏳ PHASE 2: ĐẢO NGƯỢC THỜI GIAN!':b.idx===6?'🔥 PHASE 2: BÃO MÂY HẮC LONG!':b.idx===5?'🌊 PHASE 2: BÃO ĐẠI DƯƠNG!':'⚡ PHASE 2: CUỒNG NỘ!',
+      b.idx===8?'#e4a6ff':b.idx===7?'#66f0ff':b.idx===5?'#64f2ff':'#ff6e85');
     const k=p.hp<p.maxHp?'HP':(b.idx>=6?'H':'S');
     G.caps.push({x:G.camX-16,y:95,vx:118,kind:k,t:0});
   }
+  // Chuyển Phase 3 cho Boss #9 Omega-Eclipse (<33% HP)
+  if(totalPhases>=3&&b.phase<3&&b.hp<=b.maxHp*0.33){
+    b.phase=3;
+    b.subT=0;
+    G.hitStop=.06;
+    G.shake=.68;G.flash=.5;
+    G.banner={txt:'✨ PHASE 3: NHẬT THỰC TỐI THƯỢNG!!',col:'#ffe058',t:2.4,max:2.4};
+    ctSfx('warning');
+    ctSfx('boom');
+    ctRing(G,b.x,b.y-b.h/2,115,'#ffe058',4.2);
+    ctRing(G,b.x,b.y-b.h/2,76,'#ff4a68',3.0);
+    ctPart(G,b.x,b.y-b.h/2,'#ffe468',40,210,4.8);
+    ctPart(G,b.x,b.y-b.h/2,'#ff4a68',28,175,4.0);
+    ctFloat(G,b.x,b.y-b.h-14,'✨ PHASE 3: NHẬT THỰC TỐI THƯỢNG!!','#ffe468');
+    G.caps.push({x:G.camX-16,y:92,vx:122,kind:p.hp<p.maxHp?'HP':'L',t:0});
+  }
 
-  const rage=b.phase===2?1.35:1;
+  const rage=b.phase===3?1.52:b.phase===2?1.35:1;
   const cx=b.x,cy=b.y-b.h/2;
   const dx=p.x-cx,dy=(p.y-14)-cy;
   const ang=Math.atan2(dy,dx);
@@ -1863,6 +1901,148 @@ function ctStepBoss(G,dt){
           });
         }
         b.atkT=1.3/rage;ctSfx('boom');
+      }
+    }
+  }else if(b.idx===8){
+    // Boss 8 (#9): Omega-Eclipse (3 Phase Đại Kết Cục trên Bầu Trời Nhật Thực Vô Cực!)
+    b.x=G.arenaX+STCT.W*.76+Math.sin(b.t*0.88*rage)*(b.phase===3?56:46);
+    b.y=196+Math.sin(b.t*1.45*rage)*(b.phase===3?36:26);
+    b.atkT-=dt;
+    if(b.laserTele>0){
+      b.laserTele-=dt;
+      if(b.laserTele<=0){
+        b.laserOn=b.phase===3?1.25:1.45;
+        ctSfx('laser');
+        G.shake=b.phase===3?.36:.28;
+      }
+    }else if(b.laserOn>0){
+      b.laserOn-=dt;
+      b.laserA+=b.laserDir*(b.phase===3?60:42)*dt;
+      if(b.laserA<134||b.laserA>G.floorY-18)b.laserDir*=-1;
+      if(Math.abs((p.y-14)-b.laserA)<19&&p.x<cx)ctHurtPlayer(G);
+    }else if(b.atkT<=0){
+      const step=Math.floor(b.subT|0);
+      b.subT=step+1;
+      if(b.phase===1){
+        // Phase 1 (>66% HP): luân phiên Vòng Cầu Nhật Thực (7 cầu tím-vàng xoay — Parry!) & Tia Quét Hư Không (0.85s báo đỏ)
+        if(step%2===0){
+          b.spiralA+=0.42;
+          for(let i=0;i<7;i++){
+            const ringA=b.spiralA+(i/7)*Math.PI*2;
+            const ox=cx-16+Math.cos(ringA)*28;
+            const oy=cy+Math.sin(ringA)*28;
+            const aimA=Math.atan2((p.y-14)-oy,p.x-ox)+(i-3)*0.11;
+            const spd=205+(i%2)*18;
+            G.eBullets.push({
+              x:ox,y:oy,
+              vx:Math.cos(aimA)*spd,vy:Math.sin(aimA)*spd,
+              r:6.6,col:i%2===0?'#c46bff':'#ffd85c',
+              kind:'eclipse_orb',swirlT:0.45,swirlW:(i%2===0?1:-1)*1.35,
+              parryDmgMul:1.4
+            });
+          }
+          ctRing(G,cx-16,cy,54,'#d88cff',2.4);
+          ctFloat(G,cx,cy-64,'🌑 VÒNG CẦU NHẬT THỰC! [X] PARRY!','#e4a6ff');
+          ctSfx('spread');
+          b.atkT=1.42;
+        }else{
+          b.laserTele=0.85;
+          b.laserA=Math.min(G.floorY-22,Math.max(138,p.y-14));
+          b.laserDir=p.y<225?1:-1;
+          ctFloat(G,cx,cy-64,'⚡ TIA QUÉT HƯ KHÔNG!','#ff6e85');
+          ctSfx('boss_warn');
+          b.atkT=1.6;
+        }
+      }else if(b.phase===2){
+        // Phase 2 (33%..66% HP): Sao Đuổi Nhật Thực (Parry phản sát thương cực lớn!) + 2 Cột Năng Lượng Song Song + Tia Quét
+        const pat=step%3;
+        if(pat===0){
+          for(let i=0;i<4;i++){
+            const spreadA=ang+(i-1.5)*0.34;
+            G.eBullets.push({
+              x:cx-32,y:cy+(i-1.5)*14,
+              vx:Math.cos(spreadA)*188,vy:Math.sin(spreadA)*188,
+              r:7.5,col:'#ffe058',
+              kind:'eclipse_star',homingT:1.55,turnRate:2.05,
+              parryDmgMul:2.5
+            });
+          }
+          ctRing(G,cx-28,cy,60,'#ffe058',2.8);
+          ctFloat(G,cx,cy-66,'⭐ SAO ĐUỔI NHẬT THỰC! [X] PARRY!','#ffe468');
+          ctSfx('spread');
+          b.atkT=1.35;
+        }else if(pat===1){
+          const pxClamped=Math.max(leftEdge+96,Math.min(rightEdge-136,p.x));
+          const x1=Math.max(leftEdge+20,pxClamped-84);
+          const x2=Math.min(rightEdge-66,pxClamped+84);
+          G.sandPillars.push({x:x1,w:36,fromTop:false,tele:0.86,active:0.84,style:'eclipse'});
+          G.sandPillars.push({x:x2,w:36,fromTop:false,tele:0.86,active:0.84,style:'eclipse'});
+          // Kèm 3 cầu nhật thực dễ Parry ngay giữa lồng
+          for(const da of [-.22,0,.22]){
+            G.eBullets.push({
+              x:cx-34,y:cy,vx:Math.cos(ang+da)*215,vy:Math.sin(ang+da)*215,
+              r:6.6,col:'#c46bff',kind:'eclipse_orb',parryDmgMul:1.6
+            });
+          }
+          ctFloat(G,cx,cy-66,'🌑 LỒNG NĂNG LƯỢNG SONG SONG!','#d88cff');
+          ctSfx('boss_warn');
+          b.atkT=1.42;
+        }else{
+          b.laserTele=0.8;
+          b.laserA=Math.min(G.floorY-22,Math.max(138,p.y-14));
+          b.laserDir=p.y<225?1:-1;
+          ctFloat(G,cx,cy-66,'⚡ TIA QUÉT NHẬT THỰC!','#ff6e85');
+          ctSfx('boss_warn');
+          b.atkT=1.45;
+        }
+      }else{
+        // Phase 3 (<33% HP): luân phiên Cơn Bão Cầu Nhật Thực + Mưa Thiên Thạch Hoàng Kim + Tia Quét Siêu Tân Tinh nhanh!
+        const pat=step%3;
+        if(pat===0){
+          b.spiralA+=0.55;
+          for(let i=0;i<9;i++){
+            const a=ang+(i/8-0.5)*1.38;
+            const spd=215+(i%3)*18;
+            G.eBullets.push({
+              x:cx-24,y:cy+Math.sin(b.spiralA+i)*18,
+              vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,
+              r:6.8,col:i%2===0?'#ffe058':'#d278ff',
+              kind:'eclipse_orb',swirlT:0.35,swirlW:(i%2===0?1:-1)*1.1,
+              parryDmgMul:1.85
+            });
+          }
+          ctRing(G,cx-20,cy,70,'#ffe058',3.2);
+          ctFloat(G,cx,cy-68,'✨ CƠN BÃO CẦU NHẬT THỰC! [X] PARRY!','#ffe468');
+          ctSfx('spread');
+          b.atkT=1.18;
+        }else if(pat===1){
+          const spots=[
+            Math.max(leftEdge+14,Math.min(rightEdge-74,p.x)),
+            leftEdge+42+Math.random()*115,
+            leftEdge+175+Math.random()*120,
+            leftEdge+310+Math.random()*105,
+          ];
+          for(let i=0;i<spots.length;i++){
+            G.meteors.push({x:spots[i],y:-24,vy:445+i*14,r:13,tele:0.72+i*0.14,style:'golden'});
+          }
+          // Kèm 2 Sao Đuổi Hoàng Kim để người chơi phản đòn mãn nhãn!
+          for(const da of [-.25,.25]){
+            G.eBullets.push({
+              x:cx-32,y:cy,vx:Math.cos(ang+da)*192,vy:Math.sin(ang+da)*192,
+              r:7.5,col:'#ffe058',kind:'eclipse_star',homingT:1.4,turnRate:2.0,parryDmgMul:2.6
+            });
+          }
+          ctFloat(G,cx,cy-68,'☄️ MƯA THIÊN THẠCH HOÀNG KIM!','#ffe468');
+          ctSfx('boss_warn');
+          b.atkT=1.28;
+        }else{
+          b.laserTele=0.62;
+          b.laserA=Math.min(G.floorY-22,Math.max(136,p.y-14));
+          b.laserDir=p.y<225?1:-1;
+          ctFloat(G,cx,cy-68,'🔥 TIA QUÉT SIÊU TÂN TINH!','#ff5e78');
+          ctSfx('boss_warn');
+          b.atkT=1.25;
+        }
       }
     }
   }
@@ -2304,8 +2484,9 @@ function ctStep(dt){
       return false;
     }
     if(mt.y>=G.floorY-6){
-      ctExplode(G,mt.x,G.floorY-6,22,'#ff6e42');
-      ctPart(G,mt.x,G.floorY-6,'#ff7a52',12,135,3.5);
+      const isGold=mt.style==='golden';
+      ctExplode(G,mt.x,G.floorY-6,isGold?26:22,isGold?'#ffd84a':'#ff6e42');
+      ctPart(G,mt.x,G.floorY-6,isGold?'#ffe678':'#ff7a52',14,140,3.6);
       ctSfx('boom');
       return false;
     }
@@ -2466,6 +2647,25 @@ function ctStep(dt){
         ctPart(G,b.x,b.y,'#ffe468',5,95,2.6);
       }
     }else{
+      if(b.swirlT>0){
+        b.swirlT-=eDt;
+        const w=(b.swirlW||1.2)*eDt;
+        const c=Math.cos(w),s=Math.sin(w);
+        const nvx=b.vx*c-b.vy*s,nvy=b.vx*s+b.vy*c;
+        b.vx=nvx;b.vy=nvy;
+      }
+      if(b.homingT>0){
+        b.homingT-=eDt;
+        const ta=Math.atan2((p.y-14)-b.y,p.x-b.x);
+        const curA=Math.atan2(b.vy,b.vx);
+        const spd=Math.hypot(b.vx,b.vy)||190;
+        let diff=ta-curA;
+        while(diff>Math.PI)diff-=Math.PI*2;
+        while(diff<-Math.PI)diff+=Math.PI*2;
+        const turn=(b.turnRate||2.0)*eDt;
+        const na=curA+Math.max(-turn,Math.min(turn,diff));
+        b.vx=Math.cos(na)*spd;b.vy=Math.sin(na)*spd;
+      }
       b.x+=b.vx*eDt;b.y+=b.vy*eDt;
     }
     if(b.grav)b.vy+=b.grav*eDt;
@@ -2691,20 +2891,21 @@ function ctDrawBoss(g,b){
     }
     g.restore();
   }
-  if((b.idx===4||b.idx===5||b.idx===6)&&(b.laserTele>0||b.laserOn>0)){
+  if((b.idx===4||b.idx===5||b.idx===6||b.idx===7||b.idx===8)&&(b.laserTele>0||b.laserOn>0)){
     const ly=b.laserA-b.y;
     const isHydro=b.idx===5;
+    const isEclipse=b.idx===8;
     if(b.laserTele>0){
       g.save();
-      g.fillStyle=isHydro?'rgba(78,230,255,.26)':'rgba(255,70,90,.28)';
+      g.fillStyle=isHydro?'rgba(78,230,255,.26)':isEclipse?'rgba(200,82,255,.28)':'rgba(255,70,90,.28)';
       g.fillRect(-540,ly-15,540,30);
-      g.strokeStyle=isHydro?'#7ef4ff':'#ff8896';g.setLineDash([8,6]);g.lineWidth=2.5;
+      g.strokeStyle=isHydro?'#7ef4ff':isEclipse?'#ff5274':'#ff8896';g.setLineDash([8,6]);g.lineWidth=2.5;
       g.beginPath();g.moveTo(-540,ly);g.lineTo(0,ly);g.stroke();
       g.restore();
     }else{
-      g.fillStyle=isHydro?'rgba(42,208,255,.72)':'rgba(255,48,78,.68)';
+      g.fillStyle=isHydro?'rgba(42,208,255,.72)':isEclipse?'rgba(176,68,255,.78)':'rgba(255,48,78,.68)';
       g.fillRect(-560,ly-18,560,36);
-      g.fillStyle=isHydro?'#e8fdff':'#fff4cc';
+      g.fillStyle=isHydro?'#e8fdff':isEclipse?'#ffe678':'#fff4cc';
       g.fillRect(-560,ly-7,560,14);
     }
   }
@@ -2801,7 +3002,7 @@ function ctDrawBoss(g,b){
     g.fillStyle=finCol;g.globalAlpha=.85;
     g.beginPath();g.moveTo(2,cy+14);g.lineTo(24,cy+44);g.lineTo(-8,cy+30);g.closePath();g.fill();
     g.globalAlpha=1;
-  }else{
+  }else if(b.idx!==8){
     // Boss 6: Pháo Đài Bay Hắc Long (Sky-Dreadnought) — Chiến hạm đầu rồng bọc thép + 2 ụ pháo cánh + động cơ phản lực
     const glowCol=b.phase===2?'#ff4468':'#ff8a62';
     // Luồng lửa động cơ phản lực phía đuôi tàu
@@ -2840,6 +3041,24 @@ function ctDrawBoss(g,b){
     g.beginPath();g.arc(-44,cy+1,7+Math.sin(b.t*12)*2,0,6.283);g.fill();
     g.fillStyle='#ffffff';
     g.beginPath();g.arc(-44,cy+1,3,0,6.283);g.fill();
+  }else if(b.idx===8){
+    // Fallback Omega-Eclipse: lõi cầu nhật thực đen-vàng + 2 vòng hào quang + 4 cánh năng lượng
+    const spread=b.phase>=3?1.4:b.phase===2?1.15:0.88;
+    g.strokeStyle='#ffd85c';g.lineWidth=3;
+    g.beginPath();g.arc(0,cy,54,0,6.283);g.stroke();
+    g.strokeStyle='#c86eff';g.lineWidth=2.5;
+    g.beginPath();g.arc(0,cy,42,0,6.283);g.stroke();
+    g.fillStyle=b.phase>=3?'#ff5e78':'#b258ff';
+    for(const sy of [-1,1]){for(const sx of [-1,1]){
+      g.beginPath();g.moveTo(sx*18,cy+sy*8);g.lineTo(sx*58*spread,cy+sy*38*spread);g.lineTo(sx*34*spread,cy+sy*12);g.closePath();g.fill();
+    }}
+    g.fillStyle=flash?'#ffffff':'#0b0416';
+    g.beginPath();g.arc(0,cy,26,0,6.283);g.fill();
+    g.strokeStyle='#ffe266';g.lineWidth=3;g.stroke();
+    if(b.phase>=2){
+      g.fillStyle='#ff445e';g.beginPath();g.ellipse(0,cy,13,7,0,0,6.283);g.fill();
+      g.fillStyle='#ffe668';g.beginPath();g.arc(0,cy,4,0,6.283);g.fill();
+    }
   }
   g.restore();
 }
@@ -3097,12 +3316,13 @@ function ctRender(){
   }else if(G.boss&&G.boss.hp>0){
     const bw=380,bx=(W-bw)/2,by=14;
     g.fillStyle='rgba(15,10,24,.8)';g.fillRect(bx-6,by-4,bw+12,30);
-    g.strokeStyle=G.boss.idx===5?'rgba(78,230,255,.7)':G.boss.idx===6?'rgba(255,112,140,.75)':'rgba(255,190,100,.6)';g.lineWidth=1.5;g.strokeRect(bx-6,by-4,bw+12,30);
+    g.strokeStyle=G.boss.idx===8?(G.boss.phase>=3?'rgba(255,224,88,.85)':'rgba(216,140,255,.8)'):G.boss.idx===5?'rgba(78,230,255,.7)':G.boss.idx===6?'rgba(255,112,140,.75)':'rgba(255,190,100,.6)';g.lineWidth=1.5;g.strokeRect(bx-6,by-4,bw+12,30);
     g.fillStyle='#fff0d4';g.font='800 11.5px system-ui,sans-serif';g.textAlign='left';
-    g.fillText('💀 '+G.boss.name+(G.boss.phase===2?' [PHASE 2]':''),bx,by+8);
+    const phTag=G.boss.phase>=3?' [PHASE 3 ★]':G.boss.phase===2?' [PHASE 2]':'';
+    g.fillText('💀 '+G.boss.name+phTag,bx,by+8);
     g.fillStyle='#3a2434';g.fillRect(bx,by+14,bw,8);
     const pct=Math.max(0,G.boss.hp/G.boss.maxHp);
-    g.fillStyle=G.boss.phase===2?(G.boss.idx===5?'#4ee6ff':'#ff4466'):'#f59f38';
+    g.fillStyle=G.boss.phase>=3?'#ffe058':G.boss.phase===2?(G.boss.idx===8?'#c86eff':G.boss.idx===5?'#4ee6ff':'#ff4466'):'#f59f38';
     g.fillRect(bx,by+14,bw*pct,8);
   }else if(G.state==='play'){
     const pct=Math.min(1,G.camX/G.arenaX);
@@ -3231,9 +3451,9 @@ function ctShowRushWin(G){
   const tok=G.awardedTokens|0;
   const ic=G.hero.icon||(G.hero.id==='cao'?'🦊':G.hero.id==='muop'?'🔧':'🐱');
   b.innerHTML=
-    '<h2>👑 CHINH PHỤC BOSS RUSH 8/8!</h2>'+
+    '<h2>👑 CHINH PHỤC BOSS RUSH 9/9!</h2>'+
     '<div class="ct-rank r'+rank+'">'+rank+'</div>'+
-    '<p><b>'+G.hero.name+'</b> đã hạ gục toàn bộ 8 Đại Ác Nhân từ Đầu Ngõ tới <b>Chrono-Sphinx</b>!'+(isBest?' <b style="color:#ffe468">✨ KỶ LỤC BOSS RUSH MỚI!</b>':'')+'</p>'+
+    '<p><b>'+G.hero.name+'</b> đã hạ gục toàn bộ 9 Đại Ác Nhân từ Đầu Ngõ tới <b>Omega-Eclipse</b>!'+(isBest?' <b style="color:#ffe468">✨ KỶ LỤC BOSS RUSH MỚI!</b>':'')+'</p>'+
     '<div class="ct-stats">'+
       '<span class="ct-stat">⭐ '+G.score.toLocaleString('vi-VN')+' điểm</span>'+
       '<span class="ct-stat">⏱ '+Math.round(STCT.rushTime)+' giây</span>'+
