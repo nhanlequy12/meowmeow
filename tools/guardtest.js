@@ -3,8 +3,8 @@
    Dùng đúng mã game (data.js, price.js, game.js, event.js...) để dựng bản lưu. Thoát mã 1 nếu có phần hỏng. */
 const fs=require('fs'),path=require('path'),cp=require('child_process');const R=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
-(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/price.js','js/game.js','js/event.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
-  `\n;globalThis.T={get S(){return S},TRAITS,fresh,newCat,SP,evSetDate,evSync,evShop,evBuy,evSt,setNotify:f=>{notify=f}};`);
+(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
+  `\n;globalThis.T={get S(){return S},TRAITS,STORY,fresh,newCat,SP,evSetDate,evSync,evShop,evBuy,evSt,setNotify:f=>{notify=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
 const J=o=>JSON.parse(JSON.stringify(o));
@@ -77,6 +77,9 @@ const NEU=J(T.S);
  const early=J(old);early.level=2;const earlyN=J(neu);earlyN.level=2;const c=q(Object.assign(base(early,earlyN),{budget:{c:0,x:0}}));ok('Nhận chương 12 khi chưa đủ cấp: bị từ chối',c.ok===0,c.why);
  const sneak=J(old);sneak.items.push({iid:sneak.nid++,fid:'stlantern',room:null,x:120,y:140,flip:false,broken:false});
  const d=q(Object.assign(base(old,sneak),{budget:{c:50000,x:5000}}));ok('Tự thêm kỷ vật cốt truyện khi chưa nhận chương: bị từ chối',d.ok===0,d.why);
+ const allDone=reset(36);allDone.story={ch:T.STORY.length+5,st:'on',g:[0,0,0],base:{},got:T.STORY.map((_,i)=>i)};
+ const rewindDiary=J(allDone);rewindDiary.story.ch=T.STORY.length;
+ const e=q(base(allDone,rewindDiary));ok('Đã xong hết chương mà lùi trang Nhật ký (cày lặp xu): bị từ chối',e.ok===0,e.why);
 }
 {const S=reset(5);S.coins=500;const old=J(S),neu=J(S);neu.coins=0;
  const a=q(Object.assign(base(old,neu),{gift:{coins:-50000,tickets:0,cats:[]},budget:{c:0,x:0}}));

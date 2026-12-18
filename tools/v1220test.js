@@ -226,6 +226,9 @@ function makeEl(tag, ctxStats) {
     sb.openTownMap();
     return !findById(body, 'town-ov') && toasts.length === 1;
   })());
+  const tmCss = rd('css/town-map.css');
+  ok('CSS town-map ép ẩn button[hidden] (không bị display:inline-flex đè) & scope :has(:not([hidden]))',
+    tmCss.includes('.mxdock button[hidden]') && tmCss.includes('#mxutil button[hidden]') && tmCss.includes('#mxutil:has(#mxu-town:not([hidden]))'));
 
   // Xong hướng dẫn: mở Bản đồ Khu Phố
   vm.runInContext('S.tut.done = 1; window.shellSyncHomeBars();', sb);
@@ -356,6 +359,39 @@ function makeEl(tag, ctxStats) {
   cheat.story.ch = 31;
   const gCheat = runGuard(oldV1219, cheat);
   ok('guard.js vẫn chặn gian lận lùi sâu hơn chương chưa nhận đầu tiên (ch=31)', gCheat.ok === 0, gCheat.why);
+
+  // Biên quan trọng #1: đã xong hết 36 chương (got=0..35) ở trang Nhật ký 5 (ch=41) -> lùi về ch=36 PHẢI bị chặn!
+  const all36 = JSON.parse(JSON.stringify(oldV1219));
+  all36.story = { ch: T.STORY.length + 5, st: 'on', g: [0, 0, 0], base: {}, got: T.STORY.map((_, i) => i) };
+  const diaryRewind = JSON.parse(JSON.stringify(all36));
+  diaryRewind.story.ch = T.STORY.length;
+  const gDiaryCheat = runGuard(all36, diaryRewind);
+  ok('guard.js chặn cày lặp Nhật ký khi đã xong sạch 36 chương (41 -> 36)', gDiaryCheat.ok === 0, gDiaryCheat.why);
+
+  // Biên quan trọng #2: người chơi v1.2.19 vừa xong Ch.32, đứng ở Trang Nhật ký 1 (ch=32, st='on', lv=32 hoặc lv=36)
+  T.fresh();
+  const S2 = T.S;
+  S2.tut = { done: 1, hints: {}, got: {} };
+  S2.level = 32;
+  S2.story = { ch: 32, st: 'on', g: [1, 0, 0], base: { trip: 5, feed: 10, mini: 2 }, got: Array.from({ length: 32 }, (_, i) => i) };
+  const s32Lv32 = T.storyS();
+  const ph32Lv32 = T.storyPhase();
+  ok('Biên ch===miss (v1.2.19 Trang Nhật ký 1, cấp 32): đặt lại intro & khóa đúng cấp 33',
+    s32Lv32.ch === 32 && s32Lv32.st === 'intro' && s32Lv32.g.length === 0 && ph32Lv32 === 'lock',
+    JSON.stringify({ ch: s32Lv32.ch, st: s32Lv32.st, phase: ph32Lv32 }));
+
+  S2.level = 36;
+  S2.story = { ch: 32, st: 'on', g: [1, 0, 0], base: { trip: 5, feed: 10, mini: 2 }, got: Array.from({ length: 32 }, (_, i) => i) };
+  const s32Lv36 = T.storyS();
+  ok('Biên ch===miss (v1.2.19 Trang Nhật ký 1, cấp 36): phát hiện khóa Nhật ký cũ (feed/mini) và đặt lại intro Ch.33',
+    s32Lv36.ch === 32 && s32Lv36.st === 'intro' && s32Lv36.g.length === 0);
+
+  // Đảm bảo người chơi v1.2.21 đang làm Ch.33 thật (base={trip,wish,harvest}, lv=33) KHÔNG bị reset!
+  S2.level = 33;
+  S2.story = { ch: 32, st: 'on', g: [1, 0, 0], base: { trip: 5, wish: 2, harvest: 3 }, got: Array.from({ length: 32 }, (_, i) => i) };
+  const sReal33 = T.storyS();
+  ok('Người chơi v1.2.21 đang làm Ch.33 hợp lệ (lv=33, base khớp Ch.33): giữ nguyên tiến độ on',
+    sReal33.ch === 32 && sReal33.st === 'on' && sReal33.g[0] === 1);
 }
 
 console.log(fail ? '\n' + fail + ' phần HỎNG' : '\nTất cả đều đạt');

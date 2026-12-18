@@ -14,7 +14,8 @@ function storyS(){
   if(!['intro','on','end'].includes(s.st))s.st='intro';
   // nâng cấp phiên bản thêm chương mới: người chơi cũ đã sang Nhật ký được quay về chương chính mới đầu tiên chưa nhận
   let miss=-1;for(let i=0;i<STORY.length;i++)if(!s.got.includes(i)){miss=i;break}
-  if(miss>0&&s.ch>miss){s.ch=miss;s.st='intro';s.g=[];s.base={}}
+  const staleDiary=miss>0&&s.ch===miss&&s.st!=='intro'&&(S.level<STORY[miss].lv||Object.keys(s.base).some(k=>!STORY[miss].g.some(g=>g.k===k)));
+  if(miss>0&&(s.ch>miss||staleDiary)){s.ch=miss;s.st='intro';s.g=[];s.base={}}
   if(s.ch>=STORY.length&&s.st==='intro')s.st='on';
   return s;
 }

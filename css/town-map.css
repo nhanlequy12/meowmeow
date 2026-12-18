@@ -44,12 +44,17 @@ html[data-theme=dark] {
   flex: none;
 }
 
-#mxutil:has(#mxu-town) {
+.mxdock button[hidden],
+#mxutil button[hidden] {
+  display: none !important;
+}
+
+#mxutil:has(#mxu-town:not([hidden])) {
   gap: 3px;
   padding: 8px 5px;
 }
 
-#mxutil:has(#mxu-town) button {
+#mxutil:has(#mxu-town:not([hidden])) button {
   min-width: 0;
   overflow: hidden;
   display: inline-flex;
