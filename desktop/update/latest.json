@@ -1,11 +1,11 @@
 {
-  "version": "1.2.21",
-  "notes": "- Sửa lỗi nút Bản Đồ Khu Phố trên thanh trái Desktop: Vá lỗi ReferenceError khiến nút 🗺️ ở thanh tiện ích bên trái bị trắng rỗng trên bản máy tính; nay hiển thị đủ biểu tượng và chấm thông báo đỏ sống động.\n- Tự động đưa người chơi cũ về đúng chương cốt truyện mới chưa chơi: Bản lưu cũ từ các phiên bản trước đã sang trang Nhật ký (như v1.2.19 về trước) khi cập nhật sẽ tự quay về chương chính mới đầu tiên chưa nhận (ví dụ Chương 33 Hồi X) thay vì nhảy cóc hoặc tự qua Boss #9, đồng bộ trọn vẹn với trọng tài chống gian lận ở chế độ chơi cùng bạn bè.\n- Hoàn thiện Khu Phố, Contra & dọn gọn mã nguồn (−733 dòng): Khóa nút/màn Bản Đồ Khu Phố trong lúc tân thủ đang làm hướng dẫn; đồng bộ đếm tiến độ Boss trên Bản Đồ với bảng Huy Chương và đọc trực tiếp phiếu Bếp miễn phí từ kitchenStats(); sửa chiều bung 7 vòng sóng nổ khi hạ Boss Contra; xóa 697 dòng bộ vẽ cũ không dùng tới trong story-contra.js và bổ sung bộ kiểm thử tự động tools/v1220test.js.",
-  "pub_date": "2026-12-18T08:45:11Z",
+  "version": "1.2.22",
+  "notes": "- Vá lỗ hổng chống gian lận trang Nhật ký (tools/guard.js): Khóa kín trường hợp đã xong hết 36 chương mà lùi lại trang Nhật ký để nhận lặp thưởng trên máy chủ chơi cùng bạn bè.\n- Chuẩn hóa nâng cấp bản lưu v1.2.19 đang ở Trang Nhật ký 1 (ch = 32): Người chơi vừa xong Chương 32 ở bản cũ nay khi cập nhật lên sẽ tự đặt lại cảnh mở đầu và đúng khóa cấp của Chương 33 thay vì nhảy ngang vào giữa mục tiêu.\n- Ẩn sạch nút Khu Phố trong lúc hướng dẫn tân thủ: Khắc phục CSS display: inline-flex đè thuộc tính hidden khiến nút #mxd-town/#mxu-town vẫn lộ và ép chật thanh tiện ích Desktop khi chưa xong hướng dẫn, đồng thời bổ sung thêm các ca kiểm thử biên vào tools/guardtest.js và tools/v1220test.js.",
+  "pub_date": "2026-12-18T11:04:19Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVno4b3RaNi9JcGJCWkhlY3ZFOXQ1OE56Y1dhVUZiaXpXSmZCanBGSXdqbk1hQVN3ZnI5ck1RTVlMWlowOUREbjdmaURwdzlleG5nYk9rcE84WFpGTkFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NTgzNTA5CWZpbGU6TcOobyBYdV8xLjIuMjFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4yMQpZWWZJQWl1V09pYWlhK21pMFZHZFd0ZHhyaGFiQXpMVXF0MXJQU3ptSTZjVE5UZXVSNnZoeWNiWFlBUW5jK08vNlRyTTNXc3FmdXJpeUZTTlBFb0RCZz09Cg==",
-      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.21/MeoXu-Setup-1.2.21.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjlhR3JTeFlEbmVlSTRrQ2lLem5nYmJ2SzhoN05WRHZBOStENmZYaFg3UmFjZE1XalI2SnJVbnpHZXZMK2orUjJNZFMwWDJObXFrdU1yZ1ZBUHZFanc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NTkxODU2CWZpbGU6TcOobyBYdV8xLjIuMjJfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4yMgo5S0Z3d1NVS3BHMEl0dVJyUlVUSkZMY0tjZnVpTkM5ZVRLamR1VlRGMDBqUWZvbzlObXd0YjhjVEJkZ3lEUFU2RTlSaVkrdHFDS3RiZmdOZ1cvK3lCdz09Cg==",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.22/MeoXu-Setup-1.2.22.exe"
     }
   }
 }
