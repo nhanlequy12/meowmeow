@@ -71,6 +71,11 @@ const BGM_T={
     {w:'triangle',v:.11,r:.75,notes:'E2 E2 E3 E2 E2 E2 E3 E2  C2 C2 C3 C2 D2 D2 D3 D2  G2 G2 G3 G2 G2 G2 G3 G2  A2 A2 A3 A2 B2 B2 B3 B2  E2 E2 E3 E2 D2 D2 D3 D2  C2 C2 C3 C2 A2 A2 A3 A2  B1 B1 B2 B1 B1 B1 B2 B1  E2 E2 G2 B2 E3 . . .'},
     {w:'square',v:.018,r:.45,notes:'. E4 . B4 . E4 . B4  . C4 . G4 . D4 . A4  . G4 . D5 . G4 . D5  . A4 . E5 . B4 . F#5  . E4 . B4 . D4 . A4  . C4 . G4 . A3 . E4  . B3 . F#4 . B3 . F#4  . E4 . G4 . B4 . .'},
   ],hat:{v:.011,p:'x x x . x x x .'}},
+  story_epic:{n:'Đại chiến Đảo Mèo',bpm:146,sub:2,parts:[
+    {w:'square',v:.036,r:.9,bell:1,notes:'D5 . A5 . D6 - C6 Bb5  A5 - F5 . D5 . F5 A5  G5 . C6 . E6 - D6 C6  A5 - - . G5 F5 E5 C#5  D5 F5 A5 D6 F6 - E6 D6  C6 - Bb5 A5 G5 - A5 Bb5  A5 . G5 F5 E5 - A5 C#6  D6 - - . A5 D6 . .'},
+    {w:'triangle',v:.11,r:.78,notes:'D2 D2 D3 D2 D2 D2 D3 D2  Bb1 Bb1 Bb2 Bb1 Bb1 Bb1 Bb2 Bb1  C2 C2 C3 C2 C2 C2 C3 C2  A1 A1 A2 A1 A1 C#2 E2 A2  D2 D2 D3 D2 C2 C2 C3 C2  G2 G2 G3 G2 Bb1 Bb1 Bb2 Bb1  A1 A1 A2 A1 A1 A1 E2 A2  D2 D2 F2 A2 D3 . . .'},
+    {w:'triangle',v:.028,r:.65,notes:'D4+F4+A4 . . D4+F4+A4 . F4 A4 D5  D4+F4+Bb4 . . D4+F4+Bb4 . F4 Bb4 D5  E4+G4+C5 . . E4+G4+C5 . G4 C5 E5  E4+A4+C#5 - - . . . A4 .  D4+F4+A4 . A4 . C4+F4+A4 . A4 .  D4+G4+Bb4 . Bb4 . D4+F4+Bb4 . F4 .  E4+A4+C#5 . E4+A4+C#5 . E4+G4+C#5 . A4 .  D4+F4+A4 - - . D4+F4+A4 . . .'},
+  ],hat:{v:.012,p:'x x x . x x x x'}},
 };
 Object.keys(BGM_T).forEach(k=>BGM_T[k].id=k);
 const BGM_VOLK=1.2;   // âm lượng thật = S.set.bgmv × BGM_VOLK × độ to từng nốt: mức mặc định 0,6 cho đỉnh khoảng 0,09–0,14, tối đa (1) khoảng 0,15–0,24
@@ -141,7 +146,14 @@ const bgmVolOf=()=>{const v=S&&S.set&&S.set.bgmv;return typeof v==='number'?clam
 const BGM_SONGS={nang:{n:'Nắng trên đệm mèo',src:'audio/nang-tren-dem-meo.mp3'}};
 const BGM_SONGK=.85;
 const bgmSrc=()=>{const s=S&&S.set&&S.set.bgms;return s==='auto'||s==='mine'||BGM_SONGS[s]?s:'nang'};
-const bgmStoryCue=()=>typeof contraBgmActive==='function'&&contraBgmActive()?'story_boss':(typeof storyBgmCue==='function'?storyBgmCue():null);
+const bgmStoryCue=()=>{
+  if(typeof contraBgmActive==='function'){
+    const c=contraBgmActive();
+    if(typeof c==='string'&&BGM_T[c])return c;
+    if(c)return 'story_boss';
+  }
+  return typeof storyBgmCue==='function'?storyBgmCue():null;
+};
 bgmHook(bgmStoryCue);
 const bgmSongMode=()=>{if(BGM.force||bgmStoryCue())return false;const s=bgmSrc();return s!=='auto'&&!BGM.err[s]&&(s!=='mine'||!!BGM.mine)};
 const bgmGain=()=>bgmVolOf()*(bgmSongMode()?BGM_SONGK:BGM_VOLK);

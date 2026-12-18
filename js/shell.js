@@ -99,8 +99,6 @@ function shellStoryAction(){
 }
 
 function shellSyncHomeBars(){
-  const rd=document.getElementById('rtdraft');
-  if(rd&&rd.firstElementChild&&rd.firstElementChild.id==='top')return;
   shellEnsureHomeBars();
   const dock=document.getElementById('mxdock');
   const sbar=document.getElementById('mxstorybar');
@@ -117,6 +115,7 @@ function shellSyncHomeBars(){
     '<button type="button" class="'+(fDue?'go':'')+'" onclick="typeof openMeal===\'function\'?openMeal(\'f\'):openFeed()">🍖 Cho ăn</button>'+
     '<button type="button" onclick="typeof openMeal===\'function\'?openMeal(\'w\'):openFeed()">💧 Nước</button>'+
     '<button type="button" class="mxd-story'+(stHot?' hot':'')+'" onclick="typeof openStory===\'function\'&&openStory()">📖 Truyện'+(stHot?' ✨':'')+'</button>'+
+    '<button type="button" class="mxd-news" onclick="typeof openBulletin===\'function\'&&openBulletin()">📰 Bản tin</button>'+
     '<button type="button" onclick="typeof openMini===\'function\'&&openMini()">🎮 Chơi</button>'+
     '<button type="button" class="mxd-edit'+(isEd?' on':'')+'" onclick="typeof toggleEdit===\'function\'&&toggleEdit()">🛋 '+(isEd?'Xong xếp':'Sắp xếp')+'</button>'+
     '<button type="button" class="mxd-key" title="Phím tắt (?)" onclick="typeof uxOpenKeys===\'function\'&&uxOpenKeys()">⌨️</button>';
@@ -216,7 +215,7 @@ function shellStartTitleFx(cv){
 
 function shellCloseTitle(openBook){
   const el=document.getElementById('mxtitle');
-  if(!el)return;
+  if(!el||el.classList.contains('out'))return;
   try{sessionStorage.setItem('mx_title_seen','1')}catch(e){}
   cancelAnimationFrame(SHELL.titleRaf);
   el.classList.remove('on');
@@ -254,6 +253,20 @@ function shellShowTitle(force){
     chHtml='<div class="mxt-chapter"><span>'+head+'</span><b>'+nm+'</b><small>'+note+'</small></div>';
   }
 
+  let newsHtml='';
+  try{
+    if(typeof lvWorldHeadline==='function'){
+      const hl=lvWorldHeadline();
+      if(hl&&(hl.text||hl.title)){
+        const eFn=typeof esc==='function'?esc:s=>String(s);
+        const ic=hl.icon||'📰';
+        const tg=hl.tag||'Bản tin con ngõ';
+        const tx=hl.text||hl.title;
+        newsHtml='<div class="mxt-news"><span class="mxt-news-ic" aria-hidden="true">'+ic+'</span><div class="mxt-news-tx"><b>'+eFn(tg)+'</b><span>'+eFn(tx)+'</span></div></div>';
+      }
+    }
+  }catch(e){}
+
   const pills=[
     '<span class="mxt-pill">⭐ Cấp '+lv+'</span>',
     '<span class="mxt-pill">🐱 '+catsN+' bé mèo</span>',
@@ -274,6 +287,7 @@ function shellShowTitle(force){
       '<h2 class="mxt-title">MÈO XU</h2>'+
       '<div class="mxt-sub">Ngôi nhà cũ của bà & đàn mèo nhỏ</div>'+
       chHtml+
+      newsHtml+
       '<div class="mxt-quote">'+gr.q+'</div>'+
       '<div class="mxt-pills">'+pills.join('')+'</div>'+
       '<div class="mxt-actions">'+
@@ -295,7 +309,8 @@ function shellShowTitle(force){
     }
   };
   document.addEventListener('keydown',onKey);
-  requestAnimationFrame(()=>{
+  SHELL.titleRaf=requestAnimationFrame(()=>{
+    if(!el.isConnected||el.classList.contains('out'))return;
     el.classList.add('on');
     const rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(!rm)shellStartTitleFx(el.querySelector('#mxtitle-fx'));

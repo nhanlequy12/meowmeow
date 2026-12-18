@@ -8,9 +8,13 @@
    Chỉ là hiệu ứng thị giác & cảm giác tay, không đổi luật chơi, số liệu hay bản lưu. */
 
 const FXP={
-  floats:[],        // chữ nổi trong không gian phòng: {x,y,vy,txt,col,life,max,sc}
+  floats:[],        // chữ nổi trong không gian phòng: {x,y,vy,txt,col,life,max,sc,glow}
   motes:[],         // hạt bụi nắng / đom đóm nhẹ trong phòng hiện tại
   moteRid:null,
+  seasonParts:[],   // hạt khí hậu theo mùa trong phòng (hoa đào, nắng hè, lá thu, tuyết đông)
+  seasonKey:'',
+  petCombo:0,       // chuỗi vuốt ve liên tiếp trong cửa sổ 6 giây
+  petComboT:0,
   pulse:{},         // iid -> thời điểm chạm kỷ vật (giây)
   tapIdx:{},        // fid -> chỉ số câu phản hồi kế tiếp khi chạm kỷ vật
   noteT:0,          // nhịp thả nốt nhạc từ đài cassette / đom đóm từ đèn lồng
@@ -40,6 +44,7 @@ function fxpFloat(x,y,txt,col,opts){
     vy:o.vy||-22,
     txt:String(txt),
     col:col||'#ffe48a',
+    glow:o.glow||'',
     life:o.life||1.05,
     max:o.life||1.05,
     sc:o.sc||1
@@ -134,6 +139,127 @@ function fxpDrawAtmosphere(g,t,dt){
         g.fillStyle=mode==='dusk'?'rgba(255,222,165,'+(tw*.42).toFixed(3)+')':'rgba(255,250,225,'+(tw*.36).toFixed(3)+')';
         g.fillRect(Math.round(m.x),Math.round(m.y),1,1);
       }
+    }
+  }
+  g.restore();
+}
+
+/* ---------- 1b. Khí hậu bốn mùa dịu nhẹ trong phòng ---------- */
+function fxpSeason(){
+  try{
+    if(typeof wxOpen==='function'&&wxOpen()&&typeof wxNow==='function'){
+      const w=wxNow();
+      const sid=w&&w.season&&w.season.id;
+      if(sid==='spring'||sid==='summer'||sid==='autumn'||sid==='winter')return sid;
+    }
+  }catch(e){}
+  const m=new Date(typeof now==='function'?now():Date.now()).getMonth()+1;
+  if(m>=2&&m<=4)return 'spring';
+  if(m>=5&&m<=7)return 'summer';
+  if(m>=8&&m<=10)return 'autumn';
+  return 'winter';
+}
+
+function fxpSeedSeason(key,season,outdoor){
+  FXP.seasonKey=key;
+  FXP.seasonParts=[];
+  const w=typeof WORLD_W==='number'?WORLD_W:480;
+  const h=typeof VH==='number'?VH:170;
+  const cnt=outdoor?14:6;
+  const maxY=outdoor?(h-22):(h*.46);
+  for(let i=0;i<cnt;i++){
+    const base={
+      x:Math.random()*w,
+      y:4+Math.random()*Math.max(18,maxY-6),
+      ph:Math.random()*6.283,
+      rot:Math.random()*6.283,
+      vr:(Math.random()-.5)*2.2,
+      sz:1.1+Math.random()*1.1,
+      alt:i%2
+    };
+    if(season==='spring'){
+      base.vx=4+Math.random()*6.5;
+      base.vy=6.5+Math.random()*5.5;
+    }else if(season==='summer'){
+      base.vx=(Math.random()-.5)*5;
+      base.vy=-2.5-Math.random()*3.5;
+    }else if(season==='autumn'){
+      base.vx=2+Math.random()*5;
+      base.vy=8.5+Math.random()*6.5;
+    }else{
+      base.vx=(Math.random()-.5)*4.5;
+      base.vy=6+Math.random()*5.5;
+    }
+    FXP.seasonParts.push(base);
+  }
+}
+
+function fxpDrawSeason(g,t,dt){
+  if(fxpLow())return;
+  if(typeof cur==='undefined'||!ROOM||!ROOM[cur]||cur==='basement')return;
+  const season=fxpSeason();
+  const outdoor=!!ROOM[cur].outdoor;
+  const key=cur+'|'+season+'|'+(outdoor?'1':'0');
+  if(FXP.seasonKey!==key)fxpSeedSeason(key,season,outdoor);
+  const w=typeof WORLD_W==='number'?WORLD_W:480;
+  const h=typeof VH==='number'?VH:170;
+  const maxY=outdoor?(h-14):(h*.48);
+  const lo=(typeof camX==='number'?camX:0)-24;
+  const hi=(typeof camX==='number'?camX:0)+(typeof VW==='number'?VW:240)+24;
+
+  g.save();
+  for(const p of FXP.seasonParts){
+    const sway=season==='autumn'?Math.sin(t*2.1+p.ph)*16:season==='spring'?Math.sin(t*1.5+p.ph)*8:Math.sin(t*1.2+p.ph)*5;
+    p.x+=(p.vx+sway)*dt;
+    p.y+=p.vy*dt;
+    p.rot+=p.vr*dt;
+    if(season==='summer'){
+      if(p.y<4){p.y=maxY-2;p.x=Math.random()*w}
+    }else if(p.y>maxY){
+      p.y=3;p.x=Math.random()*w;
+    }
+    if(p.x<-8)p.x+=w+16;
+    if(p.x>w+8)p.x-=w+16;
+    if(p.x<lo||p.x>hi)continue;
+
+    const fade=outdoor?1:Math.max(0,Math.min(1,(maxY-p.y)/16));
+    if(fade<=.02)continue;
+
+    if(season==='spring'){
+      g.save();
+      g.translate(p.x,p.y);
+      g.rotate(p.rot+Math.sin(t*2+p.ph)*.35);
+      g.globalAlpha=(.68+.2*Math.sin(t*2.4+p.ph))*fade;
+      g.fillStyle=p.alt?'#ffc4d8':'#ffd7e6';
+      g.beginPath();
+      g.ellipse(0,0,p.sz*1.35,p.sz*.75,0,0,6.283);
+      g.fill();
+      g.restore();
+    }else if(season==='summer'){
+      const tw=.35+.65*(.5+.5*Math.sin(t*2.8+p.ph));
+      const r=p.sz*.95;
+      g.globalAlpha=tw*.78*fade;
+      g.fillStyle='#ffe89c';
+      g.fillRect(Math.round(p.x-r),Math.round(p.y),Math.max(2,Math.round(r*2+1)),1);
+      g.fillRect(Math.round(p.x),Math.round(p.y-r),1,Math.max(2,Math.round(r*2+1)));
+      g.globalAlpha=tw*.34*fade;
+      g.beginPath();g.arc(p.x,p.y,r*1.7,0,6.283);g.fill();
+    }else if(season==='autumn'){
+      g.save();
+      g.translate(p.x,p.y);
+      g.rotate(p.rot+Math.sin(t*2.2+p.ph)*.5);
+      g.globalAlpha=.82*fade;
+      g.fillStyle=p.alt?'#e88b45':'#d95b38';
+      const s=p.sz*1.25;
+      g.beginPath();
+      g.moveTo(0,-s);g.lineTo(s*.85,0);g.lineTo(0,s);g.lineTo(-s*.85,0);
+      g.closePath();g.fill();
+      g.restore();
+    }else{
+      const tw=.55+.45*(.5+.5*Math.sin(t*1.9+p.ph));
+      g.globalAlpha=tw*.86*fade;
+      g.fillStyle='#eef7ff';
+      g.beginPath();g.arc(p.x,p.y,p.sz*.78,0,6.283);g.fill();
     }
   }
   g.restore();
@@ -239,6 +365,8 @@ function fxpStepAndDrawFloats(g,dt){
     g.font='700 '+sz+'px system-ui,-apple-system,sans-serif';
     g.lineWidth=1.8;
     g.lineJoin='round';
+    g.shadowColor=f.glow||'transparent';
+    g.shadowBlur=f.glow?6:0;
     g.strokeStyle='rgba(58,34,18,.88)';
     g.strokeText(f.txt,f.x,f.y);
     g.fillStyle=f.col;
@@ -257,6 +385,7 @@ if(typeof drawParts==='function'){
     try{fxpDrawRelics(g,t)}catch(e){}
     DP0.apply(this,arguments);
     try{fxpDrawAtmosphere(g,t,dt)}catch(e){}
+    try{fxpDrawSeason(g,t,dt)}catch(e){}
     try{fxpStepAndDrawFloats(g,dt)}catch(e){}
   };
 }
@@ -309,23 +438,42 @@ if(typeof petCat==='function'){
         const e=ents.find(x=>!x.ghost&&!x.clone&&x.uid===c.uid);
         if(e){
           const p=e.ppN===RFN&&e.pp?e.pp:(typeof entPos==='function'?entPos(e):{x:e.x,y:e.y});
+          const tNow=performance.now()/1000;
+          if(FXP.petComboT&&tNow-FXP.petComboT<=6)FXP.petCombo=Math.min(99,(FXP.petCombo||0)+1);
+          else FXP.petCombo=1;
+          FXP.petComboT=tNow;
+          const combo=FXP.petCombo;
           if(typeof rp==='function'){
-            rp(p.x,p.y-14,n?'#ffd76a':'#ffb3c8',{sh:'ring',r:2.5,vr:28,life:.38,a:.9});
-            for(let i=0;i<(n?5:3);i++){
-              rp(p.x+(Math.random()-.5)*12,p.y-18-(Math.random()*6),i%2?'#ff7da2':'#ffe282',{
-                sh:i%2?'heart':'star',
-                vx:(Math.random()-.5)*18,
-                vy:-14-Math.random()*12,
-                life:.7+Math.random()*.25,
+            rp(p.x,p.y-14,combo>=5?'#ffd75e':n?'#ffd76a':'#ffb3c8',{sh:'ring',r:2.5,vr:combo>=5?34:28,life:combo>=5?.46:.38,a:.92});
+            const extra=combo>=2?Math.min(6,1+combo):0;
+            for(let i=0;i<(n?5:3)+extra;i++){
+              const gold=combo>=5&&i%3===0;
+              rp(p.x+(Math.random()-.5)*14,p.y-18-(Math.random()*7),gold?'#ffd75e':i%2?'#ff7da8':'#ffe282',{
+                sh:i%3===2&&!gold?'star':'heart',
+                vx:(Math.random()-.5)*(combo>=5?24:18),
+                vy:-14-Math.random()*(combo>=5?16:12),
+                life:.7+Math.random()*.28,
                 a:.95
               });
             }
           }
           if(n>0){
             fxpFloat(p.x,p.y-26,'+'+n+' 🪙','#ffe47a',{vy:-26,life:1.15,sc:1.05});
-            fxpFloat(p.x+10,p.y-20,'❤️','#ff8cb0',{vy:-20,life:.9,sc:.85});
-          }else{
+            if(combo<2)fxpFloat(p.x+10,p.y-20,'❤️','#ff8cb0',{vy:-20,life:.9,sc:.85});
+          }else if(combo<2){
             fxpFloat(p.x,p.y-24,'❤️','#ff97b8',{vy:-20,life:.85,sc:.95});
+          }
+          if(combo>=2){
+            const isGold=combo>=5;
+            fxpFloat(p.x,p.y-(n>0?36:27),'❤️ ×'+combo,isGold?'#ffd75e':'#ff7da8',{
+              vy:isGold?-28:-23,
+              life:isGold?1.25:1.05,
+              sc:isGold?1.16:1.02,
+              glow:isGold?'#ffd75e':''
+            });
+            if(typeof sfx==='function'){
+              sfx(isGold&&typeof SFX_V!=='undefined'&&SFX_V.combo?'combo':'choice');
+            }
           }
         }
       }

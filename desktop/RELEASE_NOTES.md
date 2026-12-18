@@ -1,6 +1,14 @@
-## Mèo Xu cho Windows, bản 1.2.15 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.16 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.16
+
+- **Cốt truyện mở rộng lên 7 Hồi · 24 Chương (Cấp 1 → 24) & 38 trang Nhật ký:** Thêm trọn **Hồi VII · Đảo Mèo Huyền Thoại & Khúc Ca Bốn Mùa** (Chương 21–24) đưa Bạn, Bà, Xoài, Nghệ và cả đàn mèo ra khơi giải mã bức hải đồ cổ, chạm trán **Boss #6 Rồng Bão Leviathan-Mecha** rồi trở về đón khúc ca bốn mùa bên ngọn đèn vàng.
+- **Contra 2D nâng cấp toàn diện — 4 Chiến binh, Tuyệt chiêu `[Q]`, Boss #6 & Boss Rush:** Tự do chọn 4 nhân vật (**Xoài** — *Bão Cá Khô*, **Mun** — *Ảnh Bộ Bóng Đêm*, **Nghệ** — *Đại Bác Sóng Thần*, **Khói** — *Lôi Đình Bầu Trời*) với thanh SP 100% và kỹ năng tối thượng `[Q]`. Bổ sung **Boss #6 Leviathan-Mecha** trên boong tàu bão biển, chế độ **🔥 BOSS RUSH (6 Trùm Liên Tiếp)** tính hạng `S/A/B/C` & lưu kỷ lục nội bộ, hiệu ứng hit-stop, chuỗi Combo (`x2`/`x5`/`x10`), nhạc nền sử thi `Đại chiến Đảo Mèo` (146 BPM) và tối ưu gọn phím cảm ứng cho cả điện thoại màn hẹp lẫn xoay ngang.
+- **Thế giới sống động — Bong bóng thoại trong phòng & 📰 Bản tin con ngõ:** Các bé mèo trong phòng tự trò chuyện ngắn theo thời tiết, giờ giấc, cốt truyện và bạn đứng cạnh; thêm tờ **Bản tin con ngõ** hằng ngày (`📰 Bản tin` hoặc phím `B`) gồm tâm trạng con ngõ, lời dặn của Xoài, tin hành lang Cô Ba Tam Thể và bảng vàng Contra 2D.
+- **Bốn mùa trong phòng, Combo vuốt ve & Sổ truyện 7 hồi gọn gàng:** Hoa anh đào mùa xuân, nắng vàng mùa hạ, lá phong mùa thu và tuyết nhẹ mùa đông bay dịu trong phòng; vuốt ve liên tiếp nhiều bé tạo chuỗi `❤️ ×N` kèm chuông vui tai; danh sách 24 chương trong Sổ truyện gom gọn theo 7 hồi đóng/mở linh hoạt cùng thanh chọn chiến binh & thẻ Boss Rush.
+- **Độ hoàn thiện & tương phản Sáng/Tối:** Vá triệt để độ tương phản ở chế độ Tối & Sáng, tối ưu bộ đệm chữ canvas, khóa phím tắt nền khi đang mở hộp thoại/cốt truyện/Contra và chống phím `Enter` bấm nhầm nút HUD giữa trận đấu.
 
 ### Có gì mới ở 1.2.15
 
@@ -156,8 +164,8 @@ Cài bản 1.2.12 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.15.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,0 MB |
-| `MeoXu-1.2.15-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,3 MB |
+| `MeoXu-Setup-1.2.16.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,1 MB |
+| `MeoXu-1.2.16-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,3 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -167,14 +175,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.15.exe` | `237c8fa677605d2ebf658a042eea5be0a511ed6afbdce8e23d2f5765cd35b842` |
-| `MeoXu-1.2.15-portable.exe` | `55d0d412b9166a4c54480bc03b01aa94ea20a086bbba644352ccf86dd3506669` |
+| `MeoXu-Setup-1.2.16.exe` | `fcf83dd8a20bba4b2a5e27cf016972208d01758e74db742981792b9d97a39f42` |
+| `MeoXu-1.2.16-portable.exe` | `4c6a73f307fea19a8f4b7f97b091d9e7ae3395b2028ccf6661cfb314fd2b99b4` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.15.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.15-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.16.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.16-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.

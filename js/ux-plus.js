@@ -61,8 +61,6 @@ function uxUrgEl(){
 }
 
 function uxSyncUrgency(){
-  const rd=document.getElementById('rtdraft');
-  if(rd&&rd.firstElementChild&&rd.firstElementChild.id==='top')return;
   const el=uxUrgEl();if(!el)return;
   if(typeof tab==='undefined'||tab!=='home'||!S||!(S.tut&&S.tut.done)){
     if(UXP.urgKey!==''){UXP.urgKey='';el.innerHTML='';el.hidden=true}
@@ -205,7 +203,8 @@ function uxOpenKeys(){
   const rows=[
     ['1 – 7','Chuyển nhanh 7 mục chính (Phòng, Gacha, Viễn chinh, Cửa hàng, Sưu tập, Thành tựu, Mèo)'],
     ['[ / ]','Đổi sang phòng trước / phòng sau'],
-    ['S','Mở Sổ câu chuyện (Câu chuyện · Kỷ vật · Nhân vật)'],
+    ['S','Mở Sổ câu chuyện (Câu chuyện · Trận chiến · Kỷ vật · Nhân vật)'],
+    ['B','Mở Bản tin con ngõ hôm nay'],
     ['F','Mở bảng Cho ăn'],
     ['M','Mở Trò chơi nhỏ'],
     ['Space / Enter','Đi tiếp câu thoại khi xem cảnh truyện (1 / 2 để chọn câu trả lời)'],
@@ -223,7 +222,8 @@ function uxCanHotkey(e){
   if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable))return false;
   if(typeof S==='undefined'||!S||!(S.tut&&S.tut.done))return false;
   const m=document.getElementById('modal');if(m&&m.style.display==='flex')return false;
-  const st=document.getElementById('stsc');if(st&&st.classList.contains('on'))return false;
+  if(document.getElementById('stsc')||document.getElementById('appwel'))return false;
+  if(document.querySelector('.mxd-ov,#wxbook.on,#pwbook.on,#medbook.on,#phalb.on'))return false;
   const gz=document.getElementById('gz');if(gz&&gz.classList.contains('on'))return false;
   const pop=document.getElementById('pop');if(pop&&pop.classList.contains('on'))return false;
   if(document.getElementById('mxtitle'))return false;
@@ -250,6 +250,9 @@ document.addEventListener('keydown',e=>{
   }
   if((k==='s'||k==='S')&&typeof openStory==='function'){
     e.preventDefault();openStory();return;
+  }
+  if((k==='b'||k==='B')&&typeof openBulletin==='function'){
+    e.preventDefault();openBulletin();return;
   }
   if((k==='m'||k==='M')&&typeof openMini==='function'){
     e.preventDefault();openMini();return;
