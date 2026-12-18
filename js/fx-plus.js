@@ -13,6 +13,8 @@ const FXP={
   moteRid:null,
   seasonParts:[],   // hạt khí hậu theo mùa trong phòng (hoa đào, nắng hè, lá thu, tuyết đông)
   seasonKey:'',
+  fireworks:[],     // hạt pháo hoa chúc mừng trong phòng
+  fwQueue:[],       // hàng đợi đợt nổ pháo hoa theo thời gian
   petCombo:0,       // chuỗi vuốt ve liên tiếp trong cửa sổ 6 giây
   petComboT:0,
   pulse:{},         // iid -> thời điểm chạm kỷ vật (giây)
@@ -375,6 +377,108 @@ function fxpStepAndDrawFloats(g,dt){
   g.restore();
 }
 
+/* ---------- 3b. Pháo hoa chúc mừng trong phòng ---------- */
+const FXP_FW_COLS=['#ffd76a','#ff9eb8','#8ee6ff','#b8f2a6','#d4a8ff'];
+
+function fxpSpawnFireworkBurst(){
+  const cx=typeof camX==='number'?camX:0;
+  const vw=typeof VW==='number'?VW:240;
+  const x=cx+24+Math.random()*Math.max(8,vw-48);
+  const y=18+Math.random()*54;
+  const cnt=14+Math.floor(Math.random()*5);
+  const baseIdx=Math.floor(Math.random()*FXP_FW_COLS.length);
+  const mainCol=FXP_FW_COLS[baseIdx];
+  const altCol=FXP_FW_COLS[(baseIdx+1+Math.floor(Math.random()*(FXP_FW_COLS.length-1)))%FXP_FW_COLS.length];
+  FXP.fireworks.push({
+    ring:1,x,y,r:2,vr:34,col:mainCol,life:.32,max:.32
+  });
+  for(let i=0;i<cnt;i++){
+    const ang=(i/cnt)*6.28318+(Math.random()-.5)*.28;
+    const spd=22+Math.random()*34;
+    const life=.65+Math.random()*.42;
+    FXP.fireworks.push({
+      x,y,
+      vx:Math.cos(ang)*spd,
+      vy:Math.sin(ang)*spd-7,
+      col:i%3===0?altCol:i%4===0?'#fff7dc':mainCol,
+      life,max:life,
+      ph:Math.random()*6.283,
+      sz:Math.random()<.35?2:1
+    });
+  }
+  if(FXP.fireworks.length>240)FXP.fireworks.splice(0,FXP.fireworks.length-240);
+  try{if(typeof sfx==='function')sfx('firework')}catch(e){}
+}
+
+function fxpFireworks(count){
+  if(typeof tab!=='undefined'&&tab!=='home')return;
+  if(fxpLow()){
+    const cx=(typeof camX==='number'?camX:0)+(typeof VW==='number'?VW:240)/2;
+    fxpFloat(cx,48,'✨ Tuyệt vời!','#ffe48a',{vy:-14,life:1.3,sc:1.05,glow:'#ffd76a'});
+    return;
+  }
+  const n=Math.max(1,Math.min(12,Math.round(count||5)));
+  const t0=performance.now()/1000;
+  for(let i=0;i<n;i++){
+    const base=n===1?0:(i/(n-1))*1.1;
+    const jit=i===0?0:(Math.random()-.5)*.06;
+    FXP.fwQueue.push({t:t0+Math.max(0,base+jit)});
+  }
+  if(FXP.fwQueue.length>24)FXP.fwQueue.splice(0,FXP.fwQueue.length-24);
+}
+window.fxpFireworks=fxpFireworks;
+
+function fxpStepAndDrawFireworks(g,t,dt){
+  if(fxpLow()){
+    if(FXP.fwQueue.length)FXP.fwQueue.length=0;
+    if(FXP.fireworks.length)FXP.fireworks.length=0;
+    return;
+  }
+  if(FXP.fwQueue.length){
+    const rem=[];let spawned=0;
+    for(const q of FXP.fwQueue){
+      if(t-q.t>2.5)continue;
+      if(q.t<=t&&spawned<2){fxpSpawnFireworkBurst();spawned++}
+      else rem.push(q);
+    }
+    FXP.fwQueue=rem;
+  }
+  if(!FXP.fireworks.length)return;
+  FXP.fireworks=FXP.fireworks.filter(p=>(p.life-=dt)>0);
+  if(!FXP.fireworks.length)return;
+  const dragX=Math.pow(.24,dt);
+  const dragY=Math.pow(.36,dt);
+  g.save();
+  g.globalCompositeOperation='lighter';
+  for(const p of FXP.fireworks){
+    const k=p.life/p.max;
+    if(p.ring){
+      p.r+=p.vr*dt;
+      g.globalAlpha=k*.48;
+      g.strokeStyle=p.col;
+      g.lineWidth=1;
+      g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.stroke();
+      continue;
+    }
+    p.x+=p.vx*dt;
+    p.y+=p.vy*dt;
+    p.vx*=dragX;
+    p.vy=p.vy*dragY+26*dt;
+    const tw=.55+.45*Math.sin(t*22+p.ph);
+    const a=Math.min(1,k*1.35)*tw;
+    g.globalAlpha=a;
+    g.fillStyle=p.col;
+    const rx=Math.round(p.x),ry=Math.round(p.y);
+    g.fillRect(rx,ry,p.sz,p.sz);
+    if(k>.6){
+      g.globalAlpha=a*.75;
+      g.fillStyle='#ffffff';
+      g.fillRect(rx,ry,1,1);
+    }
+  }
+  g.restore();
+}
+
 /* ---------- 4. Gắn vào drawParts (cuối drawRoom0, trong hệ tọa độ thế giới) ---------- */
 if(typeof drawParts==='function'){
   const DP0=drawParts;
@@ -382,10 +486,17 @@ if(typeof drawParts==='function'){
     const t=performance.now()/1000;
     const dt=FXP.lastT?Math.min(.06,Math.max(.001,t-FXP.lastT)):.016;
     FXP.lastT=t;
+    if(typeof cur!=='undefined'&&FXP.roomRid!==cur){
+      FXP.roomRid=cur;
+      FXP.fireworks.length=0;
+      FXP.fwQueue.length=0;
+      FXP.floats.length=0;
+    }
     try{fxpDrawRelics(g,t)}catch(e){}
     DP0.apply(this,arguments);
     try{fxpDrawAtmosphere(g,t,dt)}catch(e){}
     try{fxpDrawSeason(g,t,dt)}catch(e){}
+    try{fxpStepAndDrawFireworks(g,t,dt)}catch(e){}
     try{fxpStepAndDrawFloats(g,dt)}catch(e){}
   };
 }

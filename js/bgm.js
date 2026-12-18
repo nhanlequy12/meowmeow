@@ -76,6 +76,16 @@ const BGM_T={
     {w:'triangle',v:.11,r:.78,notes:'D2 D2 D3 D2 D2 D2 D3 D2  Bb1 Bb1 Bb2 Bb1 Bb1 Bb1 Bb2 Bb1  C2 C2 C3 C2 C2 C2 C3 C2  A1 A1 A2 A1 A1 C#2 E2 A2  D2 D2 D3 D2 C2 C2 C3 C2  G2 G2 G3 G2 Bb1 Bb1 Bb2 Bb1  A1 A1 A2 A1 A1 A1 E2 A2  D2 D2 F2 A2 D3 . . .'},
     {w:'triangle',v:.028,r:.65,notes:'D4+F4+A4 . . D4+F4+A4 . F4 A4 D5  D4+F4+Bb4 . . D4+F4+Bb4 . F4 Bb4 D5  E4+G4+C5 . . E4+G4+C5 . G4 C5 E5  E4+A4+C#5 - - . . . A4 .  D4+F4+A4 . A4 . C4+F4+A4 . A4 .  D4+G4+Bb4 . Bb4 . D4+F4+Bb4 . F4 .  E4+A4+C#5 . E4+A4+C#5 . E4+G4+C#5 . A4 .  D4+F4+A4 - - . D4+F4+A4 . . .'},
   ],hat:{v:.012,p:'x x x . x x x x'}},
+  story_sky:{n:'Vượt Tầng Mây',bpm:132,sub:2,parts:[
+    {w:'square',v:.036,r:.9,bell:1,notes:'E5 . A5 . B5 . C#6 -  B5 - G#5 . E5 . F#5 G#5  A5 . C#6 . E6 - D6 C#6  B5 - - . A5 G#5 F#5 E5  F#5 . A5 . D6 - C#6 B5  C#6 - A5 . E5 . A5 C#6  B5 . D6 . E6 - G#5 B5  A5 - - . E5 A5 . .'},
+    {w:'triangle',v:.105,r:.78,notes:'A2 A2 A3 A2 A2 A2 E3 A2  E2 E2 E3 E2 E2 E2 B2 E2  F#2 F#2 F#3 F#2 F#2 F#2 C#3 F#2  D2 D2 A2 D2 E2 E2 B2 E2  D2 D2 D3 D2 D2 D2 A2 D2  A2 A2 A3 A2 C#2 C#2 A2 C#2  B1 B1 B2 B1 E2 E2 B2 E2  A2 A2 C#3 E3 A3 . . .'},
+    {w:'triangle',v:.024,r:.6,notes:'. A4 . C#5 . E5 . C#5  . G#4 . B4 . E5 . B4  . A4 . C#5 . F#5 . C#5  . F#4 . A4 . G#4 . B4  . A4 . D5 . F#5 . D5  . A4 . C#5 . E5 . C#5  . B4 . D5 . G#4 . B4  A4+C#5+E5 - - . A4+C#5+E5 . . .'},
+  ],hat:{v:.01,p:'x . x x x . x .'}},
+  story_heart:{n:'Chiều Bên Khung Cửa',bpm:72,sub:2,parts:[
+    {w:'sine',v:.082,r:1.25,bell:1,notes:'C5 . F5 A5 . G5  E5 - . . C5 E5  D5 . F5 Bb5 . A5  G5 - . . E5 G5  A5 . C6 Bb5 . A5  F5 - . D5 F5 A5  G5 . F5 E5 . G5  F5 - - . . .'},
+    {w:'sine',v:.09,r:.9,notes:'F2 - . C3 . .  A2 - . E3 . .  Bb2 - . F3 . .  C3 - . G2 . .  D2 - . A2 . .  Bb2 - . F3 . .  G2 - . C3 . .  F2 - - . . .'},
+    {w:'triangle',v:.022,a:.06,r:1.05,notes:'. . F3+A3+C4 . F3+A3+C4 .  . . E3+A3+C4 . E3+A3+C4 .  . . F3+Bb3+D4 . F3+Bb3+D4 .  . . E3+G3+C4 . E3+G3+C4 .  . . F3+A3+D4 . F3+A3+D4 .  . . F3+Bb3+D4 . F3+Bb3+D4 .  . . G3+Bb3+D4 . G3+C4+E4 .  F3+A3+C4 - - . . .'},
+  ]},
 };
 Object.keys(BGM_T).forEach(k=>BGM_T[k].id=k);
 const BGM_VOLK=1.2;   // âm lượng thật = S.set.bgmv × BGM_VOLK × độ to từng nốt: mức mặc định 0,6 cho đỉnh khoảng 0,09–0,14, tối đa (1) khoảng 0,15–0,24
@@ -152,12 +162,13 @@ const bgmStoryCue=()=>{
     if(typeof c==='string'&&BGM_T[c])return c;
     if(c)return 'story_boss';
   }
+  if(typeof heartBgmActive==='function'&&heartBgmActive())return 'story_heart';
   return typeof storyBgmCue==='function'?storyBgmCue():null;
 };
 bgmHook(bgmStoryCue);
-const bgmSongMode=()=>{if(BGM.force||bgmStoryCue())return false;const s=bgmSrc();return s!=='auto'&&!BGM.err[s]&&(s!=='mine'||!!BGM.mine)};
+const bgmSongMode=()=>{if((BGM.force&&BGM_T[BGM.force])||bgmStoryCue())return false;const s=bgmSrc();return s!=='auto'&&!BGM.err[s]&&(s!=='mine'||!!BGM.mine)};
 const bgmGain=()=>bgmVolOf()*(bgmSongMode()?BGM_SONGK:BGM_VOLK);
-const bgmSrcName=()=>{const s=bgmSrc();return s==='auto'?'Nhạc tự động theo giờ và thời tiết':s==='mine'?(BGM.mineName||'Bài của bạn'):BGM_SONGS[s].n};
+const bgmSrcName=()=>{if(BGM.force&&BGM_T[BGM.force])return '🎵 '+BGM_T[BGM.force].n+' (Máy hát)';const s=bgmSrc();return s==='auto'?'Nhạc tự động theo giờ và thời tiết':s==='mine'?(BGM.mineName||'Bài của bạn'):BGM_SONGS[s].n};
 if(S&&S.set&&S.set.bgm===undefined)S.set.bgm=true;   // người chơi chưa từng chỉnh: bật sẵn (phát từ cú chạm đầu tiên)
 // phát hay dừng thẻ <audio> theo trạng thái chung của nhạc nền
 function bgmSongSync(){
@@ -201,7 +212,7 @@ function bgmEnsure(){
 function bgmTick(){
   const ac=BGM.ac;if(!ac||!BGM.run||ac.state!=='running')return;
   if(bgmSongMode()){bgmSongSync();return}   // đang phát bài hát: không xếp lịch chiptune
-  const sc=bgmStoryCue();
+  const sc=(BGM.force&&BGM_T[BGM.force])?BGM.force:bgmStoryCue();
   if(sc&&BGM.cur!==sc){BGM.cur=sc;BGM.pos=0;BGM.t=ac.currentTime+.08;bgmGainNow()}
   if(!BGM.cur){BGM.cur=bgmPick();BGM.pos=0;BGM.t=ac.currentTime+.1}
   if(BGM.t<ac.currentTime)BGM.t=ac.currentTime+.05;   // vừa chạy tiếp sau khi máy chậm: không dồn nốt
@@ -250,10 +261,28 @@ function bgmSet(on){
 }
 function bgmVol(v){S.set.bgmv=clamp(+v,.05,1);bgmGainNow();const o=$('bgmvn');if(o)o.textContent=Math.round(S.set.bgmv*100)+'%'}
 // đổi nguồn nhạc: 'nang' (bài hát), 'auto' (chiptune theo giờ, thời tiết), 'mine' (file của người chơi)
+const bgmHas=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(BGM_T,id);
 function bgmUse(s){
+  BGM.force=null;
   S.set.bgms=s;BGM.err[s]=0;BGM.cur=null;if(!S.set.bgm)S.set.bgm=true;save();
   bgmEnsure();bgmCheck();bgmGainNow();bgmQuickDraw();bgmReSettings();
 }
+function bgmForce(id){
+  BGM.force=bgmHas(id)?id:null;
+  if(BGM.force&&typeof S!=='undefined'&&S&&S.set&&!S.set.bgm){
+    S.set.bgm=true;
+    if(S.set.bgmv==null)S.set.bgmv=.6;
+    if(typeof save==='function')save();
+  }
+  bgmEnsure();
+  BGM.cur=null;
+  bgmCheck();
+  bgmGainNow();
+  bgmQuickDraw();
+  if(typeof shellSyncBgmBtn==='function')shellSyncBgmBtn();
+  return BGM.force;
+}
+window.bgmForce=bgmForce;
 // nút 🎵 bật tắt nhanh (cạnh nút Cài đặt, mọi tab)
 function bgmQuick(){
   const m=BGM.mute0,silent=m&&performance.now()-m.t<1500?m.v:!!(S.set&&S.set.bgm)&&!bgmAudible();

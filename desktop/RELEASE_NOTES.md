@@ -1,6 +1,14 @@
-## Mèo Xu cho Windows, bản 1.2.16 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.17 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.17
+
+- **Cốt truyện mở rộng lên 8 Hồi · 28 Chương (Cấp 1 → 28) & 46 trang Nhật ký:** Thêm trọn **Hồi VIII · Bầu Trời Sao & Thành Phố Trên Mây** (Chương 25–28) — đóng Khinh Khí Cầu Mèo cùng Bác Mướp, Nghệ & Lão Cáo hoàn lương, đối đầu **Boss #7 Pháo Đài Bay Hắc Long (Sky-Dreadnought)** trên tầng mây và đón đại tiệc trà sao trời dưới dải ngân hà.
+- **18 Sự kiện Tim / 💌 Tâm sự riêng (phong cách Stardew Valley):** 9 nhân vật (Xoài, Mun, Mây, Cô Ba, Bún, Nghệ, Bác Mướp, Khói và Lão Cáo) đều có 2 tập tâm sự riêng mở dần theo cấp & cốt truyện, chọn câu trả lời rẽ nhánh, thăng bậc tình thân (`Sơ giao → Bạn thân → Tri kỷ → Gia đình`), sưu tầm câu kỷ niệm và bản nhạc riêng *Chiều Bên Khung Cửa* trong tab **`💌 Tâm sự`** của Sổ truyện.
+- **Contra 2D Super Arcade — Chiến binh thứ 5 🦊 Lão Cáo, Tên Lửa Cá Đuổi `[H]`, Boss Rush 7 Trùm & ♾️ Sinh Tồn Vô Tận:** Mở khóa **Lão Cáo** từ Cấp 15/Chương 15 với Tuyệt chiêu `[Q]` *Bóng Đêm Chuộc Lỗi* làm chậm thời gian 60% và phóng 14 lưỡi kiếm trăng xuyên thấu; thêm vũ khí mới **`[H]` Tên Lửa Cá Đuổi** tự tìm mục tiêu; nâng cấp Boss Rush lên **7 Trùm** và mở thêm chế độ **♾️ Sinh Tồn Vô Tận** (sóng địch tăng tiến + mini-boss mỗi 3 sóng + bảng kỷ lục riêng) cùng bản nhạc *Vượt Tầng Mây* (132 BPM).
+- **🎶 Máy hát Jukebox 13 bản nhạc & Pháo hoa ăn mừng trên phòng mèo:** Bấm nút `🎶` hoặc phím **`J`** để nghe thử hoặc khóa bất kỳ bản nhạc nào trong 13 bản nhạc nền kèm thanh sóng nhạc sống động; phòng mèo bắn pháo hoa pastel dịu mắt mỗi khi Lên cấp, nhận thưởng Chương cốt truyện hoặc hạ Boss Contra.
+- **Chuẩn hóa độ hoàn thiện & di động:** Tối ưu bố cục khung Tâm sự & kết quả Contra cho điện thoại xoay ngang, đảm bảo tương phản WCAG AA cả Sáng/Tối, cân bằng đủ chiêu thức Phase 2 của Boss 6–7 và tách sạch phím `Esc` giữa Tâm sự và Sổ truyện.
 
 ### Có gì mới ở 1.2.16
 
@@ -164,8 +172,8 @@ Cài bản 1.2.12 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.16.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,1 MB |
-| `MeoXu-1.2.16-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,3 MB |
+| `MeoXu-Setup-1.2.17.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,1 MB |
+| `MeoXu-1.2.17-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,3 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -175,14 +183,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.16.exe` | `fcf83dd8a20bba4b2a5e27cf016972208d01758e74db742981792b9d97a39f42` |
-| `MeoXu-1.2.16-portable.exe` | `4c6a73f307fea19a8f4b7f97b091d9e7ae3395b2028ccf6661cfb314fd2b99b4` |
+| `MeoXu-Setup-1.2.17.exe` | `c4c788a80ecfdccb7d30561fb6b14607ecd9333530adabb5af294826c9ab6c1e` |
+| `MeoXu-1.2.17-portable.exe` | `42ff3ba66a34291394640b0d656f95c54b50e0422721373c8178bb3d05ffb189` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.16.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.16-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.17.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.17-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.

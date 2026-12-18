@@ -144,6 +144,7 @@ function uxEnsureLvBan(){
 }
 
 function uxShowLevelUp(lv){
+  if(typeof fxpFireworks==='function')fxpFireworks(4);
   const bits=[];
   try{
     if(typeof DESTS!=='undefined'){
@@ -197,13 +198,112 @@ if(typeof addXp==='function'){
   };
 }
 
+/* ---------- 3b. Máy hát ấm cúng (Jukebox — 13 bản nhạc nền) ---------- */
+const UXP_JB_GROUPS=[
+  {title:'🏠 Phòng & Thời tiết',ids:['day','eve','night','rain','snow','fest']},
+  {title:'📖 Cốt truyện & Cảm xúc',ids:['story_warm','story_rain','story_hope','story_heart']},
+  {title:'⚔️ Chiến trận Contra',ids:['story_boss','story_epic','story_sky']},
+];
+const UXP_JB_IC={
+  day:'☀️',eve:'🌅',night:'🌙',rain:'🌧️',snow:'❄️',fest:'🎉',
+  story_warm:'🏮',story_rain:'☔',story_hope:'🌤️',story_heart:'💌',
+  story_boss:'⚔️',story_epic:'🔥',story_sky:'🐲',
+};
+
+function uxJbValidId(id){
+  return typeof id==='string'&&/^[a-z0-9_]+$/i.test(id)&&typeof BGM_T!=='undefined'&&Object.prototype.hasOwnProperty.call(BGM_T,id);
+}
+
+function uxJbSelect(id){
+  if(id!==null&&!uxJbValidId(id))return;
+  const mb=document.getElementById('mbox'),y=mb?mb.scrollTop:0;
+  if(typeof bgmForce==='function'){
+    bgmForce(id);
+  }else if(typeof BGM!=='undefined'){
+    BGM.force=id;
+    if(id&&typeof S!=='undefined'&&S&&S.set&&!S.set.bgm){S.set.bgm=true;if(typeof save==='function')save()}
+    if(typeof bgmEnsure==='function')bgmEnsure();
+    BGM.cur=null;
+    if(typeof bgmCheck==='function')bgmCheck();
+  }
+  if(typeof shellSyncBgmBtn==='function')shellSyncBgmBtn();
+  if(typeof sfx==='function')sfx('click');
+  openJukebox();
+  const mb2=document.getElementById('mbox');
+  if(mb2)mb2.scrollTop=y;
+}
+
+function uxJbToggle(){
+  const mb=document.getElementById('mbox'),y=mb?mb.scrollTop:0;
+  if(typeof bgmSet==='function')bgmSet(!(typeof S!=='undefined'&&S&&S.set&&S.set.bgm));
+  else if(typeof bgmQuick==='function')bgmQuick();
+  if(typeof shellSyncBgmBtn==='function')shellSyncBgmBtn();
+  openJukebox();
+  const mb2=document.getElementById('mbox');
+  if(mb2)mb2.scrollTop=y;
+}
+
+function openJukebox(){
+  if(typeof modal!=='function')return;
+  if(typeof BGM_T==='undefined'){
+    modal('<h3>🎶 Máy hát Mèo Xu</h3><p class="dim">Hệ thống nhạc nền đang tải…</p>');
+    return;
+  }
+  const eFn=typeof esc==='function'?esc:s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  const on=!!(typeof S!=='undefined'&&S&&S.set&&S.set.bgm);
+  const forced=typeof BGM!=='undefined'&&BGM&&uxJbValidId(BGM.force)?BGM.force:null;
+  const picked=forced||(typeof BGM!=='undefined'&&BGM&&uxJbValidId(BGM.cur)?BGM.cur:(typeof bgmPick==='function'?bgmPick():'day'));
+  const curTrack=uxJbValidId(picked)?BGM_T[picked]:null;
+  const isSong=!forced&&typeof bgmSrc==='function'&&bgmSrc()!=='auto';
+  const nowName=forced&&curTrack?curTrack.n:(isSong&&typeof bgmSrcName==='function'?bgmSrcName():(curTrack?curTrack.n:'Nhạc nền'));
+  const modeLbl=forced?'🔒 Đang phát bản bạn chọn':'🔄 Tự động theo giờ & thời tiết';
+  const eqHtml='<span class="jb-eq'+(on?'':' off')+'" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+
+  const headHtml=
+    '<div class="jb-head">'+
+      '<div class="jb-now">'+
+        eqHtml+
+        '<div class="jb-now-tx">'+
+          '<small>'+(on?'Đang phát':'Đang tắt nhạc')+' · '+modeLbl+'</small>'+
+          '<b>'+eFn(nowName)+'</b>'+
+        '</div>'+
+      '</div>'+
+      '<div class="jb-ctrl">'+
+        '<button type="button" class="sm'+(!forced?' on':'')+'" onclick="uxJbSelect(null)">🔄 Tự động theo giờ</button>'+
+        '<button type="button" class="sm jb-mute'+(on?' on':'')+'" onclick="uxJbToggle()" aria-pressed="'+(on?'true':'false')+'">'+(on?'🔊 Đang bật':'🔇 Đang tắt')+'</button>'+
+      '</div>'+
+    '</div>';
+
+  const secsHtml=UXP_JB_GROUPS.map(g=>{
+    const validIds=g.ids.filter(id=>uxJbValidId(id));
+    if(!validIds.length)return '';
+    const btns=validIds.map(id=>{
+      const T=BGM_T[id];
+      const isForced=forced===id;
+      const isCur=!forced&&!isSong&&picked===id&&on;
+      const ic=UXP_JB_IC[id]||'🎵';
+      const bpm=T&&T.bpm?T.bpm+' BPM':'';
+      return '<button type="button" class="jb-trk'+(isForced?' on':isCur?' cur':'')+'" onclick="uxJbSelect(\''+id+'\')" aria-pressed="'+(isForced?'true':'false')+'">'+
+        '<span class="jb-ic" aria-hidden="true">'+ic+'</span>'+
+        '<span class="jb-tx"><b>'+eFn(T.n||id)+'</b>'+(bpm?'<small>'+bpm+'</small>':'')+'</span>'+
+        (isForced?'<span class="jb-st" aria-hidden="true">▶</span>':isCur?'<span class="jb-st" aria-hidden="true">•</span>':'')+
+      '</button>';
+    }).join('');
+    return '<section class="jb-sec"><h4 class="jb-sttl">'+g.title+'</h4><div class="jb-grid">'+btns+'</div></section>';
+  }).join('');
+
+  modal('<div class="jb-wrap"><h3>🎶 Máy hát Mèo Xu</h3>'+headHtml+secsHtml+'</div>');
+}
+window.openJukebox=openJukebox;
+
 /* ---------- 4. Phím tắt thông minh cho máy tính ---------- */
 function uxOpenKeys(){
   if(typeof modal!=='function')return;
   const rows=[
     ['1 – 7','Chuyển nhanh 7 mục chính (Phòng, Gacha, Viễn chinh, Cửa hàng, Sưu tập, Thành tựu, Mèo)'],
     ['[ / ]','Đổi sang phòng trước / phòng sau'],
-    ['S','Mở Sổ câu chuyện (Câu chuyện · Trận chiến · Kỷ vật · Nhân vật)'],
+    ['S','Mở Sổ câu chuyện (Câu chuyện · Trận chiến · Tâm sự · Kỷ vật · Nhân vật)'],
+    ['J','Mở Máy hát (chọn trong 13 bản nhạc nền)'],
     ['B','Mở Bản tin con ngõ hôm nay'],
     ['F','Mở bảng Cho ăn'],
     ['M','Mở Trò chơi nhỏ'],
@@ -223,6 +323,7 @@ function uxCanHotkey(e){
   if(typeof S==='undefined'||!S||!(S.tut&&S.tut.done))return false;
   const m=document.getElementById('modal');if(m&&m.style.display==='flex')return false;
   if(document.getElementById('stsc')||document.getElementById('appwel'))return false;
+  if(document.getElementById('htev'))return false;
   if(document.querySelector('.mxd-ov,#wxbook.on,#pwbook.on,#medbook.on,#phalb.on'))return false;
   const gz=document.getElementById('gz');if(gz&&gz.classList.contains('on'))return false;
   const pop=document.getElementById('pop');if(pop&&pop.classList.contains('on'))return false;
@@ -250,6 +351,9 @@ document.addEventListener('keydown',e=>{
   }
   if((k==='s'||k==='S')&&typeof openStory==='function'){
     e.preventDefault();openStory();return;
+  }
+  if((k==='j'||k==='J')&&typeof openJukebox==='function'){
+    e.preventDefault();openJukebox();return;
   }
   if((k==='b'||k==='B')&&typeof openBulletin==='function'){
     e.preventDefault();openBulletin();return;

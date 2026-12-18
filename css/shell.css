@@ -247,6 +247,25 @@ html[data-theme=dark] .mxdock button.mxd-news{
   background:linear-gradient(180deg,#243b52,#1a2c3e);
   color:#dceeff;border-color:#5384b0;
 }
+.mxdock button.mxd-jb{
+  background:linear-gradient(180deg,#f5ebff,#e5d2fb);
+  color:#3d1d66;border-color:#9e78ce;
+}
+html[data-theme=dark] .mxdock button.mxd-jb{
+  background:linear-gradient(180deg,#3c2952,#2b1d3d);
+  color:#f1e3ff;border-color:#9f79cf;
+}
+.mxd-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:18px;height:18px;padding:0 5px;border-radius:999px;
+  font-size:11px;font-weight:800;line-height:1;
+  background:#c83358;color:#ffffff;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.85);
+}
+html[data-theme=dark] .mxd-badge{
+  background:#ff6b8f;color:#240912;
+  box-shadow:0 0 0 1.5px rgba(28,23,27,.85);
+}
 @keyframes mxdPulse{50%{box-shadow:0 0 0 4px rgba(232,170,56,.25),0 6px 16px rgba(212,140,34,.42)}}
 .mxdock button.mxd-edit.on{
   background:linear-gradient(180deg,#f5a2b6,#df7892);
@@ -363,9 +382,9 @@ html[data-theme=dark] .tabs button.on{
   .mxc-tx small{display:block;font-size:11px;color:var(--dim);font-weight:700}
   /* Bộ nút tiện ích chân thanh trái */
   #mxutil{
-    display:flex;align-items:center;justify-content:center;gap:6px;
+    display:flex;align-items:center;justify-content:center;gap:5px;
     position:fixed;left:0;bottom:0;width:176px;height:56px;z-index:16;
-    padding:8px 10px;
+    padding:8px 8px;
     border-top:1px solid var(--glass-b);
     background:var(--glass);
   }
@@ -480,6 +499,81 @@ html[data-theme=dark] .mxt-play{
 .mxt-book{flex:1 1 130px;min-height:48px;font-size:14px;font-weight:800}
 .mxt-hint{margin:10px 0 0;font-size:11.5px;color:var(--dim)}
 
+/* --- 9. Máy hát ấm cúng (Jukebox Modal .jb-*) --- */
+.jb-wrap{text-align:left}
+.jb-wrap h3{text-align:center;margin:0 0 10px}
+.jb-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:11px 13px;margin:0 0 12px;border-radius:14px;
+  background:linear-gradient(135deg,#fff5dc,#f6e4bc);
+  border:1.5px solid #c9922c;color:#3f2408;
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset,var(--sh-sm);
+}
+html[data-theme=dark] .jb-head{
+  background:linear-gradient(135deg,#3b2d1e,#2b211a);
+  border-color:#cf983c;color:#fff1d4;
+  box-shadow:0 1px 0 rgba(255,240,210,.08) inset,var(--sh-sm);
+}
+.jb-now{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 200px}
+.jb-now-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.jb-now-tx small{font-size:11.5px;font-weight:700;color:#74480b;line-height:1.25}
+html[data-theme=dark] .jb-now-tx small{color:#f2ce85}
+.jb-now-tx b{font-size:15px;line-height:1.25;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jb-ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.jb-ctrl button{min-height:36px;font-weight:700}
+.jb-eq{
+  flex:none;display:inline-flex;align-items:flex-end;justify-content:center;gap:2.5px;
+  width:24px;height:22px;padding:3px;border-radius:8px;
+  background:rgba(154,100,8,.14);border:1px solid rgba(154,100,8,.3);
+}
+html[data-theme=dark] .jb-eq{
+  background:rgba(245,202,100,.14);border-color:rgba(245,202,100,.34);
+}
+.jb-eq i{
+  display:block;width:3px;height:14px;border-radius:2px;
+  background:#b86c14;transform-origin:bottom;
+  animation:jbEq 1.05s ease-in-out infinite;
+}
+html[data-theme=dark] .jb-eq i{background:#f5ca64}
+.jb-eq i:nth-child(1){animation-delay:0s}
+.jb-eq i:nth-child(2){animation-delay:.18s}
+.jb-eq i:nth-child(3){animation-delay:.36s}
+.jb-eq i:nth-child(4){animation-delay:.12s}
+.jb-eq.off i{animation:none;transform:scaleY(.28);opacity:.45}
+@keyframes jbEq{
+  0%,100%{transform:scaleY(.28)}
+  35%{transform:scaleY(1)}
+  65%{transform:scaleY(.52)}
+}
+.jb-sec{margin:0 0 11px}
+.jb-sec:last-child{margin-bottom:0}
+.jb-sttl{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--gold);letter-spacing:.2px}
+.jb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px}
+.jb-trk{
+  display:flex;align-items:center;gap:8px;width:100%;min-height:46px;
+  padding:7px 10px;border-radius:12px;text-align:left;
+  background:var(--panel);color:var(--ink);border-color:var(--line);
+}
+.jb-trk.cur{
+  border-color:var(--gold);
+  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--gold) 30%,transparent);
+}
+.jb-trk.on{
+  background:linear-gradient(180deg,#f5a6b9,#e17c96);
+  color:#481322;border-color:#b85872;
+}
+html[data-theme=dark] .jb-trk.on{
+  background:linear-gradient(180deg,#a63a57,#842841);
+  color:#fff6f8;border-color:#e99bad;
+}
+.jb-ic{flex:none;font-size:18px;line-height:1}
+.jb-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.jb-tx b{font-size:13px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jb-tx small{font-size:11px;font-weight:600;color:var(--dim);line-height:1.2}
+.jb-trk.on .jb-tx small{color:#5e1b2f}
+html[data-theme=dark] .jb-trk.on .jb-tx small{color:#ffdbe5}
+.jb-st{flex:none;font-size:13px;font-weight:800}
+
 @media(max-width:600px){
   .mxdock{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .mxdock::-webkit-scrollbar{display:none}
@@ -487,5 +581,6 @@ html[data-theme=dark] .mxt-play{
   .mxsbar{padding:8px 10px}
 }
 @media(prefers-reduced-motion:reduce){
-  .mxdock button.mxd-story.hot,#mxtitle,.mxt-card,.mxsbar,.cell{animation:none!important;transition:none!important}
+  .mxdock button.mxd-story.hot,#mxtitle,.mxt-card,.mxsbar,.cell,.jb-eq i{animation:none!important;transition:none!important}
+  .jb-eq i{transform:scaleY(.65)}
 }

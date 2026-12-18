@@ -44,6 +44,7 @@
 .ct-wpn.S{background:rgba(236,78,78,.28);border-color:#ff6b6b;color:#ffd0d0}
 .ct-wpn.R{background:rgba(76,174,255,.28);border-color:#6bc2ff;color:#d6eeff}
 .ct-wpn.L{background:rgba(255,212,68,.28);border-color:#ffe066;color:#fff6c2}
+.ct-wpn.H{background:linear-gradient(135deg,rgba(46,232,255,.28),rgba(255,108,184,.28));border-color:#56f0ff;color:#e0fbff}
 
 .ct-sp{
   position:relative;display:inline-flex;align-items:center;gap:5px;
@@ -103,7 +104,7 @@
 .ct-ov{
   position:absolute;inset:0;z-index:4;
   display:none;flex-direction:column;align-items:center;justify-content:center;
-  padding:18px;text-align:center;
+  padding:14px;text-align:center;overflow-y:auto;
   background:rgba(12,8,18,.78);
   backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
 }
@@ -211,4 +212,11 @@
   .ct-acts{gap:5px}
   .ct-acts button{width:48px;height:42px;min-height:42px;font-size:10.5px}
   .ct-acts button.fire{width:54px}
+  .ct-ov{padding:6px;justify-content:flex-start}
+  .ct-ov-box{margin:auto;max-height:100%;overflow-y:auto;padding:10px 12px}
+  .ct-ov-box h2{font-size:16px;margin-bottom:3px}
+  .ct-ov-box .ct-rank{width:32px;height:32px;font-size:18px;margin-bottom:4px}
+  .ct-ov-box p{font-size:12px;margin-bottom:6px;line-height:1.35}
+  .ct-ov-box .ct-stats{margin-bottom:8px;gap:4px}
+  .ct-ov-act button{min-height:34px;padding:4px 10px;font-size:12px}
 }

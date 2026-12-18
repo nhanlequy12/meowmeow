@@ -68,7 +68,10 @@ const SFX_V={
   ult:(ac,d,t)=>{sfxNote(ac,d,t,'triangle',130,44,.26,.38,.006,420,.22);[523.3,659.3,784,1046.5].forEach((f,i)=>sfxNote(ac,d,t+i*.035,'triangle',f,f*1.04,.17,.22,.005,2800,.12));sfxNote(ac,d,t+.09,'sine',1568,2093,.18,.14,.008,0,.15)},
   combo:(ac,d,t)=>{sfxNote(ac,d,t,'sine',880,880,.05,.34,.002);sfxNote(ac,d,t,'sine',1760,1760,.035,.09,.002);sfxNote(ac,d,t+.038,'sine',1318.5,1318.5,.058,.36,.002);sfxNote(ac,d,t+.038,'sine',2637,2637,.04,.1,.002)},
   boss_warn:(ac,d,t)=>{[370,523.3,370,523.3].forEach((f,i)=>sfxNote(ac,d,t+i*.06,'square',f,f*1.03,.058,.24,.004,1900,.04))},
-  shield:(ac,d,t)=>{[392,493.9,587.3].forEach((f,i)=>{sfxNote(ac,d,t+i*.012,'sine',f,f*1.01,.14,.22,.035);sfxNote(ac,d,t+i*.012,'sine',f*2,f*2,.11,.06,.03)})}
+  shield:(ac,d,t)=>{[392,493.9,587.3].forEach((f,i)=>{sfxNote(ac,d,t+i*.012,'sine',f,f*1.01,.14,.22,.035);sfxNote(ac,d,t+i*.012,'sine',f*2,f*2,.11,.06,.03)})},
+  homing:(ac,d,t)=>{sfxNote(ac,d,t,'triangle',520,1280,.095,.28,.004,3200,.085);sfxNote(ac,d,t+.012,'sine',1040,1920,.08,.12,.004,0,.07)},
+  heart_chime:(ac,d,t)=>{[698.5,880,1046.5,1396.9].forEach((f,i)=>{sfxNote(ac,d,t+i*.065,'sine',f,f,.32,.22,.008);sfxNote(ac,d,t+i*.065,'sine',f*2,f*2,.16,.065,.006)})},
+  firework:(ac,d,t)=>{sfxNote(ac,d,t,'triangle',240,70,.11,.34,.003,950,.09);[1568,2093,2637,1760,2349].forEach((f,i)=>sfxNote(ac,d,t+.035+i*.026,'sine',f,f*1.08,.055,.11,.003,0,.04))}
 };
 // tiếng thoại mềm theo từng nhân vật cốt truyện (kiểu Animal Crossing, rất nhỏ và êm)
 let SFX_VT=0;

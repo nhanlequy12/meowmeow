@@ -1,9 +1,9 @@
 "use strict";
-/* ============ MÈO XU: CHẾ ĐỘ BẮN SÚNG 2D KIỂU CONTRA — BLOCKBUSTER EDITION (js/story-contra.js) ============
+/* ============ MÈO XU: CHẾ ĐỘ BẮN SÚNG 2D KIỂU CONTRA — SUPER ARCADE EDITION (js/story-contra.js) ============
    Nạp sau js/story-ui.js và js/bgm.js.
-   - 6 màn hành động bắn súng 2D (5 màn cốt truyện + Màn 6 Biển Bão Đảo Mèo với Leviathan-Mecha) + Chế độ Boss Rush 6 Boss liên hoàn.
-   - 4 Chiến binh Mèo tùy chọn (Xoài, Mun, Nghệ, Khói), mỗi bé có chỉ số riêng & Tuyệt chiêu [Q] riêng khi đầy 100% SP.
-   - Hit-stop, Combo x2/x5/x10, Damage Popups, Thời tiết động theo từng màn, Kỷ lục hạng S/A/B/C lưu cục bộ (không ghi vào S).
+   - 7 màn hành động bắn súng 2D (5 màn cốt truyện + Màn 6 Biển Bão Đảo Mèo + Màn 7 Pháo Đài Bay Hắc Long) + Boss Rush 7/7 + Sinh Tồn Vô Tận.
+   - 5 Chiến binh Mèo/Cáo tùy chọn (Xoài, Mun, Nghệ, Khói, Lão Cáo mở khóa Lv15/Ch14), mỗi nhân vật có chỉ số & Tuyệt chiêu [Q] riêng.
+   - Vũ khí [S] 5 tia, [R] Siêu tốc, [L] Laser, [H] Tên Lửa Cá Đuổi tự tìm mục tiêu; Hit-stop, Combo x2/x5/x10, Kỷ lục cục bộ (không ghi vào S).
    - Bàn phím: WASD/Mũi tên, J/Z bắn, K/Space nhảy kép, Shift/L lướt né, Q/E Tuyệt chiêu; và nút cảm ứng trên màn hình. */
 
 const STCT_REC_KEY='meoxu_contra_rec_v1';
@@ -17,6 +17,7 @@ const STCT={
   cb:null,
   hero:'xoai',
   rush:false,
+  endless:false,
   rushIdx:0,
   rushScore:0,
   rushTime:0,
@@ -41,6 +42,9 @@ const STCT_HEROES=[
   {id:'khoi',name:'Khói',role:'Lôi thần',ultName:'Lôi Đình Bầu Trời',
    ultDesc:'Giáng 5 cột sét vàng-xanh đánh thẳng Boss (18 sát thương), diệt quái & xóa sạch đạn địch!',
    spd:206,fireMul:0.84,hpBonus:0,col:'#5fa3c7'},
+  {id:'cao',name:'Lão Cáo',role:'Kiếm Ảnh Hoàn Lương',ultName:'Bóng Đêm Chuộc Lỗi',
+   ultDesc:'Làm chậm địch & đạn 60% trong 2,5s + phóng 14 lưỡi kiếm trăng đỏ-vàng xuyên thấu & xóa đạn gần!',
+   spd:210,fireMul:0.9,hpBonus:0,col:'#c94242',unlockLv:15,unlockCh:14},
 ];
 
 const STCT_PAL={
@@ -48,6 +52,7 @@ const STCT_PAL={
   mun: {fur:'#302c3b',fur2:'#1d1a26',ear:'#c48a9c',eye:'#ffd84a',band:'#a86eff'},
   nghe:{fur:'#eba03f',fur2:'#b86d1c',ear:'#f4b6a0',eye:'#52e092',band:'#d93232'},
   khoi:{fur:'#8299b8',fur2:'#576d8c',ear:'#dfb0be',eye:'#96f0ff',band:'#4ee6ff'},
+  cao: {fur:'#c95832',fur2:'#7a261a',ear:'#2b1e24',eye:'#ffdf6b',band:'#f2c14e'},
 };
 
 const STCT_TH={
@@ -57,6 +62,7 @@ const STCT_TH={
   tower:    {sky1:'#1c102e',sky2:'#3c2159',ground:'#352b44',top:'#685880',acc:'#c288ff',moon:'#e6d0ff'},
   fortress: {sky1:'#220a12',sky2:'#521420',ground:'#331b22',top:'#73323e',acc:'#ff5858',moon:'#ff8a7a'},
   storm_sea:{sky1:'#071324',sky2:'#163452',ground:'#3b281c',top:'#6e4d36',acc:'#4ee6ff',moon:'#c6f4ff'},
+  sky_cloud:{sky1:'#14254c',sky2:'#3b598a',ground:'#3f485e',top:'#8899ba',acc:'#ff7a92',moon:'#fff2c8'},
 };
 
 const STCT_STAGES_FALLBACK=[
@@ -67,35 +73,51 @@ const STCT_STAGES_FALLBACK=[
   {id:4,name:'Pháo Đài Đèn Đỏ — Trận Cuối',boss:'Đại Tướng Mecha-Kuro',theme:'fortress',hero:'xoai',hp:120,phases:2,desc:''},
   {id:5,name:'Đại Hải Chiến Bão Đêm',boss:'Leviathan-Mecha',theme:'storm_sea',hero:'xoai',hp:155,phases:2,
    desc:'Thủy quái cơ khí Leviathan-Mecha trồi lên giữa biển bão Đảo Mèo! Né tia Hydro-Laser, cột nước phun và hạ gục quái thú thép!'},
+  {id:6,name:'Đỉnh Mây Hắc Long',boss:'Pháo Đài Bay Hắc Long',theme:'sky_cloud',hero:'cao',hp:175,phases:2,
+   desc:'Pháo Đài Bay Hắc Long xé toạc tầng mây! Né tia Hắc Long Laser, mưa thiên thạch đỏ và đánh chìm chiến hạm bầu trời!'},
 ];
 
 function ctStageCfg(stageIdx){
-  const idx=Math.max(0,Math.min(5,stageIdx|0));
+  const idx=Math.max(0,Math.min(6,stageIdx|0));
   if(typeof STORY_BOSSES!=='undefined'&&STORY_BOSSES[idx])return STORY_BOSSES[idx];
   return STCT_STAGES_FALLBACK[idx]||STCT_STAGES_FALLBACK[0];
 }
+
+function contraHeroUnlocked(id){
+  if(id!=='cao')return true;
+  if(typeof S==='undefined'||!S)return true;
+  return S.level>=15||!!(S.story&&(S.story.ch>=14||(Array.isArray(S.story.got)&&S.story.got.includes(14))));
+}
+window.contraHeroUnlocked=contraHeroUnlocked;
 
 function ctHeroById(id){
   return STCT_HEROES.find(h=>h.id===id)||STCT_HEROES[0];
 }
 
+function ctResolveHero(id){
+  const h=STCT_HEROES.find(x=>x.id===id);
+  if(h&&contraHeroUnlocked(h.id))return h;
+  return STCT_HEROES[0];
+}
+
 function ctSavedHero(){
   try{
     const id=localStorage.getItem(STCT_HERO_KEY);
-    if(id&&STCT_HEROES.some(h=>h.id===id))return id;
+    if(id&&STCT_HEROES.some(h=>h.id===id)&&contraHeroUnlocked(id))return id;
   }catch(_){}
   return null;
 }
 
 function ctSaveHero(id){
   try{
-    if(STCT_HEROES.some(h=>h.id===id))localStorage.setItem(STCT_HERO_KEY,id);
+    if(STCT_HEROES.some(h=>h.id===id)&&contraHeroUnlocked(id))localStorage.setItem(STCT_HERO_KEY,id);
   }catch(_){}
 }
 
 window.contraHeroes=()=>STCT_HEROES.map(h=>Object.assign({},h));
 window.contraBgmActive=()=>{
   if(!STCT.on)return false;
+  if(STCT.endless||STCT.stage===6)return 'story_sky';
   if(STCT.rush||STCT.stage===5)return 'story_epic';
   return 'story_boss';
 };
@@ -118,16 +140,36 @@ function ctCalcRank(score,hp,maxHp,maxCombo,timeSec,isRush){
   return tot>=86?'S':tot>=66?'A':tot>=46?'B':'C';
 }
 
+function ctCleanRec(r){
+  if(!r||typeof r!=='object')return null;
+  const sc=Number.isFinite(+r.score)?Math.max(0,Math.round(+r.score)):0;
+  const tm=Number.isFinite(+r.time)?Math.max(0,Math.round(+r.time)):0;
+  const wv=r.wave!=null&&Number.isFinite(+r.wave)?Math.max(0,Math.round(+r.wave)):undefined;
+  const mc=r.maxCombo!=null&&Number.isFinite(+r.maxCombo)?Math.max(0,Math.round(+r.maxCombo)):undefined;
+  const rk=['S','A','B','C'].includes(r.rank)?r.rank:'C';
+  const out={score:sc,rank:rk,time:tm,hero:typeof r.hero==='string'?r.hero:'xoai'};
+  if(wv!==undefined)out.wave=wv;
+  if(mc!==undefined)out.maxCombo=mc;
+  return out;
+}
+
 function contraRecords(){
-  const def={stages:{},rush:null};
+  const def={stages:{},rush:null,endless:null};
   try{
     const raw=localStorage.getItem(STCT_REC_KEY);
     if(!raw)return def;
     const p=JSON.parse(raw);
     if(!p||typeof p!=='object')return def;
+    const stages={};
+    if(p.stages&&typeof p.stages==='object'){
+      for(const k of Object.keys(p.stages)){
+        if(/^[0-9]+$/.test(k)){const c=ctCleanRec(p.stages[k]);if(c)stages[k]=c}
+      }
+    }
     return {
-      stages:(p.stages&&typeof p.stages==='object')?p.stages:{},
-      rush:(p.rush&&typeof p.rush==='object')?p.rush:null,
+      stages,
+      rush:ctCleanRec(p.rush),
+      endless:ctCleanRec(p.endless),
     };
   }catch(_){
     return def;
@@ -135,17 +177,31 @@ function contraRecords(){
 }
 window.contraRecords=contraRecords;
 
+function ctClearPad(){
+  STCT.pad={};
+  if(typeof document!=='undefined'){
+    document.querySelectorAll('#ct-pad button.act').forEach(b=>b.classList.remove('act'));
+  }
+}
+
 function ctSaveRecord(key,rec){
   const rankV=r=>r==='S'?4:r==='A'?3:r==='B'?2:1;
+  const clean=ctCleanRec(rec);
+  if(!clean)return {isBest:false,best:null};
   const data=contraRecords();
-  const prev=key==='rush'?data.rush:data.stages[key];
-  const better=!prev||rec.score>prev.score||(rec.score===prev.score&&rankV(rec.rank)>rankV(prev.rank));
+  const prev=key==='rush'?data.rush:key==='endless'?data.endless:data.stages[key];
+  const pw=prev&&Number.isFinite(+prev.wave)?+prev.wave:0;
+  const ps=prev&&Number.isFinite(+prev.score)?+prev.score:0;
+  const better=key==='endless'
+    ?(!prev||(clean.wave||0)>pw||((clean.wave||0)===pw&&clean.score>ps))
+    :(!prev||clean.score>ps||(clean.score===ps&&rankV(clean.rank)>rankV(prev.rank)));
   if(better){
-    if(key==='rush')data.rush=rec;
-    else data.stages[key]=rec;
+    if(key==='rush')data.rush=clean;
+    else if(key==='endless')data.endless=clean;
+    else data.stages[key]=clean;
     try{localStorage.setItem(STCT_REC_KEY,JSON.stringify(data))}catch(_){}
   }
-  return {isBest:better,best:better?rec:prev};
+  return {isBest:better,best:better?clean:prev};
 }
 
 /* ---------- Khởi tạo DOM overlay #stcontra ---------- */
@@ -184,7 +240,7 @@ function ctEnsureDom(){
       '</div>'+
       '<div class="ct-help">'+
         '<span>Di chuyển & ngắm 8 hướng: <kbd>WASD</kbd> / <kbd>←↑↓→</kbd> · Nhảy kép: <kbd>Space</kbd> / <kbd>K</kbd> · Bắn: <kbd>J</kbd> / <kbd>Z</kbd> · Lướt né: <kbd>Shift</kbd> / <kbd>L</kbd> · Tuyệt chiêu: <kbd>Q</kbd> / <kbd>E</kbd></span>'+
-        '<span>Bắn hộp bay lấy <b style="color:#ff8484">[S]</b> 5 tia · <b style="color:#78c8ff">[R]</b> Siêu tốc · <b style="color:#ffe470">[L]</b> Laser</span>'+
+        '<span>Bắn hộp bay lấy <b style="color:#ff8484">[S]</b> 5 tia · <b style="color:#78c8ff">[R]</b> Siêu tốc · <b style="color:#ffe470">[L]</b> Laser · <b style="color:#56f0ff">[H]</b> Cá Đuổi</span>'+
       '</div>'+
       '<div class="ct-pad" id="ct-pad">'+
         '<div class="ct-dpad">'+
@@ -203,14 +259,16 @@ function ctEnsureDom(){
   el.querySelector('#ct-exit').addEventListener('click',()=>contraClose());
   el.querySelector('#ct-retry').addEventListener('click',e=>{
     e.currentTarget.blur();
-    if(STCT.rush)contraOpenRush({hero:STCT.hero});
+    if(STCT.endless)contraOpenEndless({hero:STCT.hero});
+    else if(STCT.rush)contraOpenRush({hero:STCT.hero});
     else ctStartStage(STCT.stage);
   });
   el.querySelector('#ct-easy').addEventListener('click',e=>{
     e.currentTarget.blur();
     STCT.easy=!STCT.easy;
     ctSyncEasyBtn();
-    if(STCT.rush)contraOpenRush({hero:STCT.hero});
+    if(STCT.endless)contraOpenEndless({hero:STCT.hero});
+    else if(STCT.rush)contraOpenRush({hero:STCT.hero});
     else ctStartStage(STCT.stage);
   });
   el.querySelector('#ct-sp').addEventListener('click',e=>{
@@ -219,11 +277,13 @@ function ctEnsureDom(){
   });
   el.querySelector('#ct-hero').addEventListener('click',e=>{
     e.currentTarget.blur();
-    const cur=STCT_HEROES.findIndex(h=>h.id===STCT.hero);
-    const next=STCT_HEROES[(cur+1)%STCT_HEROES.length];
+    const list=STCT_HEROES.filter(h=>contraHeroUnlocked(h.id));
+    const cur=list.findIndex(h=>h.id===STCT.hero);
+    const next=list[(cur+1)%list.length]||STCT_HEROES[0];
     STCT.hero=next.id;
     ctSaveHero(next.id);
-    if(STCT.rush)contraOpenRush({hero:STCT.hero});
+    if(STCT.endless)contraOpenEndless({hero:STCT.hero});
+    else if(STCT.rush)contraOpenRush({hero:STCT.hero});
     else ctStartStage(STCT.stage);
   });
   // Gắn nút cảm ứng / chuột
@@ -268,6 +328,14 @@ function ctSfx(k){if(typeof sfx==='function')sfx(k)}
 
 /* ---------- Tạo màn chơi & Boss ---------- */
 function ctMakePlatforms(stageIdx){
+  if(stageIdx===6){
+    // Sàn thép lơ lửng trên tầng mây (đường tiến & đấu trường Pháo Đài Bay Hắc Long)
+    return [
+      {x:140,y:250,w:118},{x:310,y:198,w:122},{x:485,y:246,w:118},{x:660,y:192,w:128},
+      {x:875,y:252,w:108},{x:1025,y:198,w:120},{x:1195,y:250,w:108},
+      {x:945,y:144,w:98},{x:1135,y:144,w:98},
+    ];
+  }
   if(stageIdx===5){
     // Boong tàu & đài quan sát giữa biển bão Đảo Mèo
     return [
@@ -293,9 +361,10 @@ function ctMakePlatforms(stageIdx){
 
 function ctStartStage(stageIdx,opts){
   opts=opts||{};
-  const cfg=ctStageCfg(stageIdx);
+  const isEnd=!!(opts.endless||STCT.endless);
+  const cfg=ctStageCfg(isEnd?6:stageIdx);
   STCT.stage=cfg.id;
-  const hero=ctHeroById(opts.hero||STCT.hero||ctSavedHero()||cfg.hero||'xoai');
+  const hero=ctResolveHero(opts.hero||STCT.hero||ctSavedHero()||cfg.hero||'xoai');
   STCT.hero=hero.id;
   const maxHp=(STCT.easy?5:3)+hero.hpBonus;
   const arenaX=840;
@@ -303,14 +372,14 @@ function ctStartStage(stageIdx,opts){
   const floorY=316;
   const rk=opts.rushKeep||null;
   const startHp=rk?Math.min(maxHp,Math.max(1,rk.hp)):maxHp;
-  const startX=STCT.rush?arenaX-160:68;
-  const startCam=STCT.rush?arenaX-180:0;
+  const startX=isEnd?(arenaX+120):(STCT.rush?arenaX-160:68);
+  const startCam=isEnd?arenaX:(STCT.rush?arenaX-180:0);
 
   STCT.G={
     cfg,
     hero,
-    themeKey:cfg.theme||'alley',
-    theme:STCT_TH[cfg.theme]||STCT_TH.alley,
+    themeKey:isEnd?'sky_cloud':(cfg.theme||'alley'),
+    theme:STCT_TH[isEnd?'sky_cloud':cfg.theme]||STCT_TH.alley,
     pal:STCT_PAL[hero.id]||STCT_PAL.xoai,
     worldW,arenaX,floorY,
     camX:startCam,
@@ -319,22 +388,25 @@ function ctStartStage(stageIdx,opts){
     combo:rk?rk.combo:0,
     comboT:rk&&rk.combo>0?3.2:0,
     maxCombo:rk?rk.maxCombo:0,
-    state:'play', // 'play' | 'boss_warn' | 'boss' | 'rush_next' | 'win' | 'lose'
+    state:isEnd?'endless':'play', // 'play' | 'boss_warn' | 'boss' | 'rush_next' | 'endless' | 'win' | 'lose'
     warnT:0,
     rushNextT:0,
+    wave:1,
+    waveGap:0,
+    slowT:0,
     hitStop:0,
     shake:0,
     flash:0,
     banner:null,
     winRank:'B',
     winMeta:null,
-    plats:ctMakePlatforms(cfg.id),
+    plats:ctMakePlatforms(isEnd?6:cfg.id),
     p:{
       x:startX,y:floorY,vx:0,vy:0,w:22,h:28,
       dir:1,onGround:true,jumps:2,crouch:false,
-      hp:startHp,maxHp,inv:STCT.rush?.6:0,phantomT:0,dashT:0,dashCd:0,
+      hp:startHp,maxHp,inv:(STCT.rush||isEnd)?.6:0,phantomT:0,dashT:0,dashCd:0,
       sp:rk?rk.sp:0,
-      wpn:rk?rk.wpn:'N', // N (normal) | S (spread) | R (rapid) | L (laser)
+      wpn:rk?rk.wpn:'N', // N (normal) | S (spread) | R (rapid) | L (laser) | H (homing)
       fireCd:0,prevJump:false,prevDash:false,prevUlt:false,
       aimX:1,aimY:0,walkT:0,muzzle:0,
     },
@@ -347,24 +419,28 @@ function ctStartStage(stageIdx,opts){
     floats:[],
     ultFx:[],     // hiệu ứng tuyệt chiêu (sóng thần, cột sét)
     geysers:[],   // cột nước phun của Leviathan-Mecha
-    nextSpawnX:STCT.rush?99999:240,
-    capT:STCT.rush?1.2:4.5,
+    meteors:[],   // thiên thạch rơi của Pháo Đài Bay Hắc Long
+    nextSpawnX:(STCT.rush||isEnd)?99999:240,
+    capT:isEnd?5.5:(STCT.rush?1.2:4.5),
     boss:null,
   };
 
   if(STCT.rush){
     // Boss Rush: thả ngay 1 hộp vũ khí đầu màn để vào nhịp hành động tức thì
-    STCT.G.caps.push({x:startCam+20,y:96,vx:118,kind:rk?'H':'S',t:0});
+    STCT.G.caps.push({x:startCam+20,y:96,vx:118,kind:rk?'HP':'S',t:0});
   }
 
   const nmEl=document.getElementById('ct-name');
   const sbEl=document.getElementById('ct-sub');
   if(nmEl){
-    nmEl.textContent=STCT.rush
-      ?('🔥 BOSS RUSH '+(STCT.rushIdx+1)+'/6: '+cfg.name)
-      :('⚔️ Màn '+(cfg.id+1)+': '+cfg.name);
+    nmEl.textContent=isEnd
+      ?'♾️ Sinh Tồn Vô Tận'
+      :STCT.rush
+        ?('🔥 BOSS RUSH '+(STCT.rushIdx+1)+'/7: '+cfg.name)
+        :('⚔️ Màn '+(cfg.id+1)+': '+cfg.name);
   }
-  if(sbEl)sbEl.textContent='Boss: '+cfg.boss;
+  if(sbEl)sbEl.textContent=isEnd?'♾️ SÓNG 1':('Boss: '+cfg.boss);
+  if(isEnd)ctSpawnEndlessWave(STCT.G);
   ctHideOv();
   ctUpdateHud();
   if(typeof bgmCheck==='function')try{bgmCheck()}catch(_){}
@@ -372,17 +448,23 @@ function ctStartStage(stageIdx,opts){
   STCT.lastT=performance.now();
 }
 
-function ctSpawnBoss(G){
-  const idx=G.cfg.id;
+function ctSpawnBoss(G,ov){
+  ov=ov||{};
+  const idx=ov.idx!=null?ov.idx:G.cfg.id;
+  const hp=ov.hp!=null?ov.hp:G.cfg.hp;
+  const name=ov.name||G.cfg.boss;
+  const phases=ov.phases!=null?ov.phases:(G.cfg.phases||1);
   G.boss={
     idx,
-    name:G.cfg.boss,
+    name,
+    isMini:!!ov.isMini,
+    phases,
     x:G.arenaX+540,
     y:G.floorY,
-    w:idx===5?96:idx===4?82:idx===2?92:74,
-    h:idx===5?94:idx===4?98:idx===3?76:66,
-    hp:G.cfg.hp,
-    maxHp:G.cfg.hp,
+    w:idx===6?104:idx===5?96:idx===4?82:idx===2?92:74,
+    h:idx===6?88:idx===5?94:idx===4?98:idx===3?76:66,
+    hp,
+    maxHp:hp,
     phase:1,
     t:0,
     atkT:1.15,
@@ -395,21 +477,24 @@ function ctSpawnBoss(G){
   };
   if(idx===3||idx===4)G.boss.y=185;
   if(idx===5)G.boss.y=205;
+  if(idx===6)G.boss.y=192;
 }
 
 function ctUpdateHud(){
   const G=STCT.G;if(!G)return;
   const hrEl=document.getElementById('ct-hero');
   if(hrEl){
-    hrEl.textContent='🐱 '+G.hero.name;
+    hrEl.textContent=(G.hero.id==='cao'?'🦊 ':'🐱 ')+G.hero.name;
     hrEl.style.borderColor=G.hero.col;
-    hrEl.title=G.hero.name+' · '+G.hero.role+' — Ult [Q]: '+G.hero.ultName+' (Bấm để đổi mèo)';
+    hrEl.title=G.hero.name+' · '+G.hero.role+' — Ult [Q]: '+G.hero.ultName+' (Bấm để đổi chiến binh)';
   }
+  const sbEl=document.getElementById('ct-sub');
+  if(sbEl&&STCT.endless)sbEl.textContent='♾️ SÓNG '+G.wave;
   const hpEl=document.getElementById('ct-hp');
   if(hpEl)hpEl.textContent='❤️'.repeat(Math.max(0,G.p.hp))+'🖤'.repeat(Math.max(0,G.p.maxHp-G.p.hp));
   const wEl=document.getElementById('ct-wpn');
   if(wEl){
-    const map={N:'🔫 Cá Khô',S:'🔥 [S] Bắn 5 Tia',R:'⚡ [R] Siêu Tốc',L:'✨ [L] Laser Cá Thu'};
+    const map={N:'🔫 Cá Khô',S:'🔥 [S] Bắn 5 Tia',R:'⚡ [R] Siêu Tốc',L:'✨ [L] Laser Cá Thu',H:'🚀 [H] Cá Đuổi'};
     wEl.textContent=map[G.p.wpn]||map.N;
     wEl.className='ct-wpn'+(G.p.wpn!=='N'?' '+G.p.wpn:'');
   }
@@ -502,23 +587,34 @@ function ctDamageBoss(G,dmg,hx,hy,opts){
     bs.hp=0;
     G.hitStop=.045;
     G.shake=.65;G.flash=.45;
-    G.eBullets=[];G.enemies=[];G.geysers=[];
+    G.eBullets=[];G.geysers=[];G.meteors=[];
     const by=bs.y-bs.h/2;
     ctPart(G,bs.x,by,'#ff6e40',36,210,5);
     ctPart(G,bs.x,by,'#ffe87a',28,160,4);
-    G.score+=Math.round(2000*ctComboMul(G.combo));
     ctSfx('victory');
+
+    if(STCT.endless){
+      const bonus=Math.round(800*ctComboMul(G.combo));
+      G.score+=bonus;
+      G.boss=null;
+      ctFloat(G,bs.x,by-14,'🏆 HẠ MINI-BOSS +'+bonus,'#ffe868');
+      ctUpdateHud();
+      return true;
+    }
+
+    G.enemies=[];
+    G.score+=Math.round(2000*ctComboMul(G.combo));
 
     if(STCT.rush){
       STCT.rushScore=G.score;
       STCT.rushTime+=G.t;
       STCT.rushMaxCombo=Math.max(STCT.rushMaxCombo,G.maxCombo);
-      if(STCT.rushIdx<5){
+      if(STCT.rushIdx<6){
         G.p.hp=Math.min(G.p.maxHp,G.p.hp+1);
         G.state='rush_next';
         G.rushNextT=1.4;
         G.banner={
-          txt:'🏆 HẠ BOSS '+(STCT.rushIdx+1)+'/6! CHUẨN BỊ BOSS TIẾP THEO...',
+          txt:'🏆 HẠ BOSS '+(STCT.rushIdx+1)+'/7! CHUẨN BỊ BOSS TIẾP THEO...',
           col:'#ffe266',t:1.4,max:1.4
         };
         ctFloat(G,G.p.x,G.p.y-34,'+1 ❤️ Hồi phục!','#ff90b0');
@@ -609,6 +705,29 @@ function ctTriggerUlt(G){
       life:1.55,max:1.55,bossTick:0
     });
     ctPart(G,p.x,oy,'#4ee6ff',26,170,4.5);
+  }else if(hero.id==='cao'){
+    // Lão Cáo — Bóng Đêm Chuộc Lỗi: làm chậm địch & đạn 60% trong 2.5s + xóa đạn trong 155px + 14 lưỡi kiếm trăng đỏ-vàng xuyên thấu
+    G.slowT=2.5;
+    p.inv=Math.max(p.inv,0.8);
+    const kept=[];
+    for(const eb of G.eBullets){
+      if(Math.hypot(eb.x-p.x,eb.y-(p.y-14))<=155){
+        ctPart(G,eb.x,eb.y,'#ff745c',4,90,2.8);
+      }else kept.push(eb);
+    }
+    G.eBullets=kept;
+    const base=p.dir>0?0:Math.PI;
+    for(let i=0;i<14;i++){
+      const spread=(i/13-0.5)*1.85;
+      const a=base+spread;
+      G.pBullets.push({
+        x:ox,y:oy,vx:Math.cos(a)*465,vy:Math.sin(a)*465,
+        r:6.2,dmg:2.3,col:'#e83b48',core:'#ffe268',
+        pierce:true,hitSet:new Set(),life:1.65,kind:'crescent',noSp:true,crit:true
+      });
+    }
+    ctPart(G,ox,oy,'#e83b48',18,160,4);
+    ctPart(G,ox,oy,'#ffe268',12,135,3.2);
   }else{
     // Khói — Lôi Đình Bầu Trời: 5 cột sét vàng-xanh đánh thẳng quái & Boss (18 tổng sát thương lên Boss) + xóa đạn địch
     ctClearEnemyBullets(G,'#7ef4ff');
@@ -663,6 +782,17 @@ function ctFire(G){
     G.pBullets.push({x:ox,y:oy,vx:Math.cos(baseAng)*620,vy:Math.sin(baseAng)*620,r:5.5,dmg:2.2,col:'#ffe252',core:'#ffffff',pierce:true,life:1.0,hitSet:new Set()});
     p.fireCd=.23*fm;
     ctSfx('laser');
+  }else if(p.wpn==='H'){
+    for(const da of [-0.34,0.34]){
+      const a=baseAng+da;
+      G.pBullets.push({
+        x:ox,y:oy,vx:Math.cos(a)*345,vy:Math.sin(a)*345,
+        r:4.5,dmg:1.25,col:'#38e8ff',core:'#ff7ac8',
+        pierce:false,homing:true,turnRate:6.5,spd:345,life:2.1,kind:'hfish'
+      });
+    }
+    p.fireCd=.25*fm;
+    ctSfx('homing');
   }else{
     G.pBullets.push({x:ox,y:oy,vx:Math.cos(baseAng)*470,vy:Math.sin(baseAng)*470,r:3.8,dmg:1.25,col:'#ffd266',core:'#ffffff',pierce:false,life:1.1});
     p.fireCd=.17*fm;
@@ -685,7 +815,16 @@ function ctHurtPlayer(G){
   ctUpdateHud();
   if(p.hp<=0){
     G.state='lose';
-    ctShowLose(G);
+    if(STCT.endless){
+      const rank=G.wave>=12?'S':G.wave>=8?'A':G.wave>=4?'B':'C';
+      G.winRank=rank;
+      G.winMeta=ctSaveRecord('endless',{
+        score:G.score,wave:G.wave,rank,hero:G.hero.id
+      });
+      ctShowEndlessEnd(G);
+    }else{
+      ctShowLose(G);
+    }
   }
 }
 
@@ -697,38 +836,88 @@ function ctSpawnEnemyWave(G){
   const idx=G.cfg.id;
   const sx=G.camX+STCT.W+24;
   G.enemies.push({
-    kind:idx===5?'seadrone':idx>=3?'drone':'crow',
-    x:sx,y:95+Math.random()*95,vx:-78-idx*10,vy:0,w:24,h:18,
+    kind:idx===6?'skybomber':idx===5?'seadrone':idx>=3?'drone':'crow',
+    x:sx,y:90+Math.random()*95,vx:-78-idx*9,vy:0,w:24,h:18,
     hp:2+Math.floor(idx/2),maxHp:2+Math.floor(idx/2),
     t:Math.random()*6,fireT:.9+Math.random()*.8,hitT:0
   });
   if(Math.random()<.78){
     G.enemies.push({
       kind:idx===1?'rat':'walker',
-      x:sx+45,y:G.floorY,vx:-52-idx*8,vy:0,w:26,h:24,
+      x:sx+45,y:G.floorY,vx:-52-idx*7,vy:0,w:26,h:24,
       hp:3+Math.floor(idx/2),maxHp:3+Math.floor(idx/2),
       t:0,fireT:1.2+Math.random()*.7,hitT:0
     });
   }
 }
 
-/* ---------- Cập nhật Boss (6 mẫu Boss độc đáo) ---------- */
+function ctSpawnEndlessWave(G){
+  const w=G.wave;
+  const isBossWave=w%3===0;
+  const sbEl=document.getElementById('ct-sub');
+  if(sbEl)sbEl.textContent='♾️ SÓNG '+w;
+  G.banner={
+    txt:isBossWave?('⚠️ SÓNG '+w+' — MINI-BOSS XUẤT HIỆN!'):('♾️ SÓNG '+w+' BẮT ĐẦU!'),
+    col:isBossWave?'#ff7a92':'#5ceeff',t:1.4,max:1.4
+  };
+  const capPool=G.p.hp<G.p.maxHp?['S','R','L','H','HP']:['S','R','L','H'];
+  G.caps.push({x:G.arenaX-16,y:86+Math.random()*36,vx:118,kind:capPool[Math.floor(Math.random()*capPool.length)],t:0});
+
+  const cnt=Math.min(10,2+Math.floor(w*.9));
+  const flyKinds=['crow','drone','seadrone','skybomber'];
+  const hpBase=2+Math.floor(w/3);
+  for(let i=0;i<cnt;i++){
+    const fromLeft=i%3===2;
+    const isGround=i%2===1;
+    const ex=fromLeft?(G.arenaX+28+i*14):(G.arenaX+STCT.W-26-i*14);
+    if(isGround){
+      G.enemies.push({
+        kind:(w+i)%3===0?'rat':'walker',
+        x:ex,y:G.floorY,vx:(fromLeft?1:-1)*(56+Math.min(55,w*4)),vy:0,w:26,h:24,
+        hp:hpBase+1,maxHp:hpBase+1,t:i*.7,fireT:1.1+Math.random()*.9,hitT:0
+      });
+    }else{
+      G.enemies.push({
+        kind:flyKinds[(w+i)%flyKinds.length],
+        x:ex,y:84+((i*37)%115),vx:(fromLeft?1:-1)*(78+Math.min(60,w*5)),vy:0,w:24,h:18,
+        hp:hpBase,maxHp:hpBase,t:i*.9,fireT:.95+Math.random()*.85,hitT:0
+      });
+    }
+  }
+  if(isBossWave){
+    const arch=(Math.floor(w/3)-1)%7;
+    const cfgArch=ctStageCfg(arch);
+    const bossHp=28+w*6;
+    ctSpawnBoss(G,{
+      idx:arch,
+      hp:bossHp,
+      name:'Mini-Boss: '+cfgArch.boss,
+      phases:cfgArch.phases||1,
+      isMini:true,
+    });
+    ctSfx('boss_warn');
+  }
+}
+
+/* ---------- Cập nhật Boss (7 mẫu Boss độc đáo) ---------- */
 function ctStepBoss(G,dt){
   const b=G.boss,p=G.p;
   if(!b)return;
   b.t+=dt;
   if(b.hitT>0)b.hitT-=dt;
 
-  // Chuyển Phase 2 cho Boss có 2 phase (Màn 4, 5 & 6)
-  if(G.cfg.phases>=2&&b.phase===1&&b.hp<=b.maxHp*.5){
+  // Chuyển Phase 2 cho Boss có 2 phase (Màn 4, 5, 6 & 7)
+  if((b.phases||G.cfg.phases||1)>=2&&b.phase===1&&b.hp<=b.maxHp*.5){
     b.phase=2;
     G.hitStop=.04;
     G.shake=.5;G.flash=.36;
     ctSfx('boss_warn');
     ctSfx('boom');
-    ctPart(G,b.x,b.y-b.h/2,b.idx===5?'#4ee6ff':'#ff4d6d',32,180,4.5);
-    ctFloat(G,b.x,b.y-b.h-14,b.idx===5?'🌊 PHASE 2: BÃO ĐẠI DƯƠNG!':'⚡ PHASE 2: CUỒNG NỘ!',b.idx===5?'#64f2ff':'#ff6e85');
-    const k=p.hp<p.maxHp?'H':'S';
+    ctPart(G,b.x,b.y-b.h/2,b.idx===5?'#4ee6ff':b.idx===6?'#ff5a7a':'#ff4d6d',32,180,4.5);
+    ctFloat(G,b.x,b.y-b.h-14,
+      b.idx===6?'🔥 PHASE 2: BÃO MÂY HẮC LONG!':b.idx===5?'🌊 PHASE 2: BÃO ĐẠI DƯƠNG!':'⚡ PHASE 2: CUỒNG NỘ!',
+      b.idx===5?'#64f2ff':'#ff6e85');
+    const k=p.hp<p.maxHp?'HP':(b.idx===6?'H':'S');
     G.caps.push({x:G.camX-16,y:95,vx:118,kind:k,t:0});
   }
 
@@ -882,7 +1071,7 @@ function ctStepBoss(G,dt){
         b.atkT=1.3/rage;ctSfx('boom');
       }
     }
-  }else{
+  }else if(b.idx===5){
     // Boss 5: Leviathan-Mecha (Thủy Quái Cơ Khí — 2 Phase!)
     b.x=G.arenaX+STCT.W*.77+Math.sin(b.t*1.12*rage)*62;
     b.y=205+Math.sin(b.t*1.85*rage)*40;
@@ -898,7 +1087,7 @@ function ctStepBoss(G,dt){
       if(Math.abs((p.y-14)-b.laserA)<19&&p.x<cx)ctHurtPlayer(G);
     }else if(b.atkT<=0){
       const r=Math.random();
-      if(b.phase===2&&r<.36){
+      if(b.phase===2&&r<.32){
         // Sweeping Hydro-Laser với cảnh báo 0.9s rõ ràng
         b.laserTele=.9;
         b.laserA=Math.min(G.floorY-20,Math.max(152,p.y-14));
@@ -906,7 +1095,7 @@ function ctStepBoss(G,dt){
         ctFloat(G,cx,cy-58,'🌊 HYDRO-LASER!','#4ee6ff');
         ctSfx('boss_warn');
         b.atkT=1.65;
-      }else if(b.phase===2&&r<.68){
+      }else if(b.phase===2&&r<.60){
         // Cầu bão xoáy 8 hướng + 2 cột nước phun từ dưới boong tàu
         b.spiralA=(b.spiralA||0)+0.42;
         for(let i=0;i<8;i++){
@@ -919,7 +1108,7 @@ function ctStepBoss(G,dt){
         G.geysers.push({x:gx2,tele:.85,active:.65,w:32});
         ctFloat(G,cx,cy-54,'🌪️ XOÁY BÃO & CỘT NƯỚC!','#7ef4ff');
         b.atkT=1.42;ctSfx('spread');
-      }else if(r<.72){
+      }else if(b.phase===2?r<.84:r<.66){
         // 3-way (Phase 2: 5-way) hydro-plasma orbs
         const spread=b.phase===2?[-.32,-.16,0,.16,.32]:[-.24,0,.24];
         for(const da of spread){
@@ -938,6 +1127,61 @@ function ctStepBoss(G,dt){
         b.atkT=1.3/rage;ctSfx('boom');
       }
     }
+  }else{
+    // Boss 6: Pháo Đài Bay Hắc Long (Sky-Dreadnought — 2 Phase!)
+    b.x=G.arenaX+STCT.W*.76+Math.sin(b.t*1.05*rage)*58;
+    b.y=192+Math.sin(b.t*1.7*rage)*36;
+    b.atkT-=dt;
+    if(b.laserTele>0){
+      b.laserTele-=dt;
+      if(b.laserTele<=0){b.laserOn=1.45;ctSfx('laser');G.shake=.3}
+    }else if(b.laserOn>0){
+      b.laserOn-=dt;
+      b.laserA+=b.laserDir*42*dt;
+      if(b.laserA<134||b.laserA>G.floorY-18)b.laserDir*=-1;
+      if(Math.abs((p.y-14)-b.laserA)<19&&p.x<cx)ctHurtPlayer(G);
+    }else if(b.atkT<=0){
+      const r=Math.random();
+      if(b.phase===2&&r<.32){
+        // Hắc Long Sky-Laser quét ngang có cảnh báo đỏ
+        b.laserTele=.9;
+        b.laserA=Math.min(G.floorY-20,Math.max(138,p.y-14));
+        b.laserDir=p.y<225?1:-1;
+        ctFloat(G,cx,cy-56,'🔴 HẮC LONG SKY-LASER!','#ff6682');
+        ctSfx('boss_warn');
+        b.atkT=1.65;
+      }else if(b.phase===2&&r<.60){
+        // Mưa thiên thạch bầu trời kèm vệt cảnh báo đỏ
+        const mx1=Math.max(leftEdge,Math.min(rightEdge-70,p.x));
+        const mx2=leftEdge+55+Math.random()*180;
+        const mx3=leftEdge+240+Math.random()*180;
+        G.meteors.push({x:mx1,y:-24,vy:430,r:13,tele:.75});
+        G.meteors.push({x:mx2,y:-24,vy:410,r:12,tele:.9});
+        G.meteors.push({x:mx3,y:-24,vy:450,r:12,tele:1.05});
+        ctFloat(G,cx,cy-54,'☄️ MƯA THIÊN THẠCH ĐỎ!','#ff8866');
+        ctSfx('boss_warn');
+        b.atkT=1.55;
+      }else if(b.phase===2?r<.84:r<.65){
+        // Hai ụ pháo cánh trên & dưới bắn loạt plasma kép
+        const spreads=b.phase===2?[-.22,0,.22]:[-.14,.14];
+        for(const wy of [cy-24,cy+18]){
+          const ta=Math.atan2((p.y-14)-wy,p.x-(cx-34));
+          for(const da of spreads){
+            G.eBullets.push({x:cx-34,y:wy,vx:Math.cos(ta+da)*235*rage,vy:Math.sin(ta+da)*235*rage,r:6,col:'#ff6b8a'});
+          }
+        }
+        b.atkT=1.22/rage;ctSfx('spread');
+      }else{
+        // Phóng phi đội máy bay ném bom bổ nhào + loạt đạn cánh quạt
+        if(G.enemies.length<3){
+          G.enemies.push({kind:'skybomber',x:cx-26,y:96+Math.random()*46,vx:-128,vy:0,w:26,h:18,hp:3,maxHp:3,t:0,fireT:.85,hitT:0});
+        }
+        for(const da of [-.34,-.12,.12,.34]){
+          G.eBullets.push({x:cx-40,y:cy,vx:Math.cos(ang+da)*220*rage,vy:Math.sin(ang+da)*220*rage,r:5.8,col:'#ffb85c'});
+        }
+        b.atkT=1.28/rage;ctSfx('boom');
+      }
+    }
   }
 
   // Va chạm trực tiếp thân Boss với người chơi
@@ -951,6 +1195,7 @@ function ctStep(dt){
   const G=STCT.G;if(!G)return;
   if(G.shake>0)G.shake=Math.max(0,G.shake-dt);
   if(G.flash>0)G.flash=Math.max(0,G.flash-dt);
+  if(G.slowT>0)G.slowT=Math.max(0,G.slowT-dt);
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
 
   // Hit-stop đóng băng khung hình cực ngắn để đòn đánh có lực
@@ -1064,7 +1309,7 @@ function ctStep(dt){
 
   // Giữ người chơi trong khung camera
   const minX=G.camX+16;
-  const maxX=G.state==='boss'||G.state==='boss_warn'?G.arenaX+STCT.W-18:G.worldW-20;
+  const maxX=(G.state==='boss'||G.state==='boss_warn'||G.state==='endless')?G.arenaX+STCT.W-18:G.worldW-20;
   p.x=Math.max(minX,Math.min(maxX,p.x));
 
   // Cuộn camera tiến tới khu Boss
@@ -1095,8 +1340,8 @@ function ctStep(dt){
   // Hộp đạn bay ngang trời
   G.capT-=dt;
   if(G.capT<=0){
-    G.capT=G.state==='boss'?7.2:6.4;
-    const pool=p.hp<p.maxHp?['S','R','L','H','S']:['S','R','L','S'];
+    G.capT=G.state==='boss'?7.2:G.state==='endless'?6.2:6.4;
+    const pool=p.hp<p.maxHp?['S','R','L','H','HP','S']:['S','R','L','H','S'];
     const kind=pool[Math.floor(Math.random()*pool.length)];
     G.caps.push({x:G.camX-16,y:76+Math.random()*42,vx:112,kind,t:0});
   }
@@ -1111,13 +1356,13 @@ function ctStep(dt){
     if(pk.y>=G.floorY-10){pk.y=G.floorY-10;pk.vy=0;pk.vx*=.7}
     if(Math.abs(pk.x-p.x)<22&&Math.abs(pk.y-(p.y-14))<24){
       ctSfx('powerup');
-      if(pk.kind==='H'){
+      if(pk.kind==='HP'){
         p.hp=Math.min(p.maxHp,p.hp+1);
         ctFloat(G,p.x,p.y-32,'+1 ❤️ Cá Hồi!','#ff90b0');
       }else{
         p.wpn=pk.kind;
-        const nm={S:'🔥 SPREAD 5 TIA!',R:'⚡ SIÊU TỐC!',L:'✨ LASER CÁ THU!'}[pk.kind];
-        ctFloat(G,p.x,p.y-32,nm,'#ffe878');
+        const nm={S:'🔥 SPREAD 5 TIA!',R:'⚡ SIÊU TỐC!',L:'✨ LASER CÁ THU!',H:'🚀 CÁ ĐUỔI HOMING!'}[pk.kind];
+        ctFloat(G,p.x,p.y-32,nm||'🔫 VŨ KHÍ MỚI!','#ffe878');
       }
       G.score+=Math.round(250*ctComboMul(G.combo));
       ctUpdateHud();
@@ -1159,40 +1404,96 @@ function ctStep(dt){
     return fx.life>0;
   });
 
+  // Làm chậm thời gian của địch & đạn địch 60% khi Lão Cáo kích hoạt Ult
+  const eDt=G.slowT>0?dt*0.4:dt;
+
   // Cột nước phun của Leviathan-Mecha
   G.geysers=G.geysers.filter(gy=>{
     if(gy.tele>0){
-      gy.tele-=dt;
+      gy.tele-=eDt;
       if(gy.tele<=0)ctSfx('boom');
       return true;
     }
-    gy.active-=dt;
+    gy.active-=eDt;
     if(Math.abs(p.x-gy.x)<gy.w/2+6&&p.y>68)ctHurtPlayer(G);
     return gy.active>0;
   });
 
+  // Thiên thạch rơi của Pháo Đài Bay Hắc Long
+  G.meteors=G.meteors.filter(mt=>{
+    if(mt.tele>0){
+      mt.tele-=eDt;
+      if(mt.tele<=0)ctSfx('shoot');
+      return true;
+    }
+    mt.y+=mt.vy*eDt;
+    if(Math.abs(mt.x-p.x)<mt.r+8&&Math.abs(mt.y-(p.y-14))<mt.r+12){
+      ctHurtPlayer(G);
+      ctPart(G,mt.x,mt.y,'#ff6652',12,130,3.5);
+      return false;
+    }
+    if(mt.y>=G.floorY-6){
+      ctPart(G,mt.x,G.floorY-6,'#ff7a52',12,135,3.5);
+      ctSfx('boom');
+      return false;
+    }
+    return true;
+  });
+
   // Quái thường
   G.enemies=G.enemies.filter(e=>{
-    e.t+=dt;if(e.hitT>0)e.hitT-=dt;
-    e.x+=e.vx*dt;
-    if(e.kind==='crow'||e.kind==='drone'||e.kind==='seadrone'){
-      e.y+=Math.sin(e.t*4)*45*dt;
+    e.t+=eDt;if(e.hitT>0)e.hitT-=eDt;
+    e.x+=e.vx*eDt;
+    if(e.kind==='skybomber'){
+      e.y=Math.max(58,Math.min(G.floorY-46,e.y+Math.sin(e.t*3.2)*58*eDt));
+    }else if(e.kind==='crow'||e.kind==='drone'||e.kind==='seadrone'){
+      e.y+=Math.sin(e.t*4)*45*eDt;
     }
-    e.fireT-=dt;
+    if(G.state==='endless'){
+      const eMin=G.arenaX+24,eMax=G.arenaX+STCT.W-24;
+      if(e.x<eMin){e.x=eMin;e.vx=Math.abs(e.vx)}
+      else if(e.x>eMax){e.x=eMax;e.vx=-Math.abs(e.vx)}
+    }
+    e.fireT-=eDt;
     if(e.fireT<=0&&e.x<G.camX+STCT.W-10&&e.x>G.camX+10){
-      e.fireT=1.7+Math.random()*.8;
-      const a=Math.atan2((p.y-14)-e.y,p.x-e.x);
-      G.eBullets.push({x:e.x,y:e.y-(e.kind==='walker'||e.kind==='rat'?12:0),vx:Math.cos(a)*185,vy:Math.sin(a)*185,r:4.5,col:e.kind==='seadrone'?'#54eaff':'#ff7a5c'});
+      e.fireT=e.kind==='skybomber'?(1.25+Math.random()*.5):(1.7+Math.random()*.8);
+      if(e.kind==='skybomber'){
+        G.eBullets.push({x:e.x,y:e.y+10,vx:e.vx*.35,vy:140,r:5.2,col:'#ff8862',grav:220});
+      }else{
+        const a=Math.atan2((p.y-14)-e.y,p.x-e.x);
+        G.eBullets.push({x:e.x,y:e.y-(e.kind==='walker'||e.kind==='rat'?12:0),vx:Math.cos(a)*185,vy:Math.sin(a)*185,r:4.5,col:e.kind==='seadrone'?'#54eaff':'#ff7a5c'});
+      }
     }
     const ey=e.kind==='walker'||e.kind==='rat'?e.y-e.h/2:e.y;
     if(Math.abs(p.x-e.x)<18&&Math.abs((p.y-14)-ey)<18)ctHurtPlayer(G);
-    return e.hp>0&&e.x>G.camX-60&&e.x<G.camX+STCT.W+120;
+    return e.hp>0&&(G.state==='endless'||(e.x>G.camX-60&&e.x<G.camX+STCT.W+120));
   });
 
-  // Boss
-  if(G.state==='boss')ctStepBoss(G,dt);
+  // Boss (cả màn thường/Boss Rush lẫn Mini-Boss trong Sinh Tồn Vô Tận)
+  if((G.state==='boss'||G.state==='endless')&&G.boss&&G.boss.hp>0)ctStepBoss(G,eDt);
 
-  // Đạn người chơi (bao gồm tên lửa cá khô & phi tiêu tìm mục tiêu)
+  // Tiến độ sóng Sinh Tồn Vô Tận
+  if(G.state==='endless'&&G.enemies.length===0&&(!G.boss||G.boss.hp<=0)){
+    if(G.waveGap<=0){
+      G.waveGap=1.05;
+    }else{
+      G.waveGap-=dt;
+      if(G.waveGap<=0){
+        G.wave++;
+        if(G.wave%3===0){
+          p.hp=Math.min(p.maxHp,p.hp+1);
+          ctFloat(G,p.x,p.y-34,'+1 ❤️ Tiếp tế Sóng '+G.wave+'!','#ff90b0');
+          ctSfx('powerup');
+        }
+        ctSpawnEndlessWave(G);
+        ctUpdateHud();
+      }
+    }
+  }else if(G.state==='endless'){
+    G.waveGap=0;
+  }
+
+  // Đạn người chơi (bao gồm tên lửa cá khô, cá đuổi homing, phi tiêu & kiếm trăng)
   G.pBullets=G.pBullets.filter(b=>{
     b.life-=dt;
     if(b.homing){
@@ -1207,10 +1508,21 @@ function ctStep(dt){
         if(d<bestD){bestD=d;tx=e.x;ty=ey}
       }
       if(tx!==null){
-        const spd=440;
-        const da=Math.atan2(ty-b.y,tx-b.x);
-        b.vx+=(Math.cos(da)*spd-b.vx)*Math.min(1,dt*7.5);
-        b.vy+=(Math.sin(da)*spd-b.vy)*Math.min(1,dt*7.5);
+        if(b.turnRate){
+          const curA=Math.atan2(b.vy,b.vx);
+          const desA=Math.atan2(ty-b.y,tx-b.x);
+          const diff=Math.atan2(Math.sin(desA-curA),Math.cos(desA-curA));
+          const maxTurn=b.turnRate*dt;
+          const nextA=curA+Math.max(-maxTurn,Math.min(maxTurn,diff));
+          const sp=b.spd||345;
+          b.vx=Math.cos(nextA)*sp;
+          b.vy=Math.sin(nextA)*sp;
+        }else{
+          const spd=440;
+          const da=Math.atan2(ty-b.y,tx-b.x);
+          b.vx+=(Math.cos(da)*spd-b.vx)*Math.min(1,dt*7.5);
+          b.vy+=(Math.sin(da)*spd-b.vy)*Math.min(1,dt*7.5);
+        }
       }
     }
     b.x+=b.vx*dt;b.y+=b.vy*dt;
@@ -1262,8 +1574,8 @@ function ctStep(dt){
 
   // Đạn địch
   G.eBullets=G.eBullets.filter(b=>{
-    b.x+=b.vx*dt;b.y+=b.vy*dt;
-    if(b.grav)b.vy+=b.grav*dt;
+    b.x+=b.vx*eDt;b.y+=b.vy*eDt;
+    if(b.grav)b.vy+=b.grav*eDt;
     if(b.bounce&&b.y>=G.floorY-b.r){
       b.y=G.floorY-b.r;b.vy=-Math.abs(b.vy)*.72;b.bounce--;
     }
@@ -1347,10 +1659,38 @@ function ctDrawWeather(g,G){
       g.fillStyle=i%2===0?'rgba(255,112,72,.75)':'rgba(255,214,96,.7)';
       g.fillRect(ex,ey,2.5,2.5);
     }
+  }else if(tk==='sky_cloud'){
+    // Mây tầng cao lao vút ngang bầu trời (chuyển đỏ giông bão ở Phase 2!)
+    const storm=!!(G.boss&&G.boss.phase===2);
+    if(storm){
+      g.fillStyle='rgba(120,18,38,.28)';
+      g.fillRect(0,0,W,H);
+      if(Math.sin(t*3.6)*Math.sin(t*7.9)>0.86){
+        g.fillStyle='rgba(255,130,150,.18)';
+        g.fillRect(0,0,W,H);
+      }
+    }
+    for(let layer=0;layer<3;layer++){
+      const spd=(layer+1)*(storm?110:70);
+      g.fillStyle=storm
+        ?(layer===0?'rgba(110,32,54,.42)':layer===1?'rgba(165,48,74,.48)':'rgba(235,96,120,.34)')
+        :(layer===0?'rgba(190,214,250,.22)':layer===1?'rgba(225,238,255,.32)':'rgba(255,248,240,.42)');
+      for(let i=0;i<6;i++){
+        const cw=78+layer*26+((i*23)%38);
+        const ch=18+layer*7;
+        const cx=W-((i*137+t*spd+layer*65)%(W+cw*2))+cw*.5;
+        const cy=44+layer*78+((i*31)%38);
+        g.beginPath();
+        g.ellipse(cx,cy,cw*.5,ch*.5,0,0,6.283);
+        g.ellipse(cx-cw*.24,cy+3,cw*.3,ch*.42,0,0,6.283);
+        g.ellipse(cx+cw*.25,cy+2,cw*.32,ch*.4,0,0,6.283);
+        g.fill();
+      }
+    }
   }
 }
 
-function ctDrawHero(g,p,pal){
+function ctDrawHero(g,p,pal,heroId){
   if(p.inv>0&&p.phantomT<=0&&Math.floor(p.inv*16)%2===0)return;
   g.save();
   g.translate(Math.round(p.x),Math.round(p.y));
@@ -1367,12 +1707,39 @@ function ctDrawHero(g,p,pal){
   }
   const bob=p.onGround&&Math.abs(p.vx)>20?Math.abs(Math.sin(p.walkT))*2.5:0;
   const hOff=p.crouch?9:0;
-  // Đuôi
-  g.strokeStyle=pal.fur2;g.lineWidth=3.5;g.lineCap='round';
-  g.beginPath();g.moveTo(-f*7,-8+hOff);g.quadraticCurveTo(-f*16,-14+Math.sin(p.walkT)*3+hOff,-f*14,-20+hOff);g.stroke();
-  // Thân mèo
+  const isCao=heroId==='cao';
+  // Đuôi (Lão Cáo có đuôi cáo xù dày chóp kem + áo choàng/khăn đỏ thẫm)
+  if(isCao){
+    const tw=Math.sin(performance.now()*.012)*3;
+    g.fillStyle=pal.fur;
+    g.beginPath();
+    g.moveTo(-f*6,-8+hOff);
+    g.quadraticCurveTo(-f*18,-6+hOff+tw,-f*22,-16+hOff+tw);
+    g.quadraticCurveTo(-f*14,-22+hOff+tw,-f*6,-13+hOff);
+    g.closePath();g.fill();
+    g.fillStyle='#ffe8c2';
+    g.beginPath();g.arc(-f*20,-16+hOff+tw,3.8,0,6.283);g.fill();
+    // Khăn choàng đỏ thẫm bay nhẹ sau vai
+    g.fillStyle='#9e1f2d';
+    g.beginPath();
+    g.moveTo(-f*4,-19+hOff-bob);
+    g.lineTo(-f*17,-14+hOff-bob+tw);
+    g.lineTo(-f*14,-6+hOff-bob+tw);
+    g.lineTo(-f*5,-11+hOff-bob);
+    g.closePath();g.fill();
+  }else{
+    g.strokeStyle=pal.fur2;g.lineWidth=3.5;g.lineCap='round';
+    g.beginPath();g.moveTo(-f*7,-8+hOff);g.quadraticCurveTo(-f*16,-14+Math.sin(p.walkT)*3+hOff,-f*14,-20+hOff);g.stroke();
+  }
+  // Thân mèo/cáo
   g.fillStyle=pal.fur;
   g.fillRect(-8,-19+hOff-bob,16,p.crouch?11:15);
+  if(isCao){
+    g.fillStyle='#c93442';
+    g.fillRect(-8,-19+hOff-bob,16,4);
+    g.fillStyle='#f2c14e';
+    g.fillRect(f>0?2:-5,-18.5+hOff-bob,3,3);
+  }
   // Chân chạy
   const leg=p.onGround&&Math.abs(p.vx)>20?Math.sin(p.walkT)*4:0;
   g.fillStyle=pal.fur2;
@@ -1431,7 +1798,7 @@ function ctDrawBoss(g,b){
     }
     g.restore();
   }
-  if((b.idx===4||b.idx===5)&&(b.laserTele>0||b.laserOn>0)){
+  if((b.idx===4||b.idx===5||b.idx===6)&&(b.laserTele>0||b.laserOn>0)){
     const ly=b.laserA-b.y;
     const isHydro=b.idx===5;
     if(b.laserTele>0){
@@ -1442,16 +1809,16 @@ function ctDrawBoss(g,b){
       g.beginPath();g.moveTo(-540,ly);g.lineTo(0,ly);g.stroke();
       g.restore();
     }else{
-      g.fillStyle=isHydro?'rgba(42,208,255,.72)':'rgba(255,48,78,.65)';
+      g.fillStyle=isHydro?'rgba(42,208,255,.72)':'rgba(255,48,78,.68)';
       g.fillRect(-560,ly-18,560,36);
       g.fillStyle=isHydro?'#e8fdff':'#fff4cc';
       g.fillRect(-560,ly-7,560,14);
     }
   }
 
-  const mainCol=flash?'#ffffff':(b.phase===2?(b.idx===5?'#7a1e3c':'#c92440'):
-    b.idx===0?'#483e54':b.idx===1?'#6e5642':b.idx===2?'#36465c':b.idx===3?'#5d3c7a':b.idx===4?'#3b2230':'#1c3858');
-  const trimCol=flash?'#ffe8a0':(b.phase===2?(b.idx===5?'#ff6e90':'#ff7084'):(b.idx===5?'#4ee6ff':'#e6a84c'));
+  const mainCol=flash?'#ffffff':(b.phase===2?(b.idx===5?'#7a1e3c':b.idx===6?'#6b182e':'#c92440'):
+    b.idx===0?'#483e54':b.idx===1?'#6e5642':b.idx===2?'#36465c':b.idx===3?'#5d3c7a':b.idx===4?'#3b2230':b.idx===5?'#1c3858':'#242f48');
+  const trimCol=flash?'#ffe8a0':(b.phase===2?(b.idx===5?'#ff6e90':'#ff7084'):(b.idx===5?'#4ee6ff':b.idx===6?'#ff7a92':'#e6a84c'));
 
   if(b.idx===0){
     // Xe Lồng Sắt Lão Cáo
@@ -1499,7 +1866,7 @@ function ctDrawBoss(g,b){
     g.fillStyle='#fff3c4';
     g.beginPath();g.arc(0,-34,6,0,6.283);g.fill();
     g.fillStyle=trimCol;g.fillRect(-48,-62,14,16);g.fillRect(34,-62,14,16);
-  }else{
+  }else if(b.idx===5){
     // Boss 5: Leviathan-Mecha — Rồng Biển Cơ Khí có vây phát sáng, giáp vảy thép & hàm lò phản ứng
     const finCol=b.phase===2?'#ff789a':'#4ee6ff';
     // Thân uốn lượn 4 đốt cơ khí phía sau
@@ -1541,6 +1908,45 @@ function ctDrawBoss(g,b){
     g.fillStyle=finCol;g.globalAlpha=.85;
     g.beginPath();g.moveTo(2,cy+14);g.lineTo(24,cy+44);g.lineTo(-8,cy+30);g.closePath();g.fill();
     g.globalAlpha=1;
+  }else{
+    // Boss 6: Pháo Đài Bay Hắc Long (Sky-Dreadnought) — Chiến hạm đầu rồng bọc thép + 2 ụ pháo cánh + động cơ phản lực
+    const glowCol=b.phase===2?'#ff4468':'#ff8a62';
+    // Luồng lửa động cơ phản lực phía đuôi tàu
+    const fl=14+Math.sin(b.t*24)*6;
+    g.fillStyle='#ff6b3d';
+    g.beginPath();g.moveTo(44,cy-18);g.lineTo(44+fl,cy-11);g.lineTo(44,cy-4);g.closePath();g.fill();
+    g.beginPath();g.moveTo(44,cy+4);g.lineTo(44+fl,cy+11);g.lineTo(44,cy+18);g.closePath();g.fill();
+    g.fillStyle='#fff2a8';
+    g.beginPath();g.moveTo(44,cy-14);g.lineTo(44+fl*.55,cy-11);g.lineTo(44,cy-8);g.closePath();g.fill();
+    g.beginPath();g.moveTo(44,cy+8);g.lineTo(44+fl*.55,cy+11);g.lineTo(44,cy+14);g.closePath();g.fill();
+    // Cánh thép trên & dưới
+    g.fillStyle='#192238';
+    g.beginPath();g.moveTo(-16,cy-22);g.lineTo(36,cy-42);g.lineTo(46,cy-20);g.closePath();g.fill();
+    g.beginPath();g.moveTo(-16,cy+22);g.lineTo(36,cy+42);g.lineTo(46,cy+20);g.closePath();g.fill();
+    // Thân chiến hạm bọc giáp + mũi đầu rồng Hắc Long
+    g.fillStyle=mainCol;
+    g.beginPath();
+    g.moveTo(-52,cy-6);g.lineTo(-28,cy-28);g.lineTo(44,cy-24);g.lineTo(48,cy+24);g.lineTo(-28,cy+26);g.lineTo(-50,cy+8);
+    g.closePath();g.fill();
+    g.strokeStyle=trimCol;g.lineWidth=2.5;g.stroke();
+    // Sừng rồng & mào giáp mũi tàu
+    g.fillStyle=trimCol;
+    g.beginPath();g.moveTo(-36,cy-24);g.lineTo(-14,cy-42);g.lineTo(-8,cy-24);g.closePath();g.fill();
+    g.fillRect(-16,cy-10,48,4);g.fillRect(-10,cy+6,42,4);
+    // Hai ụ pháo cánh (trên & dưới)
+    g.fillStyle='#3b4a6b';
+    g.fillRect(-38,cy-30,22,10);g.fillRect(-38,cy+14,22,10);
+    g.fillStyle=glowCol;
+    g.fillRect(-44,cy-28,8,6);g.fillRect(-44,cy+16,8,6);
+    // Đài chỉ huy & mắt rồng phát sáng
+    g.fillStyle='#101422';g.fillRect(-28,cy-18,22,10);
+    g.fillStyle=b.phase===2?'#ffe652':'#ff5a7a';
+    g.fillRect(-25,cy-16,15,6);
+    // Lõi pháo Sky-Laser ở mũi tàu
+    g.fillStyle=glowCol;
+    g.beginPath();g.arc(-44,cy+1,7+Math.sin(b.t*12)*2,0,6.283);g.fill();
+    g.fillStyle='#ffffff';
+    g.beginPath();g.arc(-44,cy+1,3,0,6.283);g.fill();
   }
   g.restore();
 }
@@ -1566,16 +1972,29 @@ function ctRender(){
   g.beginPath();g.arc(510-G.camX*.08,68,26,0,6.283);g.fill();
   g.globalAlpha=1;
 
-  // Lớp kiến trúc parallax phía sau (với storm_sea là cột buồm & đảo xa)
-  g.fillStyle='rgba(12,8,20,.38)';
-  for(let i=0;i<14;i++){
-    const bx=i*95-(G.camX*.3)%95-40;
-    const bh=G.themeKey==='storm_sea'?(45+((i*37)%55)):(80+((i*47)%95));
-    g.fillRect(bx,G.floorY-bh,G.themeKey==='storm_sea'?52:74,bh);
-    g.fillStyle=T.acc;g.globalAlpha=.22;
-    g.fillRect(bx+12,G.floorY-bh+16,12,16);
-    if(G.themeKey!=='storm_sea')g.fillRect(bx+42,G.floorY-bh+16,12,16);
-    g.globalAlpha=1;g.fillStyle='rgba(12,8,20,.38)';
+  // Lớp kiến trúc parallax phía sau (với storm_sea là cột buồm & đảo xa; với sky_cloud là đảo bay xa)
+  if(G.themeKey==='sky_cloud'){
+    g.fillStyle='rgba(20,30,58,.42)';
+    for(let i=0;i<8;i++){
+      const ix=i*140-(G.camX*.22)%140-40;
+      const iy=215+((i*37)%45);
+      g.beginPath();
+      g.moveTo(ix,iy);g.lineTo(ix+68,iy);g.lineTo(ix+48,iy+26);g.lineTo(ix+20,iy+22);g.closePath();g.fill();
+      g.fillStyle=T.acc;g.globalAlpha=.25;
+      g.fillRect(ix+18,iy-14,10,14);
+      g.globalAlpha=1;g.fillStyle='rgba(20,30,58,.42)';
+    }
+  }else{
+    g.fillStyle='rgba(12,8,20,.38)';
+    for(let i=0;i<14;i++){
+      const bx=i*95-(G.camX*.3)%95-40;
+      const bh=G.themeKey==='storm_sea'?(45+((i*37)%55)):(80+((i*47)%95));
+      g.fillRect(bx,G.floorY-bh,G.themeKey==='storm_sea'?52:74,bh);
+      g.fillStyle=T.acc;g.globalAlpha=.22;
+      g.fillRect(bx+12,G.floorY-bh+16,12,16);
+      if(G.themeKey!=='storm_sea')g.fillRect(bx+42,G.floorY-bh+16,12,16);
+      g.globalAlpha=1;g.fillStyle='rgba(12,8,20,.38)';
+    }
   }
 
   // Thời tiết nền động theo màn
@@ -1585,13 +2004,20 @@ function ctRender(){
   g.save();
   g.translate(-Math.round(G.camX),0);
 
-  // Sàn chính (ván tàu có đường ghép cho storm_sea)
+  // Sàn chính (ván tàu cho storm_sea, boong thép tán đinh cho sky_cloud)
   g.fillStyle=T.ground;g.fillRect(G.camX-20,G.floorY,W+40,H-G.floorY+20);
   g.fillStyle=T.top;g.fillRect(G.camX-20,G.floorY,W+40,6);
   if(G.themeKey==='storm_sea'){
     g.fillStyle='rgba(255,210,160,.14)';
     const p0=Math.floor((G.camX-20)/48)*48;
     for(let x=p0;x<G.camX+W+40;x+=48)g.fillRect(x,G.floorY+6,2,H-G.floorY);
+  }else if(G.themeKey==='sky_cloud'){
+    g.fillStyle='rgba(255,122,146,.22)';
+    const p0=Math.floor((G.camX-20)/56)*56;
+    for(let x=p0;x<G.camX+W+40;x+=56){
+      g.fillRect(x,G.floorY+6,2,H-G.floorY);
+      g.fillRect(x+14,G.floorY+12,24,3);
+    }
   }
 
   // Bệ nhảy 1 chiều
@@ -1617,38 +2043,65 @@ function ctRender(){
     }
   }
 
+  // Thiên thạch rơi của Pháo Đài Bay Hắc Long
+  for(const mt of G.meteors){
+    if(mt.tele>0){
+      g.save();
+      const a=.4+.45*Math.abs(Math.sin(G.t*18));
+      g.strokeStyle='rgba(255,86,104,'+a.toFixed(2)+')';
+      g.setLineDash([8,6]);g.lineWidth=2.5;
+      g.beginPath();g.moveTo(mt.x,0);g.lineTo(mt.x,G.floorY);g.stroke();
+      g.fillStyle='rgba(255,86,104,'+(a*.75).toFixed(2)+')';
+      g.fillRect(mt.x-14,G.floorY-6,28,6);
+      g.restore();
+    }else{
+      g.fillStyle='rgba(255,96,64,.45)';
+      g.beginPath();g.moveTo(mt.x-mt.r,mt.y);g.lineTo(mt.x,mt.y-34);g.lineTo(mt.x+mt.r,mt.y);g.closePath();g.fill();
+      g.fillStyle='#ff4d5a';g.beginPath();g.arc(mt.x,mt.y,mt.r,0,6.283);g.fill();
+      g.fillStyle='#ffe896';g.beginPath();g.arc(mt.x,mt.y,mt.r*.52,0,6.283);g.fill();
+    }
+  }
+
   // Hộp đạn bay ngang trời
   for(const c of G.caps){
-    g.fillStyle='#ffe07a';g.beginPath();g.ellipse(c.x,c.y,13,9,0,0,6.283);g.fill();
-    g.fillStyle=c.kind==='S'?'#e84545':c.kind==='R'?'#3b9eff':c.kind==='L'?'#f0b824':'#f06896';
+    g.fillStyle=c.kind==='H'?'#ff86cc':'#ffe07a';g.beginPath();g.ellipse(c.x,c.y,13,9,0,0,6.283);g.fill();
+    g.fillStyle=c.kind==='S'?'#e84545':c.kind==='R'?'#3b9eff':c.kind==='L'?'#f0b824':c.kind==='H'?'#00bcd4':'#f06896';
     g.beginPath();g.ellipse(c.x,c.y,9,6,0,0,6.283);g.fill();
     g.fillStyle='#fff';g.font='900 10px sans-serif';g.textAlign='center';g.textBaseline='middle';
-    g.fillText(c.kind==='H'?'♥':c.kind,c.x,c.y+.5);
+    g.fillText(c.kind==='HP'?'♥':c.kind,c.x,c.y+.5);
   }
 
   // Vật phẩm rơi
   for(const pk of G.pickups){
-    g.fillStyle='#fff6d6';g.fillRect(pk.x-11,pk.y-11,22,22);
-    g.fillStyle=pk.kind==='S'?'#e03e3e':pk.kind==='R'?'#2d8ee8':pk.kind==='L'?'#d99c18':'#e65c8c';
+    g.fillStyle=pk.kind==='H'?'#ff86cc':'#fff6d6';g.fillRect(pk.x-11,pk.y-11,22,22);
+    g.fillStyle=pk.kind==='S'?'#e03e3e':pk.kind==='R'?'#2d8ee8':pk.kind==='L'?'#d99c18':pk.kind==='H'?'#00b4cc':'#e65c8c';
     g.fillRect(pk.x-9,pk.y-9,18,18);
     g.fillStyle='#fff';g.font='900 12px sans-serif';g.textAlign='center';g.textBaseline='middle';
-    g.fillText(pk.kind==='H'?'♥':pk.kind,pk.x,pk.y+.5);
+    g.fillText(pk.kind==='HP'?'♥':pk.kind,pk.x,pk.y+.5);
   }
 
   // Quái thường
   for(const e of G.enemies){
     const ey=e.kind==='walker'||e.kind==='rat'?e.y-e.h/2:e.y;
-    g.fillStyle=e.hitT>0?'#ffffff':(e.kind==='crow'?'#4a3e5c':e.kind==='drone'?'#7c4c96':e.kind==='seadrone'?'#206a8a':'#755a48');
-    g.fillRect(e.x-e.w/2,ey-e.h/2,e.w,e.h);
-    g.fillStyle=e.kind==='seadrone'?'#5ef2ff':'#ff4858';
-    g.fillRect(e.x-e.w/2+3,ey-4,5,4);
+    if(e.kind==='skybomber'){
+      g.fillStyle=e.hitT>0?'#ffffff':'#3e4c70';
+      g.beginPath();
+      g.moveTo(e.x-14,ey);g.lineTo(e.x+12,ey-9);g.lineTo(e.x+14,ey);g.lineTo(e.x+12,ey+9);
+      g.closePath();g.fill();
+      g.fillStyle='#ff6680';g.fillRect(e.x-8,ey-3,6,5);
+    }else{
+      g.fillStyle=e.hitT>0?'#ffffff':(e.kind==='crow'?'#4a3e5c':e.kind==='drone'?'#7c4c96':e.kind==='seadrone'?'#206a8a':'#755a48');
+      g.fillRect(e.x-e.w/2,ey-e.h/2,e.w,e.h);
+      g.fillStyle=e.kind==='seadrone'?'#5ef2ff':'#ff4858';
+      g.fillRect(e.x-e.w/2+3,ey-4,5,4);
+    }
   }
 
   // Boss
   if(G.boss&&G.boss.hp>0)ctDrawBoss(g,G.boss);
 
-  // Nhân vật Mèo
-  ctDrawHero(g,G.p,G.pal);
+  // Nhân vật Mèo / Lão Cáo
+  ctDrawHero(g,G.p,G.pal,G.hero.id);
 
   // Hiệu ứng tuyệt chiêu (Sóng thần / Cột sét)
   for(const fx of G.ultFx){
@@ -1683,6 +2136,21 @@ function ctRender(){
       g.fillStyle='#ffd24a';g.beginPath();g.ellipse(0,0,8,4.2,0,0,6.283);g.fill();
       g.beginPath();g.moveTo(-6,0);g.lineTo(-12,-4);g.lineTo(-12,4);g.closePath();g.fill();
       g.fillStyle='#ffffff';g.fillRect(2,-1.5,2.5,2.5);
+      g.restore();
+    }else if(b.kind==='hfish'){
+      g.save();g.translate(b.x,b.y);g.rotate(Math.atan2(b.vy,b.vx));
+      g.fillStyle='#ff6ec7';
+      g.beginPath();g.moveTo(-5,0);g.lineTo(-12,-4.5);g.lineTo(-10,0);g.lineTo(-12,4.5);g.closePath();g.fill();
+      g.fillStyle='#38e8ff';
+      g.beginPath();g.ellipse(1,0,7.5,3.8,0,0,6.283);g.fill();
+      g.fillStyle='#ffffff';g.fillRect(3,-1.4,2.4,2.4);
+      g.restore();
+    }else if(b.kind==='crescent'){
+      g.save();g.translate(b.x,b.y);g.rotate(Math.atan2(b.vy,b.vx));
+      g.strokeStyle='#e83b48';g.lineWidth=4.5;g.lineCap='round';
+      g.beginPath();g.arc(-4,0,10,-1.1,1.1);g.stroke();
+      g.strokeStyle='#ffe268';g.lineWidth=2;
+      g.beginPath();g.arc(-3,0,9.5,-0.95,0.95);g.stroke();
       g.restore();
     }else if(b.kind==='shuriken'){
       g.save();g.translate(b.x,b.y);g.rotate(G.t*18);
@@ -1720,7 +2188,7 @@ function ctRender(){
   g.globalAlpha=1;
   g.restore();
 
-  // 3. Thanh máu Boss / Cảnh báo Boss / Tiến độ màn
+  // 3. Thanh máu Boss / Cảnh báo Boss / Tiến độ màn / Sóng Sinh Tồn
   if(G.state==='boss_warn'){
     const a=.45+.45*Math.sin(G.t*14);
     g.fillStyle='rgba(200,28,50,'+(a*.35).toFixed(2)+')';
@@ -1730,7 +2198,7 @@ function ctRender(){
   }else if(G.boss&&G.boss.hp>0){
     const bw=380,bx=(W-bw)/2,by=14;
     g.fillStyle='rgba(15,10,24,.8)';g.fillRect(bx-6,by-4,bw+12,30);
-    g.strokeStyle=G.boss.idx===5?'rgba(78,230,255,.7)':'rgba(255,190,100,.6)';g.lineWidth=1.5;g.strokeRect(bx-6,by-4,bw+12,30);
+    g.strokeStyle=G.boss.idx===5?'rgba(78,230,255,.7)':G.boss.idx===6?'rgba(255,112,140,.75)':'rgba(255,190,100,.6)';g.lineWidth=1.5;g.strokeRect(bx-6,by-4,bw+12,30);
     g.fillStyle='#fff0d4';g.font='800 11.5px system-ui,sans-serif';g.textAlign='left';
     g.fillText('💀 '+G.boss.name+(G.boss.phase===2?' [PHASE 2]':''),bx,by+8);
     g.fillStyle='#3a2434';g.fillRect(bx,by+14,bw,8);
@@ -1744,8 +2212,29 @@ function ctRender(){
     g.fillStyle='#fff';g.font='700 10px system-ui,sans-serif';g.textAlign='left';
     g.fillText('▶ Tiến tới Boss: '+Math.round(pct*100)+'%',22,24.5);
   }
+  if(G.state==='endless'){
+    const rem=G.enemies.length+(G.boss&&G.boss.hp>0?1:0);
+    const hasBoss=!!(G.boss&&G.boss.hp>0);
+    const wy=hasBoss?46:12;
+    const wTxt='♾️ SÓNG '+G.wave+' · '+rem+' địch';
+    g.font='800 10.5px system-ui,sans-serif';
+    const pw=Math.max(112,Math.ceil(g.measureText(wTxt).width+16));
+    g.fillStyle='rgba(14,22,42,.78)';g.fillRect(12,wy,pw,20);
+    g.strokeStyle='rgba(92,238,255,.65)';g.lineWidth=1.2;g.strokeRect(12,wy,pw,20);
+    g.fillStyle='#d8f8ff';g.textAlign='left';
+    g.fillText(wTxt,18,wy+13);
+  }
 
-  // Banner Tuyệt chiêu / Boss Rush chuyển màn
+  // Hiệu ứng làm chậm thời gian của Lão Cáo
+  if(G.slowT>0){
+    const sa=Math.min(.26,G.slowT*.14);
+    g.fillStyle='rgba(186,38,62,'+sa.toFixed(2)+')';
+    g.fillRect(0,0,W,H);
+    g.strokeStyle='rgba(255,214,102,'+(sa*2.4).toFixed(2)+')';
+    g.lineWidth=4;g.strokeRect(2,2,W-4,H-4);
+  }
+
+  // Banner Tuyệt chiêu / Boss Rush chuyển màn / Sóng mới
   if(G.banner){
     const a=Math.min(1,G.banner.t/.25);
     g.globalAlpha=a;
@@ -1759,7 +2248,7 @@ function ctRender(){
   }
 
   // Thanh SP mini trên canvas (góc dưới trái) + Combo badge (góc trên phải)
-  if(G.state==='play'||G.state==='boss'||G.state==='boss_warn'){
+  if(G.state==='play'||G.state==='boss'||G.state==='boss_warn'||G.state==='endless'){
     const spP=Math.min(1,G.p.sp/100);
     g.fillStyle='rgba(12,16,30,.72)';g.fillRect(12,H-24,132,14);
     g.fillStyle=spP>=1?'#ffe058':'#45c4ff';g.fillRect(14,H-22,128*spP,10);
@@ -1767,12 +2256,13 @@ function ctRender(){
     g.fillText(spP>=1?'🌟 [Q] '+G.hero.ultName:'SP '+Math.floor(G.p.sp)+'%',18,H-14);
     if(G.combo>=2){
       const mul=ctComboMul(G.combo);
+      const cyC=(G.boss&&G.boss.hp>0)?56:30;
       g.textAlign='right';g.font='900 15px system-ui,sans-serif';
       g.strokeStyle='rgba(10,6,18,.9)';g.lineWidth=3;
       const cTxt='🔥 '+G.combo+' COMBO'+(mul>1?' (x'+mul+')':'');
-      g.strokeText(cTxt,W-14,30);
+      g.strokeText(cTxt,W-14,cyC);
       g.fillStyle=mul>=10?'#ffe45e':mul>=5?'#e096ff':mul>=2?'#ff9d42':'#ffd89c';
-      g.fillText(cTxt,W-14,30);
+      g.fillText(cTxt,W-14,cyC);
     }
   }
 
@@ -1836,14 +2326,14 @@ function ctShowRushWin(G){
   const rank=G.winRank||'S';
   const isBest=!!(G.winMeta&&G.winMeta.isBest);
   b.innerHTML=
-    '<h2>👑 CHINH PHỤC BOSS RUSH 6/6!</h2>'+
+    '<h2>👑 CHINH PHỤC BOSS RUSH 7/7!</h2>'+
     '<div class="ct-rank r'+rank+'">'+rank+'</div>'+
-    '<p><b>'+G.hero.name+'</b> đã hạ gục toàn bộ 6 Đại Ác Nhân từ Đầu Ngõ tới <b>Leviathan-Mecha</b>!'+(isBest?' <b style="color:#ffe468">✨ KỶ LỤC BOSS RUSH MỚI!</b>':'')+'</p>'+
+    '<p><b>'+G.hero.name+'</b> đã hạ gục toàn bộ 7 Đại Ác Nhân từ Đầu Ngõ tới <b>Pháo Đài Bay Hắc Long</b>!'+(isBest?' <b style="color:#ffe468">✨ KỶ LỤC BOSS RUSH MỚI!</b>':'')+'</p>'+
     '<div class="ct-stats">'+
       '<span class="ct-stat">⭐ '+G.score.toLocaleString('vi-VN')+' điểm</span>'+
       '<span class="ct-stat">⏱ '+Math.round(STCT.rushTime)+' giây</span>'+
       '<span class="ct-stat">🔥 Max Combo '+STCT.rushMaxCombo+'</span>'+
-      '<span class="ct-stat">🐱 '+G.hero.name+'</span>'+
+      '<span class="ct-stat">'+(G.hero.id==='cao'?'🦊 ':'🐱 ')+G.hero.name+'</span>'+
     '</div>'+
     '<div class="ct-ov-act">'+
       '<button type="button" class="p" id="ct-rush-re">🔥 Đấu Boss Rush lần nữa</button>'+
@@ -1854,12 +2344,36 @@ function ctShowRushWin(G){
   b.querySelector('#ct-rush-ex').addEventListener('click',()=>contraClose());
 }
 
+function ctShowEndlessEnd(G){
+  const o=document.getElementById('ct-ov'),b=document.getElementById('ct-ov-box');
+  if(!o||!b)return;
+  const rank=G.winRank||'C';
+  const isBest=!!(G.winMeta&&G.winMeta.isBest);
+  b.innerHTML=
+    '<h2>♾️ KẾT THÚC SINH TỒN VÔ TẬN</h2>'+
+    '<div class="ct-rank r'+rank+'">'+rank+'</div>'+
+    '<p><b>'+G.hero.name+'</b> đã trụ vững tới <b>Sóng '+G.wave+'</b> giữa tầng mây!'+(isBest?' <b style="color:#ffe468">✨ KỶ LỤC SINH TỒN MỚI!</b>':'')+'</p>'+
+    '<div class="ct-stats">'+
+      '<span class="ct-stat">♾️ Sóng '+G.wave+'</span>'+
+      '<span class="ct-stat">⭐ '+G.score.toLocaleString('vi-VN')+' điểm</span>'+
+      '<span class="ct-stat">🔥 Max Combo '+G.maxCombo+'</span>'+
+      '<span class="ct-stat">'+(G.hero.id==='cao'?'🦊 ':'🐱 ')+G.hero.name+'</span>'+
+    '</div>'+
+    '<div class="ct-ov-act">'+
+      '<button type="button" class="p" id="ct-end-re">♾️ Chơi lại Sinh Tồn</button>'+
+      '<button type="button" id="ct-end-ex">✕ Về nhà mèo</button>'+
+    '</div>';
+  o.classList.add('on');
+  b.querySelector('#ct-end-re').addEventListener('click',()=>contraOpenEndless({hero:STCT.hero}));
+  b.querySelector('#ct-end-ex').addEventListener('click',()=>contraClose());
+}
+
 function ctShowLose(G){
   const o=document.getElementById('ct-ov'),b=document.getElementById('ct-ov-box');
   if(!o||!b)return;
   b.innerHTML=
     '<h2>💥 HẾT MÁU RỒI!</h2>'+
-    '<p>“Không sao đâu chủ nhà! Nhớ bắn hộp bay lấy <b>[S] 5 tia</b>, lướt <b>Shift</b> né đạn và bấm <b>[Q]</b> xả Tuyệt chiêu khi đầy 100% SP nhé!” — '+G.hero.name+'</p>'+
+    '<p>“Không sao đâu chủ nhà! Nhớ bắn hộp bay lấy <b>[S] 5 tia</b> hoặc <b>[H] Cá Đuổi</b>, lướt <b>Shift</b> né đạn và bấm <b>[Q]</b> xả Tuyệt chiêu khi đầy 100% SP nhé!” — '+G.hero.name+'</p>'+
     '<div class="ct-ov-act">'+
       '<button type="button" class="p" id="ct-lose-re">🔄 Thử lại ngay</button>'+
       (!STCT.easy?'<button type="button" class="go" id="ct-lose-ez">🛡️ Đổi sang Dễ (5 tim)</button>':'')+
@@ -1867,30 +2381,33 @@ function ctShowLose(G){
     '</div>';
   o.classList.add('on');
   b.querySelector('#ct-lose-re').addEventListener('click',()=>{
-    if(STCT.rush)contraOpenRush({hero:STCT.hero});
+    if(STCT.endless)contraOpenEndless({hero:STCT.hero});
+    else if(STCT.rush)contraOpenRush({hero:STCT.hero});
     else ctStartStage(STCT.stage);
   });
   const ez=b.querySelector('#ct-lose-ez');
   if(ez)ez.addEventListener('click',()=>{
     STCT.easy=true;ctSyncEasyBtn();
-    if(STCT.rush)contraOpenRush({hero:STCT.hero});
+    if(STCT.endless)contraOpenEndless({hero:STCT.hero});
+    else if(STCT.rush)contraOpenRush({hero:STCT.hero});
     else ctStartStage(STCT.stage);
   });
   b.querySelector('#ct-lose-ex').addEventListener('click',()=>contraClose());
 }
 
-/* ---------- Mở & Đóng chế độ Contra / Boss Rush ---------- */
+/* ---------- Mở & Đóng chế độ Contra / Boss Rush / Sinh Tồn Vô Tận ---------- */
 function contraOpen(stageIdx,onWin,opts){
   opts=opts||{};
   const el=ctEnsureDom();
   if(typeof closeModal==='function')closeModal();
   const cfg=ctStageCfg(stageIdx|0);
-  const pickHero=opts.hero||ctSavedHero()||cfg.hero||'xoai';
-  if(opts.hero)ctSaveHero(opts.hero);
+  const resolved=ctResolveHero(opts.hero||ctSavedHero()||cfg.hero||'xoai');
+  if(opts.hero&&contraHeroUnlocked(opts.hero))ctSaveHero(opts.hero);
   STCT.on=true;
   STCT.rush=false;
+  STCT.endless=false;
   STCT.rushIdx=0;
-  STCT.hero=ctHeroById(pickHero).id;
+  STCT.hero=resolved.id;
   STCT.cb=onWin||null;
   STCT.keys={};STCT.pad={};
   el.classList.add('on');
@@ -1906,15 +2423,16 @@ function contraOpenRush(opts){
   opts=opts||{};
   const el=ctEnsureDom();
   if(typeof closeModal==='function')closeModal();
-  const pickHero=opts.hero||ctSavedHero()||STCT.hero||'xoai';
-  if(opts.hero)ctSaveHero(opts.hero);
+  const resolved=ctResolveHero(opts.hero||ctSavedHero()||STCT.hero||'xoai');
+  if(opts.hero&&contraHeroUnlocked(opts.hero))ctSaveHero(opts.hero);
   STCT.on=true;
   STCT.rush=true;
+  STCT.endless=false;
   STCT.rushIdx=0;
   STCT.rushScore=0;
   STCT.rushTime=0;
   STCT.rushMaxCombo=0;
-  STCT.hero=ctHeroById(pickHero).id;
+  STCT.hero=resolved.id;
   STCT.cb=opts.onWin||null;
   STCT.keys={};STCT.pad={};
   el.classList.add('on');
@@ -1927,17 +2445,43 @@ function contraOpenRush(opts){
 }
 window.contraOpenRush=contraOpenRush;
 
+function contraOpenEndless(opts){
+  opts=opts||{};
+  const el=ctEnsureDom();
+  if(typeof closeModal==='function')closeModal();
+  const resolved=ctResolveHero(opts.hero||ctSavedHero()||STCT.hero||'xoai');
+  if(opts.hero&&contraHeroUnlocked(opts.hero))ctSaveHero(opts.hero);
+  STCT.on=true;
+  STCT.rush=false;
+  STCT.endless=true;
+  STCT.rushIdx=0;
+  STCT.hero=resolved.id;
+  STCT.cb=opts.onEnd||null;
+  STCT.keys={};STCT.pad={};
+  el.classList.add('on');
+  ctSyncEasyBtn();
+  ctStartStage(6,{hero:STCT.hero,endless:true});
+  if(typeof bgmCheck==='function')try{bgmCheck()}catch(_){}
+  else if(typeof bgmTick==='function')try{bgmTick()}catch(_){}
+  cancelAnimationFrame(STCT.raf);
+  STCT.raf=requestAnimationFrame(ctLoop);
+}
+window.contraOpenEndless=contraOpenEndless;
+
 function contraClose(){
   if(!STCT.on)return;
+  const wasWin=!!(STCT.G&&STCT.G.state==='win');
   STCT.on=false;
   STCT.rush=false;
+  STCT.endless=false;
   cancelAnimationFrame(STCT.raf);
   const el=document.getElementById('stcontra');
   if(el)el.classList.remove('on');
-  STCT.keys={};STCT.pad={};
+  STCT.keys={};ctClearPad();
   if(typeof bgmCheck==='function')try{bgmCheck()}catch(_){}
   else if(typeof bgmTick==='function')try{bgmTick()}catch(_){}
   if(typeof render==='function')render();
+  if(wasWin&&typeof fxpFireworks==='function')try{fxpFireworks()}catch(_){}
 }
 
 /* ---------- Phím điều khiển ---------- */
@@ -1955,4 +2499,4 @@ window.addEventListener('keyup',e=>{
   if(!STCT.on)return;
   STCT.keys[e.code]=false;
 });
-window.addEventListener('blur',()=>{if(STCT.on){STCT.keys={};STCT.pad={}}});
+window.addEventListener('blur',()=>{if(STCT.on){STCT.keys={};ctClearPad()}});

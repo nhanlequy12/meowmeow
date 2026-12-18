@@ -24,21 +24,30 @@ function storyLine(){
 {const H0=PANEL.home;PANEL.home=function(){const h=H0.apply(this,arguments);
   return edit||!storyOn()||stBusy()?h:storyLine()+h}}
 
-/* ---------- sách truyện (4 mục: Câu chuyện · Trận chiến · Kỷ vật · Nhân vật) ---------- */
+/* ---------- sách truyện (5 mục: Câu chuyện · Trận chiến · Tâm sự · Kỷ vật · Nhân vật) ---------- */
 let stOwn=0,stTab='story',stRelSel=null,stOpenActs={};
 const ST_HERO_KEY='meoxu_contra_hero_v1';
-const ST_HERO_IDS=['xoai','mun','nghe','khoi'];
+const ST_HERO_IDS=['xoai','mun','nghe','khoi','cao'];
 const ST_HERO_FALLBACK=[
   {id:'xoai',name:'Xoài',stat:'Cân bằng · Băng đô đỏ',ult:'Bão Cá Khô'},
   {id:'mun',name:'Mun',stat:'Tốc độ cao · Ảnh sát',ult:'Ảnh Bộ Bóng Đêm'},
   {id:'nghe',name:'Nghệ',stat:'Bền bỉ · +1❤️ Pháo thủ',ult:'Đại Bác Sóng Thần'},
   {id:'khoi',name:'Khói',stat:'Bắn nhanh · Lôi thần',ult:'Lôi Đình Bầu Trời'},
+  {id:'cao',name:'Lão Cáo',stat:'Nhanh nhạy · Kiếm ảnh',ult:'Bóng Đêm Chuộc Lỗi',unlockLv:15},
 ];
+function stHeroUnlocked(id){
+  if(!ST_HERO_IDS.includes(id))return false;
+  return typeof contraHeroUnlocked==='function'?!!contraHeroUnlocked(id):true;
+}
 function stHeroCur(){
-  try{const id=localStorage.getItem(ST_HERO_KEY);return ST_HERO_IDS.includes(id)?id:'xoai'}catch(e){return 'xoai'}
+  try{
+    const id=localStorage.getItem(ST_HERO_KEY);
+    if(ST_HERO_IDS.includes(id)&&stHeroUnlocked(id))return id;
+    return 'xoai';
+  }catch(e){return 'xoai'}
 }
 function stHeroPick(id){
-  if(!ST_HERO_IDS.includes(id))return;
+  if(!ST_HERO_IDS.includes(id)||!stHeroUnlocked(id))return;
   try{localStorage.setItem(ST_HERO_KEY,id)}catch(e){}
   if(typeof sfx==='function')sfx('choice');
   const mb=$('mbox'),y=mb?mb.scrollTop:0;
@@ -172,7 +181,7 @@ function stGoRelic(fid){
 function stWhoIcon(W,sc){
   if(!W)return '';
   if(W.sp)return catTag(W.sp,sc||1.25);
-  const ic=W.human?'🏠':W.vil==='cao'?'🦊':W.vil==='chuot'?'🐭':W.vil==='thuyen'?'🏴‍☠️':W.vil==='mecha'?'🤖':W.vil==='levi'?'🐉':'✨';
+  const ic=W.human?'🏠':W.vil==='cao'?'🦊':W.vil==='chuot'?'🐭':W.vil==='thuyen'?'🏴‍☠️':W.vil==='mecha'?'🤖':W.vil==='levi'?'🐉':W.vil==='sky'?'🐲':'✨';
   return '<div class="sy-port'+(W.vil?' vil':' hum')+'" style="--pc:'+(W.col||'#d48c32')+'">'+ic+'</div>';
 }
 
@@ -185,6 +194,20 @@ function stRecBadge(rec){
   return '<span class="sy-rank'+(top?' s':'')+'">🏆 '+(rk?'Hạng '+esc(String(rk)):'Kỷ lục')+(sc!=null?' · '+stFmt(Math.round(sc))+' đ':'')+'</span>';
 }
 
+function stEndlessBadge(rec){
+  if(!rec)return '';
+  const wv=rec.wave!=null?rec.wave:rec.bestWave;
+  const sc=rec.score!=null?rec.score:rec.bestScore!=null?rec.bestScore:rec.best;
+  const rk=rec.rank||rec.bestRank||rec.grade||'';
+  if(wv==null&&sc==null&&!rk)return '';
+  const top=rk==='S'||rk==='S+';
+  const parts=[];
+  if(wv!=null)parts.push('Đợt '+stFmt(Math.round(wv)));
+  if(sc!=null)parts.push(stFmt(Math.round(sc))+' đ');
+  if(rk)parts.push('Hạng '+esc(String(rk)));
+  return '<span class="sy-rank'+(top?' s':'')+'">🏆 '+parts.join(' · ')+'</span>';
+}
+
 function stBosses(){
   const s=storyS(),B=typeof STORY_BOSSES!=='undefined'?STORY_BOSSES:[],beaten=s.boss||{};
   const doneN=B.filter(b=>beaten[b.id]).length;
@@ -193,14 +216,24 @@ function stBosses(){
   const heroes=Array.isArray(rawH)&&rawH.length?rawH:(rawH&&typeof rawH==='object'&&Object.keys(rawH).length?Object.values(rawH):ST_HERO_FALLBACK);
   const recs=(typeof contraRecords==='function'?contraRecords():null)||{};
   const rushRec=recs.rush||null;
+  const endRec=recs.endless||null;
   const stageRecs=recs.stages||{};
   const heroStrip='<div class="sy-heroes" role="group" aria-label="Chọn chiến binh mèo">'+heroes.map(h=>{
-    const id=h.id||'xoai';
-    const W=(typeof STORY_WHO!=='undefined'&&STORY_WHO[id])||{n:h.name||h.n||id,sp:h.sp||'venxam',col:h.col||'#d48c32'};
+    const id=ST_HERO_IDS.includes(h.id)?h.id:'xoai';
+    const W=(typeof STORY_WHO!=='undefined'&&STORY_WHO[id])||{n:h.name||h.n||id,sp:h.sp||'',vil:id==='cao'?'cao':'',col:h.col||'#d48c32'};
     const nm=h.name||h.n||W.n;
     const stat=h.stat||h.passive||h.perk||h.desc||'';
     const ult=h.ultName||h.ult||h.qName||h.skill||'Tuyệt chiêu';
-    const on=hero===id;
+    const unlocked=stHeroUnlocked(id);
+    const on=unlocked&&hero===id;
+    if(!unlocked){
+      const ulv=h.unlockLv||15;
+      return '<button type="button" class="sy-hero lk" style="--hc:'+(W.col||'#d48c32')+'" disabled aria-disabled="true">'+
+        '<div class="sy-hero-ic">'+stWhoIcon(W,1.0)+'</div>'+
+        '<div class="sy-hero-t"><b>'+esc(nm)+'</b>'+
+        '<small class="sy-hero-lk">🔒 Mở ở Chương 15 (Cấp '+ulv+')</small>'+
+        '<span class="sy-hero-q"><b>[Q]</b> '+esc(ult)+'</span></div></button>';
+    }
     return '<button type="button" class="sy-hero'+(on?' on':'')+'" style="--hc:'+(W.col||'#d48c32')+'" onclick="stHeroPick(\''+esc(id)+'\')" aria-pressed="'+(on?'true':'false')+'">'+
       '<div class="sy-hero-ic">'+stWhoIcon(W,1.0)+'</div>'+
       '<div class="sy-hero-t"><b>'+esc(nm)+(on?' <span class="sy-hero-ck">✓</span>':'')+'</b>'+
@@ -208,7 +241,7 @@ function stBosses(){
       '<span class="sy-hero-q"><b>[Q]</b> '+esc(ult)+'</span></div></button>';
   }).join('')+'</div>';
 
-  const rushTot=B.length||6;
+  const rushTot=B.length||7;
   const rushOpen=doneN>=1||S.level>=5;
   const rushBadge=stRecBadge(rushRec);
   const rushCard='<div class="sy-rush'+(rushOpen?'':' lk')+'">'+
@@ -219,9 +252,19 @@ function stBosses(){
     (rushOpen?'<button type="button" class="sm p sy-rush-go" onclick="typeof contraOpenRush===\'function\'?contraOpenRush({hero:\''+esc(hero)+'\'}):toast(\'Chế độ Boss Rush đang tải…\',{icon:\'🔥\'})">🔥 Vào Rush!</button>':'<span class="dim">🔒 Cấp 5</span>')+
   '</div>';
 
+  const endOpen=doneN>=1||S.level>=5;
+  const endBadge=stEndlessBadge(endRec);
+  const endCard='<div class="sy-endless'+(endOpen?'':' lk')+'">'+
+    '<div class="sy-rush-in">'+
+      '<div class="sy-rush-top"><b>♾️ Sinh Tồn Vô Tận</b>'+(endBadge||'')+'</div>'+
+      '<p>'+(endOpen?'Sống sót qua các đợt quái tăng dần bất tận & trùm đột kích — phá kỷ lục Đợt và Điểm cùng chiến binh bạn chọn!':'Đánh bại ít nhất 1 trùm hoặc đạt Cấp 5 để mở khóa chế độ Sinh Tồn Vô Tận.')+'</p>'+
+    '</div>'+
+    (endOpen?'<button type="button" class="sm p sy-rush-go" onclick="typeof contraOpenEndless===\'function\'?contraOpenEndless({hero:\''+esc(hero)+'\'}):toast(\'Chế độ Sinh tồn đang tải…\',{icon:\'♾️\'})">♾️ Vào Sinh tồn!</button>':'<span class="dim">🔒 Cấp 5</span>')+
+  '</div>';
+
   return '<h4>⚔️ Chiến dịch Contra 2D · Đã hạ '+doneN+'/'+B.length+' ác nhân</h4>'+
-    '<p class="dim sy-p">Chọn chiến binh mèo bên dưới rồi vào trận! Chạy, nhảy kép, bắn 8 hướng, kích hoạt <b>[Q]</b> Tuyệt chiêu & nhặt đạn <b>[S]</b> / <b>[R]</b> / <b>[L]</b> để hạ ác nhân.</p>'+
-    heroStrip+rushCard+
+    '<p class="dim sy-p">Chọn chiến binh mèo bên dưới rồi vào trận! Chạy, nhảy kép, bắn 8 hướng, kích hoạt <b>[Q]</b> Tuyệt chiêu & nhặt đạn <b>[S]</b> / <b>[R]</b> / <b>[L]</b> / <b>[H]</b> (Tên Lửa Cá Đuổi) để hạ ác nhân.</p>'+
+    heroStrip+rushCard+endCard+
     '<div class="sy-bossl">'+B.map(b=>{
       const open=S.level>=b.lv||s.ch>=b.ch||s.got.includes(b.ch)||!!beaten[b.id];
       const ok=!!beaten[b.id];
@@ -260,10 +303,12 @@ function openStory(t){
   const bios=typeof STORY_BIOS!=='undefined'?STORY_BIOS:[];
   const maxCh=Math.max(s.ch,...(s.got.length?s.got:[-1])),metC=bios.filter(b=>maxCh>=b.at||s.got.includes(b.at)).length;
   const totB=typeof STORY_BOSSES!=='undefined'?STORY_BOSSES.length:0,doneB=s.boss?Object.keys(s.boss).filter(k=>s.boss[k]).length:0;
+  const hNew=typeof heartUnreadCount==='function'?heartUnreadCount():0;
   const B=(k,lb)=>'<button class="sm'+(stTab===k?' on':'')+'" onclick="openStory(\''+k+'\')">'+lb+'</button>';
-  const tabs='<div class="sy-tabs">'+B('story','📖 Câu chuyện')+B('boss','⚔️ Trận chiến ('+doneB+'/'+totB+')')+B('relics','🏺 Kỷ vật ('+doneR+'/'+totR+')')+B('cast','🐾 Nhân vật ('+metC+'/'+bios.length+')')+'</div>';
+  const tabs='<div class="sy-tabs">'+B('story','📖 Câu chuyện')+B('boss','⚔️ Trận chiến ('+doneB+'/'+totB+')')+B('heart','💌 Tâm sự'+(hNew?' <span class="sy-ubadge">'+hNew+'</span>':''))+B('relics','🏺 Kỷ vật ('+doneR+'/'+totR+')')+B('cast','🐾 Nhân vật ('+metC+'/'+bios.length+')')+'</div>';
   let body='';
   if(stTab==='boss')body='<div class="sy-single">'+stBosses()+'</div>';
+  else if(stTab==='heart')body='<div class="sy-single">'+(typeof heartEventsTabHtml==='function'?heartEventsTabHtml():'<p class="dim">Đang tải Tâm sự…</p>')+'</div>';
   else if(stTab==='relics')body='<div class="sy-single">'+stRelics(false)+'</div>';
   else if(stTab==='cast')body='<div class="sy-single">'+stCast()+'</div>';
   else body='<div class="sy-pages"><section class="sy-pl">'+stNow()+stRelics(true)+'</section><section class="sy-pr">'+stDiary()+'<h4>Hành trình '+(typeof STORY_ACTS!=='undefined'?STORY_ACTS.length:7)+' hồi · '+STORY.length+' chương</h4>'+stChapters()+'</section></div>';
@@ -482,6 +527,7 @@ function stEnd(){
 function stTake(){
   const o=ST_SC;if(!o||!o.rw)return;const r=storyClaim(o.i);stClose();
   if(r.err){toast(r.err,{type:'warn'});openStory();return}
+  if(typeof fxpFireworks==='function')fxpFireworks(5);
   toast((r.fid?FURN[r.fid].n+' đã vào Kho đồ. Bấm ✏️ Sắp xếp đồ để đặt vào phòng. ':'')+'+'+r.tickets+' vé',{type:'level',icon:'📖',title:stHead(o.i),coins:r.coins,key:'storyrw'});
   render();openStory();
 }
@@ -499,7 +545,7 @@ addEventListener('keydown',ev=>{
 },true);
 
 /* ---------- báo mục tiêu xong, mời chương mới ---------- */
-const stQuiet=()=>!document.hidden&&$('modal').style.display!=='flex'&&!$('gz').className&&!popOn&&!popQ.length&&!stBusy()&&!document.querySelector('.tut-tip.on,.mxd-ov,#phalb.on,#wxbook.on,#pwbook.on,#medbook.on,#stsc');
+const stQuiet=()=>!document.hidden&&$('modal').style.display!=='flex'&&!$('gz').className&&!popOn&&!popQ.length&&!stBusy()&&!document.querySelector('.tut-tip.on,.mxd-ov,#phalb.on,#wxbook.on,#pwbook.on,#medbook.on,#stsc,#htev');
 let stIdle=0,stFit=storyOn();
 setInterval(()=>{
   if(!S||!storyOn())return;
@@ -525,7 +571,7 @@ if(typeof achSer==='function'){
   P.splice(i<0?P.length:i+1,0,{id:'story',ic:'📖',t:'Cốt truyện',p:[
     'Xoài, mèo vện xám giữ nhà, cùng bạn tìm lại những kỷ vật của bà trong ngôi nhà có đèn vàng. Bấm dòng 📖 trên đầu tab Phòng (hoặc phím S) để mở sách truyện.',
     'Truyện gồm '+(typeof STORY_ACTS!=='undefined'?STORY_ACTS.length:7)+' hồi, '+STORY.length+' chương, mở ở các cấp '+lv.join(', ')+'. Trong mỗi cảnh có lựa chọn thoại tương tác, nút Tự động và Nhật ký thoại.',
-    'Sách truyện có bốn mục: Câu chuyện, Trận chiến (chiến dịch Contra 2D & Boss Rush), Kỷ vật (bấm từng món để đọc ký ức của bà) và Nhân vật (mở dần bí mật của các chú mèo theo từng chương).',
+    'Sách truyện có năm mục: Câu chuyện, Trận chiến (chiến dịch Contra 2D, Boss Rush & Sinh Tồn Vô Tận), Tâm sự (thư tâm sự ấm áp cùng các bé mèo), Kỷ vật (bấm từng món để đọc ký ức của bà) và Nhân vật (mở dần bí mật của các chú mèo theo từng chương).',
     'Mục tiêu như cho mèo ăn hay viễn chinh được đếm từ lúc bắt đầu chương. Mục tiêu như số phòng, độ vui thì đạt sẵn là xong ngay; đã xong thì không mất nữa. Nút "Đi tới" đưa bạn đến đúng chỗ.',
     'Xem cảnh kết rồi bấm Nhận thưởng để lấy xu, vé, kinh nghiệm. Tám chương có kỷ vật của bà: đặt trong phòng và chạm vào để xem phản ứng riêng.',
     'Hết '+STORY.length+' chương thì tới Nhật ký Mèo Xu: mỗi trang có ba mục tiêu mới và phần thưởng riêng, viết bao nhiêu trang cũng được.']})})();

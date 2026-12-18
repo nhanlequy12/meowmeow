@@ -1,5 +1,5 @@
 "use strict";
-/* ============ THẾ GIỚI SỐNG ĐỘNG: BONG BÓNG THOẠI & BẢN TIN CON NGÕ (v1.2.16) ============
+/* ============ THẾ GIỚI SỐNG ĐỘNG: BONG BÓNG THOẠI & BẢN TIN CON NGÕ (v1.2.17) ============
    - Bong bóng thoại tự nhiên trong phòng (lvWorldDrawBubbles, bọc sau drawParts).
    - Tiêu đề nhật báo theo ngày Việt Nam (lvWorldHeadline, thuần túy, an toàn trước khi DOM sẵn sàng).
    - Báo tường cổ điển "📰 Bản tin con ngõ" (openBulletin): Tâm trạng ngõ, Lời dặn của Xoài,
@@ -117,6 +117,24 @@ const LVW_LINES = {
     'Nhớ chuyến tàu ra khơi quá',
     'Bốn mùa ở đây thật êm~',
     'Rồng Hải Đăng đang canh đó',
+  ],
+  storySky: [
+    'Ngắm sao trên mái hiên~',
+    'Nhớ chuyến bay lên mây!',
+    'Khí cầu mèo bay đỉnh quá',
+    'Dù đèn lồng rơi đẹp ghê~',
+    'Chuông sao kêu trong quá!',
+    'Lão Cáo đeo băng đô ngầu!',
+    'Mèo mây ghé uống trà kìa!',
+  ],
+  heart: [
+    'Có chuyện muốn tâm sự nè~',
+    'Ngồi uống trà kể chuyện~',
+    'Thương chủ nhà nhất luôn',
+    'Ở bên nhau thật ấm áp ♥',
+    'Giữ bí mật nhỏ này nhé~',
+    'Kỷ niệm này tớ nhớ mãi!',
+    'Cảm ơn vì đã luôn ở đây ♥',
   ],
 };
 
@@ -289,9 +307,15 @@ function lvWorldPickLine(e, c, p, visible) {
 
   // theo tiến độ cốt truyện
   const ch = (typeof S !== 'undefined' && S && S.story && Number.isInteger(S.story.ch)) ? S.story.ch : 0;
-  if (ch >= 20) add(LVW_LINES.storyLate, 2);
+  if (ch >= 24) add(LVW_LINES.storySky, 3);
+  else if (ch >= 20) add(LVW_LINES.storyLate, 2);
   else if (ch >= 12) add(LVW_LINES.storyMid, 2);
   else add(LVW_LINES.storyEarly, 1);
+
+  // theo tâm sự riêng & gắn kết
+  const hasHeartUnread = typeof heartUnreadCount === 'function' && heartUnreadCount() > 0;
+  if (hasHeartUnread) add(LVW_LINES.heart, 3);
+  else if (c && c.hp >= 80) add(LVW_LINES.heart, 1);
 
   const bucket = pool.length ? pool[Math.floor(Math.random() * pool.length)] : LVW_LINES.happy;
   return bucket[Math.floor(Math.random() * bucket.length)];
@@ -493,12 +517,13 @@ function lvWorldStoryBlock() {
   if (typeof STORY === 'undefined' || typeof storyS !== 'function') {
     return '<p class="lvw-dim">Sổ truyện đang sẵn sàng cập nhật.</p>';
   }
+  const actsN = typeof STORY_ACTS !== 'undefined' ? STORY_ACTS.length : 8;
+  const tot = STORY.length;
   const on = typeof storyOn === 'function' ? storyOn() : true;
   if (!on) {
-    return '<p class="lvw-p">Hoàn thành phần hướng dẫn tân thủ để mở <b>Ngôi nhà có đèn vàng</b> (7 hồi · 24 chương).</p>';
+    return '<p class="lvw-p">Hoàn thành phần hướng dẫn tân thủ để mở <b>Ngôi nhà có đèn vàng</b> (' + actsN + ' hồi · ' + tot + ' chương).</p>';
   }
   const s = storyS();
-  const tot = STORY.length;
   const done = Array.isArray(s.got) ? s.got.filter(i => i >= 0 && i < tot).length : 0;
   const pct = Math.min(100, Math.round((done / Math.max(1, tot)) * 100));
   let badge = 'Nhật ký Mèo Xu';
@@ -517,7 +542,7 @@ function lvWorldStoryBlock() {
       : '📌 Đang thực hiện mục tiêu chương hiện tại';
   } else {
     const pg = s.ch - tot + 1;
-    badge = '✨ Hoàn thành 7 hồi · 24 chương';
+    badge = '✨ Hoàn thành ' + actsN + ' hồi · ' + tot + ' chương';
     title = 'Nhật ký Mèo Xu · Trang ' + pg;
     sub = 'Mỗi ngày một mẩu chuyện ấm áp mới bên đàn mèo.';
   }
@@ -528,6 +553,33 @@ function lvWorldStoryBlock() {
     '<div class="lvw-bar" aria-label="Tiến độ cốt truyện ' + done + '/' + tot + '"><i style="width:' + pct + '%"></i></div>' +
     '<div class="lvw-row-sp"><small class="lvw-dim">Đã hoàn thành: <b>' + done + '/' + tot + '</b> chương</small>' +
     '<button type="button" class="sm go" onclick="closeModal();if(typeof openStory===\'function\')openStory(\'story\')">📖 Mở Sổ truyện</button></div>';
+}
+
+function lvWorldHeartBlock() {
+  const unread = typeof heartUnreadCount === 'function' ? heartUnreadCount() : 0;
+  const total = typeof HEART_EVENTS !== 'undefined' ? HEART_EVENTS.length * 2 : 18;
+  let done = typeof heartCompletedTotal === 'function' ? heartCompletedTotal() : 0;
+  if (!done && typeof heartCompletedTotal !== 'function') {
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('meoxu_hearts_v1') : null;
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && parsed.done && typeof parsed.done === 'object') {
+        done = Object.keys(parsed.done).filter(k => !!parsed.done[k]).length;
+      }
+    } catch (e) {}
+  }
+  const msg = unread > 0
+    ? 'Có <b>' + unread + '</b> tập tâm sự mới đang chờ bạn lắng nghe và chọn câu đáp!'
+    : (done >= total
+      ? 'Bạn đã lưu giữ trọn vẹn <b>' + total + '/' + total + '</b> kỷ niệm chữ viết cùng cả đại gia đình ✨'
+      : 'Đã lưu giữ <b>' + done + '/' + total + '</b> tập tâm sự riêng — tiếp tục lên cấp và mở chương để nghe thêm bí mật nhé!');
+  return '<section class="lvw-sec" style="margin-bottom:12px">' +
+    '<h4>💌 Tâm sự riêng</h4>' +
+    '<div class="lvw-row-sp">' +
+      '<span class="lvw-dim">' + msg + '</span>' +
+      '<button type="button" class="sm go" onclick="closeModal();if(typeof openHeartEvents===\'function\')openHeartEvents()">💌 Mở Tâm sự</button>' +
+    '</div>' +
+  '</section>';
 }
 
 function lvWorldContraBlock() {
@@ -633,6 +685,8 @@ function openBulletin() {
           lvWorldContraBlock() +
         '</section>' +
       '</div>' +
+
+      lvWorldHeartBlock() +
 
       '<footer class="lvw-foot">' +
         '<div class="lvw-foot-txt">' +

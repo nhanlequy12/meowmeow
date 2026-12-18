@@ -1,14 +1,14 @@
 "use strict";
-/* ============ CỐT TRUYỆN "NGÔI NHÀ CÓ ĐÈN VÀNG": 7 HỒI · 24 CHƯƠNG · 6 TRẬN BOSS CONTRA 2D ============
+/* ============ CỐT TRUYỆN "NGÔI NHÀ CÓ ĐÈN VÀNG": 8 HỒI · 28 CHƯƠNG · 7 TRẬN BOSS CONTRA 2D ============
    Nạp sau js/visit-data.js, trước js/price.js (cần FURNS, FURN, FEATS). Luật: js/story.js. Giao diện: js/story-ui.js. Chiến đấu 2D: js/story-contra.js.
-   Trọng tài tools/guard.js cũng nạp file này (để biết các kỷ vật và phần thưởng của cả 24 chương).
+   Trọng tài tools/guard.js cũng nạp file này (để biết các kỷ vật và phần thưởng của cả 28 chương).
    Mỗi chương gồm:
-     - act: hồi truyện (1..7), sub: dòng đề từ ngắn, bgm: nhạc chủ đề ('story_warm'|'story_rain'|'story_hope'|'story_boss'|'story_epic')
-     - boss: chỉ số trận Contra 2D (0..5) nếu chương có chạm trán ác nhân
+     - act: hồi truyện (1..8), sub: dòng đề từ ngắn, bgm: nhạc chủ đề ('story_warm'|'story_rain'|'story_hope'|'story_boss'|'story_epic'|'story_sky')
+     - boss: chỉ số trận Contra 2D (0..6) nếu chương có chạm trán ác nhân
      - a / z: danh sách câu thoại [người nói, lời, dáng, tùy chọn {as, lit, em, fx, bgm, ch}]
        ch: lựa chọn tương tác của người chơi [[nhãn nút, người đáp, lời đáp, dáng, {em, fx, lit}?], ...]
-   STORY_BOSSES: dữ liệu 6 màn hành động bắn súng 2D kiểu Contra.
-   STORY_BIOS: hồ sơ 8 chú mèo + 5 ác nhân mở dần ký ức theo chương.
+   STORY_BOSSES: dữ liệu 7 màn hành động bắn súng 2D kiểu Contra.
+   STORY_BIOS: hồ sơ 8 chú mèo + 6 ác nhân mở dần ký ức theo chương.
    STORY_LORE: ký ức chi tiết của 8 kỷ vật và lời phản hồi khi chạm kỷ vật trong phòng. */
 {
   const X=(id,n,price,kind,w,h,o)=>Object.assign({id,n,price,kind,w,h,cat:'story',art:id,a:[],ul:1},o);
@@ -23,9 +23,9 @@
     X('stlantern','Đèn vàng trước hiên',3000,'floor',18,40,{happy:8,g:{coin:.03},d:'Kỷ vật cốt truyện. +8 độ vui, +3% xu viễn chinh. Ngọn đèn dẫn mọi bé về nhà.'}),
   ].forEach(f=>{if(FURN[f.id])throw new Error('trùng id nội thất '+f.id);FURNS.push(f);FURN[f.id]=f});
 }
-FEATS.push({lv:1,id:'story',ic:'📖',n:'Cốt truyện',d:'Hành trình 7 hồi, 24 chương mở theo từng cấp cùng Chủ nhà và đàn mèo — đan xen thăng trầm ấm áp cùng 6 trận bắn súng 2D kiểu Contra hạ ác nhân.'});
+FEATS.push({lv:1,id:'story',ic:'📖',n:'Cốt truyện',d:'Hành trình 8 hồi, 28 chương mở theo từng cấp cùng Chủ nhà và đàn mèo — đan xen thăng trầm ấm áp cùng 7 trận bắn súng 2D kiểu Contra hạ ác nhân.'});
 
-/* ---------- 6 màn bắn súng 2D kiểu Contra ---------- */
+/* ---------- 7 màn bắn súng 2D kiểu Contra ---------- */
 const STORY_BOSSES=[
   {id:0,ch:4,lv:5,name:'Đêm Đột Kích Đầu Ngõ',boss:'Xe Lồng Sắt Lão Cáo',theme:'alley',hero:'xoai',hp:42,phases:1,
    desc:'Lão Cáo Bóng Đêm lái Xe Lồng Sắt cùng bầy quạ máy rình bắt bé Bún ngay đầu ngõ! Chạy, nhảy 2 bậc, nhặt đạn S/R/L và bắn tan cỗ xe!'},
@@ -39,6 +39,8 @@ const STORY_BOSSES=[
    desc:'Trận quyết chiến 2 giai đoạn giữa pháo đài rực lửa! Cả đàn mèo tiếp đạn cho Bạn và Xoài đánh bại Mecha-Kuro giành lại ngôi nhà!'},
   {id:5,ch:22,lv:23,name:'Bão Biển Đảo Mèo — Đại Chiến Rồng Thép',boss:'Leviathan-Mecha',theme:'storm_sea',hero:'nghe',hp:145,phases:2,
    desc:'Cơn bão thép gầm rú ngoài khơi Đảo Mèo! Chiến đấu trên boong tàu chòng chành giữa mưa giông, tích đầy 100% SP tung Tuyệt chiêu [Q] hạ Rồng Cơ Khí 2 giai đoạn!'},
+  {id:6,ch:26,lv:27,name:'Vượt Tầng Mây — Pháo Đài Hắc Long',boss:'Sky-Dreadnought',theme:'sky_cloud',hero:'cao',hp:175,phases:2,
+   desc:'Pháo Đài Bay Hắc Long chắn ngang Thành Phố Trên Mây! Nhảy qua sàn thép lơ lửng giữa tầng mây, nhặt Tên Lửa Cá Đuổi [H] và tung Tuyệt chiêu [Q] hạ chiến hạm 2 giai đoạn!'},
 ];
 
 /* ---------- mục tiêu ----------
@@ -71,7 +73,7 @@ const STORY_G={
   boss:{s:'Đánh bại ác nhân',t:(n,g)=>{const b=STORY_BOSSES[g.b];return 'Chiến đấu 2D kiểu Contra: hạ '+(b?b.boss:'Ác nhân')},go:'boss'},
 };
 
-/* ---------- bảy hồi truyện (Thăng trầm kiểu Stardew Valley + Chiến đấu Contra) ---------- */
+/* ---------- tám hồi truyện (Thăng trầm kiểu Stardew Valley + Chiến đấu Contra) ---------- */
 const STORY_ACTS=[
   {id:1,n:'Hồi I · Nắng Sớm Trên Hiên Cũ',d:'Bạn về tiếp quản ngôi nhà cổ của bà cùng Xoài, Mun và Mây. Những ngày bình dị đầu tiên đầy tiếng rừ rừ ấm áp.'},
   {id:2,n:'Hồi II · Bóng Đen Đầu Con Ngõ',d:'Khi mái nhà vừa rộn tiếng cười, Lão Cáo Bóng Đêm lái Xe Lồng Sắt tràn vào khu phố. Đã tới lúc đeo băng đô đỏ lên đường!'},
@@ -80,6 +82,7 @@ const STORY_ACTS=[
   {id:5,n:'Hồi V · Nước Mắt Kẻ Phản Diện & Tháp Sấm',d:'Sau lớp áo đen của Lão Cáo là một quá khứ rạn nứt. Còn kẻ giật dây thực sự — Mecha-Kuro — đang đợi trên đỉnh Tháp Đồng Hồ.'},
   {id:6,n:'Hồi VI · Pháo Đài Đèn Đỏ & Bình Minh',d:'Chủ nhà và toàn bộ đàn mèo sát cánh trong trận quyết chiến cuối cùng để giữ lấy ngôi nhà và đón ngày sum họp.'},
   {id:7,n:'Hồi VII · Đảo Mèo Huyền Thoại & Khúc Ca Bốn Mùa',d:'Khi sóng gió tưởng đã lắng, bức hải đồ cổ của bà dẫn đại gia đình mèo ra khơi đối mặt Rồng Cơ Khí Bão Biển — rồi trở về đón bốn mùa bất tận.'},
+  {id:8,n:'Hồi VIII · Bầu Trời Sao & Thành Phố Trên Mây',d:'Một tín hiệu sao trời rơi xuống mái hiên đèn vàng, dẫn cả đại gia đình đóng khí cầu vượt tầng mây đối mặt Pháo Đài Bay Hắc Long.'},
 ];
 
 /* ---------- người kể ----------
@@ -99,11 +102,12 @@ const STORY_WHO={
   thuyen:{n:'Thuyền Trưởng Hắc Hải',vil:'thuyen',pitch:205,col:'#5e67a8'},
   mecha:{n:'Đại Tướng Mecha-Kuro',vil:'mecha',pitch:180,col:'#d92e4b'},
   levi:{n:'Rồng Bão Leviathan-Mecha',vil:'levi',pitch:160,col:'#2fa8cc'},
+  sky:{n:'Pháo Đài Hắc Long',vil:'sky',pitch:150,col:'#e85d75'},
   ba:{n:'Thư của bà',pitch:520,col:'#c9961c'},
   nar:{n:'',pitch:0,col:''},
 };
 
-/* ---------- hồ sơ nhân vật (mở dần bí mật theo tiến độ 24 chương) ---------- */
+/* ---------- hồ sơ nhân vật (mở dần bí mật theo tiến độ 28 chương) ---------- */
 const STORY_BIOS=[
   {id:'xoai',at:0,role:'Mèo vện xám · Đội trưởng băng đô đỏ',
    bio:'Lớn lên trên bậc thềm gỗ nhà bà. Bình thường miệng cứng hay càu nhàu, nhưng hễ có ác nhân đụng tới bạn bè là Xoài đeo băng đô đỏ lao ra đầu tiên.',
@@ -113,6 +117,7 @@ const STORY_BIOS=[
      [10,'Chính Xoài đã nhét chiếc tất len vào quả lắc đồng hồ lúc 7 giờ 15, chỉ mong buổi sáng bà lên xe đừng bao giờ kết thúc.'],
      [19,'Sau chiến thắng ở Pháo Đài Đèn Đỏ, Xoài cất khẩu súng bắn cá vào hộp gỗ và bảo: “Mong từ nay chỉ dùng để bắn pháo hoa thôi.”'],
      [23,'Xoài tự tay tưới khóm hoa biển từ Đảo Mèo mỗi sáng sớm, bảo hoa này nở đẹp nhất khi ánh đèn vàng vừa tắt lúc bình minh.'],
+     [25,'Chiếc băng đô đỏ viền vàng Xoài trao cho Lão Cáo trước chuyến bay lên tầng mây được chính Xoài thức hai đêm khâu tay lại từ dải lụa hộp trà của bà.'],
    ]},
   {id:'mun',at:1,role:'Mèo đen cuối ngõ · Trinh sát bóng đêm',
    bio:'Đi không thành tiếng, mắt sáng như hổ phách trong bóng tối. Thực ra Mun thuộc từng lối tắt, từng cống ngầm và cả lịch mưa gió của khu phố.',
@@ -150,6 +155,7 @@ const STORY_BIOS=[
    secrets:[
      [9,'Bác Mướp giữ hộp đồ nghề gỗ mít từ năm hai mươi tuổi, chỉ lấy ra khi làm đồ cho người bác thật sự thương.'],
      [16,'Bác mất đúng một đêm để độ thêm nấc nhảy kép vào đôi giày gỗ giúp Xoài leo lên Tháp Đồng Hồ.'],
+     [25,'Bác Mướp từng là thợ phụ đóng mô hình khinh khí cầu giấy cho ông nội năm hai mươi lăm tuổi, nên chỉ nhìn bản vẽ cũ của ông là bác biết cách chắp khung ngay.'],
    ]},
   {id:'khoi',at:11,role:'Mèo xanh xám · Đứa nhỏ tìm thấy ngọn đèn',
    bio:'Lạc mẹ giữa đêm bão và được ánh đèn vàng dẫn lối về nhà. Nhỏ nhắn nhưng cực kỳ dũng cảm, luôn xung phong trinh sát những nơi cao nhất.',
@@ -157,6 +163,7 @@ const STORY_BIOS=[
      [11,'Mẹ Khói từng dạy rằng hễ trời đổ mưa lớn thì cứ tìm ngôi nhà nào có ánh đèn màu hạt bắp.'],
      [16,'Trên Tháp Đồng Hồ đầy sấm sét, Khói đã cắt đứt dây ăng-ten gây nhiễu đúng lúc Tháp Pháo sắp sạc đầy năng lượng.'],
      [21,'Khói là người đầu tiên nhận ra nét vẽ ngọn hải đăng nhỏ xíu ở góc bức hải đồ của bà có hình dáng giống hệt ngọn đèn vàng trước hiên.'],
+     [27,'Khói giữ chiếc máy bay giấy vẽ sao trời từ đêm nhận tín hiệu trên mái hiên — bây giờ đặt ngay cạnh ngọn đèn vàng làm kỷ niệm chuyến bay lên mây.'],
    ]},
   {id:'cao',at:4,role:'Ác nhân hồi II · Cựu tay sai Tập Đoàn Hắc Miêu',
    bio:'Luôn mặc áo khoác đen cổ cao, cười khẩy đầy kiêu ngạo khi lái Xe Lồng Sắt. Nhưng đằng sau vẻ lạnh lùng lại ẩn giấu một ký ức khiến bất kỳ ai cũng phải chạnh lòng.',
@@ -164,6 +171,7 @@ const STORY_BIOS=[
      [14,'Ngày nhỏ Lão Cáo từng sống ở chính con ngõ này và bị chủ cũ bỏ rơi trước mùa đông. Hắn ghét những mái nhà ấm vì sợ bị bỏ rơi thêm lần nữa.'],
      [19,'Sau khi tỉnh ngộ, Lão Cáo tự nguyện ở lại quét lá đầu ngõ và canh cổng mỗi tối — không lấy một xu lương.'],
      [23,'Mùa đông năm ấy, Lão Cáo tự tay đóng thêm một mái che gió quanh chậu hoa biển ngoài hiên để bông hoa Đảo Mèo không bao giờ héo.'],
+     [27,'Từ sau trận chiến trên tầng mây, Lão Cáo luôn buộc chiếc băng đô đỏ viền vàng quanh cổ tay mỗi khi đi tuần tra, bảo đó là huy hiệu đáng tự hào nhất đời mình.'],
    ]},
   {id:'mecha',at:15,role:'Trùm cuối · Cỗ máy mèo thép không trái tim',
    bio:'Sản phẩm tối tân của Tập Đoàn Bất Động Sản Hắc Miêu, được lập trình để san phẳng mọi con ngõ cũ không sinh lợi nhuận. Không biết mệt, không biết thương xót.',
@@ -174,6 +182,11 @@ const STORY_BIOS=[
    bio:'Cỗ rồng cơ khí phủ đầy rêu biển và đèn tín hiệu cũ, trỗi dậy giữa màn sương xanh mỗi khi có tàu tiến gần Đảo Mèo Huyền Thoại.',
    secrets:[
      [22,'Bên trong lõi rồng có khắc dòng chữ cũ của ông nội: vốn dĩ nó là ngọn hải đăng nổi dẫn tàu đánh cá về bờ.'],
+   ]},
+  {id:'sky',at:24,role:'Chiến hạm không trung · Pháo Đài Bay Hắc Long',
+   bio:'Pháo đài thép khổng lồ lơ lửng giữa tầng mây giông, từng là đài khí tượng trên không của ông nội trước khi bị Tập Đoàn Hắc Miêu cải tạo thành chiến hạm phong tỏa Thành Phố Trên Mây.',
+   secrets:[
+     [26,'Trong khoang chỉ huy của Pháo Đài Bay Hắc Long vẫn còn bản đồ sao vẽ tay của ông nội, ghi rõ đường dẫn về ngôi nhà có đèn vàng dưới mặt đất.'],
    ]},
 ];
 
@@ -205,8 +218,8 @@ const STORY_LORE={
     taps:['Ánh đèn vàng bừng sáng ấm áp, tràn qua bậc thềm và nhuộm dịu cả căn phòng.','Ngọn đèn rung nhẹ — bên ngoài cửa sổ như có vài bóng mèo dừng lại mỉm cười.']},
 };
 
-/* ---------- 24 CHƯƠNG (7 Hồi · Cấp 1 → 24 · 6 Trận Boss Contra 2D) ----------
-   lv: cấp mở chương; bg: nền cảnh (dusk, night, rain, room, garden, sea); boss: chỉ số màn Contra (0..5);
+/* ---------- 28 CHƯƠNG (8 Hồi · Cấp 1 → 28 · 7 Trận Boss Contra 2D) ----------
+   lv: cấp mở chương; bg: nền cảnh (dusk, night, rain, room, garden, sea); boss: chỉ số màn Contra (0..6);
    a: cảnh mở đầu; g: ba mục tiêu khác nhau; z: cảnh kết; c, tk: xu, vé; fid: kỷ vật.
    Lưu ý: Chương 12 (index 11) giữ nguyên c:8000, tk:5, fid:'stlantern' để tương thích hoàn toàn với bản lưu cũ & guardtest. */
 const STORY=[
@@ -823,9 +836,118 @@ const STORY=[
   ['you','Dù mùa xuân hoa nở hay mùa đông gió lạnh, chỉ cần mở cửa về nhà thấy ngọn đèn vàng còn sáng và đàn mèo đang chờ — đó mãi mãi là hạnh phúc trọn vẹn nhất.','',{lit:1,em:'heart'}],
   ['nar','Bảy hồi truyện khép lại trong khúc ca bốn mùa dịu êm. Ngọn đèn vàng trước hiên sẽ còn cháy mãi — đồng hành cùng Chủ nhà, Xoài và cả đại gia đình mèo qua từng trang Nhật Ký Mèo Xu bất tận…','',{lit:1}],
  ]},
+
+/* ===== HỒI VIII: BẦU TRỜI SAO & THÀNH PHỐ TRÊN MÂY (Ch.25–28, Lv 25–28) ===== */
+{act:8,sub:'Mảnh giấy sao trời từ tầng mây và bản vẽ ngọn hải đăng bầu trời của ông nội',bgm:'story_warm',
+ n:'Tín hiệu từ tầng mây',lv:25,bg:'night',c:24000,tk:12,g:[{k:'trip',n:16},{k:'harvest',n:6},{k:'photo',n:4}],
+ a:[
+  ['nar','Đêm cuối thu trời trong vắt, từng dải sao rơi lấp lánh trên mái ngói nhà bà. Bỗng từ tầng mây cao, một chiếc máy bay giấy phát ánh sáng vàng nhạt chao nghiêng rồi đáp khẽ ngay cạnh ngọn đèn bão trước hiên.'],
+  ['khoi','Chủ nhà ơi, anh Xoài ơi!! Chiếc máy bay giấy này rơi từ trên mây xuống, gấp bằng giấy bản đồ sao và có cột theo một chiếc chuông sao tí hon ạ!','sitt',{em:'spark',fx:'chime'}],
+  ['xoai','Khoan đã, để tớ mở ra xem nào… Trời ơi, nét vẽ ngọn hải đăng trên mây này giống hệt nét mực của ông nội trong bức hải đồ Đảo Mèo luôn!','sitb',{em:'excl'}],
+  ['nar','Mặt trong tờ giấy ghi bằng những nét chữ run run: “Gửi ngôi nhà có ánh đèn vàng dưới mặt đất — Thành Phố Trên Mây đang bị Pháo Đài Bay Hắc Long vây kín. Xin hãy thắp lại ngọn hải đăng bầu trời cùng chúng tôi!”'],
+  ['sky','[TÍN HIỆU CANH GÁC TẦNG MÂY]: MỌI CHUYẾN BAY HƯỚNG VỀ THÀNH PHỐ TRÊN MÂY ĐỀU BỊ PHONG TỎA. PHÁO ĐÀI BAY HẮC LONG ĐANG TUẦN TRA.','',{em:'excl',fx:'shake'}],
+  ['ba','“Hóa ra chiếc đài khí tượng trên mây ông nội kể ngày xưa là có thật… Ông từng bảo trên tầng mây cũng có những chú mèo nhỏ giữ đèn sao cho người đi đêm.”','',{as:'Bà',em:'heart',ch:[
+    ['“Có người đang gọi cứu viện — cả nhà mình không thể làm ngơ được!”','xoai','Chuẩn quá chủ nhà ơi! Tớ biết ngay bạn sẽ nói thế mà — tụi mình chuẩn bị vật tư và tìm đường lên tầng mây thôi!','sitt',{em:'spark'}],
+    ['“Bác Mướp, mình có thể đóng khí cầu bay lên tầng mây không bác?”','muop','Nhìn bản vẽ mặt sau tờ giấy sao này xem! Có cả tỷ lệ khung gỗ mít với cánh buồm khí nóng của ông nội luôn đó!','sitb',{em:'spark'}],
+  ]}],
+  ['you','Mình cùng cả đội đi viễn chinh gom vải dù chịu gió, thu hoạch nhựa thảo mộc chống lạnh và chụp lại bầu trời sao đêm nay để định vị Thành Phố Trên Mây!'],
+  ['nar','Gió đêm thoảng qua làm chiếc chuông sao rung lên trong trẻo. Ánh đèn vàng trước hiên chớp nhẹ ba nhịp, như gửi lời hồi đáp xuyên thẳng qua tầng mây.','',{lit:1}],
+ ],
+ z:[
+  ['nar','Sáu bó vải dù lấp lánh, hũ nhựa thảo mộc thơm dịu và bốn tấm ảnh chụp chòm sao định vị đã bày ngay ngắn trên bàn gỗ giữa sân.'],
+  ['mun','Từ bốn tấm ảnh chủ nhà chụp, tôi đã xác định được hành lang gió nâng lên Thành Phố Trên Mây — ngay phía trên ngọn đồi gió lúc hoàng hôn.','sit',{em:'spark'}],
+  ['muop','Khung gỗ mít dẻo dai đã đủ, vải dù cũng sẵn rồi! Nhưng muốn lái khí cầu vượt tầng mây giông, tụi mình cần thêm một hoa tiêu cực nhạy với bẫy thép của Tập Đoàn Hắc Miêu.','sitb'],
+  ['cao','Nếu mọi người không ngại một kẻ từng đứng ở phía bên kia… sơ đồ giáp của Pháo Đài Bay Hắc Long, tôi thuộc nằm lòng từng khe hở.','',{em:'spark'}],
+  ['xoai','Thật không đấy Lão Cáo?! Nếu ông chịu dẫn mũi khí cầu cùng tụi tớ, tớ sẽ tự tay chuẩn bị cho ông một món quà ra mắt đội băng đô đỏ hẳn hoi!','sitt',{em:'heart',ch:[
+    ['“Chào mừng Lão Cáo chính thức gia nhập đội bay của nhà mình!”','cao','… Cảm ơn chủ nhà. Lần này tôi sẽ không chỉ đứng quét lá đầu ngõ nữa — tôi sẽ bảo vệ cả bầu trời phía trên ngôi nhà này.','',{em:'heart'}],
+    ['“Có Bác Mướp đóng khung, Nghệ canh gió và Lão Cáo dẫn đường, chuyến bay này chắc thắng!”','nghe','Từ mười bảy bến cảng biển lên thẳng bến cảng mây trời — nghe đã thấy rạo rực cả bộ râu rồi!!','sitt',{em:'spark',fx:'chime'}],
+  ]}],
+  ['nar','Chiếc chuông sao trên bàn lại ngân khẽ một tiếng. Ngoài sân, mọi ánh mắt đều ngước lên vòm trời đầy sao, háo hức chờ ngày khởi công con tàu bay của riêng ngôi nhà đèn vàng.'],
+ ]},
+
+{act:8,sub:'Khinh khí cầu chắp vá và chiếc băng đô đỏ viền vàng cho người đồng đội mới',bgm:'story_hope',
+ n:'Đóng khí cầu & Kiếm ảnh hoàn lương',lv:26,bg:'dusk',c:26000,tk:13,g:[{k:'rup',n:8},{k:'fav',n:12},{k:'wish',n:6}],
+ a:[
+  ['nar','Chiều hoàng hôn nhuộm đỏ cả khoảng sân rộng. Bác Mướp, Nghệ và Lão Cáo đang tất bật lắp ráp khung gỗ cho chiếc Khinh Khí Cầu Mèo chắp vá từ vải dù, khăn lụa và dải cờ dấu chân mèo.'],
+  ['muop','Chốt gỗ mít cuối cùng ăn khớp rồi! Còn phần khoang chở cả nhà, chủ nhà giúp nâng cấp thêm xưởng phòng cho rộng rãi để gia cố neo gió nhé!','sitb',{em:'spark'}],
+  ['nghe','Tôi vừa độ xong giàn phóng Tên Lửa Cá Đuổi [H] bên mạn khí cầu! Hễ gặp chiến hạm bay, tên lửa sẽ tự lượn vòng khóa thẳng vào lõi động cơ đối phương!','sitt',{em:'spark'}],
+  ['cao','Cẩn thận đấy… Pháo Đài Bay Hắc Long là cỗ chiến hạm mạnh nhất bọn chúng từng cải tạo. Tôi từng thấy nó quét sạch cả một dải mây bão chỉ bằng một loạt pháo điện.','',{em:'sweat'}],
+  ['xoai','Thế thì ông càng phải đeo thứ này vào! Nè, tớ thức hai đêm khâu thêm viền chỉ vàng lên chiếc băng đô đỏ dự phòng của bà — từ giờ ông là kiếm ảnh hoàn lương của đội tụi tớ rồi đấy!','sitt',{em:'heart',ch:[
+    ['Trao băng đô tận tay Lão Cáo: “Ngôi nhà này tin tưởng cậu tuyệt đối.”','cao','… Lần đầu tiên trong đời có người trao cho tôi một dấu hiệu để trở về, chứ không phải để chạy trốn. Tôi xin nhận!','',{em:'heart',fx:'chime'}],
+    ['“Ăn một bữa khoái khẩu thật ngon lấy sức rồi mình nhổ neo lên mây nhé!”','bun','Cháu phụ Mây chuẩn bị cá hồi nướng với bánh quy dấu chân mang theo trên khí cầu rồi ạ!!','sitt',{em:'spark'}],
+  ]}],
+  ['you','Mình cùng mọi người nâng cấp hoàn thiện xưởng, đãi cả nhà những món khoái khẩu và thực hiện ước muốn để tiếp thêm dũng khí trước giờ cất cánh!'],
+  ['nar','Ngọn lửa ấm dưới vòm khí cầu chắp vá bừng sáng, chiếu rọi hình bóng cả đại gia đình mèo sát cánh bên nhau trong nắng chiều.'],
+ ],
+ z:[
+  ['nar','Khinh Khí Cầu Mèo từ từ rời mặt sân trong tiếng reo hò rộn rã của cả con ngõ! Dưới ánh hoàng hôn tím biếc, tấm bạt vá đủ sắc màu căng phồng như một chiếc đèn lồng khổng lồ bay lên giữa trời.','',{fx:'chime'}],
+  ['may','Bà với Cô Ba ở dưới sân đang vẫy khăn tay kìa mọi người ơi! Nhìn từ trên cao xuống, ngọn đèn vàng trước hiên sáng rực như một ngôi sao ấm giữa khu phố!','sitt',{em:'heart'}],
+  ['cao','Vượt qua lớp mây bông này là tới vành đai phòng thủ của Thành Phố Trên Mây. Súng cá và thanh kiếm ánh sáng của tôi đã sẵn sàng — phía trước có bóng thép khổng lồ đang chắn đường rồi!','',{em:'excl'}],
+  ['khoi','Em thấy những ngọn tháp trắng của Thành Phố Trên Mây ẩn sau làn mây kia rồi ạ! Nhưng Pháo Đài Bay Hắc Long đang thả lưới điện chặn ngay trước cổng mây!','sitb',{em:'excl'}],
+  ['xoai','Lão Cáo làm đội trưởng tiên phong trận này nhé! Tớ với chủ nhà yểm trợ tiếp đạn Tên Lửa Cá Đuổi [H] và nạp năng lượng Tuyệt chiêu [Q] ngay phía sau!','sitt',{em:'spark',ch:[
+    ['“Giữ vững tay lái khí cầu! Cấp 27 tụi mình tiến thẳng vào chiến hạm!”','cao','Để tôi mở đường trên các sàn thép lơ lửng cho. Kẻ nào dám chặn ánh sáng của ngôi nhà đèn vàng sẽ phải trả giá!','',{em:'spark'}],
+    ['“Cả nhà nhớ giữ ấm khi lên cao, đừng ai tách khỏi đội hình nhé!”','mun','Tôi đã canh đủ các điểm đáp an toàn giữa sàn thép. Mọi người cứ yên tâm tiến lên.','sit',{em:'heart'}],
+  ]}],
+  ['nar','Giữa tầng mây rực ánh sao, bóng dáng sừng sững của Pháo Đài Bay Hắc Long dần hiện ra cùng tiếng động cơ gầm vang…'],
+ ]},
+
+{act:8,sub:'Sàn thép lơ lửng giữa tầng mây — Trận bắn súng 2D kiểu Contra #7!',bgm:'story_sky',boss:6,
+ n:'Pháo Đài Bay Hắc Long!',lv:27,bg:'night',c:30000,tk:15,g:[{k:'boss',n:1,b:6},{k:'play',n:18},{k:'mini',n:10}],
+ a:[
+  ['nar','Gió tầng cao rít mạnh quanh mũi khí cầu! Giữa biển mây đêm lấp lánh sao trời, Pháo Đài Bay Hắc Long (Sky-Dreadnought) giăng hàng loạt sàn thép lơ lửng, bật sáng dãy đại bác đỏ rực!'],
+  ['sky','[PHÁO ĐÀI BAY HẮC LONG — KÍCH HOẠT CHIẾN ĐẤU]: PHÁT HIỆN KHÍ CẦU XÂM NHẬP TẦNG MÂY. KHỞI ĐỘNG HỆ THỐNG PHÁO THIÊN THẠCH — ĐẨY LÙI!','',{em:'excl',fx:'shake'}],
+  ['cao','Tất cả bám chắc dây neo! Chủ nhà, hãy cùng tôi nhảy qua từng sàn thép lơ lửng, nhặt hộp đạn Tên Lửa Cá Đuổi [H] và dồn hỏa lực vào lõi chiến hạm!','',{em:'spark'}],
+  ['nghe','Tôi đã bắn dây móc cố định khí cầu ngay tầm tiếp tế! Hễ thấy hộp đạn chữ [H] rơi xuống là chụp ngay — tên lửa cá đuổi sẽ tự uốn lượn săn lõi động cơ cho ông đấy Lão Cáo!','sitt',{em:'spark'}],
+  ['xoai','Cẩn thận Phase 2 lúc pháo đài mở cánh xả mưa tia lửa giữa trời đêm nhé! Tích đủ 100% thanh SP rồi tung Tuyệt chiêu [Q] của Lão Cáo kết liễu nó luôn!!','sitt',{em:'excl',ch:[
+    ['“Lão Cáo tiến lên! Giải phóng Thành Phố Trên Mây nào!”','cao','Băng đô đỏ viền vàng đã buộc chặt! Hắc Long — hôm nay quá khứ đen tối chấm dứt tại đây!!','',{em:'excl',fx:'flash'}],
+    ['“Cả đội tiếp sức tối đa, mình vượt qua bầu trời giông này cùng nhau!”','khoi','Em đang soi đèn báo hướng sàn thép bên trái! Nhảy qua là né trọn loạt đạn luôn ạ!!','sitt',{em:'spark'}],
+  ]}],
+  ['you','Mình sát cánh cùng Lão Cáo và cả đội băng đô đỏ lao vào trận không chiến đỉnh cao nhất trên tầng mây!'],
+  ['nar','Sao trời xoay cuồng sau làn mây bạc. Ngọn lửa từ dãy động cơ phản lực bừng sáng — Trận chiến Contra 2D #7 chính thức bùng nổ!'],
+ ],
+ z:[
+  ['nar','ĐÙNG!! Cú Tuyệt chiêu xé gió của Lão Cáo cùng loạt Tên Lửa Cá Đuổi [H] đánh văng tấm khóa đen cuối cùng trên mũi Pháo Đài Bay Hắc Long! Toàn bộ lưới điện phong tỏa tan biến trong một cơn mưa tia sáng vàng rực!','',{fx:'flash'}],
+  ['sky','[HỆ THỐNG HẮC MIÊU ĐÃ NGẮT KẾT NỐI]… *kính coong*… Khôi phục nhật ký gốc: “Đài Khí Tượng Sao Trời của Ông Nội — Chúc những giấc mơ trên mây luôn tìm thấy đường về nhà.”','',{lit:1,fx:'chime'}],
+  ['nar','Lớp vỏ sắt xám mở ra, để lộ ngọn hải đăng sao trời bằng pha lê trong suốt đang chậm rãi xoay vòng, chiếu một dải ngân hà dịu ngọt xuống tận mái ngói con ngõ phía dưới.','',{lit:1}],
+  ['cao','Ông nội đã dựng cả ngọn hải đăng ngoài biển lẫn ngọn hải đăng trên mây… chỉ để chẳng một chú mèo nào trên đời phải đi lạc trong đêm tối nữa.','',{em:'heart'}],
+  ['bun','Nhìn kìa chủ nhà ơi!! Từ cổng Thành Phố Trên Mây, hàng chục bé mèo mây đang đeo chiếc dù đèn lồng nhỏ xíu vẫy tay chào tụi mình kìa!!','sitt',{em:'spark',ch:[
+    ['“Mời tất cả các bạn mèo mây cùng ghé ngôi nhà có đèn vàng uống trà nhé!”','khoi','Các bạn ấy reo lên vui lắm ạ! Họ bảo đã nhìn ánh đèn vàng nhà mình từ trên mây suốt bao nhiêu năm rồi!','sitt',{em:'heart'}],
+    ['“Chúc mừng Lão Cáo — người hùng bầu trời mới của đại gia đình!”','xoai','Hừm… công nhận ông đánh trận vừa rồi ngầu thật đấy! Về nhà tớ nhường hẳn nửa đĩa cá hồi nướng cho ông luôn!','sitb',{em:'heart'}],
+  ]}],
+  ['you','Bầu trời sao đã thông thoáng, Thành Phố Trên Mây đã rạng rỡ trở lại. Mình đưa Khinh Khí Cầu Mèo cùng những người bạn mới trở về mái hiên nhà bà thôi!'],
+  ['nar','Phía sau cánh khí cầu, ngọn hải đăng trên mây tỏa ánh vàng dịu dàng song hành cùng ánh trăng, mở ra một con đường sao nối liền trời cao với mặt đất…'],
+ ]},
+
+{act:8,sub:'Đêm trà sao trời — Đàn mèo mây hạ cánh xuống mái hiên đèn vàng',bgm:'story_hope',
+ n:'Dải ngân hà trên mái hiên',lv:28,bg:'garden',c:36000,tk:18,g:[{k:'room',n:17},{k:'cats',n:24},{k:'happy',n:92}],
+ a:[
+  ['nar','Đêm ấy, cả khu phố ngước nhìn lên trời trầm trồ: hàng chục chiếc dù đèn lồng nhỏ màu vàng mật nhẹ nhàng chao lượn từ tầng mây, đưa các bé mèo mây đáp êm xuống khoảng sân vườn ngập hương hoa biển.'],
+  ['ba','“Trời ơi, giống hệt giấc mơ ông nội từng kể với bà hồi trẻ! Những chú mèo trên mây cuối cùng cũng tìm được đường xuống thăm mái hiên nhà mình rồi!”','',{as:'Bà',em:'heart',lit:1}],
+  ['may','Em đã pha thêm ba ấm trà hoa cúc mật ong và trải rộng tấm chăn vá ra khắp sân để cả mèo đất lẫn mèo mây cùng ngồi ngắm sao ạ!','sitt',{em:'heart'}],
+  ['tam','Tin chấn động thế kỷ! Cả con ngõ đang kéo sang xin chụp ảnh cùng Khinh Khí Cầu Mèo và đội anh hùng bầu trời của nhà mình đông nghẹt ngoài cổng rồi kìa!','sitt',{em:'spark'}],
+  ['xoai','Tớ vừa đếm thử… từ ngày đầu chỉ có tớ, Mun với Mây tới giờ nhà mình đã sắp đủ đại gia đình hai mươi bốn thành viên rồi đấy chủ nhà ạ!','sitb',{em:'heart',ch:[
+    ['“Càng đông càng vui — ngôi nhà này luôn rộng cửa đón mọi bé mèo!”','xoai','Đúng ý tớ quá luôn! Mình cùng sắp xếp đủ phòng, đón thêm bạn mới và giữ cả nhà thật hạnh phúc để mở tiệc trà sao trời nhé!','sitt',{em:'spark'}],
+    ['“Lão Cáo ngồi cạnh bà uống chén trà nóng đi, hôm nay cậu vất vả nhất rồi.”','cao','Vâng… chén trà dưới mái hiên đèn vàng này ngon hơn mọi thứ tôi từng nếm suốt bao năm qua.','',{em:'heart'}],
+  ]}],
+  ['you','Mình hoàn thiện nốt không gian ấm cúng cho đại gia đình, chào đón những người bạn mới và giữ niềm vui trọn vẹn khắp 17 căn phòng cho đêm hội sao trời!'],
+  ['nar','Trên cao, ngọn hải đăng bầu trời nhẹ nhàng xoay bóng; dưới hiên, ngọn đèn vàng nhà bà ấm áp đáp lời.'],
+ ],
+ z:[
+  ['nar','Chuông gió vỏ ốc và chiếc chuông sao đồng loạt ngân lên một giai điệu trong trẻo khi tiếng rừ rừ của cả đại gia đình hòa vang dưới vòm trời ngân hà.','',{lit:1,fx:'chime'}],
+  ['ba','“Tám hồi chuyện dài từ bậc thềm cũ ra tới biển khơi rồi lên tận tầng mây… Cảm ơn cháu thương đã nối liền mọi ánh đèn ông bà từng ấp ủ.”','',{as:'Bà',lit:1,em:'heart'}],
+  ['cao','Từ nay dưới đất có Đèn Vàng, ngoài khơi có Rồng Hải Đăng, trên trời có Đài Sao Trời. Có tôi và đội băng đô đỏ ở đây, con ngõ này sẽ mãi bình yên.','',{em:'spark'}],
+  ['khoi','Em thấy những chiếc dù đèn lồng nhỏ đang thả bụi sao dịu nhẹ xuống khóm hoa biển ngoài sân… Đẹp như cả dải ngân hà vừa ghé nghỉ chân trên mái hiên mình vậy ạ!','sitb',{em:'heart'}],
+  ['bun','Chủ nhà ơi!! Mai mình đi ngắm sao tiếp, mốt mình ra vườn hái cỏ mèo, rồi lúc nào rảnh lại mở Tâm sự riêng nghe tụi cháu kể bí mật nha!!','sitt',{em:'spark'}],
+  ['xoai','Hai mươi tám chương ròng rã mà tớ vẫn thấy chưa đủ đâu chủ nhà ạ! Chỉ cần ngày nào bạn còn mở cửa bước qua chiếc thảm chùi chân kia, tớ vẫn sẽ chạy ra đón bạn đầu tiên!','sitb',{em:'heart',ch:[
+    ['“Mãi mãi bên nhau nhé Xoài và cả đại gia đình Mèo Xu!”','xoai','Chốt kèo nhé! Tớ lấy danh dự Đội trưởng băng đô đỏ hứa sẽ canh ngọn đèn vàng này sáng mãi cùng bạn!','sitt',{em:'heart',fx:'flash'}],
+    ['“Nâng chén trà hoa cúc chúc mừng Dải Ngân Hà Trên Mái Hiên!”','may','Chúc Chủ nhà, Bà và tất cả các bé mèo bốn mùa bình an, đêm nào cũng tràn ngập sao trời và tiếng rừ rừ ạ!!','sitt',{em:'heart',fx:'chime'}],
+  ]}],
+  ['you','Ánh đèn vàng trước hiên, hương trà ấm của bà, vòng tay của cả đàn mèo và dải ngân hà lấp lánh trên mái ngói — thế giới đẹp nhất hóa ra ở ngay trong ngôi nhà nhỏ này.','',{lit:1,em:'heart'}],
+  ['nar','Tám hồi cốt truyện khép lại trong ánh sáng dịu dàng của dải ngân hà trên mái hiên. Từ đây, Nhật Ký Mèo Xu, Tâm sự riêng và Bản tin con ngõ sẽ tiếp tục viết mãi những ngày bình yên cùng gia đình bạn…','',{lit:1,fx:'chime'}],
+ ]},
 ];
 
-/* ---------- Nhật ký Mèo Xu (sau chương 24, không có trang cuối) ----------
+/* ---------- Nhật ký Mèo Xu (sau chương 28, không có trang cuối) ----------
    Mỗi trang lấy một mục ở mỗi hàng STORY_PG; số cần đạt tăng STORY_PGUP mỗi trang, tối đa gấp đôi. */
 const STORY_PG=[[{k:'trip',n:16},{k:'tripcoin',n:8000}],[{k:'feed',n:15},{k:'fav',n:10},{k:'pet',n:40}],
   [{k:'mini',n:5},{k:'play',n:8},{k:'catch',n:8},{k:'wish',n:5},{k:'harvest',n:4},{k:'photo',n:3}]],STORY_PGUP=.05;
@@ -868,4 +990,12 @@ const STORY_NK=[
   ['mun','Đêm thu gió mát, tôi ngồi trên mái ngói nhìn xuống sân. Ánh đèn vàng dưới hiên chiếu lên lưng từng đứa ngủ say, thấy lòng yên ả lạ thường.','sit'],
   ['may','Mùa đông vừa chạm ngõ, em phơi lại tấm chăn vá cho thơm mùi nắng rồi xếp ngay ngắn cạnh bếp sưởi. Ai đi viễn chinh về cũng có chỗ ấm đợi sẵn ạ.','sitb'],
   ['xoai','Hôm nay tớ lật lại những trang đầu của cuốn sổ truyện. Thật may mắn vì năm ấy bạn đã vấp bậc thềm và bước vào ngôi nhà có đèn vàng này cùng tớ.','sitb'],
+  ['khoi','Đêm nay chiếc chuông sao cạnh ngọn đèn vàng khẽ rung dù sân chẳng có gió — chắc mấy bạn mèo trên Thành Phố Trên Mây đang gửi lời chúc ngủ ngon xuống đấy ạ.','sitb'],
+  ['cao','Tôi vừa lau sạch bụi trên khung Khinh Khí Cầu Mèo đặt ở góc vườn. Băng đô đỏ viền vàng buộc cổ tay hơi sờn mép rồi, nhưng tôi chẳng đời nào thay chiếc mới.'],
+  ['xoai','Sáng nay có một chiếc dù đèn lồng tí hon rơi ngay xuống bát cá của tớ. Tớ ngước nhìn lên mây thấy hai cái tai nhỏ thập thò, đành chia luôn nửa con cá nục gửi gió bay lên!','sitt'],
+  ['muop','Tôi vừa đóng thêm một bậc ngắm sao trên mái hiên bằng gỗ mít thơm. Tối đến cả đàn xếp hàng ngay ngắn ngồi đếm sao băng mà chẳng ai chen lấn ai.'],
+  ['may','Em khâu thêm một mảng vải màu xanh đêm thêu sao vàng vào góc tấm chăn vá của bà. Đắp lên nghe như có cả bầu trời dịu êm ôm lấy vai vậy ạ.','sitb'],
+  ['nghe','Từ hôm đài sao trời trên mây sáng lại, ngoài biển đêm không còn sương mù dày nữa. Các bác thủy thủ ngoài cảng còn gửi tặng nhà mình một giỏ cá cơm phơi nắng.','sitt'],
+  ['bun','Cháu gấp thử năm chiếc máy bay giấy gửi lên Thành Phố Trên Mây, nhưng gió thổi cả năm chiếc bay thẳng vào nồi súp cá đang nguội của Mây. Cháu xin lỗi ạ!','sitt'],
+  ['mun','Đứng trên nóc nhà nhìn ánh đèn vàng hòa với vệt sáng từ tầng mây cao, tôi bỗng hiểu vì sao những kẻ từng đi lạc lại thương ngôi nhà này đến thế.','sit'],
 ];
