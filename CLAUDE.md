@@ -1325,12 +1325,13 @@ Sửa 64 file, không thêm tính năng: Ghép đôi tính vào mục tiêu mini
 - Máy hát (J) ở `js/bgm.js`: 16 bản, gồm các bản cốt truyện, `story_boss`, `story_epic`, `story_finale`.
 - Bếp là chỗ duy nhất trong nhóm này đụng tới xu: trừ `S.coins` khi nấu bằng xu; bọc `tick` (đói, mệt, buồn chậm hơn), `mgPay` (nhân xu minigame `miniMul`), và cho buff vào Contra (`kitchenContraBonus`) và vuốt ve (`kitchenPetBonus`). Xu thêm từ `mgPay` nằm trong quỹ xu của trọng tài.
 - Các file này bọc hàm của game bằng cờ `_mxkWrapped` và tương tự để không bọc hai lần.
+- Từ 2026-12-20 tiến độ ở các khóa riêng (trừ `meoxu_lwbub_v1`, là cài đặt của từng máy) đi kèm bản lưu chính trong `S.ext={khóa:{v: chuỗi, t: lúc đổi}}`: `save()` gọi `extSnap()` chụp localStorage vào `S.ext`, `load()` gọi `extApply()` ghi ngược lại. Bản trong `S.ext` thắng (máy mới, chuyển máy, máy chủ khôi phục, nhập file), trừ khi máy này đã thấy đúng mốc `t` đó (localStorage `meoxu_ext_t`) rồi tự đổi tiếp mà chưa kịp lưu. Trọng tài chỉ kiểm dạng và cỡ (tối đa 16 khóa, mỗi khóa 64 KB). Thêm tính năng lưu riêng mới thì thêm khóa vào `EXT_KEYS` (js/game.js). Test: `tools/exttest.js`.
 
 ### 65f. Kiểm thử
 - `tools/storytest.js` (36 chương), `tools/v1220test.js` (23 phần: cốt truyện, nâng cấp bản lưu, Khu phố, Bếp, vòng nổ trùm), thêm phần trong `tools/guardtest.js`. Ngày 2026-12-20 chạy lại 37 bộ `tools/*test.js` (trừ `friendtest`, `bgmtest`, `facetest`) đều đạt.
 
 ### 65g. Còn mở, cần người dùng quyết
-- Tiến độ Tâm sự, Bếp, Lễ hội, Danh hiệu, Contra nằm ở localStorage riêng: không lên máy chủ, không theo khi "Chuyển sang máy khác", và bản sao lưu ra file của app Windows (`MXAPP.persist`, `restore.js`) chỉ có bản lưu chính `meoxu_v2`.
+- ĐÃ SỬA 2026-12-20: tiến độ Tâm sự, Bếp, Lễ hội, Danh hiệu, Contra nay đi kèm bản lưu chính (`S.ext`, mục 65e).
 - Cấp 19–36 của cốt truyện so với `MAX_LV=18` (mục 65c).
 - Hình Contra, bản đồ, studio ảnh, lễ hội được vẽ thẳng bằng code canvas, không qua Codex như quy tắc ở mục 2.
 - Chữ ở các file mới có tiếng Anh và tên nội bộ (Phase, Overdrive, Boss Rush, HD) và nhiều câu dài; chưa soát theo bảng thuật ngữ `docs/RA-SOAT-CHU.md`.

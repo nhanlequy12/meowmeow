@@ -56,6 +56,9 @@ function bad(sv){
   if(!int(sv.level,1,200)||!num(sv.xp,0,1e7))return 'Cấp hoặc kinh nghiệm không hợp lệ';
   if(sv.cats.length>3000||sv.items.length>5000)return 'Quá nhiều mèo hoặc nội thất';
   if(sv.adm&&sv.adm.inf)return 'Đang bật xu vô hạn';
+  // tiến độ các tính năng lưu riêng (js/game.js extSnap): chỉ giới hạn cỡ, nội dung không sinh xu
+  if(sv.ext!=null){const E=sv.ext;if(typeof E!=='object'||Array.isArray(E)||Object.keys(E).length>16)return 'Dữ liệu tính năng phụ không hợp lệ';
+    for(const k in E){const e=E[k];if(!/^meoxu_[a-z0-9_]{1,40}$/.test(k)||!e||typeof e.v!=='string'||e.v.length>65536||!Number.isFinite(e.t))return 'Dữ liệu tính năng phụ không hợp lệ'}}
   const uid=new Set();
   for(const c of sv.cats){
     if(!c||!int(c.uid,0,1e9)||uid.has(c.uid))return 'Dữ liệu mèo bị lỗi';uid.add(c.uid);

@@ -24,6 +24,7 @@ function load(){
     try{const o=JSON.parse(localStorage.getItem('meoxu_v1')); if(o&&o.cats){S.coins=(o.coins||0)+100*Object.keys(o.cats).length;S.tickets=o.tickets||1;S.level=o.level||1;S.xp=o.xp||0;
       const c=newCat(SP.muop,1);c.name='Mướp';c.room='living';c.born=now();S.cats.push(c);markSeen(c);S.tut={done:1,old:1,hints:{all:1}}}}catch(e){}
   }
+  extApply();
   // người chơi cũ (bản lưu có từ trước khi có hướng dẫn): không bắt chơi lại, không hiện mẹo; xem lại được trong Sổ tay
   // bản lưu thiếu trường (file nhập tay, bản cũ): gán mặc định để các bước sau không lỗi
   if(!Array.isArray(S.items))S.items=[];if(!Array.isArray(S.trips)||!S.trips.length)S.trips=[null];
@@ -61,9 +62,32 @@ function load(){
   }
   if(typeof careLifeAfterLoad==='function')careLifeAfterLoad();
 }
+/* Tiến độ các tính năng lưu riêng ở localStorage (Tâm sự, Bếp, Lễ hội, Danh hiệu, Contra) đi kèm bản lưu chính trong S.ext = {khóa: {v: chuỗi, t: lúc đổi}},
+   để lên máy chủ, theo khi chuyển máy, xuất file và vào bản sao lưu của app. EXT_SEEN nhớ mốc t mà máy này đã đồng bộ lần cuối. */
+const EXT_KEYS=['meoxu_hearts_v1','meoxu_kitchen_v1','meoxu_festivals_v1','meoxu_mastery_v1','meoxu_contra_rec_v1','meoxu_contra_hero_v1','meoxu_contra_armory_v1'];
+const EXT_SEEN='meoxu_ext_t';
+function extSeen(){try{const o=JSON.parse(localStorage.getItem(EXT_SEEN));return o&&typeof o==='object'?o:{}}catch(e){return {}}}
+const extGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+// lúc lưu: chụp chuỗi đang có; chuỗi đổi thì ghi mốc mới
+function extSnap(){
+  const seen=extSeen();let ch=0;
+  for(const k of EXT_KEYS){const v=extGet(k);if(v==null)continue;
+    if(!S.ext||typeof S.ext!=='object')S.ext={};
+    if(!S.ext[k]||S.ext[k].v!==v)S.ext[k]={v,t:now()};
+    if(seen[k]!==S.ext[k].t){seen[k]=S.ext[k].t;ch=1}}
+  if(ch)try{localStorage.setItem(EXT_SEEN,JSON.stringify(seen))}catch(e){}
+}
+// lúc tải: bản trong S.ext thắng (máy khác, máy chủ khôi phục, file nhập), trừ khi máy này đã thấy đúng bản đó rồi tự đổi tiếp mà chưa kịp lưu
+function extApply(){
+  if(!S.ext||typeof S.ext!=='object')return;const seen=extSeen();let ch=0;
+  for(const k of EXT_KEYS){const e=S.ext[k];if(!e||typeof e.v!=='string')continue;
+    const v=extGet(k);if(v===e.v||(v!=null&&seen[k]===e.t))continue;
+    try{localStorage.setItem(k,e.v);seen[k]=e.t;ch=1}catch(_){}}
+  if(ch)try{localStorage.setItem(EXT_SEEN,JSON.stringify(seen))}catch(e){}
+}
 let SAVE_OFF=false; // net.js bật khi đang khôi phục bản lưu từ máy chủ, để trang sắp tải lại không ghi đè bản vừa khôi phục
 let SAVE_ERR=false; // đã báo lỗi lưu trong phiên này (chỉ báo một lần)
-function save(){if(SAVE_OFF)return;S.last=now(); try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){
+function save(){if(SAVE_OFF)return;S.last=now(); try{extSnap();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){
   if(!SAVE_ERR){SAVE_ERR=true;if(typeof toast==='function')toast('Không lưu được tiến độ: trình duyệt đang chặn lưu dữ liệu hoặc bộ nhớ đã đầy ('+((e&&e.name)||'lỗi')+'). Hãy cho phép lưu trữ hoặc giải phóng dung lượng.',{icon:'⚠',title:'Chưa lưu được',ms:10000})}}}
 // game mở ở hai tab: tab kia vừa lưu thì tab này thôi lưu để không ghi đè lùi tiến độ; bấm nút để chơi tiếp ở tab này (tải lại, đọc bản mới nhất)
 if(typeof addEventListener==='function')addEventListener('storage',e=>{if(e.key!==KEY||SAVE_OFF)return;SAVE_OFF=true;
