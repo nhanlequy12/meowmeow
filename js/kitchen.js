@@ -38,6 +38,7 @@
     },
     {
       id: 'banh_bao_meo',
+      ui: 'dumpling',
       ic: '🥟',
       name: 'Bánh Bao Hình Mặt Mèo',
       short: 'Bánh Bao Mèo',
@@ -55,6 +56,7 @@
     },
     {
       id: 'tra_sua_ca_bao',
+      ui: 'bubbletea',
       ic: '🧋',
       name: 'Trà Sữa Cá Bào Trân Châu',
       short: 'Trà Sữa Cá Bào',
@@ -72,7 +74,7 @@
     },
     {
       id: 'sup_bi_do',
-      ui: 'bowl',
+      ui: 'pumpkin',
       ic: '🎃',
       name: 'Súp Bí Đỏ Kem Sữa',
       short: 'Súp Bí Đỏ',
@@ -90,7 +92,7 @@
     },
     {
       id: 'banh_trung_thu',
-      ui: 'fish',
+      ui: 'mooncake',
       ic: '🥮',
       name: 'Bánh Trung Thu Cá Thu',
       short: 'Bánh Cá Thu',
@@ -108,7 +110,7 @@
     },
     {
       id: 'lau_hoi_am',
-      ui: 'bowl',
+      ui: 'soup',
       ic: '🍲',
       name: 'Lẩu Hơi Ấm Đêm Mưa',
       short: 'Lẩu Hơi Ấm',
@@ -126,6 +128,7 @@
     },
     {
       id: 'kem_bac_ha',
+      ui: 'icecream',
       ic: '🍨',
       name: 'Kem Bạc Hà Cỏ Mèo',
       short: 'Kem Cỏ Mèo',
@@ -143,7 +146,7 @@
     },
     {
       id: 'pho_ga_xe',
-      ui: 'bowl',
+      ui: 'noodle',
       ic: '🍜',
       name: 'Phở Gà Xé Nóng Hổi',
       short: 'Phở Gà Xé',
@@ -179,6 +182,7 @@
     },
     {
       id: 'banh_xeo_tom',
+      ui: 'pancake',
       ic: '🥞',
       name: 'Bánh Xèo Tôm Vàng Giòn',
       short: 'Bánh Xèo Tôm',
@@ -196,7 +200,7 @@
     },
     {
       id: 'che_sen_mat_ong',
-      ui: 'bowl',
+      ui: 'tea',
       ic: '🍵',
       name: 'Chè Sen Mật Ong Hoa Cúc',
       short: 'Chè Sen Cúc',

@@ -1117,6 +1117,7 @@ function side(s,pose){
   return b;
 }
 /* ---------- bộ icon riêng của game: lưới 12x12, cùng kiểu hạt cườm và viền nâu với mèo ---------- */
+let ICK=null; // màu và hàm phụ của bộ icon, cho file icon bên ngoài (js/icons/*.js) qua Art.ICK
 const IC=(()=>{
   const GO=[248,200,76],GO2=[216,152,44],RD=[228,92,96],PK=[246,154,174],BL=[122,172,232],BL2=[90,136,204],GR=[112,184,124],GR2=[150,212,156],BR=[172,122,86],CR=[253,246,230],GY=[176,182,196],GY2=[136,142,160],DK=[88,70,80],PU=[170,148,216],OR=[242,164,84],TAN=[216,172,118];
   const dot=(b,x,y,c)=>b.rect(x-.5,y-.5,1,1,c,'x');
@@ -1125,6 +1126,7 @@ const IC=(()=>{
   const catHead=(b,c,c2)=>{b.tri(1.2,5.5,1.8,1.2,4.8,3.4,c);b.tri(9.8,5.5,9.2,1.2,6.2,3.4,c);b.tri(2.2,4.4,2.5,2.6,3.8,3.6,PK,'x');b.tri(8.8,4.4,8.5,2.6,7.2,3.6,PK,'x');b.ell(5.5,6.6,4.6,3.8,c);b.ell(5.5,8.2,2,1.4,c2,'x');b.rect(5,7.4,1,.5,[232,110,120],'x')};
   const bowl=(b,c,food)=>{if(food){b.ell(5.5,5.2,3.6,2.2,food);dot(b,4,4.5,dk(food,.3));dot(b,6.5,4,dk(food,.3));dot(b,7.5,5,lt(food,.3))}b.ell(5.5,6,4.8,4,c,undefined,(x,y)=>y>=6);b.rect(.8,5.6,9.4,1,lt(c,.45),'x');b.rect(3.5,9.6,4,.9,dk(c,.2))};
   const fish=(b,c)=>{b.tri(7,5.5,10.6,2.4,10.6,8.6,c);b.ell(4.6,5.5,3.8,2.7,c);b.ell(4,6.4,2.4,1.2,lt(c,.5),'x');dot(b,2.8,4.8,DK);b.rect(5.6,3.6,.5,3.6,dk(c,.2),'x')};
+  ICK={GO,GO2,RD,PK,BL,BL2,GR,GR2,BR,CR,GY,GY2,DK,PU,OR,TAN,dot,star4,heart,catHead,bowl,fish,lt,dk,fine};
   return {
     coin(b){b.ell(5.5,5.5,4.8,4.8,GO);b.ell(5.5,5.5,3.4,3.4,GO2,'x');b.ell(5.5,5.5,2.9,2.9,[255,226,128],'x');b.tri(3.6,5,3.9,3.4,5,4.4,GO2,'x');b.tri(7.4,5,7.1,3.4,6,4.4,GO2,'x');b.ell(5.5,6,1.9,1.5,GO2,'x')},
     ticket(b){b.rect(.8,3,9.4,6,[252,218,128]);b.rect(.8,3,9.4,1,[255,236,170],'x');for(let y=3.5;y<9;y+=1.5)b.rect(7,y,.5,.75,GO2,'x');star4(b,3.9,6,2.2,RD);b.rect(8.2,5,1.2,2,GO2,'x')},
@@ -1184,7 +1186,7 @@ const IC=(()=>{
   };
 })();
 function icon(name){const b=new Buf(12,12);(IC[name]||IC.paw)(b);b.shade(.12);b.outline([96,62,46]);return b}
-return {cat,furn,sheetOf,icon,icons:Object.keys(IC),Buf,hex,addFurn,hasFurn:id=>!!FART[id],
+return {cat,furn,sheetOf,icon,get icons(){return Object.keys(IC)},addIcon:defs=>{Object.assign(IC,defs)},ICK,Buf,hex,addFurn,hasFurn:id=>!!FART[id],
   K:{C,H,mix,dk,lt,hex,WH,EY,RED,NAVY,GOLDC,PINK,PUR,WOOD,WOOD2,CRMF,DWOOD,GRN,GRN2,STEM,TERRA,SAND,GLASS,HOLE,arch,star5}, // màu và hàm phụ cho file vẽ nội thất bên ngoài
   U:{Buf,Q,hex,H,mix,dk,lt,lum,OC,PINK,WH,hsh,vnoise,spotAt,bandC,blob,fleck,marble,nacreC,auraFx,spark}};
 })();

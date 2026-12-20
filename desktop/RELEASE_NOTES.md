@@ -1,6 +1,10 @@
-## Mèo Xu cho Windows, bản 1.2.25 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.26 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.26
+
+- **35 icon hạt cườm mới** cho Sổ truyện, Bản tin, Bếp Nhà Mèo, Lễ Hội Bốn Mùa và Kho vũ khí: Lão Cáo có đầu cáo riêng, Trận chiến có kiếm chéo, Huy hiệu có huy chương, mỗi món trong Bếp có hình riêng (bánh bao, trà sữa, bánh trung thu…), mùa thu có đầu lân, mùa đông có chuông vàng, thư tâm sự có phong thư. Không còn chỗ nào phải mượn icon gần nghĩa.
 
 ### Có gì mới ở 1.2.25
 

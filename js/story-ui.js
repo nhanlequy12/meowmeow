@@ -100,7 +100,7 @@ const STORY_GO={
 function storyGo(k,g){const f=STORY_GO[k];if(f)f(g)}
 
 // chân dung trong sổ: mèo thì sprite, người và ác nhân thì icon pixel (stWhoIcon giữ emoji cho cảnh #stsc và mục Tâm sự)
-const ST_VIC={cao:'paw',chuot:'mouse',thuyen:'anchor',mecha:'gear',levi:'fish',sky:'bolt',chrono:'hourglass',eclipse:'moon'};
+const ST_VIC={cao:'fox',chuot:'mouse',thuyen:'anchor',mecha:'robot',levi:'serpent',sky:'bolt',chrono:'hourglass',eclipse:'moon'};
 function stPort(W,k){
   if(!W)return '';
   if(W.sp)return catTag(W.sp,k||1.25);
@@ -276,9 +276,9 @@ function stBosses(){
     '<div class="sy-mode-r">'+(rec||'<span class="u-cap">Chưa có kỷ lục</span>')+'</div>'+btn+'</div>';
   const tok=typeof contraTokens==='function'?Math.max(0,contraTokens()|0):0;
   const modes='<div class="sy-modes">'+
-    tile(' sy-armory','wrench','Kho vũ khí','Dùng Huy hiệu kiếm được trong trận để nâng vũ khí lên Lv.3.',uChip(uIc('star',16)+uN(tok)+' Huy hiệu','rw'),uBtn('Mở kho vũ khí','stMode(\'arm\')','s'))+
-    tile('','bolt','Boss Rush','Đấu liên tiếp cả '+(B.length||9)+' trùm với chiến binh bạn chọn.',stRecChip(recs.rush),uBtn('Vào Boss Rush','stMode(\'rush\')','s',{lock:rLock}))+
-    tile('','hourglass','Sinh tồn','Sống sót qua các đợt quái tăng dần và trùm đột kích.',stRecChip(recs.endless,1),uBtn('Vào Sinh tồn','stMode(\'end\')','s',{lock:rLock}))+'</div>';
+    tile(' sy-armory','wrench','Kho vũ khí','Dùng Huy hiệu kiếm được trong trận để nâng vũ khí lên Lv.3.',uChip(uIc('medal',16)+uN(tok)+' Huy hiệu','rw'),uBtn('Mở kho vũ khí','stMode(\'arm\')','s'))+
+    tile('','sword','Boss Rush','Đấu liên tiếp cả '+(B.length||9)+' trùm với chiến binh bạn chọn.',stRecChip(recs.rush),uBtn('Vào Boss Rush','stMode(\'rush\')','s',{lock:rLock}))+
+    tile('','infinity','Sinh tồn','Sống sót qua các đợt quái tăng dần và trùm đột kích.',stRecChip(recs.endless,1),uBtn('Vào Sinh tồn','stMode(\'end\')','s',{lock:rLock}))+'</div>';
   return '<div class="sy-sh"><h4 class="u-h">Chiến binh</h4>'+uBtn('? Điều khiển','stKeysToggle()','t')+'</div>'+strip+hd+
     '<div class="sy-sh"><h4 class="u-h">Chiến dịch</h4><span class="u-num u-sub">Đã hạ '+doneN+'/'+B.length+'</span></div>'+stages+bd+
     '<div class="sy-sh"><h4 class="u-h">Chế độ khác</h4></div>'+modes;

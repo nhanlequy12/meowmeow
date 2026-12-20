@@ -95,7 +95,7 @@ const STCT_STAGES_FALLBACK=[
 ];
 
 const STCT_ARM_CFG=[
-  {key:'armor',ic:'heart',name:'Giáp Vàng',costs:[20,45,80],
+  {key:'armor',ic:'shield',name:'Giáp Vàng',costs:[20,45,80],
    desc:'Mỗi cấp thêm 1 khiên đầu mỗi màn. Khiên đỡ đòn mà không mất tim hay tụt cấp súng.',
    stat:lv=>lv>0?('+'+lv+' khiên khởi đầu'):'Chưa trang bị'},
   {key:'spRate',ic:'bolt',name:'Lõi Nạp SP',costs:[18,40,75],
@@ -216,7 +216,7 @@ function ctArmoryRender(focusKey){
   }).join('');
   box.innerHTML='<button type="button" class="ct-x" id="ct-arm-close" aria-label="Đóng kho vũ khí" title="Đóng (Esc)">✕</button>'+
     uwHtml({ic:'wrench',title:'Kho vũ khí',
-      res:uChip(uIc('trophy',16)+' '+uN(st.tokens)+' xu chiến công','rw'),
+      res:uChip(uIc('medal',16)+' '+uN(st.tokens)+' xu chiến công','rw'),
       body:'<p class="u-sub">Nâng cấp dùng chung cho cả 6 chiến binh và giữ mãi. Xu chiến công nhận sau mỗi trận, tách riêng với xu nhà mèo.</p>'+
         '<div class="ugrid ct-arm-list">'+cards+'</div>'});
   box.querySelectorAll('button[data-arm]:not(:disabled)').forEach(btn=>{
@@ -2727,7 +2727,7 @@ function ctOvShow(o){
   if(f)try{f.focus({preventScroll:true})}catch(_){}
 }
 const ctRankHtml=r=>'<span class="ct-rank r'+r+'" title="Hạng '+r+'">'+r+'</span>';
-const ctTokChip=tok=>tok>0?uChip(uIc('trophy',16)+' +'+uN(tok)+' xu chiến công','rw'):'';
+const ctTokChip=tok=>tok>0?uChip(uIc('medal',16)+' +'+uN(tok)+' xu chiến công','rw'):'';
 const ctBestChip=on=>on?uChip(uIc('sparkle',16)+' Kỷ lục mới','rw'):'';
 
 // Màn chờ trước trận: bảng phím, chiến binh, nút Vào trận. Game đứng yên tới khi bấm.

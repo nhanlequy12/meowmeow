@@ -528,7 +528,7 @@
       '<div id="fsu-steps">' + festSteps(STEPS, 0, false) + '</div>' +
       '<div class="fest-wishes" role="group" aria-label="Chọn lời chúc">' + wishesHtml + '</div>' +
       '<div class="fest-stage st-summer" id="fsu-stage">' +
-        '<span class="fest-moon" aria-hidden="true">' + uIc('moon', 32) + '</span>' +
+        '<span class="fest-moon" aria-hidden="true">' + uIc('fullmoon', 32) + '</span>' +
         '<p class="u-sub fest-tip" id="fsu-tip">Chạm mặt biển, nhấn ' + uKbd('Space') + ' hoặc bấm nút để thả đèn mang lời chúc.</p>' +
         uBtn(rec ? 'Thả thêm đèn' : 'Thả đèn (1/' + TARGET + ')', '', 'p', { attr: 'id="fsu-drop"' }) +
       '</div>';
@@ -604,7 +604,7 @@
       festGameHd('Gõ ' + TARGET + ' nhịp trống lân', uChip('<span id="fau-cnt">0/' + TARGET + ' nhịp</span>', 'acc')) +
       festSteps(['Gõ trống lân', 'Nhận kỷ niệm'], rec ? 1 : 0, !!rec) +
       '<div class="fest-stage st-autumn" id="fau-stage">' +
-        '<span class="fest-lion" id="fau-lion" aria-hidden="true">' + uIc('cat', 48) + '</span>' +
+        '<span class="fest-lion" id="fau-lion" aria-hidden="true">' + uIc('lion', 48) + '</span>' +
         '<p class="u-sub fest-tip">Gõ trống khi chấm sáng vào vùng vàng ở giữa, hoặc nhấn ' + uKbd('Space') + '.</p>' +
         '<div class="fest-rhythm" aria-hidden="true"><div class="fest-rhythm-zone"></div><div class="fest-rhythm-dot" id="fau-dot" style="left:50%"></div></div>' +
         uBtn(rec ? 'Gõ trống (chơi lại)' : 'Gõ trống', '', 'p', { attr: 'id="fau-drum"' }) +
@@ -685,7 +685,7 @@
       if (!doneStep1) {
         stageInner =
           '<p class="u-sub fest-tip">Chạm chuông vàng hoặc nhấn ' + uKbd('Space') + ' đủ ' + RINGS_NEED + ' lần để khai hội.</p>' +
-          '<button type="button" class="btn-p fest-bell" id="fw-bell" aria-label="Rung chuông vàng">' + uIc('sparkle', 32) + 'Rung</button>' +
+          '<button type="button" class="btn-p fest-bell" id="fw-bell" aria-label="Rung chuông vàng">' + uIc('bell', 32) + 'Rung</button>' +
           '<p class="fest-fb" aria-live="polite">' + (rings ? 'Kính coong! Đã rung ' + rings + '/' + RINGS_NEED + ' hồi' : 'Chưa rung hồi nào') + '</p>';
       } else {
         const giftBtns = F.gifts.map(g => {

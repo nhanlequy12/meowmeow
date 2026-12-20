@@ -480,7 +480,7 @@ function lvWorldDrawBubbles(g) {
 /* ---------- 3. BẢN TIN CON NGÕ (openBulletin) ---------- */
 const LVW_SEEN_KEY = 'meoxu_bulletin_seen_v1';
 // icon pixel cho LVW_SNACKS (cùng thứ tự)
-const LVW_SNACK_IC = ['fish', 'salmon', 'churu', 'leaf', 'rice', 'bottle', 'fish', 'bowl', 'kibble', 'bowl'];
+const LVW_SNACK_IC = ['fish', 'salmon', 'churu', 'leaf', 'bento', 'milk', 'shrimp', 'soup', 'cookie', 'tea'];
 const LVW_WEEKDAY = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
 function lvWorldBubLabel() {
@@ -591,7 +591,7 @@ function lvWorldBulletinBody() {
     '</div>' +
     '<div class="urow lvw-acts">' +
       uBtn(uIc('book', 16) + 'Mở Sổ truyện', "closeModal();openStory('story')", 's', { lock: lockTx }) +
-      uBtn(uIc('star', 16) + 'Vào Trận chiến', "closeModal();openStory('boss')", 's', { lock: lockTx }) +
+      uBtn(uIc('sword', 16) + 'Vào Trận chiến', "closeModal();openStory('boss')", 's', { lock: lockTx }) +
       (typeof openHeartEvents === 'function'
         ? uBtn(uIc('heart', 16) + 'Nghe Tâm sự' + (unread ? ' (' + unread + ')' : ''), 'closeModal();openHeartEvents()', 's', { lock: lockTx })
         : '') +
