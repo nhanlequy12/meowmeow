@@ -234,8 +234,8 @@ Cài bản 1.2.12 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.26.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,30 MB |
-| `MeoXu-1.2.26-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,50 MB |
+| `MeoXu-Setup-1.2.27.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,31 MB |
+| `MeoXu-1.2.27-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,51 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -245,14 +245,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.26.exe` | `8d7da8b31a826883a963a0759eac7f2f11147402b0dca3e3a7d021ae9583beb8` |
-| `MeoXu-1.2.26-portable.exe` | `3f3769707a68ff78e3564fd41ef6cedb55dd09ca8cfae473f203cc34bf9da3fa` |
+| `MeoXu-Setup-1.2.27.exe` | `37a3d93fde696a7a39e5fb9d1daa83b1af48fed5cf88c48d41bf7cabc1d70004` |
+| `MeoXu-1.2.27-portable.exe` | `7c7e37e3d93c2707a926021bdb564610ad0c25f7a2e90f898e95fa64b950c1a4` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.26.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.26-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.27.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.27-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.
