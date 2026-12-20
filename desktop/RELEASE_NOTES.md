@@ -1,6 +1,10 @@
-## Mèo Xu cho Windows, bản 1.2.22 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.23 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.23
+
+- **Tiến độ Tâm sự, Bếp, Lễ hội, Danh hiệu và Contra không còn bị bỏ lại:** Trước đây phần này chỉ nằm trên máy đang chơi. Nay nó đi cùng bản lưu chính: theo khi Chuyển sang máy khác, khi xuất hoặc nhập file sao lưu, lên máy chủ khi chơi cùng bạn bè, và được app giữ lại khi tắt đột ngột.
 
 ### Có gì mới ở 1.2.22
 
@@ -205,8 +209,8 @@ Cài bản 1.2.12 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.22.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,24 MB |
-| `MeoXu-1.2.22-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,49 MB |
+| `MeoXu-Setup-1.2.23.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,29 MB |
+| `MeoXu-1.2.23-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,49 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -216,14 +220,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.22.exe` | `57fc1237376b4c263f08ab4a28be6d70154bc41cc64e7fc6167e07411957f305` |
-| `MeoXu-1.2.22-portable.exe` | `38ce12cdb1c59c9be991d214eeee321506c1e4ad3ed359bd9a471adb71594872` |
+| `MeoXu-Setup-1.2.23.exe` | `8b87dbf3ed7aef0b5d5ec9403eae0428679402f1fe4ae148fed3d5e8e97b97d7` |
+| `MeoXu-1.2.23-portable.exe` | `bad6b2744d2bfcecd319030abed6b3af2b0eef8d999f4f052b8f9cc80c28f9fe` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.22.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.22-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.23.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.23-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.
