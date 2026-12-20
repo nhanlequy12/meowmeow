@@ -1,11 +1,11 @@
 {
-  "version": "1.2.25",
-  "notes": "- Giao diện gọn, dễ đọc hơn: Sổ truyện, Bản tin con ngõ, Bếp Nhà Mèo, Lễ Hội Bốn Mùa và Kho vũ khí dùng chung một kiểu cửa sổ: tiêu đề và nút đóng ở cùng một hàng, các tab ngay bên dưới, gợi ý phím ở chân cửa sổ. Mỗi màn chỉ có một nút chính, chữ to và đậm hơn, không còn emoji lẫn với icon hạt cườm.\n- Sổ truyện: thẻ \"Chương đang đọc\" cho biết ngay việc tiếp theo; các hồi gập lại, hồi chưa mở chỉ hiện \"Hồi N · ???\" kèm điều kiện mở. Tab Trận chiến chia ba phần: chọn chiến binh, chọn màn, chế độ khác. Bảng phím nằm sau nút \"? Điều khiển\" và hiện lại trước mỗi trận.\n- Bản tin con ngõ tự mở một lần mỗi ngày với ba thẻ: lời dặn, món may mắn, việc nên làm hôm nay.\n- Bếp Nhà Mèo: chạm một món để xem chi tiết; nút nấu tự ghi \"Nấu miễn phí\", \"Nấu · N xu\", hoặc cho biết vì sao chưa nấu được.\n- Nút đóng ✕ của mọi hộp thoại nay nằm gọn trong khung.",
-  "pub_date": "2026-12-20T08:33:43Z",
+  "version": "1.2.26",
+  "notes": "- 35 icon hạt cườm mới cho Sổ truyện, Bản tin, Bếp Nhà Mèo, Lễ Hội Bốn Mùa và Kho vũ khí: Lão Cáo có đầu cáo riêng, Trận chiến có kiếm chéo, Huy hiệu có huy chương, mỗi món trong Bếp có hình riêng (bánh bao, trà sữa, bánh trung thu…), mùa thu có đầu lân, mùa đông có chuông vàng, thư tâm sự có phong thư. Không còn chỗ nào phải mượn icon gần nghĩa.",
+  "pub_date": "2026-12-20T11:14:02Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjZtNldhQWUyV3h6ZEI1Wm1taGdIdE9udGVvVEsrTWtYajhEVWdWbVlWWFM3UWxKQlhVYW1LM2ZtbTEwa0hXYndnSmRhcW8zamVtR2hKNUhMQVI0TkFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzU1NjIyCWZpbGU6TcOobyBYdV8xLjIuMjVfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4yNQpSVXVMeFRFTExJRlVpRnY1SW1OWGxnWmdxWjBNelVSaDhxWVJsaVdyK3J0VTVnQU5MbURPcncwbTQ0YjgwT1VLZndMNUlzM0xOdHFSZ1gvM2pLdy9CQT09Cg==",
-      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.25/MeoXu-Setup-1.2.25.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjJPUXRoY0FDNWU5eXhTZUhjekR3WFF4MzdVa0tHWnAxMkYvaDIxcG1ic3hGeDFBaEx3SktWcG5EWjV1ZVJ6bXhoK3kzRG0zVkhSMGQ2MFFnV1ljWHdvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzY1MjQxCWZpbGU6TcOobyBYdV8xLjIuMjZfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4yNgpnbVF6YjJlQnNSQ2lFUTFnOWx0RDZrSFA2R1RLVTFjNnRQd2tROVhVWDIvSUZTaElNc1c0akYzTkFzNCswczVkaklXa0pocVhUcHRPQlREczdRSlVDZz09Cg==",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.26/MeoXu-Setup-1.2.26.exe"
     }
   }
 }
