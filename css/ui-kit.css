@@ -67,16 +67,16 @@ html[data-theme=dark]{
 .uw-ft .uw-ft-x{margin-left:auto}
 
 /* ---- chữ trong kit: Nunito 14/16, thắng chữ pixel 12px của fonts-apply ---- */
-.uw :is(button,.uchip,.ubadge,h4,h5,.u-h){font-family:var(--ff-text)!important;text-shadow:none!important;letter-spacing:normal!important;line-height:1.35!important}
-.uw button{font-size:var(--fs-14)!important;font-weight:800}
+:is(.uw,.tp) :is(button,.uchip,.ubadge,h4,h5,.u-h){font-family:var(--ff-text)!important;text-shadow:none!important;letter-spacing:normal!important;line-height:1.35!important}
+:is(.uw,.tp) button{font-size:var(--fs-14)!important;font-weight:800}
 .uw :is(h4,.u-h){font-size:var(--fs-16)!important;font-weight:900;margin:0 0 var(--sp-2);color:var(--c-ink)}
 .uw .u-h2{font-size:var(--fs-20)!important;font-weight:900;line-height:1.3;margin:0 0 var(--sp-1)}
 .uw .u-sub,.uw .dim{color:var(--c-ink2);font-size:var(--fs-14)}
-.uw .u-cap{font-size:var(--fs-12);color:var(--c-ink2)}
-.uw .u-2l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+:is(.uw,.tp) .u-cap{font-size:var(--fs-12);color:var(--c-ink2)}
+:is(.uw,.tp) .u-2l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .u-num,.uw .num{font-variant-numeric:tabular-nums}
-.uw .ico.i16{width:16px;height:16px;vertical-align:-3px}
-.uw .ico.i32{width:32px;height:32px;vertical-align:middle}
+:is(.uw,.tp) .ico.i16{width:16px;height:16px;vertical-align:-3px}
+:is(.uw,.tp) .ico.i32{width:32px;height:32px;vertical-align:middle}
 .uw .ico.i48{width:48px;height:48px;vertical-align:middle}
 
 /* ---- Button: Primary / Secondary / Tertiary, đủ trạng thái ---- */
@@ -149,3 +149,18 @@ html[data-theme=dark] .uchip.is-acc{color:var(--c-ink)}
 .ucard .uchip{max-width:100%;white-space:normal;text-align:left}
 /* nút phụ đang bật trong một hàng lựa chọn (đổi sự kiện, máy hát) */
 .uw .urow :is(.btn-s,.btn-t).is-sel{background:var(--c-surface2);border-color:var(--c-accent-line)}
+/* ---------- bảng chính của tab (#panel) theo khung chung (2026-12-20) ----------
+   .tp      gốc nội dung một tab: cột dọc, khoảng cách đều; đặt ở phần tử ngoài cùng do PANEL.x trả về để thoát lưới cũ của #panel
+   .tp-bar  hàng đầu tab: tiêu đề + chip bên trái, nút bên phải
+   .tp-h    tiêu đề mục (chữ pixel 24px), .tp-note chú thích 12px
+   .tp-grid lưới thẻ tự giãn (mặc định thẻ tối thiểu 260px; đổi bằng --tp-min)
+   .tp-seg  hàng lọc/tab con dạng nút phụ, nút đang chọn có .is-sel */
+#app #panel:has(>.tp){display:block}
+.tp{display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+.tp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);padding:var(--sp-3) var(--sp-4);background:var(--c-surface);border:2px solid var(--c-line);border-radius:var(--r-card12)}
+.tp-bar>.tp-grow{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
+.tp-h{font-family:var(--ff-title);font-size:var(--px2,24px);line-height:1.1;color:var(--c-ink);margin:0}
+.tp-note{font-size:var(--fs-12);color:var(--c-ink2);line-height:1.45}
+.tp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tp-min,260px),1fr));gap:var(--sp-3);align-items:stretch}
+.tp-seg{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.tp-seg>.is-sel{background:var(--c-surface2);border-color:var(--c-accent-line);color:var(--c-ink)}

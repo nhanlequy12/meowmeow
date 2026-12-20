@@ -14,20 +14,19 @@ function doBuyDrink(id,n,back){const r=buyDrink(id,n);if(r.err){toast(r.err,{typ
 {const H0=PANEL.home;PANEL.home=function(){
   let h=H0.apply(this,arguments);if(edit)return h;
   const [w,cap,nb]=waterIn(cur),st=drinkStock(),go=nb&&w<cap&&(!w||thirstyIn(cur).length);
-  const btn='<button class="fdgo fdwa'+(go?' go':'')+'" style="min-width:0" onclick="openWater()" data-tip="'+(nb?'Bát nước '+w+'/'+cap+' lượt. ':'')+'Túi đồ còn '+st+' chai nước.">💧 '+(nb?'Cho uống <small>'+w+'/'+cap+'</small>':'Chưa có bát nước')+(st<MEDC.lowStock?' <small style="color:var(--bad)">· còn '+st+' chai</small>':'')+'</button>';
-  const k='<button onclick="toggleEdit()">',i=h.indexOf(k);return i<0?h:h.slice(0,i)+btn+h.slice(i);
+  // nút phụ (nút chính duy nhất của hàng là Cho ăn); có bé khát mà bát vơi thì thêm chấm đỏ; kho sắp hết thì thêm chip cảnh báo ở .fdinfo
+  const btn='<button type="button" class="fdwa btn-s" onclick="openWater()" data-tk="hmwa" data-tip="'+(nb?'Bát nước '+w+'/'+cap+' lượt. ':'')+'Túi đồ còn '+st+' chai nước.">'+uIc('drop',16)+(nb?'Cho uống <small class="u-num">'+w+'/'+cap+'</small>':'Chưa có bát nước')+(go?'<span class="ubadge" aria-label="Có bé cần uống"></span>':'')+'</button>';
+  return hmIns(hmIns(h,'btn',btn),'info',st<MEDC.lowStock?uChip(uIc('drop',16)+'Còn '+st+' chai','alert','Túi đồ sắp hết nước uống. Mua thêm ở Cửa hàng, mục Nước uống.'):'');
 }}
 // Cửa hàng: mục Nước uống
 {const P0=PANEL.shop;PANEL.shop=function(){
   if(shopT!=='drink')return P0.apply(this,arguments);
-  const lk=!wxOpen(),tabs='<div class="row wrap" style="margin-bottom:8px"><button class="sm" onclick="shopT=\'rooms\';renderPanel()">🚪 Phòng</button>'+FCATS.map(c=>'<button class="sm '+(shopT===c[0]?'on':'')+'" onclick="shopT=\''+c[0]+'\';shopSel=null;renderPanel()">'+(lk&&['warm','cool','shield','care','supply','power'].includes(c[0])?'🔒 ':'')+c[1]+'</button>').join('')+'</div>';
-  const card=d=>{const n=invN(d.id);return '<div class="card"><div style="font-size:30px;width:40px;text-align:center">'+d.ic+'</div><div class="g"><b>'+d.n+'</b><br><small>'+d.d+' Đang có <b>'+n+'</b> chai.</small></div><div class="row" style="flex-direction:column;gap:4px"><button class="sm on" '+(S.coins<d.price?'disabled':'')+' onclick="doBuyDrink(\''+d.id+'\',1)">🪙 '+d.price+'</button><button class="sm" '+(S.coins<d.price*10?'disabled':'')+' onclick="doBuyDrink(\''+d.id+'\',10)">×10 · '+(d.price*10).toLocaleString('vi-VN')+'</button></div></div>'};
-  return tabs+'<div class="dim" style="margin-bottom:8px">🥤 Nước mua về được cất trong Túi đồ, dùng chung cho mọi phòng. Về tab Phòng bấm <b>💧 Cho uống</b> để rót vào bát; mỗi chai là một lượt uống. Túi đồ đang có <b>'+drinkStock()+'</b> chai.</div>'+DRINKS.map(card).join('');
+  const card=d=>{const n=invN(d.id),ic=uEmo(d.ic);return '<div class="ucard shop-card"><div class="sc-hd">'+(ic.trim()?ic:uIc('drop',32))+'<div class="sc-t"><b class="sc-n">'+esc(d.n)+'</b>'+
+    '<div class="urow">'+uChip('Đang có '+n+' chai',n?'ok':'')+'</div></div></div><p class="sc-d u-2l" tabindex="0" data-tip="'+esc(d.d)+'">'+esc(d.d)+'</p>'+
+    '<div class="urow sc-a">'+shopBuyBtn('Mua 1',"doBuyDrink('"+d.id+"',1)",d.price,'s')+shopBuyBtn('Mua 10',"doBuyDrink('"+d.id+"',10)",d.price*10,'s')+'</div></div>'};
+  return shopWrap('<p class="tp-note" tabindex="0" data-tip="Nước mua về cất trong Túi đồ, dùng chung cho mọi phòng. Về tab Phòng bấm Cho uống để rót vào bát; mỗi chai là một lượt uống.">'+
+    uIc('drop',16)+'Túi đồ đang có <b>'+drinkStock()+'</b> chai. Về tab Phòng bấm Cho uống để rót vào bát.</p><div class="tp-grid shop-list">'+DRINKS.map(card).join('')+'</div>');
 }}
 // Admin: đổ đầy mọi bát bằng Nước lọc, không trừ kho (chỉ để thử)
 admWxWater=function(){let n=0;ownedRooms().forEach(r=>wbowls(r.id).forEach(b=>{const cap=FURN[b.fid].water.cap;if((b.w|0)<cap){bowlList(b);while(b.wl.length<cap)b.wl.push('w_plain');b.w=cap;n++}}));save();admDone('Đã đổ đầy '+n+' bát nước (không trừ kho)',1)};
-// màn hẹp: Cho ăn và Cho uống chia đôi một hàng, nút Sắp xếp đồ xuống hàng dưới để chữ trên nút không bị bóp thành ba dòng
-// màn chưa tới 900px (điện thoại ngang, máy tính bảng): ba nút Cho ăn, Cho uống, Sắp xếp đồ không còn chừa đủ chỗ cho dòng chữ bên trái,
-// nên dòng chữ lên một hàng riêng và ba nút chia đều hàng dưới
-document.head.insertAdjacentHTML('beforeend','<style>@media(max-width:900px){.feedbar{flex-wrap:wrap;gap:6px}.fdinfo{flex:1 1 100%}.fdbtns{flex:1 1 100%}.fdbtns>button{flex:1 1 0;min-width:0}.fdbtns .fdgo{min-width:0}}</style>');
-document.head.insertAdjacentHTML('beforeend','<style>@media(max-width:560px){.fdbtns{flex-wrap:wrap}.fdbtns .fdgo{flex:1 1 40%}.fdbtns>button:not(.fdgo){flex:1 1 100%}}</style>');
+// bố cục hàng nút dưới phòng (.feedbar) ở css/tab-home.css

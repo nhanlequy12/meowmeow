@@ -1,0 +1,100 @@
+/* Bảng chính tab Phòng (PANEL.home, catCard, chế độ Sắp xếp đồ) theo khung chung (2026-12-20). HTML ở js/tab-home.js.
+   Không bọc trong .tp: hướng dẫn tân thủ trỏ '#panel > .feedbar' (con trực tiếp), nên #panel của tab Phòng tự thành cột dọc ở đây.
+   Từ trên xuống: .feedbar (chip .fdinfo + nút .fdbtns), cụm thẻ nhắc .hm-notes, khối gợi ý .hm-tips, lưới thẻ mèo .hm-cats, hàng cuối .hm-foot. */
+#app[data-tab=home] #panel{display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-3)}
+#app[data-tab=home] #panel>*{margin:0}
+/* chữ: Nunito 14 cho nút, chip và tên trong thẻ (thắng chữ pixel 12px của css/fonts-apply.css) */
+#app[data-tab=home] #panel :is(button,.uchip):not(.fc){font-family:var(--ff-text)!important;font-size:var(--fs-14)!important;font-weight:800;
+  text-shadow:none!important;letter-spacing:normal!important;line-height:1.3!important}
+#app[data-tab=home] #panel .card>.g>b{font-family:var(--ff-text)!important;font-size:inherit!important;text-shadow:none!important;line-height:inherit!important;letter-spacing:normal!important}
+#app[data-tab=home] #panel .ico{text-shadow:none}
+
+/* ---- thẻ chung trong bảng (thẻ nhắc, thẻ mèo, Sắp xếp đồ) ---- */
+#app[data-tab=home] #panel .card{margin:0;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3);background:var(--c-surface);border:2px solid var(--c-line);
+  border-radius:var(--r-card12);box-shadow:var(--sh-card);color:var(--c-ink);font-size:var(--fs-14);line-height:1.4}
+#app[data-tab=home] #panel .card .g{flex:1;min-width:0}
+
+/* ---- hàng đầu: tình trạng (chip) bên trái, nút bên phải ---- */
+.feedbar.hm-bar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);padding:var(--sp-2) var(--sp-3);
+  background:var(--c-surface);border:2px solid var(--c-line);border-radius:var(--r-card12);box-shadow:var(--sh-card)}
+.hm-bar>.fdinfo{flex:1 1 240px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
+.hm-bar>.fdbtns{flex:0 1 auto;margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--sp-2)}
+.hm-bar>.fdbtns>button{position:relative;flex:0 0 auto;min-width:44px;white-space:nowrap}
+.hm-bar>.fdbtns>.fdgo{min-width:140px}
+.hm-bar .fdbtns small{font-size:var(--fs-12);font-weight:800;opacity:.8}
+.hm-bar .ubadge{top:-4px;right:-4px}
+.hm-bar .uchip{min-height:32px;padding:var(--sp-1) var(--sp-3);font-size:var(--fs-14)}
+.hm-bar button.uchip{min-height:44px;cursor:pointer;transition:border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.hm-bar button.uchip:hover{border-color:var(--c-accent-line)}
+.hm-bar button.uchip:active{transform:scale(.96)}
+.hm-help{justify-content:center;min-width:44px;min-height:44px!important;cursor:help;font-size:var(--fs-16)!important}
+
+/* ---- cụm thẻ nhắc: mỗi việc cần làm một thẻ nhỏ, nút làm ngay bên phải ---- */
+.hm-notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--sp-2)}
+.hm-notes:empty,.hm-tips:empty,.hm-foot:empty{display:none}
+#app[data-tab=home] #panel .hm-note{align-items:center;border-left-width:6px}
+#app[data-tab=home] #panel .hm-note.is-alert{border-color:var(--c-alert);background:color-mix(in srgb,var(--c-alert-bg) 60%,var(--c-surface))}
+#app[data-tab=home] #panel .hm-note.is-rw{border-color:var(--c-reward);background:color-mix(in srgb,var(--c-reward-bg) 55%,var(--c-surface))}
+#app[data-tab=home] #panel .hm-note.is-ok{border-color:var(--c-ok);background:color-mix(in srgb,var(--c-ok-bg) 55%,var(--c-surface))}
+#app[data-tab=home] #panel .hm-note.is-acc{border-color:var(--c-accent-line)}
+.hm-nic{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px}
+.hm-nic .ico{width:32px;height:32px}
+.hm-note .g b{font-weight:900}
+.hm-note .u-cap,.hm-edit .u-cap,.hm-sel .u-cap{display:block;font-size:var(--fs-12);color:var(--c-ink2);line-height:1.4}
+.hm-note .u-2l,.hm-edit .u-2l,.hm-sel .u-2l{display:-webkit-box}
+.hm-nb{flex:none;display:flex;flex-wrap:wrap;gap:var(--sp-1);justify-content:flex-end}
+.hm-nm{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-2);margin-top:var(--sp-1)}
+.hm-note .uchip{vertical-align:middle}
+
+/* ---- gợi ý tương thích (js/compat-room.js: .cp-room, .cp-menu) ---- */
+.hm-tips{display:flex;flex-direction:column;padding:var(--sp-1) var(--sp-3);background:var(--c-surface);border:2px solid var(--c-line);border-radius:var(--r-card12)}
+.hm-tips>*+*{border-top:2px dashed var(--c-surface2);padding-top:var(--sp-1);margin-top:var(--sp-1)}
+
+/* ---- lưới thẻ mèo ---- */
+.hm-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-2)}
+#app[data-tab=home] #panel .hm-cat{transition:border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+#app[data-tab=home] #panel .hm-cat:hover{border-color:var(--c-accent-line)}
+#app[data-tab=home] #panel .hm-cat:active{transform:scale(.98)}
+.hm-cat>img{flex:none}
+.hm-cn{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--sp-1);font-size:var(--fs-16);line-height:1.3}
+.hm-cn>b{font-weight:900;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-ck{display:block;font-size:var(--fs-12);color:var(--c-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-ck .ico{width:16px;height:16px;vertical-align:-3px}
+.hm-cs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-2);margin-top:var(--sp-1)}
+.hm-cs .stat{margin:0}
+.hm-cs .stat .bar{width:44px;height:8px;border-radius:999px;background:var(--c-surface2);border:1px solid var(--c-line)}
+.hm-cs .stat .bar i{border-radius:999px}
+.hm-cs .tag{margin:0}
+.hm-empty{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);font-size:var(--fs-14);color:var(--c-ink2)}
+.hm-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--sp-2)}
+
+/* ---- chế độ Sắp xếp đồ ---- */
+#app[data-tab=home] #panel .hm-edit{border-color:var(--c-accent-line);border-left-width:6px}
+.hm-t{font-size:var(--fs-16);font-weight:900}
+.hm-edit .g,.hm-sel .g,.hm-it .g{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-2)}
+.hm-edit .g>.u-cap,.hm-sel .g>.u-cap{flex:1 1 100%}
+#app[data-tab=home] #panel .hm-sel{flex-wrap:wrap}
+.hm-acts{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.hm-acts>button{flex:1 1 0;min-width:120px}
+#app[data-tab=home] #panel .hm-del{color:var(--c-alert)}
+.hm-h{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-16);font-weight:900;color:var(--c-ink)}
+.hm-h .ico{width:16px;height:16px}
+.hm-kho{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-2)}
+.hm-kho .hm-it>button{flex:none}
+
+/* điện thoại ngang, máy tính bảng: nút Chơi với bé, Shop đồ chỉ còn icon; thẻ nhắc, thẻ mèo hẹp hơn */
+@media(max-width:800px){
+  .hm-bar .plgo :is(.pl-l,.pl-sh),.hm-bar .acgo .ac-l{display:none}
+  .hm-bar>.fdbtns{flex:1 1 100%;justify-content:flex-start}
+  .hm-bar>.fdbtns>.fdgo{min-width:0}
+  .hm-notes{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  .hm-cats{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+}
+@media(orientation:landscape) and (max-height:520px){
+  #app[data-tab=home] #panel{gap:var(--sp-2)}
+  #app[data-tab=home] #panel .card{padding:var(--sp-1) var(--sp-2);gap:var(--sp-2)}
+  .feedbar.hm-bar{padding:var(--sp-1) var(--sp-2)}
+}
+@media(prefers-reduced-motion:reduce){
+  #app[data-tab=home] #panel :is(.hm-cat,button){transition:none}
+}

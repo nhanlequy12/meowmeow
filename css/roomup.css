@@ -1,17 +1,16 @@
 /* ============ NÂNG CẤP PHÒNG (js/roomup-ui.js) ============ */
-.rup-box{grid-column:1/-1;margin:0 0 10px;padding:10px 12px;border:3px solid var(--line);border-radius:14px;background:var(--panel2);text-align:left}
-.rup-lock{font-size:13.5px;line-height:1.45;opacity:.85}
-.rup-hd{margin-bottom:8px;line-height:1.35}
-.rup-hd b{font-size:15px}
-.rup-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
-.rup-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:2px solid var(--line);border-radius:10px;background:var(--panel);min-width:0}
-.rup-row .g{flex:1;min-width:0;line-height:1.3}
-.rup-row small{color:var(--dim);overflow-wrap:anywhere}
-.rup-go{min-height:44px;white-space:nowrap;flex:none}
-.rup-go[data-poor]{opacity:.65}
-.rup-go.done{background:var(--panel2)}
-.rup-st{color:#e0a91c;letter-spacing:1px;font-size:14px;text-shadow:0 1px 0 rgba(78,48,38,.35);white-space:nowrap}
-.rup-st i{font-style:normal;color:var(--line);text-shadow:none}
+.rup-box{display:flex;flex-direction:column;gap:var(--sp-2)}
+.rup-hd{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+.rup-hd b{font-size:var(--fs-16);font-weight:900;color:var(--c-ink)}
+.rup-hd .ico{width:32px;height:32px}
+.rup-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-2)}
+.rup-row{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border:2px solid var(--c-line);border-radius:var(--r-btn8);background:var(--c-surface2);min-width:0}
+.rup-row .g{flex:1;min-width:0;line-height:1.35;font-size:var(--fs-14)}
+.rup-row .g>b{color:var(--c-ink)}
+.rup-go{white-space:nowrap;flex:none}
+.rup-go[data-poor]{color:var(--c-ink2)}
+.rup-st{color:var(--c-reward);letter-spacing:1px;font-size:14px;white-space:nowrap}
+.rup-st i{font-style:normal;color:var(--c-line)}
 /* huy hiệu cạnh tên phòng */
 #roomnav .rup-bd{min-width:44px;min-height:44px;padding:0 8px;border:2px solid #c99a2e;border-radius:12px;background:#fff1c2;color:#6a4a08;font-weight:800;font-size:13px}
 html[data-theme=dark] #roomnav .rup-bd{background:#5a4718;color:#ffe9a8;border-color:#b78e2e}
@@ -28,4 +27,4 @@ html[data-theme=dark] #roomnav .rup-bd{background:#5a4718;color:#ffe9a8;border-c
 .rup-go2{display:flex;flex-direction:column;align-items:stretch}
 .rup-max{display:flex;align-items:center;gap:var(--sp-3);justify-content:center}
 @media (max-width:560px){.rup-list{grid-template-columns:1fr}}
-@media (orientation:landscape) and (max-height:520px){.rup-box{padding:8px 10px}.rup-list{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
+@media (orientation:landscape) and (max-height:520px){.rup-list{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}

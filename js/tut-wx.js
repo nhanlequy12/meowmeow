@@ -88,7 +88,7 @@
     {id:'wx_right',say:'wx_right',target:'#mbox .wb-rooms',enter(){bookRoom(null)}},
     {id:'wx_fx',say:'wx_fx',card:fxCard,enter:shut},
     {id:'wx_stab',say:'wx_stab',target:TUT.tabBtn('shop'),act:'setTab',done:()=>tab==='shop',enter:shut},
-    {id:'wx_cat',say:'wx_cat',tab:'shop',target:'#panel > .row.wrap',enter(){shut();shopT='warm';shopSel=null;renderPanel()}},
+    {id:'wx_cat',say:'wx_cat',tab:'shop',target:'#panel .shoptabs',enter(){shut();shopT='warm';shopSel=null;renderPanel()}},
     {id:'wx_gift',say:'wx_gift',tab:'home',card:devCard,btn:1,enter:shut,tap(){giveDev()},skip:()=>live()&&got('wxdev')},
     {id:'wx_dev',say:'wx_dev',tab:'home',target:()=>devRect()||$('roomwrap'),enter(){shut();showDev()},skip:()=>!devItem()},
     {id:'wx_room',say:'wx_room',target:'#mbox .wg-sts',enter(){const it=devItem();openClimate(it?it.room:homeRoom())}},

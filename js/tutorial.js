@@ -105,7 +105,7 @@ const TUT=(()=>{
     {id:'dtrait',say:'dtrait',target:cdTraits,pass:1,enter:ensureCat,skip:()=>!gcat()},
     {id:'dlike',say:'dlike',target:'#mbox .cp-sec',enter:ensureCat,skip:()=>!gcat()||typeof cpCatSec!=='function'},
     {id:'atab',say:'atab',target:tabBtn('album'),act:'setTab',done:()=>tab==='album',enter(){if(modalOn())closeModal()}},
-    {id:'album',say:'album',tab:'album',target:'#panel > .row.wrap',enter(){if(albumG!=='breed'){albumG='breed';renderPanel()}}},
+    {id:'album',say:'album',tab:'album',target:'#panel .alb-groups',enter(){if(albumG!=='breed'){albumG='breed';renderPanel()}}},
     {id:'rare',say:'rare',tab:'album',target:'#panel button[onclick*="albumG=\'rare\'"]'},
     {id:'ttab',say:'ttab',target:tabBtn('trip'),act:'setTab',done:()=>tab==='trip'},
     {id:'slot',say:'slot',tab:'trip',target:'#panel button[onclick="openPicker(0)"]',act:'openPicker',done:()=>modalOn(),skip:skipTrip},
@@ -113,11 +113,11 @@ const TUT=(()=>{
       if(!canTripTo(pk.dest)){pk.dest='alley';openPicker(0)}
       else if(!modalOn())openPicker(0)
     },skip:skipTrip,close:1},
-    {id:'tinfo',say:()=>S.trips[0]?'tinfo':'tinfoWait',tab:'trip',target:()=>Q('#panel > .card'),enter(){if(modalOn())closeModal()}},
+    {id:'tinfo',say:()=>S.trips[0]?'tinfo':'tinfoWait',tab:'trip',target:()=>Q('#panel .trip-slot'),enter(){if(modalOn())closeModal()}},
     {id:'stab',say:'stab',target:tabBtn('shop'),act:'setTab',done:()=>tab==='shop'},
-    {id:'shop',say:'shop',tab:'shop',target:['#panel > .row.wrap','#panel > .dim'],enter(){if(shopT!=='rooms'){shopT='rooms';renderPanel()}}},
+    {id:'shop',say:'shop',tab:'shop',target:['#panel .shoptabs','#panel .shop-hint'],enter(){if(shopT!=='rooms'){shopT='rooms';renderPanel()}}},
     {id:'mtab',say:'mtab',target:tabBtn('cats'),act:'setTab',done:()=>tab==='cats',enter(){if(modalOn())closeModal()}},
-    {id:'arrange',say:'arrange',tab:'cats',target:()=>Q('#panel .cp-arr')||Q('#panel > .rchips')},
+    {id:'arrange',say:'arrange',tab:'cats',target:()=>Q('#panel .cp-arr')||Q('#panel .rchips')},
     {id:'level',say:'level',target:'#top .chip.xp'},
     {id:'more',say:'more',card:'more'},
     {id:'gift',say:'gift',tab:'home',card:'gift',act:'gift',enter(){if(modalOn())closeModal()},skip:()=>!rp&&!!(st().got&&st().got.gift)},

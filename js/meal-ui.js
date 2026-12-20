@@ -214,9 +214,9 @@ function mlGo(id){
 {const H0=PANEL.home;PANEL.home=function(){
   const h=H0.apply(this,arguments);if(edit||!bowlsIn(cur).length)return h;
   const st=mlStat('f',cur),sg=st.free?mSuggest('f',cur):0,nd=mNeedy('f',cur).length,av=st.all.reduce((a,b)=>a+Math.max(0,mAvail('f',b)),0),go=st.free>0&&(!st.have||nd>av);
-  const btn='<button class="fdgo'+(go?' go':'')+'" onclick="openFeed()" data-tip="'+(st.all.length?'Bát ăn còn '+st.have+'/'+st.cap+' suất, trống '+st.free+'. ':'Bát ăn đang hỏng. ')+'Kho thức ăn có '+fdStock()+' suất.'+(sg?' Gợi ý đổ '+sg+' suất.':'')+'">🍖 '+
-    (st.all.length?'Cho ăn <small>'+st.have+'/'+st.cap+'</small>':'Bát ăn hỏng')+'</button>';
-  return h.replace(/<button class="fdgo[^"]*"[^>]*onclick="openFeed\(\)">[\s\S]*?<\/button>/,btn);
+  const btn='<button type="button" class="fdgo '+(go?'btn-p':'btn-s')+'" onclick="openFeed()" data-tk="hmfd" data-tip="'+(st.all.length?'Bát ăn còn '+st.have+'/'+st.cap+' suất, trống '+st.free+'. ':'Bát ăn đang hỏng. ')+'Kho thức ăn có '+fdStock()+' suất.'+(sg?' Gợi ý đổ '+sg+' suất.':'')+'">'+uIc('drum',16)+
+    (st.all.length?'Cho ăn <small class="u-num">'+st.have+'/'+st.cap+'</small>':'Bát ăn hỏng')+'</button>';
+  return h.replace(/<button type="button" class="fdgo[^"]*"[^>]*onclick="openFeed\(\)">[\s\S]*?<\/button>/,btn);
 }}
 
 document.head.insertAdjacentHTML('beforeend','<style id="ml-css">'+

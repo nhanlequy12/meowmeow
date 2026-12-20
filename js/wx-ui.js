@@ -38,9 +38,11 @@ setInterval(()=>{
 },5000);
 
 /* ---------- khí hậu phòng ---------- */
+// chip khí hậu trong hàng .fdinfo của tab Phòng: nhiệt độ, độ thoải mái; chi tiết (ngoài trời, độ ẩm, mưa tạt, gió lùa, sấm, số thiết bị) ở tooltip
 const wxLine=rid=>{if(!wxOpen())return '';const rc=roomClimate(rid),n=rc.D.on.length;
-  return '<div class="wxline"><div class="g tap" onclick="openClimate()">🌡 <b>'+fmtT(rc.T)+'</b> <span class="dim">(ngoài '+fmtT(rc.o.temp)+' '+rc.o.w.ic+')</span> · 💦 '+rc.hum+'% · 😌 <b style="color:'+(rc.comfort>=60?'var(--good)':rc.comfort>=35?'var(--gold)':'var(--bad)')+'">'+rc.comfort+'</b>'+(rc.rain>.2?' · ☔':'')+(rc.wind>.3?' · 🌬':'')+(rc.noise?' · ⛈':'')+' · '+(n?n+' thiết bị':'chưa có thiết bị')+' <span class="dim">›</span></div></div>'};
-{const H0=PANEL.home;PANEL.home=function(){const h=H0.apply(this,arguments);if(edit)return h;const k='Sắp xếp đồ</button></div></div>',i=h.indexOf(k);return i<0?wxLine(cur)+h:h.slice(0,i+k.length)+wxLine(cur)+h.slice(i+k.length)}}
+  const tip='Phòng '+fmtT(rc.T)+', ngoài trời '+fmtT(rc.o.temp)+' '+rc.o.w.n.toLowerCase()+'. Độ ẩm '+rc.hum+'%, thoải mái '+rc.comfort+'.'+(rc.rain>.2?' Mưa tạt vào phòng.':'')+(rc.wind>.3?' Gió lùa.':'')+(rc.noise?' Có sấm.':'')+' '+(n?n+' thiết bị đang chạy.':'Chưa có thiết bị.')+' Bấm để xem khí hậu phòng.';
+  return '<button type="button" class="uchip hm-wx is-'+(rc.comfort>=60?'ok':rc.comfort>=35?'rw':'alert')+'" onclick="openClimate()" data-tk="hmwx" data-tip="'+esc(tip)+'">'+uIc(rc.o.w.bad?'warn':'sun',16)+fmtT(rc.T)+' · thoải mái '+rc.comfort+'</button>'};
+{const H0=PANEL.home;PANEL.home=function(){const h=H0.apply(this,arguments);return edit?h:hmIns(h,'info',wxLine(cur))}}
 function wxToggle(iid,dev,off){const it=S.items.find(i=>i.iid===iid);if(!it)return;it.off=off==null?!it.off:!!off;/* off: trạng thái đích, không đảo */wxDirty();save();if(dev)openDev(iid);else if(bookOn())bookDraw();else openClimate()}
 // thiết bị bật tắt tay (máy sưởi, quạt thường và loại chạy pin): chạm vào món trong phòng mở bảng nhỏ (ui.js ptrEnd gọi wxDevTap)
 const batTxt=i=>typeof pwBatTxt==='function'?pwBatTxt(i):''; // pin sạc tay: js/pw-ui.js
@@ -191,15 +193,18 @@ function wxCatSec(c){
 function doUseSupply(id,uid){const r=useSupply(id,uid);if(r.err){toast(r.err,{type:'warn'});return}toast('Đã dùng '+SUP[id].n,{icon:SUP[id].ic,title:catBy(uid).name});openCat(uid,catBack)}
 
 /* ---------- cửa hàng: vật phẩm sinh tồn ---------- */
+// trước cấp WX_LV: các mục thời tiết có ổ khóa trên hàng mục (SHOP_LK, js/tab-shop.js); món bên trong hiện "Cấp 2" (trường ul), mục Sinh tồn hiện thông báo khóa
+['warm','cool','shield','care','supply'].forEach(c=>SHOP_LK[c]=()=>wxOpen()?'':'Mở ở cấp '+WX_LV);
 {const P0=PANEL.shop;PANEL.shop=function(){
-  // trước cấp WX_LV: các mục thời tiết hiện ổ khóa; món bên trong hiện "🔒 Cấp 2" (trường ul), mục Sinh tồn hiện thông báo khóa
-  const lk=!wxOpen(),lab=h=>lk?['warm','cool','shield','care','supply'].reduce((x,c)=>{const n=FCATS.find(q=>q[0]===c)[1];return x.replace('>'+n+'</button>','>🔒 '+n+'</button>')},h):h;
-  if(shopT!=='supply')return lab(P0.apply(this,arguments));
-  const tabs='<div class="row wrap" style="margin-bottom:8px"><button class="sm" onclick="shopT=\'rooms\';renderPanel()">🚪 Phòng</button>'+FCATS.map(c=>'<button class="sm '+(shopT===c[0]?'on':'')+'" onclick="shopT=\''+c[0]+'\';shopSel=null;renderPanel()">'+c[1]+'</button>').join('')+'</div>';
-  const card=s=>'<div class="card">'+furnTag('sp_'+s.id,'',40,40)+'<div class="g"><b>'+s.ic+' '+s.n+'</b> <span class="tag '+(s.rare>=3?'x':s.rare>=2?'g':'')+'">'+RARE_N[s.rare]+'</span><div class="sp-d">'+s.d+'</div><div class="sp-meta"><span>'+(s.on==='start'?'🚩 Dùng lúc đi':'✨ Tự dùng khi cần')+'</span><span>Mang tối đa '+s.max+'</span>'+(s.home?'<span>🏠 Dùng ở nhà</span>':'')+'<span>Túi đồ: <b>'+invN(s.id)+'</b></span></div></div><div class="row" style="flex-direction:column;gap:4px"><button class="sm on" '+(S.coins<s.price?'disabled':'')+' onclick="doBuySupply(\''+s.id+'\',1)">🪙 '+s.price+'</button><button class="sm" '+(S.coins<s.price*5?'disabled':'')+' onclick="doBuySupply(\''+s.id+'\',5)">×5 · '+(s.price*5).toLocaleString('vi-VN')+'</button></div></div>';
-  if(lk)return lab(tabs)+'<div class="card" style="opacity:.75"><div style="font-size:26px">🔒</div><div class="g"><b>Vật phẩm sinh tồn</b><br><small>Mở khóa ở cấp '+WX_LV+', cùng lúc với thời tiết. Bạn đang ở cấp '+S.level+'.</small></div><button class="sm" disabled>🔒 Cấp '+WX_LV+'</button></div>';
-  return tabs+'<div class="dim" style="margin-bottom:8px">Đồ mang theo khi đi viễn chinh, chọn ở màn chọn mèo (tối đa '+WXC.kitSlots+' loại). Trời đẹp thì không cần.</div>'+
-    SUPPLY.filter(s=>!s.med).map(s=>[s,(s.d.length+(s.home?14:0))]).sort((a,b)=>b[1]-a[1]).map(x=>card(x[0])).join('');   // món mô tả dài đứng cạnh nhau để mỗi hàng cao gần bằng nhau
+  if(shopT!=='supply')return P0.apply(this,arguments);
+  if(!wxOpen())return shopWrap(uLock('Vật phẩm sinh tồn','Mở ở cấp '+WX_LV+', cùng lúc với thời tiết. Bạn đang ở cấp '+S.level));
+  const card=s=>'<div class="ucard shop-card"><div class="sc-hd">'+furnTag('sp_'+s.id,'',40,40)+'<div class="sc-t"><b class="sc-n">'+esc(s.n)+'</b>'+
+    '<div class="urow">'+uChip(RARE_N[s.rare],s.rare>=3?'rw':s.rare>=2?'ok':'')+uChip('Túi đồ: '+invN(s.id),invN(s.id)?'ok':'')+'</div></div></div>'+
+    '<p class="sc-d u-2l" tabindex="0" data-tip="'+esc(s.d)+'">'+esc(s.d)+'</p>'+
+    '<div class="sp-meta">'+uChip(s.on==='start'?'Dùng lúc đi':uIc('sparkle',16)+'Tự dùng khi cần','')+uChip('Mang tối đa '+s.max,'')+(s.home?uChip(uIc('house',16)+'Dùng ở nhà',''):'')+'</div>'+
+    '<div class="urow sc-a">'+shopBuyBtn('Mua 1',"doBuySupply('"+s.id+"',1)",s.price,'s')+shopBuyBtn('Mua 5',"doBuySupply('"+s.id+"',5)",s.price*5,'s')+'</div></div>';
+  return shopWrap('<p class="tp-note">'+uIc('pack',16)+'Mang theo khi đi viễn chinh, chọn ở màn chọn mèo (tối đa '+WXC.kitSlots+' loại). Trời đẹp thì không cần.</p>'+
+    '<div class="tp-grid shop-list">'+SUPPLY.filter(s=>!s.med).map(card).join('')+'</div>');
 }}
 function doBuySupply(id,n){const r=buySupply(id,n);if(r.err){toast(r.err,{type:'warn'});return}toast('Đã mua '+r.n+' '+SUP[id].n+' · −'+r.cost.toLocaleString('vi-VN')+' xu',{icon:SUP[id].ic,title:'Sinh tồn',key:'buysup'});render()}
 
@@ -224,11 +229,18 @@ function wxRiskTag(inf){
   if(!inf||!inf.wx)return '';const w=inf.wx,exact=wxHasStation(),p=exact?w.succ:Math.round(w.succ/5)*5;
   return ' · <span style="color:'+(p>=90?'var(--good)':p>=75?'var(--gold)':'var(--bad)')+'" data-tip="Tỉ lệ về đủ chuyến, không phải rút lui. Khả năng gặp sự cố nhỏ: '+Math.round(w.minor*100)+'%.'+(exact?'':' Có Trạm dự báo thì hiện chính xác hơn.')+'">'+(exact?'':'~')+p+'% thành công</span>';
 }
+// nhật ký viễn chinh: khối gập lại cuối tab (kiểu ở css/tab-trip.css); tripLogOpen giữ trạng thái mở qua các lần vẽ lại mỗi giây
+let tripLogOpen=false;
 {const T0=PANEL.trip;PANEL.trip=function(){
   const h=T0.apply(this,arguments),L=(S.tlog||[]).slice(0,8);if(!L.length)return h;
-  const OUT={ok:['Suôn sẻ','var(--good)'],minor:['Có sự cố nhỏ','var(--gold)'],retreat:['Rút lui sớm','var(--bad)']};
-  return h+'<h3 style="margin-top:12px">📜 Nhật ký viễn chinh</h3>'+L.map(e=>'<div class="card" style="flex-direction:column;align-items:stretch;padding:8px 10px"><div><b>'+esc(e.name)+'</b> · '+e.ic+' '+e.dest+' · <b style="color:'+OUT[e.out][1]+'">'+OUT[e.out][0]+'</b> <span class="dim">· '+hhmm(e.t)+' · 🪙 '+e.coins+'</span></div>'+
-    (e.cps&&e.cps.length?'<div class="dim">Thời tiết từng chặng: '+e.cps.map(t=>WX[t].ic).join(' ')+'</div>':'')+(e.lines.length?'<small>'+e.lines.map(esc).join('<br>')+'</small>':'<small class="dim">Không có gì đặc biệt.</small>')+'</div>').join('');
+  const OUT={ok:['Suôn sẻ','ok'],minor:['Có sự cố nhỏ','rw'],retreat:['Rút lui sớm','alert']};
+  const wxs=a=>a.map(t=>WX[t]&&WX[t].n).filter((n,i,x)=>n&&n!==x[i-1]).join(' → ');
+  const log='<details class="ucard trip-log"'+(tripLogOpen?' open':'')+' ontoggle="tripLogOpen=this.open"><summary>'+uIc('scroll',16)+'Nhật ký viễn chinh <span class="u-cap">('+L.length+')</span></summary><ul>'+
+    L.map(e=>{const d=DESTS.find(d=>d.n===e.dest),o=OUT[e.out]||OUT.ok;
+      return '<li><div class="tl-hd"><b>'+esc(e.name)+'</b><span>'+uIc(tripDestIc(d&&d.id),16)+' '+e.dest+'</span>'+uChip(o[0],o[1])+uChip(uIc('coin',16)+uN(e.coins),'rw')+'<span class="u-cap">'+hhmm(e.t)+'</span></div>'+
+        (e.cps&&e.cps.length?'<span class="u-cap">Thời tiết: '+wxs(e.cps)+'</span>':'')+
+        '<span class="u-cap">'+(e.lines.length?uEmo(e.lines.map(esc).join('<br>')):'Không có gì đặc biệt.')+'</span></li>'}).join('')+'</ul></details>';
+  return h.includes('<!--trip-end-->')?h.replace('<!--trip-end-->',log+'<!--trip-end-->'):h+log;
 }}
 
 /* ---------- mèo trong phòng: hoạt ảnh theo trạng thái, tìm chỗ ấm hoặc mát, ra uống nước ---------- */

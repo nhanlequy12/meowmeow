@@ -139,19 +139,20 @@ function pwShop(){closeModal();shopT='power';shopSel=null;setTab('shop')}
   d.innerHTML='<h4>Pin</h4><div>'+pwBatTxt(it)+pwBar(pwPct(it))+'</div><div class="urow wb-act">'+(it.charge?uBtn('Rút sạc','doPwUnplug('+iid+')','s'):uBtn('Sạc thiết bị'+(q.need?' · '+uN(q.cost)+' xu':''),'pwPick('+iid+')','s',{cls:'pw-chg',dis:q.need?'':'Pin đang đầy'}))+'</div>'+(pwDead(it)?'<p class="u-cap">Hết pin: vẫn là ổ ngủ nhưng không còn sưởi hay làm mát.</p>':'');
   (mb.querySelector('.uw-bd')||mb).appendChild(d)}}
 {const H0=PANEL.home;PANEL.home=function(){let h=H0.apply(this,arguments);
-  if(edit){const it=S.items.find(i=>i.iid===sel),k='<button style="flex:1" onclick="doFlip()">↔ Xoay</button>';
-    if(it&&it.room!=null&&h.includes(k)){const f=FURN[it.fid];const b=f.pw?'<button style="flex:1" class="go" onclick="pwPick('+it.iid+')">🔌 Sạc thiết bị</button>':f.gen||f.outlet||f.solar?'<button style="flex:1" onclick="openPw('+it.iid+')">🔌 Xem</button>':'';h=h.replace(k,b+k)}
+  if(edit){const it=S.items.find(i=>i.iid===sel);
+    if(it&&it.room!=null){const f=FURN[it.fid];h=hmIns(h,'sel',f.pw?uBtn(uIc('bolt',16)+'Sạc thiết bị','pwPick('+it.iid+')','s'):f.gen||f.outlet||f.solar?uBtn(uIc('bolt',16)+'Xem điện','openPw('+it.iid+')','s'):'')}
     return h}
   if(!pwOpen())return h;
   const L=pwElecIn(cur),low=L.filter(i=>pwPct(i)<PWC.low&&!i.charge),ch=L.filter(i=>i.charge),o=pwOut();
   if(!L.length&&!o)return h;
-  const line='<div class="wxline pwline"><div class="g tap" onclick="openPower()">'+(o?'⛈ <b style="color:var(--bad)">Mất điện · '+mmss(o.e-now())+'</b>'+(genOn()?' · 🔋 máy phát':pwDark(cur)?' · phòng tối':'')+' · ':'')+'🔌 '+L.length+' thiết bị điện'+(ch.length?' · 🔌 '+ch.length+' đang sạc':'')+(low.length?' · <b style="color:var(--bad)">🔋 '+low.length+' pin yếu</b>':'')+'</div>'+
-    (low.length?'<button class="sm" onclick="pwPick('+low[0].iid+')">🔌 Sạc '+FURN[low[0].fid].n+'</button>':'')+(o&&invN('flashlight')&&!pwTorch(cur)&&!genOn()?'<button class="sm" onclick="doPwTorch()">🔦 Đèn pin</button>':'')+'</div>';
-  const wl=typeof wxLine==='function'?wxLine(cur):'',i=wl?h.indexOf(wl):-1;return i<0?line+h:h.slice(0,i+wl.length)+line+h.slice(i+wl.length)}}
-{const P0=PANEL.shop;PANEL.shop=function(){let h=P0.apply(this,arguments);
-  if(!pwOpen())h=h.replace('>🔌 Điện năng</button>','>🔒 🔌 Điện năng</button>');
-  if(shopT==='power')h+='<div class="fdesc" style="margin-top:8px"><div class="fd-ln"><b>🔌 Ổ điện</b><span>phòng tắm, ngoài trời cần ổ chống nước</span></div><div class="fd-ln"><b>☀️ Tấm pin</b><span>chỉ ở Ban công, Sân thượng</span></div><div class="fd-ln"><b>🔋 Máy phát</b><span>chỉ ở Tầng hầm'+(S.rooms.basement?'':' (chưa mở)')+'</span></div></div>';
-  return h}}
+  // chip điện ở hàng .fdinfo (bấm mở Sách điện); mất điện và pin yếu thành thẻ nhắc có nút làm ngay. Thời gian mất điện tính theo phút để bảng không vẽ lại mỗi giây
+  const chip='<button type="button" class="uchip hm-pw'+(low.length?' is-alert':'')+'" onclick="openPower()" data-tk="hmpw" data-tip="'+esc(L.length+' thiết bị điện trong phòng'+(ch.length?', '+ch.length+' đang sạc':'')+(low.length?', '+low.length+' pin yếu':'')+'. Bấm để mở Sách điện.')+'">'+uIc('bolt',16)+L.length+' thiết bị'+(ch.length?' · '+ch.length+' đang sạc':'')+'</button>';
+  const torch=o&&invN('flashlight')&&!pwTorch(cur)&&!genOn();
+  const out=o?hmNote('bolt','<b>Mất điện</b> · còn khoảng '+Math.max(1,Math.ceil((o.e-now())/60000))+' phút'+(genOn()?' · máy phát đang chạy':pwDark(cur)?' · phòng tối, các bé dễ sợ':''),torch?uBtn('Soi đèn pin','doPwTorch()','s'):uBtn('Sách điện','openPower()','t'),'alert'):'';
+  const lowN=low.length?hmNote('bolt','<b>'+low.length+' thiết bị pin yếu</b> · '+FURN[low[0].fid].n,uBtn('Sạc '+FURN[low[0].fid].n,'pwPick('+low[0].iid+')','s'),'rw'):'';
+  return hmIns(hmIns(h,'info',chip),'note0',out+lowN)}}
+{const P0=PANEL.shop;PANEL.shop=function(){const h=P0.apply(this,arguments);if(shopT!=='power')return h;
+  return shopIns(h,'<div class="ucard shop-note"><div class="fdesc"><div class="fd-ln"><b>Ổ điện</b><span>phòng tắm, ngoài trời cần ổ chống nước</span></div><div class="fd-ln"><b>Tấm pin</b><span>chỉ ở Ban công, Sân thượng</span></div><div class="fd-ln"><b>Máy phát</b><span>chỉ ở Tầng hầm'+(S.rooms.basement?'':' (chưa mở)')+'</span></div></div></div>','<div class="shop-cat')}}
 {const d0=doBuy;doBuy=function(fid){const f=FURN[fid];if(!f||!f.pwx)return d0.apply(this,arguments);
   if(!pwOpen()){toast('Điện năng mở khóa ở cấp '+WX_LV+'.',{type:'warn'});return}
   if(locked(f)){toast('🔒 Mở khóa ở cấp '+f.ul+'.',{type:'warn',title:f.n});return}

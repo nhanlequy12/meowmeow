@@ -1684,7 +1684,6 @@ function doRelease(){
   uwOpen({id:'bye',ic:'bird',title:'Tạm biệt nhé!',body:'<div class="rl-bye">'+done.slice(0,6).map((c,i)=>'<span class="bye" style="animation-delay:'+i*.12+'s">'+catTag(lk(c),2)+'</span>').join('')+'</div><p class="u-sub">'+done.map(c=>esc(c.name)).join(', ')+' đã lên đường tìm cuộc sống mới.</p>'});
   setTimeout(()=>{if($('mbox').querySelector('.bye'))closeModal();toast((done.length>1?done.length+' bé':done[0].name)+' đã được phóng sinh'+(tk?' · +'+tk+' vé':''),{type:'coin',title:'Phóng sinh',coins})},2100);
 }
-function mgSel(uid){if(mg.sel[uid])delete mg.sel[uid];else mg.sel[uid]=1;renderPanel()}
 function toggleEdit(){edit=!edit;sel=null;room.classList.toggle('edit',edit);render()}
 function doBuy(fid){
   const it=buyItem(fid,cur,camX+VW/2); if(!it)return;
@@ -1701,40 +1700,6 @@ const askYes=(text,o)=>typeof mxConfirm==='function'?mxConfirm(text,o):Promise.r
 function resetAll(){askYes('Xóa toàn bộ tiến độ và chơi lại?',{title:'🗑 Chơi lại từ đầu?',ok:'Xóa và chơi lại',danger:1}).then(ok=>{if(ok){fresh();save();cur='living';camX=0;ents=[];syncEnts();render()}})}
 
 /* ============ CÁC TAB ============ */
-/* Lưới nội thất của Cửa hàng. Cả mục dùng chung một tỉ lệ k (điểm ảnh màn hình mỗi ô gốc; chẵn để hạt cườm đều, chỉ khi quá to mới xuống 1)
-   nên món to trông to, món nhỏ trông nhỏ; khung thẻ chiếm 1–2 cột và 1–3 hàng theo kích thước hình. Số đo khớp CSS .shopg:
-   cột tối thiểu 104px, cách nhau 6px, hàng tối thiểu 112px; viền và đệm ngang của thẻ 14px, phần viền, đệm và chữ theo chiều dọc khoảng 60px. */
-const SHOP_RH=112,SHOP_GAP=6,SHOP_TX=60,SHOP_SLACK=20;   // SLACK: hình cao hơn ô một chút thì cho hàng giãn ra, không chiếm thêm hàng
-function shopLay(){
-  const p=document.getElementById('panel'),cs=p&&getComputedStyle(p),W=p?p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight):innerWidth-20;
-  const cols=Math.max(2,Math.floor((W+SHOP_GAP)/(104+SHOP_GAP))),cw=(W-(cols-1)*SHOP_GAP)/cols-14;
-  return {cols,cw,rows:cols<=4?2:3};   // màn hẹp (điện thoại dọc) thì món to nhất cao tối đa 2 hàng để lưới không dài lê thê
-}
-const shopSpan=(w,h,L)=>[w<=L.cw?1:2,h+SHOP_TX<=SHOP_RH+SHOP_SLACK?1:h+SHOP_TX<=2*SHOP_RH+SHOP_GAP+SHOP_SLACK||L.rows<3?2:3];
-function shopScale(items,L){
-  // ứng viên: k chẵn (hạt cườm đều) cho 1,2–2,4 px CSS mỗi ô gốc, lấy cái to nhất mà món to nhất vẫn vừa khung lớn nhất
-  // và lưới không quá thưa (trung bình mỗi món chiếm không quá cols/2,5 ô); không có thì lấy cái nhỏ nhất vẫn vừa, cuối cùng mới xuống k=1
-  const d=DPR(),ks=[];for(let k=2;k/d<=2.4;k+=2)if(k/d>=1.2)ks.push(k);ks.sort((a,b)=>b-a);
-  const fits=k=>items.every(x=>x.w*k/d<=2*L.cw+SHOP_GAP+14&&x.h*k/d+SHOP_TX<=L.rows*SHOP_RH+(L.rows-1)*SHOP_GAP+SHOP_SLACK);
-  const area=k=>items.reduce((t,x)=>{const sp=shopSpan(x.w*k/d,x.h*k/d,L);return t+Math.min(sp[0],L.cols)*sp[1]},0)/items.length;
-  const ok=ks.filter(fits);
-  return ok.find(k=>area(k)<=L.cols/2.5)||ok[ok.length-1]||(fits(2)?2:1);
-}
-function shopImg(id,k){const d=DPR(),x=FURN[id],n=Math.max(2,k),key=id+'||'+n,src=FI[key]||(FI[key]=furnCv(id,'',n).toDataURL());
-  return '<img class="px" width="'+x.w*k/d+'" height="'+x.h*k/d+'" src="'+src+'">'}
-function shopGrid(items,sel){
-  const d=DPR(),L=shopLay(),k=shopScale(items,L),grp=[];
-  items.forEach(x=>{const g=grp.find(g=>g.set===(x.set||''));g?g.l.push(x):grp.push({set:x.set||'',l:[x]})});   // đồ theo mùa và bộ chủ đề: mỗi bộ một nhóm
-  return grp.map(g=>(g.set?'<div class="shsec"><b>Bộ '+g.set+'</b> <small>· '+(g.l[0].ul>S.level?'🔒 ':'')+'Cấp '+g.l[0].ul+'</small></div>':'')+'<div class="shopg">'+g.l.map((x,i,l)=>{
-    const sp=shopSpan(x.w*k/d,x.h*k/d,L);
-    if(l.reduce((t,y)=>t+Math.min(shopSpan(y.w*k/d,y.h*k/d,L)[0],L.cols),0)<=L.cols)sp[1]=1;   // cả nhóm vừa một hàng: chung một hàng cao theo món cao nhất, không để ô trống bên dưới
-    return '<div class="cell tap'+(x.id===sel?' sel':'')+'" style="grid-column:span '+Math.min(sp[0],L.cols)+';grid-row:span '+sp[1]+(locked(x)?';opacity:.55':'')+'" onclick="shopSel=\''+x.id+'\';renderPanel()"><div class="fi">'+shopImg(x.id,k)+'</div><div class="fn"><b>'+x.n+'</b><br>'+(locked(x)?'<span class="dim">🔒 Cấp '+x.ul+'</span>':'<span style="color:var(--gold)">🪙 '+x.price.toLocaleString('vi-VN')+'</span>')+'</div></div>'}).join('')+'</div>').join('');
-}
-// hàng mục cửa hàng đang cuộn ngang (điện thoại): đưa nút đang chọn vào giữa tầm nhìn, chỉ cuộn hàng đó, không cuộn trang
-function shopTabsScroll(){const p=document.querySelector('#panel .shoptabs'),b=p&&p.querySelector('button.on');if(!b||p.scrollWidth<=p.clientWidth+1)return;
-  p.scrollLeft=Math.max(0,b.offsetLeft-p.offsetLeft-(p.clientWidth-b.offsetWidth)/2)}
-// đổi cỡ cửa sổ hay xoay máy: tính lại khung thẻ theo số cột mới
-{let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(tab==='shop'&&shopT!=='rooms')renderPanel()},200)})}
 let tab='home',albumG='breed',shopT='rooms',shopSel=null,mg={sort:'star',room:'all',multi:false,sel:{}};
 const TABS=[['home','🏠','Phòng'],['gacha','🥚','Gacha'],['trip','🎒','Viễn chinh'],['shop','🛋','Cửa hàng'],['album','📖','Sưu tập'],['ach','🏆','Thành tựu'],['cats','🐱','Mèo']];
 function setTab(t){tab=t;$('app').dataset.tab=t;if(edit&&t!=='home'){toggleEdit();return}if(t==='home')fitCanvas();render();scrollTo(0,0)}
@@ -1786,16 +1751,6 @@ let panelKey='';
 function renderPanel(soft){const h=emo(PANEL[tab]()),k=tab+'|'+h.replace(/--d:-\d+ms/g,'');if(soft===true&&(k===panelKey||$('panel').matches(':active')))return;/* :active: đang nhấn một nút, vẽ lại lúc này là mất cú bấm */panelKey=k;$('panel').innerHTML=h}
 function render(){renderTop();renderPanel()}
 const nm=c=>c.star===5?'<b class="n5">'+esc(c.name)+'</b>':'<b>'+esc(c.name)+'</b>'; // mèo 5★ có khung tên vàng kim
-const catCard=c=>'<div class="card tap" onclick="openCat('+c.uid+')">'+catTag(lk(c),1)+'<div class="g">'+nm(c)+' '+sexIc(c)+' '+starsC(c)+' <small>'+kind(c)+(onTrip(c.uid)?' · '+awayTxt(c):'')+'</small><br>'+stats(c)+'</div><div class="dim" style="font-size:20px">›</div></div>';
-function list_all(){S.cats.filter(c=>(mg.room==='all'||c.room===mg.room)&&!onTrip(c.uid)).forEach(c=>mg.sel[c.uid]=1);renderPanel()}
-function mgCount(){const N={};S.cats.forEach(c=>N[c.room]=(N[c.room]||0)+1);return N}
-function mgOpt(r,on,N){const n=N[r.id]||0,f=n>=r.cap;return '<option value="'+r.id+'"'+(on?' selected':'')+(!on&&f?' disabled':'')+'>'+r.n+' · '+n+'/'+(r.wait?'∞':r.cap)+(f?' · đầy':'')+'</option>'}
-function mgOpts(sel){if(sel.dataset.full)return;sel.dataset.full=1;const N=mgCount(),cur=sel.value;sel.innerHTML=ownedRooms().concat([ROOM.wait]).map(r=>mgOpt(r,r.id===cur,N)).join('')}
-function mgMove(uid,rid){
-  const c=catBy(uid); if(!c||c.room===rid){renderPanel();return}
-  if(moveCat(uid,rid)){syncEnts();render();toast('đã chuyển sang '+ROOM[rid].n,{type:'room',title:c.name})}
-  else{toast(onTrip(uid)?'Bé '+awayTxt(catBy(uid))+', chưa chuyển phòng được.':ROOM[rid].n+' đã đầy ('+catsIn(rid).length+'/'+ROOM[rid].cap+').',{type:'warn'});renderPanel()}
-}
 function doDelete(){
   const it=S.items.find(i=>i.iid===sel); if(!it)return;
   if(FURN[it.fid].cat==='story'){toast('Đây là kỷ vật của bà, không xóa được. Bạn cất vào Kho đồ nhé.',{type:'warn',title:FURN[it.fid].n});return}
@@ -1817,91 +1772,6 @@ function setBead(v){S.set.bead=v;save();fitCanvas();camY=VH;clampCam();openSetti
 // openSettings: js/settings-ui.js
 const PANEL={
  ach(){return typeof achPage==='function'?achPage():''},
- home(){
-  if(edit){
-    const it=S.items.find(i=>i.iid===sel),kho=S.items.filter(i=>!i.room);
-    return '<div class="card"><div class="g"><b>Chế độ sắp xếp</b><br><small>Kéo đồ trong phòng để di chuyển (bám theo lưới). Chạm vào một món để chọn rồi xoay, cất vào Kho đồ hoặc xóa.</small></div><button class="go" onclick="toggleEdit()">✓ Xong</button></div>'+
-     (it?'<div class="card" style="flex-wrap:wrap">'+furnTag(it.fid)+'<div class="g"><b>'+FURN[it.fid].n+'</b>'+(it.broken?' <span style="color:var(--bad)">(hỏng)</span>':'')+'<br><small>'+FURN[it.fid].d+'</small></div><div class="row wrap" style="width:100%">'+(it.broken?'<button style="flex:1" onclick="doRepair('+it.iid+')">🔧 Sửa '+repairCost(it)+'</button>':'')+'<button style="flex:1" onclick="doFlip()">↔ Xoay</button><button style="flex:1" onclick="doStore()">📦 Cất vào Kho đồ</button><button style="flex:1" class="bad" onclick="doDelete()">🗑 Xóa</button></div></div>':'<div class="dim" style="margin-bottom:8px">Chưa chọn món nào.</div>')+
-     '<h3>Kho đồ ('+kho.length+')</h3>'+(kho.length?kho.map(i=>'<div class="card">'+furnTag(i.fid)+'<div class="g"><b>'+FURN[i.fid].n+'</b>'+(i.broken?' <span style="color:var(--bad)">(hỏng)</span>':'')+'</div><button class="sm" onclick="doPlace('+i.iid+')">Đặt vào phòng</button></div>').join(''):'<div class="dim">Kho đồ trống. Đồ mua ở Cửa hàng được đặt thẳng vào phòng đang xem.</div>');
-  }
-  const cats=catsIn(cur),bs=bowlsIn(cur),ready=bowlReady(cur),broken=itemsIn(cur).filter(i=>i.broken),left=bs.reduce((a,b)=>a+(b.left||0),0),cap=bowlCap(cur),hm=homeCats(cur).length;
-  // hàng hành động dưới phòng: tình trạng bát (đọc trước) bên trái, nút bên phải; điện thoại dọc thì tình trạng ở trên, hai nút chia đôi ở dưới
-  return '<div class="feedbar"><div class="fdinfo dim">🍽️ '+bs.length+' bát · còn '+left+'/'+cap+' suất cho '+hm+' bé ở nhà'+(cap<hm?' · <b style="color:var(--bad)">Thiếu bát ăn, mua thêm ở Cửa hàng</b>':'')+'</div>'+
-   '<div class="fdbtns"><button class="fdgo '+(ready?'go':'')+'" '+(ready||!bs.length?'':'disabled')+' onclick="openFeed()">🍖 '+(bs.length?'Cho ăn':'Chưa có bát ăn')+'</button><button onclick="toggleEdit()">✏️ Sắp xếp đồ</button></div></div>'+
-   (typeof wishLine==='function'?wishLine():'')+
-   broken.map(i=>'<div class="card"><div class="g">😾 <b>'+FURN[i.fid].n+'</b> bị cào hỏng, mất hiệu ứng.</div><button class="sm" onclick="doRepair('+i.iid+')">🔧 Sửa '+repairCost(i)+' xu</button></div>').join('')+
-   (cats.length?cats.map(catCard).join(''):'<div class="dim">Phòng này chưa có bé nào. Vào tab Mèo để chuyển bé sang.</div>')+
-   '<div class="dim">Kéo để xem phòng. Giữ Ctrl rồi lăn chuột, chụm 2 ngón hoặc bấm ＋ － để phóng to, thu nhỏ. Chạm một lần vào mèo để vuốt ve: mỗi bé cho xu 10 phút một lần, bé càng nhiều sao càng nhiều xu. Chạm hai lần để theo dõi bé, chạm chỗ trống để thôi. Chạm vào ổ, nệm để cho bé đi ngủ. Chạm thẻ của bé để xem và chuyển phòng. 🍗 độ no · ⚡ năng lượng · 😊 độ vui.</div>';
- },
- trip(){
-  let h='';const ready=S.trips.filter(p=>p&&now()>=p.end).length;
-  if(ready>1)h+='<button class="go" style="width:100%;margin-bottom:8px" onclick="doClaimAll()">Nhận tất cả ('+ready+')</button>';
-  for(let i=0;i<5;i++){
-    if(i>=slotCount()){h+='<div class="card" style="opacity:.55"><div class="g">🔒 Ô viễn chinh '+(i+1)+'<br><small>Mở ở cấp '+(1+2*i)+'</small></div></div>';continue}
-    const p=S.trips[i];
-    if(!p){h+='<div class="card"><div class="g">Ô viễn chinh '+(i+1)+'<br><small>Đang trống</small></div><button onclick="openPicker('+i+')">Chọn mèo</button></div>';continue}
-    const c=catBy(p.uid),d=DEST[p.dest],left=p.end-now(),done=left<=0;
-    if(!c||!d){h+='<div class="card"><div class="g">Ô viễn chinh '+(i+1)+'<br><small class="dim">Dữ liệu chuyến đi không khớp</small></div>'+(done?'<button class="go" onclick="doClaim('+i+')">Nhận quà</button>':'')+'</div>';continue}
-    h+='<div class="card">'+catTag(lk(c),1)+'<div class="g">'+nm(c)+' '+starsC(c)+'<br><small>'+d.ic+' '+d.n+' · '+(done?'đã về, đang ngồi chờ trước cửa!':'còn '+fmt(left))+'</small><div class="bar"><i style="width:'+Math.min(100,(1-left/p.dur)*100)+'%"></i></div></div>'+(done?'<button class="go" onclick="doClaim('+i+')">Nhận quà</button>':'')+'</div>';
-  }
-  return h+'<div class="dim">Bé cần độ no trên 20 và đủ năng lượng mới đi được. Ô mở thêm ở cấp 3, 5, 7, 9; điểm đến mới mở dần theo cấp.</div>';
- },
- gacha(){
-  const full=S.cats.length>=totalCap();
-  return '<div class="card" style="flex-direction:column;text-align:center">'+furnTag('gift','#ffd24a',84,84)+'<div>Hộp quà mèo</div>'+
-   (full?'<div class="dim">Các phòng đã đầy: bé mới sẽ vào Phòng chờ cho đến khi bạn xếp phòng.</div>':'')+
-   '<div class="row wrap" style="justify-content:center"><button class="on" '+(S.coins<GACHA_COST?'disabled':'')+' onclick="doGacha(false)">Mở · '+GACHA_COST.toLocaleString('vi-VN')+' xu</button><button '+(S.tickets<1?'disabled':'')+' onclick="doGacha(true)">Dùng vé 🎟 ('+S.tickets+')</button></div>'+
-   '<div class="row wrap" style="justify-content:center;margin-top:6px"><button class="on" '+(S.coins<GACHA_COST*10?'disabled':'')+' onclick="doGacha10(false)">Mở ×10 · '+(GACHA_COST*10).toLocaleString('vi-VN')+' xu</button><button '+(S.tickets<10?'disabled':'')+' onclick="doGacha10(true)">×10 bằng 10 vé 🎟</button></div>'+
-   // mua vé bằng xu: một vé, hoặc mua đủ số vé còn thiếu để quay ×10 (vd có 3 vé và 700 xu thì mua 7 vé)
-   '<div class="row wrap" style="justify-content:center;margin-top:6px"><button class="sm" '+(S.coins<TICKET_COST?'disabled':'')+' onclick="doBuyTk(1)">Mua 1 vé 🎟 · '+TICKET_COST+' xu</button>'+
-   (S.tickets<10?'<button class="sm" '+(S.coins<(10-S.tickets)*TICKET_COST?'disabled':'')+' onclick="doBuyTk('+(10-S.tickets)+')">Mua '+(10-S.tickets)+' vé cho đủ 10 · '+((10-S.tickets)*TICKET_COST).toLocaleString('vi-VN')+' xu</button>':'')+'</div>'+
-   '<small>'+[1,2,3,4,5].map(s=>'<span style="color:'+scol(s)+'">'+s+'★ '+STAR[s].n+' '+STAR[s].p+'%</span>').join(' · ')+'</small>'+
-   '<div class="pity5" data-tip="'+PITY5+' lượt liền nhau luôn có ít nhất một bé 5★. Ra 5★ thì đếm lại từ đầu."><div class="row" style="justify-content:space-between"><b>🛡 Bảo hiểm 5★</b><span>'+(PITY5-(S.pity5||0)<=1?'<b style="color:'+scol(5)+'">Lượt tiếp theo chắc chắn 5★</b>':'Chắc chắn 5★ trong <b>'+(PITY5-(S.pity5||0))+'</b> lượt nữa')+'</span></div><div class="bar"><i style="width:'+Math.min(100,(S.pity5||0)/PITY5*100)+'%;background:'+STAR[5].g+'"></i></div><small>Đã mở '+(S.pity5||0)+'/'+PITY5+' lượt chưa có 5★</small></div>'+
-   '<small>Thêm: '+PITY+' lượt liền nhau luôn có ít nhất một bé từ 4★ trở lên, có thể là 5★ (đã mở '+Math.min(S.pity,PITY)+'/'+PITY+'). Số thuộc tính bằng số sao. Màu lông hiếm rơi khoảng '+Math.round(RARE_P*100)+'% mỗi lượt.</small></div>';
- },
- shop(){
-  // .shoptabs: trên điện thoại là một hàng cuộn ngang (css/fx.css), nút đang chọn được cuộn vào tầm nhìn sau khi vẽ
-  const tabs='<div class="row wrap shoptabs" style="margin-bottom:8px"><button class="sm '+(shopT==='rooms'?'on':'')+'" onclick="shopT=\'rooms\';renderPanel()">🚪 Phòng</button>'+FCATS.map(c=>'<button class="sm '+(shopT===c[0]?'on':'')+'" onclick="shopT=\''+c[0]+'\';shopSel=null;renderPanel()">'+c[1]+'</button>').join('')+'</div>';
-  setTimeout(shopTabsScroll,0);
-  // dòng gợi ý: cấp kế tiếp có món mới sẽ mở những gì
-  let nx=S.level+1;while(nx<=MAX_LV&&!unlocksAt(nx).length)nx++;
-  const nu=nx<=MAX_LV?unlocksAt(nx):[],hint='<div class="dim" style="margin-bottom:8px">⭐ Bạn đang ở cấp '+S.level+'. '+(nu.length?'Lên cấp '+nx+' sẽ mở: <b>'+nu.slice(0,5).map(esc).join(', ')+'</b>'+(nu.length>5?' và '+(nu.length-5)+' món khác':'')+'.':'Bạn đã mở khóa toàn bộ cửa hàng.')+' Kinh nghiệm đến từ viễn chinh, cho ăn, vuốt ve, gacha và mua sắm.</div>';
-  const lockBtn=x=>'<button class="sm" disabled>🔒 Cấp '+x.ul+'</button>';
-  if(shopT==='rooms')return tabs+hint+ROOMS.filter(r=>r.price).map(r=>'<div class="card"'+(locked(r)&&!S.rooms[r.id]?' style="opacity:.6"':'')+'><div style="font-size:26px">'+(S.rooms[r.id]?'✅':locked(r)?'🔒':'🚪')+'</div><div class="g"><b>'+r.n+'</b> <small>· chứa '+r.cap+' mèo</small><br><small>'+r.d+'</small></div>'+(S.rooms[r.id]?'<button class="sm" onclick="setRoom(\''+r.id+'\');setTab(\'home\')">Vào xem</button>':locked(r)?lockBtn(r):'<button class="sm" '+(S.coins<r.price?'disabled':'')+' onclick="doBuyRoom(\''+r.id+'\')">🪙 '+r.price.toLocaleString('vi-VN')+'</button>')+'</div>').join('');
-  const items=FURNS.filter(f=>f.cat===shopT).sort((a,b)=>a.ul-b.ul||a.price-b.price),f=FURN[shopSel]&&FURN[shopSel].cat===shopT?FURN[shopSel]:items[0],own=S.items.filter(i=>i.fid===f.id).length;
-  const KIND={floor:'Đặt sàn',wall:'Treo tường',rug:'Thảm trải sàn'};
-  return tabs+hint+'<div class="card prev"><div class="pv">'+furnTag(f.id,'',150,110)+'</div><div class="g"><b style="font-size:16px">'+f.n+'</b>'+(f.set?' <span class="tag x">Bộ '+f.set+'</span>':'')+'<br><small>'+KIND[f.kind]+(f.use?' · mèo tương tác được':'')+(own?' · đang có '+own:'')+'</small>'+furnDesc(f)+
-    '<div style="margin-top:8px">'+(locked(f)?'<button disabled>🔒 Mở khóa ở cấp '+f.ul+' · 🪙 '+f.price.toLocaleString('vi-VN')+'</button></div><small>Bạn đang ở cấp '+S.level+'</small>':'<button class="on" '+(S.coins<f.price?'disabled':'')+' onclick="doBuy(\''+f.id+'\')">Mua · 🪙 '+f.price.toLocaleString('vi-VN')+'</button></div><small>Sẽ đặt vào '+ROOM[cur].n+'</small>')+'</div></div>'+
-   shopGrid(items,f.id)+
-   '<div class="dim" style="margin-top:8px">Mỗi loại đồ chỉ tính hiệu ứng một lần. Độ vui từ nội thất trong một phòng tối đa +'+HAPPY_CAP+'; xu và tốc độ tính cho cả nhà.</div>';
- },
- cats(){
-  // đếm mèo mỗi phòng một lần; ô chọn phòng trên thẻ chỉ có phòng hiện tại, đủ danh sách khi chạm vào (mgOpts) để 150 thẻ không phải dựng 2.700 dòng
-  const rooms=ownedRooms().concat([ROOM.wait]),N=mgCount(),cnt=r=>N[r.id]||0,full=r=>cnt(r)>=r.cap,cap=r=>r.wait?'∞':r.cap,opt=(r,on)=>mgOpt(r,on,N);
-  const SORT={star:['Sao',(a,b)=>b.star-a.star],breed:['Giống',(a,b)=>SP[a.sp].n.localeCompare(SP[b.sp].n,'vi')],room:['Phòng',(a,b)=>ROOM[a.room].n.localeCompare(ROOM[b.room].n,'vi')],full:['Đói nhất',(a,b)=>a.full-b.full],hp:['Buồn nhất',(a,b)=>a.hp-b.hp]};
-  const base=S.cats.filter(c=>mg.room==='all'||c.room===mg.room),cx=typeof cpaCats==='function'?cpaCats(base,SORT):null,list=cx?cx.list:base.sort((SORT[mg.sort]||SORT.star)[1]);
-  return '<div class="dim" style="margin-bottom:6px">Chạm một ô phòng để lọc. Đổi phòng bằng ô chọn trên mỗi thẻ, hoặc kéo thẻ mèo thả vào ô phòng (trên máy tính).</div>'+
-   '<div class="rchips">'+rooms.map(r=>'<div class="rchip'+(full(r)?' full':'')+(mg.room===r.id?' on':'')+'" onclick="mg.room=mg.room===\''+r.id+'\'?\'all\':\''+r.id+'\';renderPanel()" ondragover="event.preventDefault();this.classList.add(\'over\')" ondragleave="this.classList.remove(\'over\')" ondrop="event.preventDefault();mgMove(+event.dataTransfer.getData(\'text\'),\''+r.id+'\')"><b>'+r.n+'</b><br>'+cnt(r)+'/'+cap(r)+(full(r)?' · <span style="color:var(--bad)">đầy</span>':'')+'</div>').join('')+'</div>'+
-   '<div class="row wrap" style="margin:8px 0"><button class="sm '+(mg.multi?'on':'')+'" onclick="mg.multi=!mg.multi;mg.sel={};renderPanel()">☑ Chọn nhiều</button>'+(cx?cx.btn:'')+(mg.multi?'<button class="sm" onclick="list_all()">Chọn hết danh sách</button><button class="sm bad" '+(Object.keys(mg.sel).length?'':'disabled')+' onclick="askRelease(Object.keys(mg.sel).map(Number))">🕊 Phóng sinh '+Object.keys(mg.sel).length+' bé</button>':'')+'</div>'+
-   (cx?cx.bar:'')+'<div class="row wrap'+(cx&&cx.on?' cpa-off':'')+'" style="margin:8px 0"><b>Sắp xếp:</b>'+Object.keys(SORT).map(k=>'<button class="sm '+(mg.sort===k?'on':'')+'" onclick="mg.sort=\''+k+'\';renderPanel()">'+SORT[k][0]+'</button>').join('')+'</div>'+
-   (list.length?list.map(c=>{const away=onTrip(c.uid);
-     return '<div class="card'+(mg.multi&&mg.sel[c.uid]?' sel':'')+'" '+(mg.multi&&!away?'onclick="mgSel('+c.uid+')" ':'')+'draggable="'+(!away&&!mg.multi)+'" ondragstart="event.dataTransfer.setData(\'text\',\''+c.uid+'\')">'+(mg.multi?'<div style="font-size:24px">'+(away?'🎒':mg.sel[c.uid]?'☑':'☐')+'</div>':'')+'<div class="tap" onclick="'+(mg.multi?'':'openCat('+c.uid+')')+'">'+catTag(lk(c),1.5)+'</div><div class="g">'+nm(c)+' '+sexIc(c)+' '+starsC(c)+(cx?cx.tag(c):'')+'<br><small>'+kind(c)+'</small><br>'+stats(c)+'<div>'+coatTags(c)+c.traits.map(t=>tagOf(t)).join('')+'</div>'+
-       '<div class="row" style="margin-top:6px" onclick="event.stopPropagation()"><select style="flex:1" aria-label="Phòng của '+esc(c.name)+'" '+(away?'disabled':'')+' onpointerdown="mgOpts(this)" onfocus="mgOpts(this)" onchange="mgMove('+c.uid+',this.value)">'+opt(ROOM[c.room],true)+'</select>'+(away?'<small>'+awayTxt(c)+'</small>':'')+'</div></div></div>'}).join('')
-     :cx&&cx.none||'<div class="dim">Không có bé nào ở '+ROOM[mg.room].n+'.</div>');
- },
- album(){
-  const of=g=>g==='breed'?BREEDS:VARIANTS.filter(v=>v.g===g),sc=S.seenCoat||{},sr=S.seenRare||{};
-  const nCoat=b=>b.coats.filter(k=>sc[b.id+'~'+k]).length;
-  const tabs='<div class="row wrap" style="margin-bottom:8px">'+GROUPS.map(g=>'<button class="sm '+(albumG===g[0]?'on':'')+'" onclick="albumG=\''+g[0]+'\';renderPanel()">'+g[1]+' '+(g[0]==='rare'?RARES.filter(r=>sr[r.id]).length+'/'+RARES.length:of(g[0]).filter(x=>S.seen[x.id]).length+'/'+of(g[0]).length)+'</button>').join('')+'</div>';
-  if(albumG==='rare')return tabs+'<div class="dim" style="margin-bottom:8px">Màu hiếm rơi vào các giống từ 4★ trở xuống, khoảng '+Math.round(RARE_P*100)+'% mỗi lượt gacha. Bé màu hiếm luôn là 4★.</div><div class="grid">'+RARES.map(r=>
-    sr[r.id]?'<div class="cell">'+catTag(sr[r.id]+'~'+r.id,1.5)+'<br><b style="color:'+scol(4)+'">'+r.n+'</b><br>'+starsOf(4,1)+'<br><span class="dim" style="font-size:11px">gặp lần đầu ở '+SP[sr[r.id]].n+'<br>'+tagOf(r.tr)+'</span></div>'
-             :'<div class="cell" style="opacity:.75"><div style="font-size:44px;line-height:80px;color:var(--dim)">?</div><b style="color:'+scol(4)+'">???</b></div>').join('')+'</div>';
-  const ax=typeof cpaAlbum==='function'?cpaAlbum(of(albumG)):null,all=ax&&ax.list?ax.list:of(albumG).slice().sort((a,b)=>a.r-b.r);
-  return tabs+(ax?ax.bar:'')+'<div class="dim" style="margin-bottom:8px">'+(albumG==='breed'?'Chạm vào một giống đã gặp để xem các màu lông của giống đó.':'🔒 Mèo trang phục chưa mở.')+'</div><div class="grid">'+all.map(s=>
-    VARIANTS.some(v=>v.id===s.id)?'<div class="cell variant-locked" tabindex="0" aria-label="Chưa mở" data-tip="Bé này chưa mở.">'+catTag(s.id,1.5)+'<br><b style="color:'+scol(s.r)+'">???</b><br>'+starsOf(s.r)+'</div>':
-    S.seen[s.id]?'<div class="cell tap" onclick="openBreed(\''+s.id+'\')">'+catTag(s.id,1.5)+'<br><b style="color:'+scol(s.r)+'">'+s.n+'</b><br>'+starsOf(s.r)+(ax?ax.tag(s):'')+(s.coats?'<br><b>'+(s.xt?'Trang phục':'Màu')+': '+nCoat(s)+'/'+s.coats.length+'</b>':'')+'<br><span class="dim" style="font-size:11px">'+s.d+(s.xt?'<br>'+tagOf(s.xt):'')+'</span>'+(s.r===5?'<br><button class="sm" onclick="event.stopPropagation();replayIntro(\''+s.id+'\')">▶ Xem lại màn xuất hiện</button>':'')+'</div>'
-               :'<div class="cell unk">'+catTag(s.id,1.5)+'<br><b style="color:'+scol(s.r)+'">???</b><br>'+starsOf(s.r)+(ax?ax.tag(s):'')+'</div>').join('')+'</div>';
- }
 };
 // xem một giống hoặc một mèo trang phục trong Sưu tập: các màu lông (giống thật) hoặc các trang phục (mèo trang phục).
 // Mèo trang phục không có trang phục hiếm thì chỉ có một ô là trang phục thường
@@ -2021,15 +1891,19 @@ addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('modal').style.display==
 {let n=0,t0=0;document.querySelector('h1').addEventListener('click',()=>{const t=Date.now();n=t-t0<600?n+1:1;t0=t;if(n>=7){n=0;openAdmin()}})}
 
 /* ============ VÒNG LẶP ============ */
+// khởi động: uiBoot() được gọi ở cuối js/tab-cats.js, sau khi các file tab-*.js gán PANEL.home…
+function uiBoot(){
 load();applySet();$('app').dataset.tab=tab;fitCanvas();syncEnts();LZI.on=true;render();requestAnimationFrame(()=>requestAnimationFrame(lazyDone)); // ảnh thẻ mèo nén sau khung đầu (LZI)
 fitCanvas();camY=VH;clampCam(); // đo lại sau khi thanh trên, tên phòng và menu đã có nội dung (nếu không khung phòng lần đầu cao quá cửa sổ), rồi nhìn lại sát sàn
 if(AWAY.n)setTimeout(()=>toast(AWAY.n+' suất đã được các bé tự ra ăn'+(AWAY.cost?' · máy cho ăn tốn '+AWAY.cost+' xu':''),{type:'feed',title:'Lúc bạn vắng',coins:AWAY.coins,ms:5200}),600);
 setTimeout(preSched,1200); // dựng sẵn ảnh thẻ mèo lúc rảnh, sau khi trang đã ổn định
+}
 let last=performance.now();
-function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;ents.forEach(e=>stepEnt(e,dt));if(ents.some(e=>e.dead))ents=ents.filter(e=>!e.dead);stepParts(dt);if(tab==='home'){stepCam(dt);critStep(dt);drawRoom()}requestAnimationFrame(loop)}
+function loop(t){if(!S){requestAnimationFrame(loop);return}const dt=Math.min(.1,(t-last)/1000);last=t;ents.forEach(e=>stepEnt(e,dt));if(ents.some(e=>e.dead))ents=ents.filter(e=>!e.dead);stepParts(dt);if(tab==='home'){stepCam(dt);critStep(dt);drawRoom()}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 let lastTick=now(),sec=0;
 setInterval(()=>{
+  if(!S)return; // chưa khởi động (uiBoot ở cuối js/tab-cats.js)
   const n=now();tick((n-lastTick)/1000);lastTick=n;sec++;
   renderTopSoft();if(fol)showFol();
   if(sec%10===0)save();  // lưu cả khi đang mở hộp thoại (minigame, bảng dài)
@@ -2041,8 +1915,3 @@ addEventListener('pagehide',()=>save());  // đóng tab: lưu lần cuối (save
 // icon ở phần đầu trang (HTML tĩnh)
 ['.hdr h1','.hdr button'].forEach(q=>{const el=document.querySelector(q);if(el)emoEl(el)});
 
-// mô tả món nội thất: câu mô tả ngắn, rồi mỗi thông tin phụ (f.dl: pin, ổ ngủ, phòng dùng được…) một dòng có nhãn in đậm
-function furnDesc(f){
-  const rr=f.rare?'<span class="fd-rare r'+f.rare+'">'+RARE_N[f.rare]+'</span> ':'';
-  return '<div class="fdesc"><div class="fd-main">'+rr+f.d+'</div>'+(f.dl||[]).map(l=>'<div class="fd-ln"><b>'+l[0]+'</b><span>'+l[1]+'</span></div>').join('')+'</div>';
-}

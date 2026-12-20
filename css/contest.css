@@ -1,14 +1,14 @@
 /* ============ CUỘC THI MÈO HẰNG NGÀY (js/contest-ui.js) ============ */
-.ct-card{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border:3px solid #d9a441;border-radius:14px;background:#fff5d6;cursor:pointer;text-align:left}
-html[data-theme=dark] .ct-card{background:#4a3c1c;border-color:#b78e2e}
+.ct-card{display:flex;align-items:center;gap:var(--sp-3);border-color:var(--c-accent-line);background:var(--c-reward-bg);color:var(--c-ink)}
 /* nhấp nháy: bóng vẽ sẵn ở lớp giả, chỉ đổi opacity (không vẽ lại box-shadow mỗi khung) */
-.ct-card.ready{position:relative}.ct-card.ready::after{content:'';position:absolute;inset:-3px;border-radius:inherit;box-shadow:0 0 0 4px rgba(224,170,40,.3);opacity:0;pointer-events:none;animation:ctPulse 1.8s ease-in-out infinite}
-@keyframes ctPulse{50%{opacity:1}}
-.ct-card .g{flex:1;min-width:0;line-height:1.35}
-.ct-card .g b{font-size:15.5px}
-.ct-ic{font-size:30px;flex:none}
-.ct-go{min-height:44px;flex:none;white-space:nowrap}
-.ct-lock{cursor:default;opacity:.8;border-color:var(--line);background:var(--panel2);display:block;font-size:13.5px}
+.ct-card.ready{position:relative}.ct-card.ready::after{content:'';position:absolute;inset:-2px;border-radius:inherit;box-shadow:0 0 0 4px var(--c-accent);opacity:0;pointer-events:none;animation:ctPulse 1.8s ease-in-out infinite}
+@keyframes ctPulse{50%{opacity:.6}}
+.ct-card .g{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.ct-card .ct-n{font-size:var(--fs-16)}
+.ct-ic{flex:none;display:flex}
+.ct-ic .ico{width:32px;height:32px}
+.ct-go{flex:none;white-space:nowrap}
+.ct-lock{display:block}
 /* cửa sổ cuộc thi (uwOpen, id 'contest'): chỉ dùng token của css/ui-kit.css */
 .uw .ct-hd{display:grid;gap:var(--sp-2);margin-bottom:var(--sp-4)}
 .uw .ct-res{display:flex;align-items:center;gap:var(--sp-4);flex-wrap:wrap;margin-bottom:var(--sp-3)}
@@ -29,5 +29,5 @@ html[data-theme=dark] .ct-card{background:#4a3c1c;border-color:#b78e2e}
 .ct-tag{background:#fff1c2;border-color:#d9a441;color:#6a4a08}
 html[data-theme=dark] .ct-tag{background:#5a4718;color:#ffe9a8}
 @media (max-width:560px){.uw .ct-list{grid-template-columns:1fr}}
-@media (orientation:landscape) and (max-height:520px){.ct-card{padding:7px 10px}.ct-ic{font-size:24px}}
-@media (prefers-reduced-motion:reduce){.ct-card.ready{animation:none}}
+@media (orientation:landscape) and (max-height:520px){.ct-card{padding:var(--sp-2) var(--sp-3)}}
+@media (prefers-reduced-motion:reduce){.ct-card.ready::after{animation:none}}

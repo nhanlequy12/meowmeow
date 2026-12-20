@@ -13,21 +13,22 @@ const ctFace=(c,sz)=>typeof faceTag==='function'?faceTag(lk(c),{sz:sz||'s'}):cat
 // báo kết quả tự nhận lúc sang ngày
 function ctSyncUI(){const g=ctSync();if(g&&!g.err&&typeof toast==='function')toast('Cuộc thi "'+CT_T[g.th].n+'" hôm qua: '+ctMed(g.m)+' (hạng '+g.rank+'). Đã tự nhận '+g.coins+' xu'+(g.tickets?' và '+g.tickets+' vé':'')+'.',{icon:'🏅',title:'Cuộc thi mèo',key:'ctauto',ms:9000})}
 
-// thẻ ở tab Thành tựu
+// thẻ ở tab Thành tựu (khung chung: .ucard, uIc, uBtn); nút trong thẻ là nút chính của tab khi có việc cần làm
 function ctCard(){
   if(!S||!S.tut||!S.tut.done)return '';
-  if(!ctOpen())return '<div class="ct-card ct-lock">🔒 <b>Cuộc thi mèo hằng ngày</b> mở ở cấp '+CT.lv+'.</div>';
-  ctSyncUI();const c=ctS(),T=CT_T[c.th],cl=ctClosed(),e=c.e;
+  if(!ctOpen())return '<div class="ct-lock">'+uLock('Cuộc thi mèo hằng ngày','Mở ở cấp '+CT.lv)+'</div>';
+  ctSyncUI();const c=ctS(),T=CT_T[c.th],cl=ctClosed(),e=c.e,rd=ctReady();
   let st;
   if(!cl)st=e?'Đã gửi '+e.nm.map(esc).join(', ')+' · <b>'+String(e.b).replace('.',',')+' điểm</b> · chốt sau '+ctLeft():'Nhận bài tới '+CT.close+' giờ (còn '+ctLeft()+')';
   else if(!e)st='Hôm nay đã chốt. Cuộc thi mới mở lúc 0 giờ.';
-  else if(c.r&&c.r.got)st='Kết quả: <b>'+ctMed(c.r.m)+'</b> · hạng '+c.r.rank+' · '+String(c.r.sc).replace('.',',')+' điểm';
+  else if(c.r&&c.r.got)st='Kết quả: <b>'+CT_MEDAL[c.r.m].n+'</b> · hạng '+c.r.rank+' · '+String(c.r.sc).replace('.',',')+' điểm';
   else st='<b>Đã có kết quả!</b> Bấm để xem hạng và nhận thưởng.';
-  const btn=cl?(e&&!(c.r&&c.r.got)?'🎁 Xem kết quả':'Xem'):e?'Đổi bài':'Chọn bé dự thi';
-  return '<div class="ct-card'+(ctReady()?' ready':'')+'" onclick="openContest()" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();openContest()}"><div class="ct-ic">'+T.ic+'</div><div class="g"><small class="dim">🏅 Cuộc thi hôm nay'+(T.team>1?' · đội '+T.team+' bé':'')+'</small><br><b>'+esc(T.n)+'</b><br><small>'+st+'</small></div>'+
-    '<button class="sm go ct-go" onclick="event.stopPropagation();openContest()">'+btn+'</button></div>';
+  const btn=cl?(e&&!(c.r&&c.r.got)?uIc('gift',16)+'Xem kết quả':'Xem'):e?'Đổi bài':'Chọn bé dự thi',main=rd||(!cl&&!e);
+  return '<div class="ucard is-tap ct-card'+(rd?' ready':'')+'" onclick="openContest()" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();openContest()}">'+
+    '<span class="ct-ic">'+uIc('medal',32)+'</span><div class="g"><span class="u-cap">Cuộc thi hôm nay'+(T.team>1?' · đội '+T.team+' bé':'')+'</span><b class="ct-n">'+esc(T.n)+'</b><span class="u-cap u-2l">'+st+'</span></div>'+
+    uBtn(btn,'event.stopPropagation();openContest()',main?'p':'s',{cls:'ct-go'})+'</div>';
 }
-{const A0=PANEL.ach;PANEL.ach=function(){const h=A0.apply(this,arguments),k=ctCard();if(!k)return h;const i=h.indexOf('</div>');return i<0?k+h:h.slice(0,i+6)+k+h.slice(i+6)}}
+{const A0=PANEL.ach;PANEL.ach=function(){const h=A0.apply(this,arguments),k=ctCard();if(!k)return h;return h.indexOf('<!--ct-->')<0?k+h:h.replace('<!--ct-->',k)}}
 {const R0=renderTop;renderTop=function(){R0.apply(this,arguments);if(!ctReady())return;const b=document.querySelector('#tabs button[onclick="setTab(\'ach\')"]');if(b&&!b.dataset.ct){b.dataset.ct=1;b.insertAdjacentHTML('beforeend',' ❗');emoEl(b)}}}
 
 // bảng cuộc thi: cửa sổ chung (js/ui-kit.js), id 'contest'

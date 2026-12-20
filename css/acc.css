@@ -8,12 +8,10 @@
 .acc-ico{image-rendering:pixelated;width:auto;height:auto;max-width:84px;max-height:104px;object-fit:contain;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
 .acc-hid{margin:0 0 var(--sp-2);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-card12);background:var(--c-surface2)}
 
-/* hàng chọn bé (icon mặt) và nút Shop đồ ở hàng nút dưới phòng */
+/* hàng chọn bé (icon mặt); nút Shop đồ ở hàng nút dưới phòng: css/tab-home.css */
 .acc-top{align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-2)}
 .acc-cats{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
 .acc-cats .fc{flex:0 0 auto}
-.fdbtns .acgo{white-space:nowrap}
-@media(max-width:800px){.fdbtns>button.acgo{flex:0 0 auto;min-width:52px;padding-left:8px;padding-right:8px}.acgo .ac-l{display:none}}
 
 /* Tủ đồ: bé ở giữa, bốn ô đồ quanh (kiểu ô trang bị) */
 .eq-stage{display:grid;grid-template-columns:1fr minmax(120px,1.4fr) 1fr;grid-template-areas:". h ." "n cat b" ". f .";gap:var(--sp-1);align-items:center;justify-items:center;margin:0 0 var(--sp-3)}

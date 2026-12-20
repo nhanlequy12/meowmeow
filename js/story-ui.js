@@ -1,7 +1,7 @@
 "use strict";
 /* ============ CỐT TRUYỆN: GIAO DIỆN & SÂN KHẤU ĐIỆN ẢNH (Director's Cut) ============
    Luật ở js/story.js, dữ liệu ở js/story-data.js, CSS: css/story.css. Nạp sau js/ui.js, js/achieve.js, js/tut-text.js; trước js/tutorial.js.
-   - Dòng .sy-line trên đầu tab Phòng (bọc PANEL.home): mục tiêu đang làm, hoặc mời đọc cảnh mới.
+   - Thẻ nhắc trong tab Phòng khi có cảnh mới (bọc PANEL.home); tiến độ chương ở thanh #mxstorybar (js/shell.js).
    - openStory(tab): Sổ truyện dựng bằng uwOpen (id 'story'), 5 mục: story · boss · heart · relics · cast. Gọi lại khi đang mở thì chỉ vẽ lại.
    - storyPlay(i, 'a'|'z', re): sân khấu visual novel #stsc với màn tựa chương, canvas hạt khí quyển (nắng/mưa/đom đóm/hoa/ánh đèn),
      nhân vật có cảm xúc & tiếng thoại riêng, lựa chọn tương tác của người chơi, chế độ Tự động và Nhật ký thoại. */
@@ -11,18 +11,12 @@ const stBusy=()=>typeof TUT!=='undefined'&&(TUT.active()||TUT.replaying())||!!(S
 const stActOf=i=>i<STORY.length&&(typeof STORY_ACTS!=='undefined')?STORY_ACTS.find(a=>a.id===STORY[i].act)||STORY_ACTS[0]:null;
 const stRM=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-/* ---------- dòng mục tiêu ở tab Phòng ---------- */
-function storyLine(){
-  const s=storyS(),p=storyPhase(),C=storyAt(s.ch),hd='📖 <b>'+esc(stHead(s.ch))+'</b>';
-  const line=(cls,click,sub,go)=>'<button class="sy-line'+cls+'" onclick="'+click+'"><span class="sy-lh">'+hd+'</span><span class="sy-ls">'+sub+'</span><span class="sy-lg">'+go+'</span></button>';
-  if(p==='lock')return line(' lk','openStory()','🔒 Cấp '+C.lv,'›');
-  if(p==='intro')return line(' hot','storyPlay('+s.ch+',\'a\')',s.ch?'Có chuyện mới · '+(C.sub||'nghe kể tiếp'):'Xoài có chuyện muốn kể',s.ch?'Xem tiếp câu chuyện ›':'Nghe kể ›');
-  if(p==='end')return line(' hot','storyPlay('+s.ch+',\'z\')','Đã xong 3/3 mục tiêu',C.page?'Đọc trang nhật ký ›':'Xem tiếp câu chuyện ›');
-  const G=storyGoals(),o=G.find(x=>!x.done)||G[0];
-  return line('','openStory()',G.filter(x=>x.done).length+'/3 · '+STORY_G[o.g.k].s+' '+stFmt(o.v)+'/'+stFmt(o.g.n),'›');
-}
+/* ---------- thẻ nhắc ở tab Phòng ---------- */
+// tab Phòng: tiến độ chương đã có ở thanh #mxstorybar dưới khung phòng (js/shell.js); bảng chỉ thêm thẻ nhắc khi có cảnh mới để xem (cụm .hm-notes, js/tab-home.js)
 {const H0=PANEL.home;PANEL.home=function(){const h=H0.apply(this,arguments);
-  return edit||!storyOn()||stBusy()?h:storyLine()+h}}
+  if(edit||!storyOn()||stBusy())return h;const s=storyS(),p=storyPhase(),C=storyAt(s.ch);if(p!=='intro'&&p!=='end')return h;
+  return hmIns(h,'note0',hmNote('book','<b>'+esc(stHead(s.ch))+'</b><br><span class="u-cap">'+(p==='end'?'Đã xong 3/3 mục tiêu':s.ch?'Có chuyện mới · '+(C.sub||'nghe kể tiếp'):'Xoài có chuyện muốn kể')+'</span>',
+    uBtn(p==='end'?(C.page?'Đọc trang nhật ký':'Xem tiếp'):s.ch?'Xem tiếp':'Nghe kể','storyPlay('+s.ch+',\''+(p==='end'?'z':'a')+'\')','s'),'rw'))}}
 
 /* ---------- Sổ truyện: cửa sổ chung uwOpen (js/ui-kit.js), 5 mục: Câu chuyện · Trận chiến · Tâm sự · Kỷ vật · Nhân vật ---------- */
 let stTab='story',stRelSel=null,stOpenActs={},stBossSel=null,stHeroSee=null,stKeys=0;

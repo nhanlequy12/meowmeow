@@ -146,13 +146,13 @@ function plBar(){
 }
 function plBtn(){
   if(!playOpen())return '';
-  if(PL.on)return '<button class="plgo on" onclick="plStop(1)" data-tip="Dừng trò chơi">⏹ <span class="pl-l">Dừng chơi</span><span class="pl-sh">Dừng</span> <small>'+Math.max(0,Math.ceil(PL.t))+'s</small></button>';
+  // giây còn lại đã hiện ở thanh #plbar trên khung phòng; nút không ghi số giây để bảng không phải vẽ lại mỗi giây
+  if(PL.on)return '<button type="button" class="plgo btn-s on" onclick="plStop(1)" data-tip="Dừng trò chơi">'+uIc('yarn',16)+'<span class="pl-l">Dừng chơi</span><span class="pl-sh">Dừng</span></button>';
   const r=playRoster(cur),n=r.ok.length;
-  return '<button class="plgo'+(n?' go':'')+'" onclick="openPlay()" aria-label="Chơi với bé" data-tip="Chơi với bé: cần câu lông vũ hoặc đèn laser. '+(n?n+' bé sẵn sàng được thưởng.':'Chưa bé nào được thưởng lúc này, nhưng vẫn chơi được.')+'">🧶 <span class="pl-l">Chơi với bé</span><span class="pl-sh">Chơi</span></button>';
+  return '<button type="button" class="plgo btn-s" onclick="openPlay()" aria-label="Chơi với bé" data-tk="hmpl" data-tip="Chơi với bé: cần câu lông vũ hoặc đèn laser. '+(n?n+' bé sẵn sàng được thưởng.':'Chưa bé nào được thưởng lúc này, nhưng vẫn chơi được.')+'">'+uIc('yarn',16)+'<span class="pl-l">Chơi với bé</span><span class="pl-sh">Chơi</span>'+(n?'<span class="ubadge" aria-label="Có bé sẵn sàng"></span>':'')+'</button>';
 }
 {const H0=PANEL.home;PANEL.home=function(){
-  const h=H0.apply(this,arguments);if(edit)return h;const b=plBtn();if(!b)return h;
-  const k='<button onclick="toggleEdit()">',i=h.indexOf(k);return i<0?h:h.slice(0,i)+b+h.slice(i);
+  const h=H0.apply(this,arguments);return edit?h:hmIns(h,'btn',plBtn());
 }}
 
 /* ---------- bảng chọn trò (cửa sổ chung uwOpen, id 'play') ---------- */

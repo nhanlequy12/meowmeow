@@ -52,10 +52,3 @@ function uwTab(id){const o=UW.o;if(!o||!o.tabs)return;const t=o.tabs.find(x=>x.i
   const b=document.querySelector('#mbox .uw-tab[aria-selected=true]');if(b)try{b.focus({preventScroll:true})}catch(e){}}
 function uwOff(){const m=$('modal'),o=UW.o;m.classList.remove('uw-m');if(o&&o.cls)m.classList.remove(o.cls);UW.o=null;if(o&&o.onClose)try{o.onClose()}catch(e){}}
 // hộp thoại khác mở đè (modal() không qua uwDraw) hoặc đóng: bỏ kiểu cửa sổ chung
-{const M0=modal;modal=function(){if(!UW.drawing&&UW.o)uwOff();return M0.apply(this,arguments)}}
-{const C0=closeModal;closeModal=function(){if(UW.o)uwOff();return C0.apply(this,arguments)}}
-addEventListener('keydown',ev=>{const o=UW.o;if(!o||!o.tabs||o.tabs.length<2||$('modal').style.display!=='flex'||ev.ctrlKey||ev.altKey||ev.metaKey)return;
-  if(document.querySelector('#stsc,#ct-arm-ov,#stcontra.on,#htev'))return;const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
-  const k=ev.key,d=k==='ArrowRight'||k==='e'||k==='E'?1:k==='ArrowLeft'||k==='q'||k==='Q'?-1:0;if(!d)return;
-  const L=o.tabs.filter(t=>!t.lock);if(L.length<2)return;const i=L.findIndex(t=>t.id===o.tab);
-  ev.preventDefault();ev.stopPropagation();uwTab(L[(i+d+L.length)%L.length].id)},true);

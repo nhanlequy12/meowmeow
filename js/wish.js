@@ -37,8 +37,10 @@ function wishDone(){
 // dòng nhắc trong tab Phòng (ui.js gọi ngay dưới hàng Cho ăn)
 function wishLine(){
   if(!wish||!wishOn()||wish.rid!==cur)return '';
-  const c=wishCat(),W=WISH[wish.k],t=typeof W.t==='function'?W.t(wish.food):W.t,h=typeof W.h==='function'?W.h(wish.food):W.h,left=Math.max(0,Math.ceil((wish.end-now())/1000));
-  return '<div class="card"><div style="font-size:24px">💭</div><div class="g"><b>'+esc(c.name)+'</b> '+t+'. <small>'+h+'</small><br><small>còn '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' · thưởng 🪙 '+wishRew()+' và +8 độ vui</small></div></div>';
+  // thẻ nhắc của tab Phòng (hmNote, js/tab-home.js); thời gian còn lại tính theo phút để bảng không vẽ lại mỗi giây.
+  // ô icon giữ style font-size:24px: mẹo lần đầu (js/tut-more.js, wishRect) tìm thẻ ước muốn qua '.card > div[style*="font-size:24px"]'
+  const c=wishCat(),W=WISH[wish.k],t=typeof W.t==='function'?W.t(wish.food):W.t,h=typeof W.h==='function'?W.h(wish.food):W.h,m=Math.max(1,Math.ceil((wish.end-now())/60000));
+  return hmNote(W.ic||'bowl','<b>'+esc(c.name)+'</b> '+t+'. <span class="u-cap" data-tip="'+esc(h)+'">'+h+'</span><div class="hm-nm">'+uChip(uIc('coin',16)+'+'+wishRew()+' · +8 độ vui','rw')+'<span class="u-cap">còn '+m+' phút</span></div>','','acc','style="font-size:24px"');
 }
 {const cs=critStep;critStep=function(dt){cs(dt);
   if(!qOn()||edit||document.hidden)return;

@@ -111,12 +111,14 @@ function evDo(k,a){
 
 // Cửa hàng xu, mục Theo mùa: khung báo sự kiện
 {const P0=PANEL.shop;PANEL.shop=function(){const h=P0.apply(this,arguments);if(shopT!=='season')return h;
-  const k='<div class="card prev">',i=h.indexOf(k);if(i<0)return h;
-  let b;const L=evOpen()?evSync():[],nx=evNext();
-  if(!S.tut||!S.tut.done||S.level<EV_LV)b='<div class="card ev-ban" style="--evc:#a07654"><div class="ev-ic">🔒</div><div class="g"><b>Sự kiện theo mùa mở ở cấp '+EV_LV+'</b><br><small>Đồ theo mùa bán bằng xu quanh năm. Từ cấp '+EV_LV+', vào mùa lễ còn đổi được bằng tiền sự kiện, rẻ hơn.</small></div></div>';
-  else if(L.length)b=L.map(x=>'<div class="card ev-ban" style="--evc:'+x.E.col+'"><div class="ev-ic">'+x.E.ic+'</div><div class="g"><b>'+x.E.n+' đang diễn ra</b> <small>· còn '+evLeft(x.e-evNow())+'</small><br><small>'+(x.E.set?'Đổi đồ bộ '+x.E.set+' bằng '+x.E.cur.n.toLowerCase()+' rẻ hơn, có cả món độc quyền.':'Đổi quà bằng '+x.E.cur.n.toLowerCase()+'.')+'</small></div><button class="sm on" onclick="openEvent(\''+x.key+'\',\'shop\')">🛍 Đổi quà</button></div>').join('');
-  else b='<div class="card ev-ban" style="--evc:#a07654"><div class="ev-ic">📅</div><div class="g"><b>Chưa vào mùa lễ</b><br><small>Đồ theo mùa vẫn mua bằng xu quanh năm.'+(nx?' Sự kiện tiếp theo: '+nx.E.ic+' '+nx.E.n+' từ '+evFmtD(nx.s)+'.':'')+'</small></div><button class="sm" onclick="openEvent()">📅 Lịch</button></div>';
-  return h.slice(0,i)+b+h.slice(i);
+  const L=evOpen()?evSync():[],nx=evNext(),ic=E=>{const x=uEmo(E.ic);return x.trim()?x:uIc('party',32)};
+  const ban=(ic,t,d,btn,o)=>'<div class="ucard shop-card ev-ban'+(o&&o.off?' is-off':'')+'"'+(o&&o.col?' style="--evc:'+o.col+'"':'')+'><div class="sc-hd"><span class="ev-ic">'+ic+'</span><div class="sc-t"><b class="sc-n">'+t+'</b>'+(o&&o.chip||'')+'</div>'+(btn?'<div class="sc-a">'+btn+'</div>':'')+'</div><p class="sc-d u-2l" tabindex="0" data-tip="'+esc(d)+'">'+esc(d)+'</p></div>';
+  let b;
+  if(!S.tut||!S.tut.done||S.level<EV_LV)b=ban(uIc('lock',32),'Sự kiện theo mùa','Đồ theo mùa bán bằng xu quanh năm. Từ cấp '+EV_LV+', vào mùa lễ còn đổi được bằng tiền sự kiện, rẻ hơn.','',{off:1,chip:uChip(uIc('lock',16)+'Mở ở cấp '+EV_LV,'lock')});
+  else if(L.length)b=L.map(x=>ban(ic(x.E),esc(x.E.n)+' đang diễn ra',x.E.set?'Đổi đồ bộ '+x.E.set+' bằng '+x.E.cur.n.toLowerCase()+' rẻ hơn, có cả món độc quyền.':'Đổi quà bằng '+x.E.cur.n.toLowerCase()+'.',
+    uBtn(uIc('gift',16)+'Đổi quà',"openEvent('"+x.key+"','shop')",'s'),{col:x.E.col,chip:uChip(uIc('hourglass',16)+'Còn '+evLeft(x.e-evNow()),'acc')})).join('');
+  else b=ban(uIc('scroll',32),'Chưa vào mùa lễ','Đồ theo mùa vẫn mua bằng xu quanh năm.'+(nx?' Sự kiện tiếp theo: '+nx.E.n+' từ '+evFmtD(nx.s)+'.':''),uBtn('Xem lịch','openEvent()','t'));
+  return shopIns(h,b,'<div class="shop-cat');
 }}
 
 // mẹo lần đầu: khoanh ô sự kiện trên cùng (TUT nạp sau file này)

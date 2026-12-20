@@ -62,10 +62,9 @@ function accCats(c,fn,sl){
 const accPrev=()=>(ACCP.uid&&catBy(ACCP.uid))||(fol&&catBy(fol.uid))||S.cats.find(k=>k.room===cur&&!onTrip(k.uid))||S.cats.find(k=>!onTrip(k.uid))||S.cats[0];
 // nút Shop đồ ở hàng nút dưới phòng
 function accBtn(){if(!accOpen())return '';
-  return '<button class="acgo" onclick="openAccShop()" aria-label="Shop đồ" data-tip="Shop đồ: mua mũ, khăn, áo, giày tất cho mèo. Đeo đồ ở màn chi tiết mèo, nút 👗 Tủ đồ.">🛍 <span class="ac-l">Shop đồ</span></button>'}
+  return '<button type="button" class="acgo btn-s" onclick="openAccShop()" aria-label="Shop đồ" data-tip="Shop đồ: mua mũ, khăn, áo, giày tất cho mèo. Đeo đồ ở màn chi tiết mèo, nút Tủ đồ.">'+uIc('gift',16)+'<span class="ac-l">Shop đồ</span></button>'}
 {const H0=PANEL.home;PANEL.home=function(){
-  const h=H0.apply(this,arguments);if(edit)return h;const b=accBtn();if(!b)return h;
-  const k='<button onclick="toggleEdit()">',i=h.indexOf(k);return i<0?h:h.slice(0,i)+b+h.slice(i)}}
+  const h=H0.apply(this,arguments);return edit?h:hmIns(h,'btn',accBtn())}}
 
 /* ---- Shop đồ: chỉ mua. Có hàng chọn bé và ảnh xem thử trên bé đó; mặc đồ ở màn Trang phục ---- */
 function openAccShop(sl,uid){
@@ -114,15 +113,12 @@ function doAccWear(uid,id){const r=accWear(uid,id);if(r.err){toast(r.err,{type:'
 function doAccOff(uid,sl){const c=catBy(uid),id=accOf(c,sl);if(!accOff(uid,sl))return;toast('Đã tháo '+ACC[id].n+', cất vào kho phụ kiện.',{icon:ACC[id].ic,title:'Tủ đồ',key:'acc'});render();openAcc(uid,sl)}
 
 /* ---------- Cửa hàng › Phụ kiện ---------- */
+SHOP_LK.acc=()=>accOpen()?'':'Mở ở cấp '+ACC_LV;
 {const P0=PANEL.shop;PANEL.shop=function(){
-  if(shopT!=='acc'){const h=P0.apply(this,arguments);return accOpen()?h:h.replace('>🎀 Phụ kiện</button>','>🔒 🎀 Phụ kiện</button>')}
-  // lấy hàng nút mục và dòng gợi ý của cửa hàng gốc (vẽ ở mục Phòng), rồi thay phần thân
-  shopT='rooms';let h;try{h=P0.apply(this,arguments)}finally{shopT='acc'}
-  const i=h.indexOf('<div class="card"');let head=i<0?h:h.slice(0,i);
-  head=head.replace('class="sm on" onclick="shopT=\'rooms\'','class="sm" onclick="shopT=\'rooms\'').replace('class="sm " onclick="shopT=\'acc\'','class="sm on" onclick="shopT=\'acc\'');
-  if(!accOpen())head=head.replace('>🎀 Phụ kiện</button>','>🔒 🎀 Phụ kiện</button>');
-  if(!accOpen())return head+'<div class="card"><div style="font-size:28px">🔒</div><div class="g"><b>Shop đồ mở khóa ở cấp '+ACC_LV+'</b><br><small>Bạn đang ở cấp '+S.level+'. Kinh nghiệm đến từ viễn chinh, cho ăn, vuốt ve, gacha và mua sắm.</small></div></div>';
-  return head+'<div class="card"><div style="font-size:28px">🛍</div><div class="g"><b>Shop đồ cho mèo</b><br><small>Mũ, khăn, áo, giày tất. Mua ở đây, đeo đồ ở màn chi tiết mèo › 👗 Tủ đồ.</small></div><button class="sm on" onclick="openAccShop()">Mở shop</button></div>'}}
+  if(shopT!=='acc')return P0.apply(this,arguments);
+  if(!accOpen())return shopWrap(uLock('Shop đồ cho mèo','Mở ở cấp '+ACC_LV+'. Bạn đang ở cấp '+S.level));
+  return shopWrap('<div class="ucard shop-card shop-acc"><div class="sc-hd">'+uIc('gift',32)+'<div class="sc-t"><b class="sc-n">Shop đồ cho mèo</b></div></div>'+
+    '<p class="sc-d u-2l">Mũ, khăn, áo, giày tất. Mua ở đây, đeo ở màn chi tiết mèo, mục Tủ đồ.</p><div class="urow sc-a">'+uBtn('Mở Shop đồ','openAccShop()','p')+'</div></div>')}}
 
 /* ---------- Sổ tay ---------- */
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const P=TUT_TEXT.book.pages;if(P.some(p=>p.id==='acc'))return;

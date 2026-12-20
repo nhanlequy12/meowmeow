@@ -67,9 +67,9 @@ function cpaCats(base,SORT){
   const cur={k,id};
   const bar='<div class="cp-filter cpa-bar"><b class="cpa-h">'+T.filter+'</b>'+
     cpaSel('cpaSet','room',T.filterRoom,ownedRooms(),cur)+cpaSel('cpaSet','food',T.filterFood,FOODS,cur)+(typeof DRINKS!=='undefined'?cpaSel('cpaSet','drink',T.filterDrink,DRINKS,cur):'')+
-    (k||sum?'<div class="cpa-sum">'+sum+(k?'<button class="sm cpa-x" onclick="cpaSet()">'+X.clear+'</button>':'')+'</div>':'')+'</div>';
+    (k||sum?'<div class="cpa-sum">'+sum+(k?'<button type="button" class="btn-t cpa-x" onclick="cpaSet()">'+X.clear+'</button>':'')+'</div>':'')+'</div>';
   return {list,bar,on:!!k,none,tag:c=>tags[c.uid]||'',
-    btn:'<button class="sm cp-arr" onclick="if(typeof openArrange===\'function\')openArrange()">'+T.arrange+'</button>'};
+    btn:'<button type="button" class="btn-s cp-arr" onclick="if(typeof openArrange===\'function\')openArrange()">'+uEmo(T.arrange)+'</button>'};
 }
 
 /* ---------- tab Sưu tập ---------- */
@@ -82,17 +82,17 @@ function cpaAlbum(list0){
     const fn=A.k==='room'?CP.spRoom:A.k==='food'?CP.spFood:CP.spDrink,nm=cpaName(A.k,A.id),L=[];
     (A.all?BREEDS:list0.filter(s=>!VARIANTS.includes(s))).forEach((s,i)=>{const r=fn(s.id,A.id);if(r.lv>=1)L.push({s,r,i})});
     L.sort((a,b)=>b.r.lv-a.r.lv||(a.r.maybe?1:0)-(b.r.maybe?1:0)||b.r.score-a.r.score||b.s.r-a.s.r||a.i-b.i);
-    // nhãn xuống dòng riêng dưới hàng sao (ô loài hẹp). Loài chưa gặp: chỉ ghi mức, không ghi lý do (tên thuộc tính riêng sẽ lộ ra bé là ai)
+    // nhãn nằm riêng một dòng dưới hàng sao (thẻ loài xếp dọc). Loài chưa gặp: chỉ ghi mức, không ghi lý do (tên thuộc tính riêng sẽ lộ ra bé là ai)
     L.forEach(x=>{const r=x.r,seen=S.seen[x.s.id],mb=!!r.maybe;
-      tags[x.s.id]='<br>'+cpaTag(r.lv,mb?CP_LV[r.lv].n+' · '+X.maybe:'',seen?CP.tip(nm,r)+(mb?'. '+X.maybeTip:''):CP.tip(nm,{lv:r.lv,tip:''})+(mb?' ('+X.maybe+')':'')+'. '+T.notSeen,mb)});
+      tags[x.s.id]=cpaTag(r.lv,mb?CP_LV[r.lv].n+' · '+X.maybe:'',seen?CP.tip(nm,r)+(mb?'. '+X.maybeTip:''):CP.tip(nm,{lv:r.lv,tip:''})+(mb?' ('+X.maybe+')':'')+'. '+T.notSeen,mb)});
     list=L.map(x=>x.s);
     sum=(L.length?'<b>'+esc(ft(A.k==='room'?X.spRoom:A.k==='food'?X.spFood:X.spDrink,{v:L.length,f:nm}))+'</b><span class="dim">'+X.spOrder+'</span>'
       :'<span class="dim">'+esc(ft(X.noSp,{f:nm,g:A.all?X.everyGroup:X.thisGroup}))+'</span>')+
-      '<button class="sm'+(A.all?' on':'')+'" onclick="cpaAll()">'+X.allGroups+'</button>';
+      '<button type="button" class="btn-s'+(A.all?' is-sel':'')+'" aria-pressed="'+A.all+'" onclick="cpaAll()">'+X.allGroups+'</button>';
   }
   const bar='<div class="cp-filter cpa-bar"><b class="cpa-h">'+T.filter+'</b>'+cpaSel('cpaSetA','room',T.filterRoom,ROOMS,A)+cpaSel('cpaSetA','food',T.filterFood,FOODS,A)+
     (typeof DRINKS!=='undefined'?cpaSel('cpaSetA','drink',T.filterSpDrink,DRINKS,A):'')+
-    (A.k?'<div class="cpa-sum">'+sum+'<button class="sm cpa-x" onclick="cpaSetA()">'+X.clear+'</button></div>':'')+'</div>';
+    (A.k?'<div class="cpa-sum">'+sum+'<button type="button" class="btn-t cpa-x" onclick="cpaSetA()">'+X.clear+'</button></div>':'')+'</div>';
   return {bar,list,tag:s=>tags[s.id]||''};
 }
 
@@ -112,22 +112,23 @@ function cpaBreed(id){
 }
 
 if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend','<style id="cpa-css">'+
-  '.cpa-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0;padding:7px 10px;background:var(--panel);border:2px solid var(--soft,#d9c3a5);border-radius:12px;font-size:13px}'+
-  '.cpa-h{flex:none}'+
-  '.cpa-f{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%}.cpa-f>span{flex:none;color:var(--dim);font-weight:700}'+
-  '.cpa-f select{min-width:64px;max-width:200px;padding:4px 6px;font-size:13px}'+
-  '.cpa-f.on>span{color:var(--ink)}.cpa-f.on select{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}'+
+  // thanh lọc theo khung chung (token của css/ui-kit.css)
+  '.cpa-bar{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);align-items:center;padding:var(--sp-2) var(--sp-4);background:var(--c-surface);border:2px solid var(--c-line);border-radius:var(--r-card12);font-size:var(--fs-14);color:var(--c-ink)}'+
+  '.cpa-h{flex:none;font-weight:800}'+
+  '.cpa-f{display:inline-flex;align-items:center;gap:var(--sp-1);min-width:0;max-width:100%}.cpa-f>span{flex:none;color:var(--c-ink2);font-weight:700}'+
+  '.cpa-f select{min-width:64px;max-width:200px;min-height:36px;padding:var(--sp-1) var(--sp-2);font-size:var(--fs-14);border:2px solid var(--c-line);border-radius:var(--r-btn8);background:var(--c-surface);color:var(--c-ink)}'+
+  '.cpa-f.on>span{color:var(--c-ink)}.cpa-f.on select{border-color:var(--c-accent-line);box-shadow:0 0 0 2px var(--c-accent)}'+
   '.cpa-x{flex:none}'+
-  '@media (max-height:520px){.cpa-bar{padding:6px 8px;gap:5px 8px}.cpa-h{display:none}.cpa-f{flex:1 1 150px}.cpa-f select{flex:1;max-width:none}}'+
-  '.cpa-sum{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;min-width:0}'+
-  '.cpa-note{flex:1 1 100%;font-size:12px;color:var(--dim)}'+
-  '.cpa-none{padding:6px 2px}'+
-  '.row.cpa-off{display:none}'+
+  '@media (max-height:520px){.cpa-bar{padding:var(--sp-1) var(--sp-2);gap:var(--sp-1) var(--sp-2)}.cpa-h{display:none}.cpa-f{flex:1 1 150px}.cpa-f select{flex:1;max-width:none}}'+
+  '.cpa-sum{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-3);align-items:center;min-width:0}.cpa-sum .dim{color:var(--c-ink2)}'+
+  '.cpa-note{flex:1 1 100%;font-size:var(--fs-12);color:var(--c-ink2)}'+
+  '.cpa-none{padding:var(--sp-2) 2px;color:var(--c-ink2)}'+
+  '.cpa-off{display:none!important}'+
   '.cpa-tg{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin-left:4px;max-width:100%;border-radius:9px;cursor:help}'+
-  '.cpa-tg:focus-visible,.cpa-more:focus-visible{outline:3px solid var(--gold);outline-offset:1px}'+
+  '.cpa-tg:focus-visible,.cpa-more:focus-visible{outline:3px solid var(--c-accent-line);outline-offset:1px}'+
   '.cpa-tg .cpl{white-space:normal;text-align:left}'+
   '.cpa-mb .cpl{border-style:dashed}'+
-  '.cell .cpa-tg{margin:2px 0 1px}'+
+  '.alb-c .cpa-tg{margin:0}'+
   '.cpa-sp .cpa-r{display:flex;gap:8px;align-items:flex-start;margin-top:6px}.cpa-sp .cpa-r:first-of-type{margin-top:0}'+
   '.cpa-k{flex:none;width:86px;font-size:12.5px;font-weight:700;color:var(--dim);line-height:1.9}'+
   '.cpa-v{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;font-size:13px}'+

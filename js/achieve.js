@@ -69,12 +69,22 @@ let achT=0;
 {const prev=onAct;onAct=(k,v)=>{prev(k,v);if(!qOn())return;S.st=S.st||{};S.st[k]=(S.st[k]||0)+(v==null?1:v);clearTimeout(achT);achT=setTimeout(achCheck,400)}}
 setInterval(()=>{if(S&&qOn())achCheck()},3000);   // thành tựu đọc từ trạng thái (xu, độ vui, số mèo...) xét định kỳ
 
+// tab Thành tựu theo khung chung (css/tab-cats.css): hàng tổng .ach-top, chỗ chèn thẻ cuộc thi <!--ct--> (js/contest-ui.js), lọc nhóm và độ khó, lưới thẻ
+const ACH_IC={trip:'pack',care:'bowl',coll:'gacha',home:'house',play:'bfly'},ACH_DK=['ok','','acc','rw'];
+const achF={c:'all',d:-1};   // lọc đang xem, chỉ trong bộ nhớ
 function achPage(){
-  S.ach=S.ach||{};const n=achN();
-  const row=a=>{const done=S.ach[a.id],v=Math.min(a.val(),a.goal),D=ACH_DIFF[a.diff];
-    return '<div class="achc'+(done?' done':'')+'"><div class="aic">'+(done?'🏆':'🔒')+'</div><div class="g"><b>'+a.t+'</b> <span class="adf" style="background:'+D[1]+'">'+D[0]+'</span><br><small>'+a.d+'</small>'+
-      (done?'<br><small class="dim">✅ Đạt ngày '+new Date(done).toLocaleDateString('vi-VN')+' · +'+ACH_XU+' xu</small>':a.goal>1?'<div class="bar"><i style="width:'+Math.floor(v/a.goal*100)+'%"></i></div><small class="dim">'+fN(Math.floor(v))+'/'+fN(a.goal)+'</small>':'')+'</div></div>'};
-  return '<div class="dim" style="margin-bottom:8px">🏆 Đã đạt <b>'+n+'/'+ACH.length+'</b> thành tựu, nhận '+fN(n*ACH_XU)+' xu. Mỗi thành tựu thưởng '+ACH_XU+' xu, tự cộng khi đạt. Mức khó: '+ACH_DIFF.map(d=>'<span class="adf" style="background:'+d[1]+'">'+d[0]+'</span>').join(' ')+'</div>'+
-    ACH_CAT.map(([c,lb])=>{const L=ACH.filter(a=>a.cat===c);return '<div class="achh"><b>'+lb+'</b> <small class="dim">· '+L.filter(a=>S.ach[a.id]).length+'/'+L.length+'</small></div><div class="achg">'+L.map(row).join('')+'</div>'}).join('');
+  S.ach=S.ach||{};const n=achN(),lb=x=>x.replace(/^\S+\s/,''),F=achF;
+  const row=a=>{const done=S.ach[a.id],v=Math.min(a.val(),a.goal);
+    return '<div class="ucard ach-c'+(done?' is-done':'')+'"><span class="ach-ic">'+uIc(done?'trophy':'lock',32)+'</span><div class="ach-g"><div class="ach-t"><b>'+a.t+'</b>'+uChip(ACH_DIFF[a.diff][0],ACH_DK[a.diff])+'</div>'+
+      '<div class="u-cap u-2l" data-tip="'+esc(a.d)+'">'+a.d+'</div>'+
+      (done?uChip(uIc('check',16)+'Đạt ngày '+new Date(done).toLocaleDateString('vi-VN'),'ok','Đã cộng '+ACH_XU+' xu'):uBar(v,a.goal)+'<span class="u-cap u-num">'+fN(Math.floor(v))+'/'+fN(a.goal)+' · thưởng '+ACH_XU+' xu</span>')+'</div></div>'};
+  const seg=(cur,L,set)=>L.map(([k,t])=>'<button type="button" class="btn-s'+(cur===k?' is-sel':'')+'" aria-pressed="'+(cur===k)+'" onclick="'+set+'='+JSON.stringify(k).replace(/"/g,"'")+';renderPanel()">'+t+'</button>').join('');
+  const cats=ACH_CAT.filter(([c])=>F.c==='all'||F.c===c),body=cats.map(([c,t])=>{const L=ACH.filter(a=>a.cat===c&&(F.d<0||a.diff===F.d));if(!L.length)return '';
+      return (F.c==='all'?'<h3 class="ach-h">'+uIc(ACH_IC[c]||'trophy',16)+lb(t)+' <span class="u-cap u-num">'+L.filter(a=>S.ach[a.id]).length+'/'+L.length+'</span></h3>':'')+'<div class="tp-grid ach-grid">'+L.map(row).join('')+'</div>'}).join('');
+  return '<div class="tp ach-tp"><div class="tp-bar ach-top"><div class="tp-grow"><h2 class="tp-h">Thành tựu</h2>'+uChip(uIc('trophy',16)+'<span class="u-num">'+n+'/'+ACH.length+'</span>')+
+      uChip(uIc('coin',16)+'<span class="u-num">'+fN(n*ACH_XU)+'</span> xu','rw','Mỗi thành tựu thưởng '+ACH_XU+' xu, tự cộng khi đạt.')+'</div><div class="ach-bar">'+uBar(n,ACH.length)+'</div></div><!--ct-->'+
+    '<div class="tp-seg ach-seg">'+seg(F.c,[['all','Tất cả']].concat(ACH_CAT.map(([c,t])=>[c,uIc(ACH_IC[c]||'trophy',16)+lb(t)+' <span class="u-cap u-num">'+ACH.filter(a=>a.cat===c&&S.ach[a.id]).length+'/'+ACH.filter(a=>a.cat===c).length+'</span>'])),'achF.c')+'</div>'+
+    '<div class="tp-seg ach-seg"><span class="tp-note">Độ khó</span>'+seg(F.d,[[-1,'Mọi mức']].concat(ACH_DIFF.map((d,i)=>[i,d[0]])),'achF.d')+'</div>'+
+    (body||'<div class="tp-note">Không có thành tựu nào ở mức này.</div>')+'</div>';
 }
 if(typeof S!=='undefined'&&S)achCheck();

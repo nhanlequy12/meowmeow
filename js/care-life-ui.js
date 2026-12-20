@@ -24,24 +24,20 @@
   };
 
   const home=PANEL.home;
+  // tab Phòng: bé nguy kịch là thẻ nhắc gấp ở đầu cụm nhắc, nhà trống là thẻ nhắc, Album tưởng niệm là nút chữ ở hàng cuối (js/tab-home.js)
   PANEL.home=function(){
     const html=home.apply(this,arguments);
     if(edit)return html;
-    const cats=criticalCats();
-    const warning=cats.length?'<h3>⚠️ Cảnh báo chăm sóc</h3>'+cats.map(c=>
-      '<div class="card"><div class="g"><b>'+esc(c.name)+'</b><br><small>'+
-      (S.crisis[c.uid].deadline?'Hạn chăm sóc: '+esc(date(S.crisis[c.uid].deadline)):'Chờ bạn đọc cảnh báo')+
-      '</small></div>'+catButton(c,'Xem cảnh báo')+'</div>').join(''):'';
-    const entries=memorials();
-    const recent=entries.at(-1);
-    const remembrance='<div class="card"><div class="g"><b>Album tưởng niệm</b>'+
-      (recent&&Date.now()-recent.at<CARE_LIFE_HOUR*24?'<br><small>'+esc(recent.name)+' đã qua đời.</small>':'')+
-      '</div><button type="button" class="sm" data-care-memorial>Mở album ('+entries.length+')</button></div>';
-    const empty=entries.length&&!S.cats.length?'<div class="card"><div class="g"><b>Nhà đang trống</b><br>'+
-      '<small>Đón bé mới ở Gacha bằng vé hoặc xu. Thiếu thì điểm danh để nhận thêm.</small></div>'+
-      '<button type="button" class="sm" onclick="openQuests()">Điểm danh</button>'+
-      '<button type="button" class="sm" onclick="setTab(\'gacha\')">Tới Gacha</button></div>':'';
-    return warning+empty+html+remembrance;
+    const btn=(label,attr,k)=>'<button type="button" class="btn-'+(k||'s')+'" '+attr+'>'+label+'</button>';
+    const warning=criticalCats().map(c=>hmNote('warn','<b>'+esc(c.name)+'</b> cần chăm sóc gấp<br><span class="u-cap">'+
+      (S.crisis[c.uid].deadline?'Hạn chăm sóc: '+esc(date(S.crisis[c.uid].deadline)):'Chờ bạn đọc cảnh báo')+'</span>',
+      btn('Xem cảnh báo','data-care-cat="'+esc(c.uid)+'"'),'alert')).join('');
+    const entries=memorials(),recent=entries.at(-1),fresh=recent&&Date.now()-recent.at<CARE_LIFE_HOUR*24;
+    const gone=fresh?hmNote('heart','<b>'+esc(recent.name)+'</b> đã qua đời.',btn('Mở album','data-care-memorial'),''):'';
+    const empty=entries.length&&!S.cats.length?hmNote('house','<b>Nhà đang trống</b><br><span class="u-cap">Đón bé mới ở Gacha bằng vé hoặc xu. Thiếu thì điểm danh để nhận thêm.</span>',
+      btn('Điểm danh','onclick="openQuests()"')+btn('Tới Gacha','onclick="setTab(\'gacha\')"'),'rw'):'';
+    const album=btn(uIc('book',16)+'Album tưởng niệm ('+entries.length+')','data-care-memorial','t');
+    return hmIns(hmIns(hmIns(html,'note0',warning),'note',gone+empty),'foot',album);
   };
 
   const showCat=openCat;

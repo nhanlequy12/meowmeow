@@ -1,6 +1,6 @@
 "use strict";
 /* ============ LÀM NHANH CẢ NHÀ (2026-12-16) ============
-   Bỏ việc lặp tay: hai nút dưới hàng Cho ăn ở tab Phòng (nút viễn chinh có cả ở đầu tab Viễn chinh).
+   Bỏ việc lặp tay: hai thẻ nhắc có nút trong tab Phòng (nút viễn chinh có cả ở đầu tab Viễn chinh).
    - 🔁 Nhận và gửi lại (qkTripGo): nhận quà mọi bé đã về rồi cho đi tiếp đúng điểm đến cũ của từng ô (S.lt[ô]={u,d}, ghi mỗi lần xuất phát).
      Bé cũ mệt, đói, đau thì cử bé khỏe kiếm nhiều xu nhất đi thay (không lấy bé người chơi đã cho đi ngủ). Trời ở điểm đến cực đoan (bão tuyết, nắng như đổ lửa) thì ô đó nghỉ.
      Không mang vật phẩm sinh tồn. Báo một thông báo tổng, không mở popup từng bé.
@@ -89,10 +89,20 @@ if(typeof document!=='undefined')(()=>{
     toast([P.f.n?P.f.n+' suất '+FOOD[P.f.id].n:'',P.w.n?P.w.n+' chai '+DRINK[P.w.id].n:''].filter(Boolean).join(' và ')+(P.cost?', hết '+P.cost.toLocaleString('vi-VN')+' xu':', lấy từ kho')+'.'+(P.short?' Xu chưa đủ cho mọi phòng.':''),{type:'feed',title:'Cho cả nhà ăn uống'});
   };
   const H0=PANEL.home,T0=PANEL.trip;
-  // đặt ngay sau khối .feedbar (kết thúc bằng nút Sắp xếp đồ), như js/compat-room.js
-  PANEL.home=function(){const h=H0.apply(this,arguments);if(edit||!on())return h;const b=feedBtn()+tripBtn();if(!b)return h;
-    const i=h.indexOf('class="feedbar"');if(i<0)return h;const j=h.indexOf('</div></div>',h.indexOf('class="fdbtns"',i));
-    return j<0?h:h.slice(0,j+12)+'<div class="qkbar">'+b+'</div>'+h.slice(j+12)};
-  PANEL.trip=function(){const h=T0.apply(this,arguments),b=on()?tripBtn():'';return b?'<div class="qkbar">'+b+'</div>'+h:h};
+  // tab Phòng: hai thẻ nhắc trong cụm .hm-notes (js/tab-home.js), chỉ khi có việc để làm; nút giữ onclick qkTrip(), qkFeed() và data-tk của nút cũ
+  const tripNote=()=>{const P=qkTripPlan();if(!P.length)return '';const r=P.filter(o=>o.ready).length;
+    return hmNote('pin',r?'<b>'+r+' bé đã về</b> từ viễn chinh':'<b>'+P.length+' ô viễn chinh đang trống</b>',
+      uBtn(r?'Nhận và gửi lại':'Gửi lại như cũ','qkTrip()','s',{attr:'data-tk="qkt" data-tip="Cho đi tiếp đúng điểm đến cũ của từng ô. Bé nào mệt thì bé khỏe khác đi thay."'}),r?'rw':'')};
+  const feedNote=()=>{const rs=ownedRooms().filter(r=>homeCats(r.id).length);if(rs.length<2)return '';
+    const P=qkFeedPlan(),n=P.f.n+P.w.n;if(!n&&!P.short)return ''; // cả nhà đã no nê hoặc chưa có bát: không nhắc
+    const tip='Mọi phòng, vừa đủ cho bé nào đang cần: '+FOOD[P.f.id].n+' và '+DRINK[P.w.id].n+' (món bạn dùng lần trước).';
+    return hmNote('bowl',n?'<b>Cả nhà cần ăn uống</b><br><span class="u-cap">'+P.f.n+' suất ăn, '+P.w.n+' chai nước</span>':'<b>Không đủ xu cho cả nhà ăn</b>',
+      uBtn('Cho cả nhà ăn uống'+(P.cost?' · '+uN(P.cost)+' xu':''),'qkFeed()','s',n?{attr:'data-tk="qkf" data-tip="'+esc(tip)+'"'}:{dis:'Không đủ xu',attr:'data-tk="qkf"'}),n?'':'alert')};
+  PANEL.home=function(){const h=H0.apply(this,arguments);return edit||!on()?h:hmIns(h,'note',feedNote()+tripNote())};
+  // tab Viễn chinh: nút nằm trên hàng đầu (mốc <!--trip-act--> của js/tab-trip.js); có bé về thì đây là nút chính duy nhất của tab
+  PANEL.trip=function(){const h=T0.apply(this,arguments);if(!on())return h;const P=qkTripPlan();if(!P.length)return h;const r=P.filter(o=>o.ready).length;
+    const b=uBtn(uIc('ff',16)+(r?'Nhận và gửi lại ('+r+')':'Gửi lại như cũ ('+P.length+')'),'qkTrip()',r?'p':'s',{attr:'data-tk="qkt" data-tip="Cho đi tiếp đúng điểm đến cũ của từng ô. Bé nào mệt thì bé khỏe khác đi thay."'});
+    const H=r?h.replace(/class="btn-p/g,'class="btn-s'):h;
+    return H.includes('<!--trip-act-->')?H.replace('<!--trip-act-->',b+'<!--trip-act-->'):'<div class="qkbar">'+b+'</div>'+H};
   document.head.insertAdjacentHTML('beforeend','<style>.qkbar{display:flex;gap:6px;margin-bottom:8px}.qkbar>button{flex:1 1 0;min-width:0;min-height:44px}</style>');
 })();

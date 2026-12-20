@@ -1,28 +1,24 @@
 "use strict";
 /* ============ TÌNH HUỐNG GIỮA CHUYẾN VIỄN CHINH: giao diện (luật ở js/trip-ev.js) ============
    - Tab Viễn chinh: thẻ tình huống đang chờ ở đầu trang (bọc PANEL.trip). HTML của thẻ không chứa thời gian nên nhịp vẽ lại mỗi giây không đổi nó.
-   - Tab Phòng: một dòng tin nhắn ngay sau khối .feedbar (bọc PANEL.home), bấm mở openTripEv(slot).
+   - Tab Phòng: một thẻ nhắc trong cụm .hm-notes (bọc PANEL.home), nút Trả lời mở openTripEv(slot).
    - ❗ ở tab Viễn chinh (bọc renderTop), thông báo một lần khi tình huống vừa tới, thông báo kết quả khi nhận thưởng (bọc claimTrip).
    - Chương Sổ tay 'tripev', thành tựu, thẻ Admin. Nạp trước js/tut-wx.js (danh sách chương bị bọc getter ở đó). CSS: css/trip-ev.css */
 const tevWord=v=>v>=.75?['Cao','hi']:v>=.6?['Khá','ok']:v>=.45?['Năm ăn năm thua','mid']:['Thấp','lo'];
-function tevOddsHtml(x){
-  const o=tripEvOdds(x.p,x.c),w=tevWord(o.p);
-  return '<div class="tev-odds">🎲 Cơ hội khi liều: <b class="'+w[1]+'">'+w[0]+' ('+Math.round(o.p*100)+'%)</b>'+
-    (o.good.length?' <span class="hi">▲ '+o.good.map(esc).join(', ')+'</span>':'')+(o.bad.length?' <span class="lo">▼ '+o.bad.map(esc).join(', ')+'</span>':'')+'</div>';
-}
-const tevBtns=x=>'<div class="tev-btns"><button onclick="tevGo('+x.slot+',\'a\')">🛡️ '+x.E.la+'</button><button class="go" onclick="tevGo('+x.slot+',\'b\')">🎲 '+x.E.lb+'</button></div>';
-const tevMsg=(x,k)=>'<div class="tev-hd">'+catTag(lk(x.c),k)+'<div class="g"><b>'+x.E.ic+' '+x.E.n+'</b><div class="dim">'+esc(x.c.name)+' nhắn từ '+DEST[x.p.dest].n+'</div><div class="tev-say">“'+x.E.say+'”</div></div></div>';
-
+// thẻ ở tab Viễn chinh: kiểu khung chung (ucard, usay, chip cơ hội của tevOddsUw), chèn ngay dưới hàng đầu tab (mốc <!--trip-top-->).
+// Hai nút đều là nút phụ: nút chính của tab do js/tab-trip.js, js/quick.js chọn.
 {const T0=PANEL.trip;PANEL.trip=function(){
   const h=T0.apply(this,arguments),L=tripEvOpen();if(!L.length)return h;
-  return '<div class="tev-list">'+L.map(x=>'<div class="tev-card">'+tevMsg(x,1)+tevOddsHtml(x)+tevBtns(x)+'</div>').join('')+'</div>'+h;
+  const c='<div class="tp-grid tev-list">'+L.map(x=>'<div class="ucard tev-card"><div class="tev-hd">'+catTag(lk(x.c),1)+'<div class="g"><b>'+x.E.n+'</b><div class="u-cap">'+esc(x.c.name)+' nhắn từ '+DEST[x.p.dest].n+'</div></div></div>'+
+    '<div class="usay">“'+x.E.say+'”</div>'+tevOddsUw(x)+'<div class="tev-ub">'+uBtn(uIc('shield',16)+x.E.la,'tevGo('+x.slot+",'a')",'s')+uBtn(uIc('dice',16)+x.E.lb,'tevGo('+x.slot+",'b')",'s')+'</div></div>').join('')+'</div>';
+  return h.includes('<!--trip-top-->')?h.replace('<!--trip-top-->',c+'<!--trip-top-->'):c+h;
 }}
 {const H0=PANEL.home;PANEL.home=function(){
   const h=H0.apply(this,arguments);if(edit)return h;
   const L=tripEvOpen(),x=L[0];if(!x)return h;
-  // mốc: hết khối .feedbar, như js/compat-room.js
-  const a=h.indexOf('<button onclick="toggleEdit()">'),e=a<0?-1:h.indexOf('</div></div>',a);if(e<0)return h;
-  return h.slice(0,e+12)+'<button type="button" class="tev-line" onclick="openTripEv('+x.slot+')"><span>💬 <b>'+esc(x.c.name)+'</b> nhắn từ '+DEST[x.p.dest].n+': “'+x.E.say+'”</span><b class="tev-more">'+(L.length>1?'+'+(L.length-1)+' tin ':'')+'›</b></button>'+h.slice(e+12);
+  // thẻ nhắc trong cụm .hm-notes (js/tab-home.js); lời nhắn dài cắt 2 dòng, đủ câu ở tooltip
+  return hmIns(h,'note',hmNote('letter','<b>'+esc(x.c.name)+'</b> nhắn từ '+DEST[x.p.dest].n+(L.length>1?' '+uChip('+'+(L.length-1)+' tin','acc'):'')+'<span class="u-cap u-2l" data-tip="'+esc(x.E.say)+'">“'+x.E.say+'”</span>',
+    uBtn('Trả lời','openTripEv('+x.slot+')','s'),'rw'));
 }}
 {const R0=renderTop;renderTop=function(){R0.apply(this,arguments);
   if(!tripEvOpen().length||S.trips.some(p=>p&&now()>=p.end))return; // có bé đã về thì ui.js tự thêm ❗

@@ -59,8 +59,10 @@ function vsEntSync(){
 {const H0=PANEL.home;PANEL.home=function(){const h=H0.apply(this,arguments);
   if(edit||!S.vis||!visOpen())return h;const cu=vsCur();if(!cu||cu.rid!==cur)return h;
   const c=visCat(cu.id),g=S.vis.g[cu.id];
-  return '<div class="vsline"><div class="g tap" onclick="openGuest(\''+cu.id+'\')">🐾 <b>'+esc(c.name)+'</b> (bé lạ) đang ghé chơi · '+(g.st==='ready'?'<b class="vs-rd">muốn ở lại!</b>':'làm quen '+Math.round(g.pts)+'/'+VIS.need)+' · còn '+vsMin(cu.end-now())+'</div>'+
-    '<button class="sm" onclick="openGuest(\''+cu.id+'\')">'+(g.st==='ready'?'🏠 Nhận nuôi':'Xem bé')+'</button></div>'+h;
+  // thẻ nhắc trong cụm .hm-notes của tab Phòng (js/tab-home.js)
+  const rd=g.st==='ready';
+  return hmIns(h,'note',hmNote('paw','<b>'+esc(c.name)+'</b> (bé lạ) đang ghé chơi<br><span class="u-cap">'+(rd?'<b class="vs-rd">Muốn ở lại!</b>':'Làm quen '+Math.round(g.pts)+'/'+VIS.need)+' · còn '+vsMin(cu.end-now())+'</span>',
+    uBtn(rd?uIc('house',16)+'Nhận nuôi':'Xem bé','openGuest(\''+cu.id+'\')','s'),rd?'rw':'acc'));
 }}
 
 /* ---------- thẻ một bé lạ ---------- */

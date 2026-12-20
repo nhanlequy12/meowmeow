@@ -54,7 +54,7 @@
   // dòng ước muốn dưới nút Cho ăn; dòng đó đang khuất (chưa cuộn tới) thì khoanh khung phòng, nơi bé đang hiện bong bóng 💭.
   // Không khoanh riêng bé đó: bé đi lại làm bong bóng mẹo và nút Đã hiểu chạy theo, khó bấm.
   function wishRect(){
-    const d=q('#panel .card > div[style*="font-size:24px"]');
+    const d=q('#panel .hm-note > .hm-nic[style]')||q('#panel .card > div[style*="font-size:24px"]');
     return visible(d&&d.closest('.card'))||visible(q('#roomwrap'));
   }
   const wishHere=()=>typeof wish!=='undefined'&&!!wish&&wish.rid===cur&&typeof wishOn==='function'&&wishOn();
@@ -73,14 +73,14 @@
      lines(): chữ riêng theo ngữ cảnh (bỏ trống thì lõi lấy TUT_TEXT.hints[id]);
      top: đích nằm ở thanh trên cùng, nơi thông báo hiện ra, nên đợi hết thông báo rồi mới hiện. */
   const HINTS=[
-    {id:'stray',top:1,when:sulking,target:()=>{const t=q('#panel .st-sulk');return visible(t&&t.closest('.card'))||visible(q('#top > .chip:nth-child(3)'))}},
+    {id:'stray',top:1,when:sulking,target:()=>{const t=q('#panel .st-sulk');return visible(t&&t.closest('.card,.ucard'))||visible(q('#top > .chip:nth-child(3)'))}},
     {id:'cpmeal',modal:1,when:mealFans,target:dom('#mbox .cp-fans .fc','.cp-fans')},
     {id:'garden',modal:1,when:gardenBox,target:()=>visible(q('#mbox .gd-act')||q('#mbox .gd')),lines:gardenLines},
     {id:'wish',when:()=>home()&&wishHere(),target:wishRect},
     {id:'cpwarn',when:home,target:dom('#panel .cp-warn')},
     {id:'cparr',when:()=>tab==='cats'&&S.cats.length>=4&&ownedRooms().length>=2,target:dom('#panel .cp-arr')},
     {id:'cpalbum',when:()=>tab==='album',target:dom('#panel .cp-filter')},
-    {id:'achtab',when:()=>tab==='ach',target:dom('#panel > :first-child')},
+    {id:'achtab',when:()=>tab==='ach',target:dom('#panel .ach-top')},
     {id:'garden',when:()=>tab==='shop'&&gardenLv(),target:dom('#panel button[onclick^="shopT=\'garden\'"]')},
     {id:'bed',when:()=>home()&&homeCats(cur).length>0&&!!bedIn(),target:bedRect},
     {id:'cpfit',when:home,target:dom('#panel .cp-room .fc','.cp-room')},

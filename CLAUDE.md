@@ -1341,7 +1341,7 @@ Sửa 64 file, không thêm tính năng: Ghép đôi tính vào mục tiêu mini
 ## 66. Bộ khung giao diện chung (ui-kit) và làm lại 5 màn (2026-12-20)
 
 Người dùng yêu cầu làm lại giao diện cho gọn, kiểu game cozy; không đổi logic, dữ liệu, bản lưu, nội dung truyện.
-- `css/ui-kit.css` (nạp CUỐI, sau fonts-apply.css) và `js/ui-kit.js` (nạp ngay sau dialog.js); đặc tả ở chú thích đầu hai file.
+- `css/ui-kit.css` (nạp CUỐI, sau fonts-apply.css) và `js/ui-kit.js` (chỉ có hàm, nạp ngay sau `js/ui.js`; phần bọc `modal` và phím đổi tab ở `js/ui-kit-hook.js`, nạp sau dialog.js); đặc tả ở chú thích đầu hai file.
   - Token theo vai trò: `--c-bg --c-surface --c-surface2 --c-line --c-ink --c-ink2 --c-accent* --c-reward* --c-ok* --c-alert* --c-lock*`, cỡ chữ `--fs-12/14/16/20/24`, khoảng cách `--sp-1..8` (4–32px), bo góc nút 8 / thẻ 12 / cửa sổ 16, chuyển động `--t-fast --t-win`. Sáng và tối.
   - Chữ: tiêu đề cửa sổ là chữ pixel 24px (`--px2`), còn lại Nunito 12 (chú thích) / 14 / 16 / 20. Chữ pixel chỉ sắc ở bội số 12 nên không dùng cỡ 14–20 cho chữ pixel.
   - `uwOpen({id, ic, title, res, tabs, tab, body, keys, onTab, onClose, cls})`: cửa sổ chung dựng trên `modal()` (giữ Esc, trả focus, chặn bấm đúp), tối đa 960×640, header icon + tiêu đề + tài nguyên, hàng tab (số đếm, chấm đỏ, tab khóa), body là vùng cuộn duy nhất, footer gợi ý phím; ←/→ và Q/E đổi tab. `uwDraw`, `uwTab`, `uwIs(id)`.
@@ -1366,3 +1366,13 @@ Người dùng yêu cầu làm lại giao diện cho gọn, kiểu game cozy; kh
 - Tên toàn cục mới phải grep cả repo trước: đợt này `stBody` của Cài đặt trùng hàm của Sổ truyện làm Cài đặt hiện nội dung truyện (đã đổi thành `stgBody`).
 - Icon còn thiếu (giao Codex khi cần): thuốc viên, ống tiêm, băng gạc, nẹp, giường bệnh, ống nghe, cà rốt, lông vũ, đèn laser, nước khoáng, nước điện giải, giỏ, nến, tuyết, hoàng hôn. Vài điểm đến viễn chinh (Sân sau, Rừng núi, Đồi cát) chưa có icon trên tab.
 - Đã thử trong trình duyệt: 55 cửa sổ ở 1280×720 và 844×390 (không lỗi JS, không tràn, không cuộn lồng, tối đa một nút chính), nền tối, các mốc hướng dẫn tân thủ, chạy lại hướng dẫn thời tiết, điện, Nhà thuốc, một ván Theo dấu viễn chinh và hộp Bỏ ván. Chưa thử: điện thoại thật, chạm thật, build app (`flow.js` đã sửa nhưng chưa chạy).
+
+### 66c. Đợt 3: bảng chính các tab (2026-12-21)
+- `PANEL.home/trip/gacha/shop/cats/album` nay ở `js/tab-home.js`, `js/tab-trip.js` (Viễn chinh + Gacha), `js/tab-shop.js` (cả `shopGrid`, `furnDesc`), `js/tab-cats.js` (Mèo + Sưu tập, các hàm `mg*`), CSS ở `css/tab-*.css`. `PANEL.ach` vẫn gọi `achPage()` (js/achieve.js). Các file này nạp ngay sau `js/settings-ui.js`, trước mọi file bọc `PANEL`.
+- Khởi động game nay là hàm `uiBoot()` trong ui.js, gọi ở dòng cuối `js/tab-cats.js` (vì bảng cần `PANEL` của các tab và hàm của `js/ui-kit.js`). `loop` và nhịp 1 giây bỏ qua khi `S` chưa có.
+- Lớp chung cho bảng tab (cuối css/ui-kit.css): `.tp` (gốc nội dung một tab; có `.tp` thì `#panel` thôi chia lưới cũ), `.tp-bar`, `.tp-h`, `.tp-note`, `.tp-grid` (`--tp-min`), `.tp-seg` (+ `.is-sel`). Chữ nút, chip, `.u-cap`, `.u-2l`, `.ico.i16/.i32` áp cho cả `.uw` và `.tp`.
+- Tab Phòng KHÔNG bọc `.tp` (giữ `#panel > .feedbar` của hướng dẫn); `#panel` là cột dọc: `.feedbar.hm-bar` (chip tình trạng + nút, Cho ăn là nút chính), `.hm-notes` (thẻ nhắc việc `hmNote`), `.hm-tips` (`.cp-room`, `.cp-menu`), `.hm-cats`, `.hm-foot`. File bọc chèn bằng `hmIns(h, mốc, html)` với mốc `<!--hm:info|btn|note0|note|tip|foot|sel-->`, không tìm chuỗi nút nữa. Dòng truyện cũ trong bảng đã bỏ (`storyLine` xóa), chỉ còn `#mxstorybar`.
+- Viễn chinh chèn bằng mốc `<!--trip-act-->`, `<!--trip-top-->`, `<!--trip-end-->`; Cửa hàng bằng `shopIns(h, html, mốc)`, khóa mục ở `SHOP_LK[mục]`; Thành tựu: thẻ cuộc thi chèn ở `<!--ct-->`.
+- Mốc hướng dẫn mới: `#panel .trip-slot` (ô viễn chinh), `#panel .ga-ten` (nút ×10), `#panel .alb-groups`, `#panel .rchips` (ô phòng con nay là `.rc`), `#panel .ach-top`, `#panel .shoptabs`, `#panel .shop-hint`, `#panel .hm-note > .hm-nic[style]` (ước muốn).
+- Đã thử trong trình duyệt: 7 tab ở 1280×720 và 844×390 (không lỗi JS, không tràn ngang, tối đa một nút chính), mọi mục Cửa hàng, nền tối, Sắp xếp đồ, chạy lại hướng dẫn tân thủ đủ 36 bước (bước nào có mốc đều khoanh đúng). Chưa thử: điện thoại thật, kéo thả thẻ mèo bằng chuột thật, 150 bé ở tab Mèo.
+- Lỗi cũ còn đó (ngoài phạm vi): ở điện thoại ngang chữ "MÈO XU" (`.hdr h1`) đè lên thanh trên vì `css/shell.css` dòng 140 ghi đè quy tắc ẩn; `#mxdock` trùng nút Cho ăn, Nước, Sắp xếp của bảng.

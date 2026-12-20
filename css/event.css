@@ -15,11 +15,12 @@
 .uw .ev-im{flex:none;width:88px;min-height:56px;display:flex;align-items:center;justify-content:center}
 .uw .ev-tx{flex:1;min-width:0;display:grid;gap:var(--sp-1)}
 .uw .ev-cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--sp-2)}
-/* khung báo sự kiện trong Cửa hàng › Theo mùa (bảng chính, kiểu cũ) */
-.ev-ban .ev-ic{font-size:34px;line-height:1;flex:none}
-.ev-ban .ev-ic .ico{width:36px;height:36px}
-.ev-ban{border:3px solid var(--evc);background:color-mix(in srgb,var(--evc) 12%,var(--panel));align-items:center}
-.ev-ban .sm{min-height:44px;white-space:nowrap}
+/* khung báo sự kiện trong Cửa hàng › Theo mùa (thẻ .shop-card của css/tab-shop.css; --evc là màu riêng của sự kiện trong dữ liệu) */
+.ev-ban .ev-ic{flex:none;display:flex}
+.ev-ban .ev-ic .ico{width:32px;height:32px}
+.ev-ban .sc-t{flex:1 1 auto}
+.ev-ban .sc-hd .sc-a{margin:0;flex:none}
+.ev-ban[style*="--evc"]{border-color:var(--evc);background:color-mix(in srgb,var(--evc) 10%,var(--c-surface))}
 @media (max-width:560px),(orientation:landscape) and (max-height:520px){
   .uw .ev-grid{grid-template-columns:1fr 1fr}
   .uw .ev-it{flex-direction:column;align-items:stretch}

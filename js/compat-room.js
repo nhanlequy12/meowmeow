@@ -2,9 +2,9 @@
 /* ============ GỢI Ý TƯƠNG THÍCH Ở TAB PHÒNG VÀ NÚT "XẾP GỢI Ý" (2026-11-13) ============
    Nạp sau js/unlock.js (tức sau js/ui.js, js/face.js, js/water-ui.js, js/meal-ui.js). Luật ở js/compat.js (CP), chữ chung ở CP_TEXT.ui; file này chỉ vẽ.
    Bọc PANEL.home (không thêm gì khi đang ở chế độ sắp xếp đồ):
-     .cp-room   dòng "Mèo hợp với phòng này" ngay sau khối .feedbar: icon mặt các bé đang có mà hợp phòng (bấm bé ở phòng khác là đặt nhanh vào phòng đang xem),
+     .cp-room   dòng "Mèo hợp với phòng này" trong khối gợi ý .hm-tips (js/tab-home.js): icon mặt các bé đang có mà hợp phòng (bấm bé ở phòng khác là đặt nhanh vào phòng đang xem),
                 rồi các loài chưa có mà hợp (mờ; chưa từng gặp thì bóng đen), cuối dòng là nút .cp-arr "Xếp gợi ý"
-     .cp-warn   mỗi bé đang ở phòng không hợp (hoặc có phòng hợp hơn hẳn) một dòng cảnh báo kèm nút chuyển phòng; thẻ của bé đó bên dưới có thêm một dấu nhỏ
+     .cp-warn   (trong cụm thẻ nhắc .hm-notes) mỗi bé đang ở phòng không hợp (hoặc có phòng hợp hơn hẳn) một dòng cảnh báo kèm nút chuyển phòng; thẻ của bé đó bên dưới có thêm một dấu nhỏ
      .cp-menu   "Nên cho phòng này ăn … uống …": món ăn và nước hợp nhất với các bé đang ở nhà trong phòng đang xem (CP.roomPick); bấm là mở bảng Cho ăn,
                 Cho uống với món đó chọn sẵn. Tính lại mỗi lần vẽ (đổi theo tình trạng của bé), không giữ đệm.
    Tên lớp cp-room, cp-warn, cp-arr là hợp đồng với hướng dẫn tân thủ (js/tut-more.js), đừng đổi.
@@ -51,7 +51,7 @@ function cprFit(){
   const arr=ownedRooms().length>=2||catsIn('wait').length>0;
   return '<div class="cp-room cpr-fit"><b class="cpr-lb">'+T.roomFit+'</b>'+
     (items.length?faceRow(items,{id:'cpr-'+cur,max:cprMax()}):'<span class="dim cpr-none">'+T.roomFitNone+'</span>')+
-    (arr?'<button type="button" class="cp-arr cpr-arr sm" data-tip="'+esc(CPR_TX.arrangeTip)+'" onclick="openArrange()">'+T.arrange+'</button>':'')+'</div>';
+    (arr?'<button type="button" class="cp-arr cpr-arr btn-s" data-tip="'+esc(CPR_TX.arrangeTip)+'" onclick="openArrange()">'+uEmo(T.arrange)+'</button>':'')+'</div>';
 }
 
 /* ---------- dòng B: bé đang ở phòng không hợp; kèm dấu cho thẻ của bé đó ---------- */
@@ -70,10 +70,10 @@ function cprWarn(){
       '<span class="cpl cp1 cpr-mk" data-tip="'+esc(tip)+'" data-tk="rm'+c.uid+'">'+esc(cprFt(CPR_TX.hint,{r:b.n}))+'</span>';
     return '<div class="cp-warn cpr-w '+(bad?'cpx':'cp1')+'">'+faceChip({key:lk(c),lv:bad?-1:b.lv,tip,on:'cprCat('+c.uid+')',tk:'rw'+c.uid})+
       '<div class="cpr-wt" data-tip="'+esc(tip)+'" data-tk="rx'+c.uid+'"><b>'+esc(head)+'</b>'+(wt?'<small>'+esc(wt)+'</small>':'')+'</div>'+
-      (b?'<button type="button" class="sm" onclick="cpPut('+c.uid+',\''+b.id+'\')">'+esc(cprFt(T.moveTo,{r:b.n}))+'</button>':'')+'</div>'});
+      (b?'<button type="button" class="btn-s" onclick="cpPut('+c.uid+',\''+b.id+'\')">'+esc(cprFt(T.moveTo,{r:b.n}))+'</button>':'')+'</div>'});
   const open=CPR.wopen[cur]||rows.length<=2,more=rows.length-2;
   return '<div class="cpr-ws">'+(open?rows:rows.slice(0,2)).join('')+
-    (more>0?'<button type="button" class="cpr-more sm" onclick="cprMore('+(open?0:1)+')">'+(open?T.less:cprFt(CPR_TX.moreCats,{v:more}))+'</button>':'')+'</div>';
+    (more>0?'<button type="button" class="cpr-more btn-t" onclick="cprMore('+(open?0:1)+')">'+uEmo(open?T.less:cprFt(CPR_TX.moreCats,{v:more}))+'</button>':'')+'</div>';
 }
 /* ---------- dòng C: nên cho phòng này ăn gì, uống gì ---------- */
 function cprMenu(){
@@ -85,7 +85,8 @@ function cprMenu(){
     return '<button type="button" class="cpr-mi" data-tip="'+esc(tip)+'" data-tk="rmn'+k+'" onclick="cprMeal(\''+k+'\')"><span class="cpr-mk2">'+esc(lb)+'</span>'+
       '<span class="cpr-mf">'+it.ic+' '+esc(it.n)+'</span><span class="cpr-mfs">'+fans+'</span></button>'}).filter(Boolean);
   if(!P.length)return '';
-  return '<div class="cp-menu cpr-menu"><b class="cpr-lb">'+esc(U.menu)+'</b>'+P.join('')+'</div>';
+  // emoji của món (FOOD/DRINK .ic) đổi sang icon hạt cườm hoặc bỏ (uEmo), tên món vẫn còn
+  return uEmo('<div class="cp-menu cpr-menu"><b class="cpr-lb">'+esc(U.menu)+'</b>'+P.join('')+'</div>');
 }
 function cprMeal(k){cprHide();openMeal(k==='w'?'w':'f')}
 function cprMore(v){if(v)CPR.wopen[cur]=1;else delete CPR.wopen[cur];cprHide();renderPanel()}
@@ -94,18 +95,15 @@ function cprMore(v){if(v)CPR.wopen[cur]=1;else delete CPR.wopen[cur];cprHide();r
   let h=H0.apply(this,arguments);if(edit||!S.cats.length||!ROOM[cur])return h;
   try{
     const k=cprKey();if(k!==CPR.k){CPR.hf=cprFit();CPR.hw=cprWarn();CPR.k=k}
-    const add=CPR.hf+cprMenu()+CPR.hw;
     // dấu trên thẻ của bé: chèn ngay sau tên, trước khi thêm dòng gợi ý (dòng gợi ý cũng có onclick="openCat(...)")
     for(const uid in CPR.mk){
-      const a=h.indexOf('<div class="card tap" onclick="openCat('+uid+')">');if(a<0)continue;
+      const a=h.indexOf('<div class="card tap hm-cat" onclick="openCat('+uid+')">');if(a<0)continue;
       const g=h.indexOf('<div class="g">',a),nx=h.indexOf('<div class="card',a+10),e=g<0?-1:h.indexOf('</b>',g);
       if(e<0||(nx>0&&e>nx))continue;
       h=h.slice(0,e+4)+' '+CPR.mk[uid]+h.slice(e+4);
     }
-    // mốc: hết khối .feedbar (nút Sắp xếp đồ là nút cuối của khối)
-    const a=h.indexOf('<button onclick="toggleEdit()">'),e=a<0?-1:h.indexOf('</div></div>',a);
-    if(e<0)return h;
-    return h.slice(0,e+12)+add+h.slice(e+12);
+    // dòng mèo hợp phòng và món nên cho ăn vào khối gợi ý; bé ở phòng không hợp vào cụm thẻ nhắc (js/tab-home.js)
+    return hmIns(hmIns(h,'tip',CPR.hf+cprMenu()),'note',CPR.hw);
   }catch(err){console.error(err);return h}
 }}
 
@@ -141,22 +139,22 @@ function cprGo(){
 }
 
 document.head.insertAdjacentHTML('beforeend','<style id="cpr-css">'+
-'.cpr-fit{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-bottom:8px;padding:3px 8px;min-height:44px;border:2px dotted var(--line);border-radius:12px;background:var(--panel)}'+
-'.cpr-lb{flex:none;font-size:13.5px}.cpr-none{font-size:13px}'+
-'.cpr-menu{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:-2px 0 8px;padding:3px 8px;min-height:40px;border:2px dotted var(--line);border-radius:12px;background:var(--panel)}'+
-'button.cpr-mi{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:2px 8px 2px 9px;margin:0;border-radius:11px;font-size:13px;font-weight:700;border-color:color-mix(in srgb,var(--cp2) 55%,var(--line));background:color-mix(in srgb,var(--cp2) 8%,var(--panel))}'+
-'.cpr-mk2{font-weight:600;color:var(--dim)}.cpr-mf{white-space:nowrap}.cpr-mfs{display:inline-flex;gap:3px}'+
+// tab Phòng: .cpr-fit, .cpr-menu nằm trong khối .hm-tips; .cpr-ws trong cụm thẻ nhắc .hm-notes (lưới), nên mỗi dòng cảnh báo là một ô của lưới (css/tab-home.css)
+'.cpr-fit,.cpr-menu{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-1) var(--sp-2);min-height:44px}'+
+'.cpr-lb{flex:none;font-size:var(--fs-14);font-weight:800;color:var(--c-ink2)}.cpr-none{font-size:var(--fs-14)}'+
+'button.cpr-mi{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:44px;padding:var(--sp-1) var(--sp-3);margin:0;border-radius:var(--r-btn8);border:2px solid color-mix(in srgb,var(--cp2) 55%,var(--c-line));background:color-mix(in srgb,var(--cp2) 8%,var(--c-surface));color:var(--c-ink)}'+
+'.cpr-mk2{color:var(--c-ink2)}.cpr-mf{white-space:nowrap}.cpr-mf .ico{width:16px;height:16px;vertical-align:-3px}.cpr-mfs{display:inline-flex;gap:3px}'+
 '.cpr-mfs .fc{padding:0;border-width:1.5px;border-radius:8px}.cpr-mfs img.face:not(.px){width:20px;height:20px}.cpr-mfs .cpm{right:-5px;bottom:-3px;min-width:13px;height:13px;line-height:13px;font-size:9.5px}'+
 '.cpr-fit .fcr{flex:1 1 0;min-width:120px}.cpr-fit .cpr-none{flex:1 1 0;min-width:120px}'+
 '.cpr-fit .fc.cpr-s0{margin-left:8px}'+
-'button.cpr-arr{flex:none;margin-left:auto;min-height:38px;padding:3px 12px;font-weight:700;white-space:nowrap}'+
-'.cpr-ws{display:flex;flex-wrap:wrap;gap:6px 8px;margin-bottom:8px;align-items:center}'+
-'.cpr-w{flex:1 1 400px;display:flex;align-items:center;gap:8px;min-width:0;padding:3px 6px 3px 8px;border:2px solid var(--cp1);border-radius:12px;background:var(--cp1b)}'+
+'button.cpr-arr{flex:none;margin-left:auto;white-space:nowrap}'+
+'.cpr-ws{display:contents}'+
+'.cpr-w{display:flex;align-items:center;gap:var(--sp-2);min-width:0;padding:var(--sp-2) var(--sp-3);border:2px solid var(--cp1);border-radius:var(--r-card12);background:var(--cp1b)}'+
 '.cpr-w.cpx{border-color:var(--cpx);background:var(--cpxb)}'+
-'.cpr-wt{flex:1;min-width:0;font-size:13px;line-height:1.25}.cpr-wt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--cp1)}.cpr-w.cpx .cpr-wt b{color:var(--cpx)}'+
-'.cpr-wt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--ink);opacity:.85}'+
-'.cpr-w button{flex:none;min-height:36px;padding:3px 9px;font-size:12.5px;white-space:nowrap}'+
-'button.cpr-more{flex:none;min-height:36px;padding:3px 12px;white-space:nowrap}'+
+'.cpr-wt{flex:1;min-width:0;font-size:var(--fs-14);line-height:1.3}.cpr-wt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--cp1)}.cpr-w.cpx .cpr-wt b{color:var(--cpx)}'+
+'.cpr-wt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-12);color:var(--c-ink2)}'+
+'.cpr-w button{flex:none;white-space:nowrap}'+
+'button.cpr-more{justify-self:start;align-self:center;white-space:nowrap}'+
 '.cpr-mk{position:relative;display:inline-block;vertical-align:middle;font-size:11px;line-height:1.4;padding:0 6px}'+
 'span.cpr-mk:not(.cpl){padding:0}.cpr-mk .cpm{position:static;display:inline-block;vertical-align:middle;border:0}'+
 '.cpr-dlg{display:flex;flex-direction:column;gap:var(--sp-2);text-align:left}.cpr-sub{margin:0}'+
@@ -167,7 +165,4 @@ document.head.insertAdjacentHTML('beforeend','<style id="cpr-css">'+
 '.cpr-mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}'+
 '.cpr-m1{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--sp-2)}.cpr-m1>b{font-size:var(--fs-14)}.cpr-rt{white-space:nowrap}'+
 '.cpr-ac{display:flex;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-2)}'+
-'@media(pointer:coarse){button.cpr-mi{min-height:40px}button.cpr-arr,.cpr-w button,button.cpr-more{min-height:44px}.cpr-fit{padding-top:2px;padding-bottom:2px}}'+
-'@media(orientation:landscape) and (max-height:520px){.cpr-fit{margin-bottom:6px}.cpr-lb{font-size:13px}.cpr-ws{gap:5px 8px;margin-bottom:6px}.cpr-w{flex-basis:360px}'+
-  '}'+
 '</style>');

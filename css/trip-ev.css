@@ -1,17 +1,7 @@
-/* Tình huống giữa chuyến viễn chinh (js/trip-ev-ui.js) */
-.tev-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px;margin-bottom:10px}
-.tev-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px;background:var(--panel);border:3px solid var(--gold);border-radius:14px}
+/* Tình huống giữa chuyến viễn chinh (js/trip-ev-ui.js). Thẻ trong tab Viễn chinh: css/tab-trip.css */
 .tev-hd{display:flex;align-items:flex-start;gap:10px;text-align:left}
 .tev-hd img{flex:none}
 .tev-hd .g{flex:1;min-width:0}
-.tev-say{margin-top:4px;padding:7px 10px;background:var(--panel2);border:2px solid var(--soft);border-radius:4px 12px 12px;line-height:1.45;overflow-wrap:anywhere}
-.tev-odds{font-size:13px;line-height:1.5;text-align:left}
-.tev-odds .hi,.tev-odds .ok{color:var(--good)}.tev-odds .mid{color:var(--gold)}.tev-odds .lo{color:var(--bad)}
-.tev-btns{display:flex;gap:8px;margin-top:auto}
-.tev-btns button{flex:1 1 0;min-width:0;min-height:44px;white-space:normal}
-.tev-line{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 8px;padding:6px 10px;text-align:left;font-size:13.5px;background:var(--panel);color:var(--ink);border:3px dotted var(--gold);border-radius:12px}
-.tev-line span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tev-more{flex:none;color:var(--gold)}
 .tev-dlg{display:flex;flex-direction:column;gap:var(--sp-3);text-align:left}
 .tev-dlg .usay{margin-top:var(--sp-2)}
 .tev-ub{display:flex;gap:var(--sp-2)}.tev-ub>button{flex:1 1 0;min-width:0;white-space:normal}

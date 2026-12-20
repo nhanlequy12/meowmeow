@@ -14,18 +14,18 @@ const rupStars=rid=>{const L=rupLv(rid);return '<span class="rup-st" aria-label=
 const rupSum=(rid,n)=>['cap',...rupKinds(rid)].map(k=>RUP_TX[k].n+' '+rupFx(k,rupVal(rid,k,n)??(k==='happy'?0:k==='regen'||k==='hunger'?1:0))).join(' · ');
 function rupRow(r){
   const L=rupLv(r.id),nx=L+1,p=rupPrice(r.id,nx);
-  const btn=L>=RUP.max?'<button class="sm rup-go done" onclick="openRup(\''+r.id+'\')">✓ Tối đa</button>':
-    '<button class="sm rup-go"'+(S.coins<p&&!(S.adm&&S.adm.inf)?' data-poor="1"':'')+' onclick="openRup(\''+r.id+'\')">⬆ 🪙 '+p.toLocaleString('vi-VN')+'</button>';
-  return '<div class="rup-row"><div class="g"><b>'+esc(r.n)+'</b> '+rupStars(r.id)+'<br><small>'+rupSum(r.id)+'</small></div>'+btn+'</div>';
+  const btn=L>=RUP.max?uBtn(uIc('check',16)+'Tối đa',"openRup('"+r.id+"')",'t',{cls:'rup-go done'}):
+    uBtn('Nâng · '+uIc('coin',16)+uN(p),"openRup('"+r.id+"')",'s',{cls:'rup-go',attr:S.coins<p&&!(S.adm&&S.adm.inf)?'data-poor="1"':''});
+  return '<div class="rup-row"><div class="g"><b>'+esc(r.n)+'</b> '+rupStars(r.id)+'<div class="u-cap u-2l" tabindex="0" data-tip="'+esc(rupSum(r.id))+'">'+rupSum(r.id)+'</div></div>'+btn+'</div>';
 }
 function rupShopBox(){
-  if(!rupOpen())return '<div class="rup-box rup-lock">🔒 <b>Nâng cấp phòng</b> mở ở cấp '+RUP.lv+': mỗi phòng đã mua nâng được '+RUP.max+' cấp phòng, thêm chỗ chứa và tăng lợi ích của phòng.</div>';
+  if(!rupOpen())return '<div class="rup-box rup-lock">'+uLock('Nâng cấp phòng','Mở ở cấp '+RUP.lv+': mỗi phòng đã mua nâng được '+RUP.max+' cấp phòng, thêm chỗ chứa và tăng lợi ích của phòng.')+'</div>';
   const O=ownedRooms(),done=O.reduce((a,r)=>a+rupLv(r.id),0);
-  return '<div class="rup-box"><div class="rup-hd"><b>⬆️ Nâng cấp phòng</b> <small class="dim">· đã nâng '+done+'/'+O.length*RUP.max+' cấp phòng · mỗi cấp phòng +'+RUP.fx.cap+' chỗ và tăng lợi ích riêng của phòng</small></div>'+
+  return '<div class="ucard rup-box"><div class="rup-hd">'+uIc('house',32)+'<b>Nâng cấp phòng</b>'+uChip('Đã nâng '+done+'/'+O.length*RUP.max,'acc','Mỗi cấp phòng +'+RUP.fx.cap+' chỗ và tăng lợi ích riêng của phòng')+'</div>'+
     '<div class="rup-list">'+O.map(rupRow).join('')+'</div></div>';
 }
 {const S0=PANEL.shop;PANEL.shop=function(){const h=S0.apply(this,arguments);if(shopT!=='rooms')return h;
-  const box=rupShopBox(),i=h.indexOf('<div class="card"');return i<0?h+box:h.slice(0,i)+box+h.slice(i)}}
+  return shopIns(h,rupShopBox(),'<div class="tp-grid shop-rooms"')}}
 
 // bảng nâng cấp một phòng (cửa sổ chung uwOpen, id 'rup'; đang mở thì chỉ vẽ lại)
 function openRup(rid){

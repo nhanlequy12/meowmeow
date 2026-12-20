@@ -63,10 +63,10 @@
 
   TUT.on('toggleEdit',()=>{if(home()&&edit)request('edit',editTarget,()=>home()&&edit)});
   TUT.on('setTab',()=>{
-    if(tab==='cats')request('cats',target('#panel > .rchips',()=>tab==='cats'),()=>tab==='cats');
+    if(tab==='cats')request('cats',target('#panel .rchips',()=>tab==='cats'),()=>tab==='cats');
     if(tab==='gacha'&&(S.coins>=GACHA_COST*10||S.tickets>=10)){
       const same=()=>tab==='gacha'&&(S.coins>=GACHA_COST*10||S.tickets>=10);
-      request('x10',()=>same()?visible(q('#panel button[onclick="doGacha10(false)"]')?.parentElement):null,same);
+      request('x10',()=>same()?visible(q('#panel .ga-ten')):null,same);
     }
   });
   TUT.on('askRelease',()=>dialogHint('release','#mbox button[onclick="doRelease()"], #mbox button[onclick="askRelease(relQ,2)"]'));

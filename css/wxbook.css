@@ -126,8 +126,3 @@
 
 /* chip thời tiết còn khóa */
 .wxchip.lock{opacity:.7;cursor:help}
-
-/* tab Gacha: khung bảo hiểm 5★ */
-.pity5{margin:8px 0 6px;padding:7px 10px;border:2px solid var(--line);border-radius:12px;background:var(--panel2);text-align:left;font-size:13.5px}
-.pity5 .bar{height:8px;margin:5px 0 3px}
-.pity5 .row{gap:8px;flex-wrap:wrap}
