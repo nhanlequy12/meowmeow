@@ -36,13 +36,14 @@
     'Bốn mùa bình yên bên ngôi nhà của bà',
   ];
 
+  // Dàn nhân vật cốt truyện khi nhà ít hơn 6 bé; ngoại hình lấy theo STORY_WHO[who].sp (js/story-data.js)
   const STORY_CAST_FALLBACK = [
-    { name: 'Xoài', star: 5, c1: '#e09a46', c2: '#9a541a', c3: '#fff5e4', pat: 'tabby', w: 1, eye: '#4ba856', eye2: null, ear: '', scarf: '#d6483b' },
-    { name: 'Mun', star: 4, c1: '#302b3a', c2: '#1d1924', c3: null, pat: 'solid', w: 0, eye: '#f4c642', eye2: null, ear: '', scarf: null },
-    { name: 'Mây', star: 4, c1: '#f8f5ef', c2: '#e1e7f0', c3: null, pat: 'solid', w: 0, eye: '#59a6e0', eye2: null, ear: '', scarf: null },
-    { name: 'Nghệ', star: 4, c1: '#f09638', c2: '#b85a14', c3: '#fff3df', pat: 'tabby', w: 1, eye: '#e89d26', eye2: null, ear: '', scarf: null },
-    { name: 'Bác Mướp', star: 5, c1: '#a6825b', c2: '#5c4128', c3: '#f7eee0', pat: 'tabby', w: 1, eye: '#5d9e58', eye2: null, ear: '', scarf: '#7c5333' },
-    { name: 'Khói', star: 4, c1: '#8091ab', c2: '#54647c', c3: null, pat: 'solid', w: 0, eye: '#52b878', eye2: null, ear: '', scarf: null },
+    { name: 'Xoài', who: 'xoai', star: 5 },
+    { name: 'Mun', who: 'mun', star: 4 },
+    { name: 'Mây', who: 'may', star: 4 },
+    { name: 'Nghệ', who: 'nghe', star: 4 },
+    { name: 'Bác Mướp', who: 'muop', star: 5 },
+    { name: 'Khói', who: 'khoi', star: 4 },
   ];
 
   const STATE = {
@@ -87,14 +88,6 @@
     return map;
   }
 
-  function getCoatsMap() {
-    try { if (typeof ALLCOAT !== 'undefined' && ALLCOAT && typeof ALLCOAT === 'object') return ALLCOAT; } catch (e) {}
-    if (G.ALLCOAT && typeof G.ALLCOAT === 'object') return G.ALLCOAT;
-    try { if (typeof COATS !== 'undefined' && COATS && typeof COATS === 'object') return COATS; } catch (e) {}
-    if (G.COATS && typeof G.COATS === 'object') return G.COATS;
-    return {};
-  }
-
   function playShutterSfx() {
     let hasChime = false;
     try { if (typeof SFX_V !== 'undefined' && SFX_V && SFX_V.story_chime) hasChime = true; } catch (e) {}
@@ -133,59 +126,49 @@
     };
   }
 
-  function safeColor(v, fb) {
-    if (typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v.trim())) return v.trim();
-    return fb;
-  }
-
   function safeR(r) {
     return Number.isFinite(r) && r > 0.1 ? r : 0.1;
   }
 
   /* ---------- Dựng đội hình 6 bé mèo lên ảnh ---------- */
-  function normalizeRealCat(c, spMap, coatMap, idx) {
+  function keyOf(fn) { try { return fn(); } catch (e) { return null; } }
+  function castCat(fb) {
+    return {
+      name: fb.name,
+      star: fb.star,
+      key: keyOf(function () { const w = STORY_WHO[fb.who]; return w && w.sp && SP[w.sp] ? lk0({ sp: w.sp }) : null; }),
+      isReal: false,
+    };
+  }
+
+  function normalizeRealCat(c, spMap, idx) {
     const sp = c && c.sp && spMap[c.sp] ? spMap[c.sp] : null;
-    const coat = c && c.coat && coatMap[c.coat] ? coatMap[c.coat] : null;
     const fb = STORY_CAST_FALLBACK[idx % STORY_CAST_FALLBACK.length];
-    const c1 = safeColor((coat && coat.c) || (sp && sp.c) || (c && c.color), fb.c1);
-    const c2 = safeColor((coat && coat.c2) || (sp && sp.c2), c1);
-    const c3 = safeColor((coat && coat.c3) || (sp && sp.c3), null);
-    const pat = (coat && coat.pat) || (sp && sp.pat) || 'solid';
-    const w = (coat && coat.w != null ? coat.w : sp && sp.w) || 0;
-    const eye = safeColor((coat && coat.eye) || (sp && sp.eye), fb.eye);
-    const eye2 = safeColor((coat && coat.eye2) || (sp && sp.eye2), null);
-    const ear = (sp && sp.ear) || '';
     const rawName = (c && c.name) || (sp && sp.n) || fb.name;
     const cleanName = sanitizeCaption(rawName).slice(0, 14) || fb.name;
     const star = Math.max(1, Math.min(5, Math.floor(Number(c && c.star) || Number(sp && sp.r) || 1)));
-    return {
-      name: cleanName,
-      star: star,
-      c1: c1,
-      c2: c2,
-      c3: c3,
-      pat: pat,
-      w: w,
-      eye: eye,
-      eye2: eye2,
-      ear: ear,
-      scarf: star >= 5 ? '#d9483b' : null,
-      isReal: true,
-    };
+    // lk(c): giống, màu lông, trang phục (cả trang phục hiếm) và phụ kiện đang đeo
+    return { name: cleanName, star: star, key: keyOf(function () { return lk(c); }), isReal: true };
+  }
+
+  function isAway(c) {
+    try { return typeof onTrip === 'function' && !!onTrip(c.uid); } catch (e) { return false; }
   }
 
   function buildPhotoRoster() {
     const st = getS();
     const spMap = getBreedsMap();
-    const coatMap = getCoatsMap();
-    const cats = st && Array.isArray(st.cats) ? st.cats.slice() : [];
+    const cats = st && Array.isArray(st.cats) ? st.cats.filter(Boolean) : [];
 
-    // Ưu tiên sao cao & tên đẹp; xoay nhẹ theo shuffleSeed khi người chơi có > 6 bé
+    // Bé đang ở nhà trước, rồi sao cao; xoay vòng theo shuffleSeed khi người chơi có > 6 bé
     cats.sort(function (a, b) {
-      const sa = Number(a && a.star) || 1;
-      const sb = Number(b && b.star) || 1;
+      const ha = isAway(a) ? 1 : 0;
+      const hb = isAway(b) ? 1 : 0;
+      if (ha !== hb) return ha - hb;
+      const sa = Number(a.star) || 1;
+      const sb = Number(b.star) || 1;
       if (sb !== sa) return sb - sa;
-      return (Number(a && a.uid) || 0) - (Number(b && b.uid) || 0);
+      return (Number(a.uid) || 0) - (Number(b.uid) || 0);
     });
 
     const out = [];
@@ -197,7 +180,7 @@
       for (let i = 0; i < pickN; i++) {
         const raw = cats[(start + i) % cats.length];
         if (!raw) continue;
-        const norm = normalizeRealCat(raw, spMap, coatMap, i);
+        const norm = normalizeRealCat(raw, spMap, i);
         out.push(norm);
         usedNames.add(norm.name.toLowerCase());
       }
@@ -207,13 +190,13 @@
     for (let i = 0; i < STORY_CAST_FALLBACK.length && out.length < 6; i++) {
       const fb = STORY_CAST_FALLBACK[i];
       if (usedNames.has(fb.name.toLowerCase())) continue;
-      out.push(Object.assign({ isReal: false }, fb));
+      out.push(castCat(fb));
       usedNames.add(fb.name.toLowerCase());
     }
 
     while (out.length < 6) {
       const fb = STORY_CAST_FALLBACK[out.length % STORY_CAST_FALLBACK.length];
-      out.push(Object.assign({ isReal: false }, fb));
+      out.push(castCat(fb));
     }
 
     return {
@@ -667,12 +650,32 @@
     ctx.fillRect(x, y, w, h * 0.72);
   }
 
-  /* ---------- Vẽ từng bé mèo dễ thương trên Canvas2D ---------- */
-  function drawPhotoCat(ctx, cat, cx, baseY, scale) {
-    const sc = Number.isFinite(scale) && scale > 0.2 ? scale : 1;
+  /* Bé mèo vẽ bằng đúng sprite hạt cườm của game (catCv trong js/ui.js), cùng nguồn với thẻ mèo và phòng.
+     k=4 là 2 điểm ảnh mỗi ô mịn: khung ngồi 36×40 ô thành 144×160, mọi bé cùng một cỡ. */
+  const SPR_K = 4;
+  const FEET = new WeakMap();
+  function spriteOf(cat) {
+    if (!cat.key || typeof catCv !== 'function') return null;
+    try { return catCv(cat.key, 'sit', SPR_K); } catch (e) { return null; }
+  }
+  // Hàng điểm ảnh thấp nhất có màu, để chân mọi bé chạm cùng một đường
+  function feetRow(cv) {
+    if (FEET.has(cv)) return FEET.get(cv);
+    let y = cv.height;
+    try {
+      const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      for (; y > 0; y--) {
+        let hit = false;
+        for (let x = 0; x < cv.width; x++) if (d[((y - 1) * cv.width + x) * 4 + 3] > 0) { hit = true; break; }
+        if (hit) break;
+      }
+    } catch (e) { y = cv.height; }
+    FEET.set(cv, y);
+    return y;
+  }
+  function drawPhotoCat(ctx, cat, cx, baseY) {
     ctx.save();
-    ctx.translate(cx, baseY);
-    ctx.scale(sc, sc);
+    ctx.translate(Math.round(cx), Math.round(baseY));
 
     // Bóng mềm dưới chân bé mèo
     ctx.fillStyle = 'rgba(26, 15, 10, 0.34)';
@@ -680,254 +683,10 @@
     ctx.ellipse(0, 8, 48, 12, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Đuôi cong duyên dáng
-    ctx.strokeStyle = cat.c1;
-    ctx.lineWidth = 13;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(28, -14);
-    ctx.bezierCurveTo(60, -24, 62, -62, 42, -74);
-    ctx.stroke();
-    if (cat.pat === 'tabby' || cat.pat === 'tiger') {
-      ctx.strokeStyle = cat.c2;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(49, -46);
-      ctx.lineTo(56, -42);
-      ctx.moveTo(46, -62);
-      ctx.lineTo(54, -58);
-      ctx.stroke();
-    }
-
-    // Thân mèo tròn ấm áp
-    ctx.fillStyle = cat.c1;
-    ctx.beginPath();
-    ctx.ellipse(0, -34, 40, 44, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Hoa văn lông trên thân
-    if (cat.pat === 'calico' || cat.pat === 'tortie') {
-      ctx.fillStyle = cat.c2;
-      ctx.beginPath();
-      ctx.arc(-18, -32, 16, 0, Math.PI * 2);
-      ctx.fill();
-      if (cat.c3) {
-        ctx.fillStyle = cat.c3;
-        ctx.beginPath();
-        ctx.arc(17, -24, 14, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else if (cat.pat === 'cow' || cat.pat === 'van') {
-      ctx.fillStyle = cat.c2;
-      ctx.beginPath();
-      ctx.ellipse(16, -34, 15, 18, 0.3, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (cat.pat === 'spot') {
-      ctx.fillStyle = cat.c2;
-      const dots = [[-18, -38, 6], [16, -40, 5.5], [-10, -20, 5], [14, -20, 6]];
-      for (let i = 0; i < dots.length; i++) {
-        ctx.beginPath();
-        ctx.arc(dots[i][0], dots[i][1], dots[i][2], 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else if (cat.pat === 'tabby' || cat.pat === 'tiger') {
-      ctx.strokeStyle = cat.c2;
-      ctx.lineWidth = 4;
-      ctx.lineCap = 'round';
-      for (let s = -1; s <= 1; s++) {
-        ctx.beginPath();
-        ctx.moveTo(-34, -36 + s * 11);
-        ctx.lineTo(-18, -34 + s * 11);
-        ctx.moveTo(34, -36 + s * 11);
-        ctx.lineTo(18, -34 + s * 11);
-        ctx.stroke();
-      }
-    }
-
-    // Yếm ngực trắng
-    if (cat.w > 0 || cat.pat === 'tux') {
-      ctx.fillStyle = '#fff9f0';
-      ctx.beginPath();
-      ctx.ellipse(0, -24, 18, 24, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Khăn cổ xinh xắn cho dàn nhân vật đặc biệt / 5 sao
-    if (cat.scarf) {
-      ctx.fillStyle = cat.scarf;
-      roundRectPath(ctx, -26, -64, 52, 12, 6);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(8, -54);
-      ctx.lineTo(22, -40);
-      ctx.lineTo(10, -37);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Hai bàn chân gọn gàng
-    const pawCol = (cat.w > 0 || cat.pat === 'tux') ? '#fff9f0' : (cat.pat === 'point' ? cat.c2 : cat.c1);
-    ctx.fillStyle = pawCol;
-    ctx.beginPath();
-    ctx.ellipse(-16, 2, 13, 8, 0, 0, Math.PI * 2);
-    ctx.ellipse(16, 2, 13, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(42, 24, 14, 0.28)';
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-
-    // Tai mèo
-    const earCol = cat.pat === 'point' ? cat.c2 : cat.c1;
-    ctx.fillStyle = earCol;
-    if (cat.ear === 'fold') {
-      ctx.beginPath();
-      ctx.ellipse(-28, -116, 14, 10, -0.5, 0, Math.PI * 2);
-      ctx.ellipse(28, -116, 14, 10, 0.5, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      const earH = cat.ear === 'big' ? 148 : 138;
-      ctx.beginPath();
-      ctx.moveTo(-34, -104);
-      ctx.lineTo(-30, -earH);
-      ctx.lineTo(-8, -118);
-      ctx.closePath();
-      ctx.moveTo(34, -104);
-      ctx.lineTo(30, -earH);
-      ctx.lineTo(8, -118);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = '#f4a9b6';
-      ctx.beginPath();
-      ctx.moveTo(-29, -107);
-      ctx.lineTo(-27, -(earH - 11));
-      ctx.lineTo(-14, -118);
-      ctx.closePath();
-      ctx.moveTo(29, -107);
-      ctx.lineTo(27, -(earH - 11));
-      ctx.lineTo(14, -118);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Đầu mèo tròn mũm mĩm
-    ctx.fillStyle = cat.c1;
-    ctx.beginPath();
-    ctx.ellipse(0, -92, 38, 33, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Mảng màu mặt (Tam thể / Xiêm / Mướp)
-    if (cat.pat === 'point') {
-      ctx.fillStyle = cat.c2;
-      ctx.beginPath();
-      ctx.ellipse(0, -87, 22, 16, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (cat.pat === 'calico') {
-      ctx.fillStyle = cat.c2;
-      ctx.beginPath();
-      ctx.arc(-18, -106, 13, 0, Math.PI * 2);
-      ctx.fill();
-      if (cat.c3) {
-        ctx.fillStyle = cat.c3;
-        ctx.beginPath();
-        ctx.arc(20, -104, 12, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else if (cat.pat === 'tabby' || cat.pat === 'tiger') {
-      ctx.strokeStyle = cat.c2;
-      ctx.lineWidth = 3.2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-7, -118);
-      ctx.lineTo(-4, -108);
-      ctx.moveTo(0, -120);
-      ctx.lineTo(0, -107);
-      ctx.moveTo(7, -118);
-      ctx.lineTo(4, -108);
-      ctx.stroke();
-    }
-
-    // Viền đầu nhẹ tạo độ nổi storybook
-    ctx.strokeStyle = 'rgba(42, 24, 14, 0.34)';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.ellipse(0, -92, 38, 33, 0, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Đôi mắt long lanh (hỗ trợ dị sắc 2 màu mắt!)
-    const leftEye = cat.eye || '#4ba856';
-    const rightEye = cat.eye2 || leftEye;
-    const eyePos = [[-14, -93, leftEye], [14, -93, rightEye]];
-    for (let i = 0; i < eyePos.length; i++) {
-      const ex = eyePos[i][0];
-      const ey = eyePos[i][1];
-      ctx.fillStyle = eyePos[i][2];
-      ctx.beginPath();
-      ctx.arc(ex, ey, 7.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#1b1414';
-      ctx.beginPath();
-      ctx.arc(ex, ey, 4.1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(ex - 2.2, ey - 2.3, 2.2, 0, Math.PI * 2);
-      ctx.arc(ex + 2.1, ey + 1.8, 1.0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Má hồng xinh
-    ctx.fillStyle = 'rgba(244, 134, 152, 0.42)';
-    ctx.beginPath();
-    ctx.ellipse(-24, -83, 6.5, 4, 0, 0, Math.PI * 2);
-    ctx.ellipse(24, -83, 6.5, 4, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Mũi hồng & nụ cười :3
-    ctx.fillStyle = '#f08799';
-    ctx.beginPath();
-    ctx.moveTo(-4, -84);
-    ctx.lineTo(4, -84);
-    ctx.lineTo(0, -79.5);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = '#3a2216';
-    ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(-4.5, -77.5, 4.5, 0.15, Math.PI - 0.15);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(4.5, -77.5, 4.5, 0.15, Math.PI - 0.15);
-    ctx.stroke();
-
-    // Râu mèo
-    ctx.strokeStyle = 'rgba(54, 34, 22, 0.55)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(-26, -84); ctx.lineTo(-44, -87);
-    ctx.moveTo(-26, -79); ctx.lineTo(-43, -78);
-    ctx.moveTo(26, -84); ctx.lineTo(44, -87);
-    ctx.moveTo(26, -79); ctx.lineTo(43, -78);
-    ctx.stroke();
-
-    // Vương miện vàng cho bé 4-5 sao
-    if (cat.star >= 4) {
-      ctx.fillStyle = cat.star >= 5 ? '#ffd452' : '#f2c14e';
-      ctx.strokeStyle = '#8f590a';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(-13, -126);
-      ctx.lineTo(-15, -141);
-      ctx.lineTo(-5, -133);
-      ctx.lineTo(0, -144);
-      ctx.lineTo(5, -133);
-      ctx.lineTo(15, -141);
-      ctx.lineTo(13, -126);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+    const cv = spriteOf(cat);
+    if (cv) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(cv, -Math.round(cv.width / 2), 6 - feetRow(cv));
     }
 
     // Bảng tên nhỏ dưới chân mỗi bé
@@ -1186,9 +945,7 @@
 
         for (let i = 0; i < n; i++) {
           const cx = vp.x + marginX + i * stepX;
-          const arch = Math.sin((i / Math.max(1, n - 1)) * Math.PI) * 10;
-          const sc = i === 2 || i === 3 ? 1.03 : 0.96;
-          drawPhotoCat(ctx, roster[i], cx, baseY - arch, sc);
+          drawPhotoCat(ctx, roster[i], cx, baseY);
         }
       } finally {
         ctx.restore();
