@@ -465,7 +465,7 @@ function moveCat(uid,rid){
 function buyItem(fid,rid,x){
   const f=FURN[fid]; if(locked(f)||S.coins<f.price)return null;
   S.coins-=f.price;
-  const it={iid:S.nid++,fid,room:rid,x:clamp(x,f.w/2,WORLD_W-f.w/2),y:f.kind==='wall'?70:rnd(125,160),flip:false,broken:false};
+  const it=placeFree({iid:S.nid++,fid,room:rid,x,y:0,flip:false,broken:false},x);
   S.items.push(it); addXp(8); onAct('buy',1); save(); return it;
 }
 function sellItem(iid){const it=S.items.find(i=>i.iid===iid);if(!it||FURN[it.fid].cat==='story')return 0;S.items=S.items.filter(i=>i!==it);const v=Math.round(FURN[it.fid].price*.25);S.coins+=v;save();return v}
@@ -480,6 +480,18 @@ function clampItem(it){
   const f=FURN[it.fid];
   it.x=clamp(it.x,f.w/2,WORLD_W-f.w/2);
   it.y=f.kind==='wall'?clamp(it.y,f.h+4,WALL_Y-4):clamp(it.y,FLOOR_MIN,FLOOR_MAX+2);
+}
+// đặt món mới mua hoặc lấy từ kho vào chỗ ít chồng lên đồ cùng lớp (treo tường, đặt sàn, thảm) nhất trong phòng, gần cột px nhất; bám lưới 4 ô
+const furnLay=f=>f.kind==='wall'||f.kind==='rug'?f.kind:'floor';
+function placeFree(it,px){
+  const f=FURN[it.fid],L=furnLay(f),hw=f.w/2,wall=L==='wall';
+  const O=S.items.filter(o=>o!==it&&o.room!=null&&o.room===it.room&&FURN[o.fid]&&furnLay(FURN[o.fid])===L).map(o=>{const g=FURN[o.fid];return [o.x-g.w/2,o.x+g.w/2,o.y-g.h,o.y]});
+  const y0=Math.ceil((wall?f.h+4:FLOOR_MIN)/4)*4,y1=wall?WALL_Y-4:FLOOR_MAX,py=wall?70:140;px=+px||WORLD_W/2;
+  let bx=px,by=py,bs=Infinity;
+  for(let x=Math.ceil(hw/4)*4;x<=WORLD_W-hw;x+=4)for(let y=y0;y<=y1;y+=4){
+    let s=0;for(const r of O){const w=Math.min(x+hw,r[1])-Math.max(x-hw,r[0]),h=Math.min(y,r[3])-Math.max(y-f.h,r[2]);if(w>0&&h>0)s+=w*h}
+    s=s*10+Math.abs(x-px)+Math.abs(y-py)*2;if(s<bs){bs=s;bx=x;by=y}}
+  it.x=bx;it.y=by;clampItem(it);return it;
 }
 function skipTime(){
   S.trips.forEach(p=>{if(p)p.end-=600000});

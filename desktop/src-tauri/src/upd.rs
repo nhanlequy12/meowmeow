@@ -1,6 +1,7 @@
 //! Tự cập nhật (tauri-plugin-updater). Endpoint và khóa công khai ở tauri.conf.json (plugins.updater).
 //! - `mx_upd_check` → {ok, err?, avail, version?, notes?, cur, installed}. `installed=false` là bản chạy luôn (portable, không có
-//!   uninstall.exe cạnh exe): trình cài sẽ cài một bản riêng chứ không thay file đang chạy, nên trang chỉ mở trang tải về.
+//!   uninstall.exe cạnh exe): vẫn cài được, trình cài dựng bản cài đặt (cùng thư mục dữ liệu nên giữ tiến độ) rồi mở bản đó;
+//!   file portable cũ để nguyên, trang dặn người chơi từ đó mở bằng lối tắt.
 //! - `mx_upd_install`: trang đã lưu xong (dlgSaveAll) mới gọi. Tải bộ cài (báo tiến độ qua `window.__mxUpd({n, t})`), kiểm chữ ký,
 //!   lưu vị trí cửa sổ, gỡ biểu tượng khay rồi chạy bộ cài NSIS ở chế độ passive; plugin tự thoát tiến trình và bộ cài mở lại app.
 use crate::{ctx_of, main_win, save_window};
@@ -84,9 +85,6 @@ impl Drop for InstallGuard {
 
 #[tauri::command]
 pub async fn mx_upd_install(app: AppHandle) -> Result<(), String> {
-    if !installed() {
-        return Err("Bản chạy luôn (portable) không tự cập nhật được. Hãy tải bản mới.".into());
-    }
     if INSTALLING.swap(true, Ordering::SeqCst) {
         return Err("Đang tải bản cập nhật rồi.".into());
     }

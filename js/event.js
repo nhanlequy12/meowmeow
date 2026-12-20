@@ -88,7 +88,7 @@ function evBuy(key,sid,rid,x){
   if(e.k==='tk'){S.tickets++;save();return {k:'tk'}}
   if(e.k==='food'){S.fdinv=S.fdinv||{};S.fdinv[e.fid]=(S.fdinv[e.fid]||0)+8;save();return {k:'food',fid:e.fid}}
   const f=FURN[e.fid],ok=rid&&(S.rooms[rid])&&!(f.rooms&&!f.rooms.includes(rid));
-  const it={iid:S.nid++,fid:f.id,room:ok?rid:null,x:clamp(x==null?WORLD_W/2:x,f.w/2,WORLD_W-f.w/2),y:f.kind==='wall'?70:rnd(125,160),flip:false,broken:false};
+  const it=placeFree({iid:S.nid++,fid:f.id,room:ok?rid:null,x:0,y:0,flip:false,broken:false},x==null?WORLD_W/2:x);
   S.items.push(it);if(typeof wxDirty==='function')wxDirty();addXp(4);onAct('buy',1);save();return {k:e.k,fid:f.id,it};
 }
 // Admin: cộng tiền cho mọi sự kiện đang diễn ra

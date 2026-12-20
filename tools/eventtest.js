@@ -86,7 +86,7 @@ const reset=(lv,t)=>{STORE=null;T.setToff(0);T.fresh();const S=T.S;S.tut={done:1
  ok('Đổi món độc quyền: đặt vào phòng đang xem, không tốn xu',!r.err&&S.items.length===n0+1&&r.it.room==='living'&&r.it.fid==='evsleigh'&&S.coins===c0,r.err);
  ok('Món bộ Noel cấp 9 vẫn đổi được ở cấp 3 (quà sự kiện), mua bằng xu thì vẫn khóa cấp như cũ',!T.evBuy(k,'f:xmastree','living',300).err&&T.locked(T.FURN.xmastree)&&T.buyItem('xmastree','living',100)===null);
  ok('Món bộ mùa: mỗi đợt đổi một lần',!!T.evBuy(k,'f:xmastree','living',300).err);
- const w=T.evBuy(k,'f:wreath','living',100);ok('Món treo tường đặt trên tường',w.it&&w.it.y===70);
+ const w=T.evBuy(k,'f:wreath','living',100);ok('Món treo tường đặt trên tường',w.it&&w.it.y<=96-4&&w.it.y-T.FURN.wreath.h>=0,w.it&&w.it.y);
  const cf=(S.fdinv||{}).premium||0;ok('Đổi hộp thức ăn: +8 suất Hộp cao cấp vào kho',!T.evBuy(k,'food','living',100).err&&S.fdinv.premium===cf+8);
  const st2=T.evSt(k);st2.c=999;const g=T.evBuy(k,'x:evsleigh',null,100);ok('Không có phòng: món cất vào Kho đồ',g.it&&g.it.room===null);
  ok('Món độc quyền tối đa 2 mỗi đợt',!!T.evBuy(k,'x:evsleigh','living',100).err);}

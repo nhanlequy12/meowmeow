@@ -1,7 +1,8 @@
 /* Bản cập nhật của app Windows (chỉ khi có window.MXAPP).
    - App có MXAPP.updCheck (từ 1.2.6): tự kiểm tra 20 giây sau khi mở rồi 6 giờ một lần (tắt được: cfg.updAuto), hỏi
      "Cập nhật ngay / Để sau" lúc game rảnh (không gacha, hướng dẫn, hộp thoại). Cập nhật: lưu như lúc thoát (dlgSaveAll), lõi
-     tải bộ cài, kiểm chữ ký, chạy bộ cài rồi tự mở lại app. Bản chạy luôn (portable) chỉ mở trang tải về.
+     tải bộ cài, kiểm chữ ký, chạy bộ cài rồi tự mở lại app. Bản chạy luôn (portable) cũng cài như vậy: từ đó thành bản cài đặt
+     (cùng thư mục dữ liệu %APPDATA%\Mèo Xu nên giữ tiến độ).
    - App cũ (chơi cùng bạn bè, trang lấy từ máy chủ): chỉ hỏi api.github.com khi bấm "Kiểm tra ngay" và mở trang Releases. */
 const AU={st:'',v:'',notes:'',url:'',inst:false,err:'',busy:0,dl:0,asked:'',tm:0};
 const AU_REPO='nhanlequy12/meowmeow';
@@ -11,7 +12,7 @@ const auCmp=(a,b)=>{a=a.split('.').map(Number);b=b.split('.').map(Number);for(le
 const auEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const auPage=v=>'https://github.com/'+AU_REPO+'/releases/tag/app-v'+v;
 const auAutoOn=()=>!(window.MXAPP&&MXAPP.cfg&&MXAPP.cfg.updAuto===false);
-function auRe(){const m=document.getElementById('modal'),mb=document.getElementById('mbox');if(m&&m.style.display==='flex'&&mb&&mb.querySelector('#aucard')){const y=mb.scrollTop;openSettings();document.getElementById('mbox').scrollTop=y}}
+function auRe(){const c=document.getElementById('aucard');if(c&&typeof auSec==='function')c.outerHTML=auSec()}
 async function auCheck(quiet){
   if(AU.busy||AU.dl)return;AU.busy=1;if(!quiet){AU.st='...';auRe()}
   try{
@@ -58,14 +59,11 @@ function auAsk(){
   const cur=auEsc(MXAPP.version);
   mxDialog({kind:'ask',mascot:'ask',title:'🎉 Có bản mới: v'+auEsc(AU.v),
     body:'<p>Bạn đang dùng v'+cur+'.</p>'+auNotesHtml()+
-      (AU.inst?'<p>Mèo Xu sẽ lưu tiến độ, tải bản mới (vài MB), cài rồi tự mở lại. Tiến độ của bạn vẫn giữ nguyên.</p>'
-              :'<p>Bạn đang dùng bản chạy luôn không cần cài, nên app không tự cập nhật được. Hãy tải bản mới về.</p>'),
-    buttons:AU.inst?[{id:'go',label:'⬇️ Cập nhật ngay',kind:'primary'},{id:'later',label:'Để sau'}]
-                   :[{id:'open',label:'🌐 Mở trang tải về',kind:'primary'},{id:'later',label:'Để sau'}],
-    cancelId:'later',defaultId:AU.inst?'go':'open'}).then(r=>{
-      if(r.id==='go')auInstall();else if(r.id==='open')auOpen();
-    });
+      '<p>Mèo Xu sẽ lưu tiến độ, tải bản mới (vài MB), cài rồi tự mở lại. Tiến độ của bạn vẫn giữ nguyên.</p>'+auPortTxt(),
+    buttons:[{id:'go',label:'⬇️ Cập nhật ngay',kind:'primary'},{id:'later',label:'Để sau'}],
+    cancelId:'later',defaultId:'go'}).then(r=>{if(r.id==='go')auInstall()});
 }
+const auPortTxt=()=>AU.inst?'':'<p>Bạn đang dùng bản chạy luôn: sau khi cập nhật, Mèo Xu được cài như app thường. Lần sau mở từ lối tắt trên Desktop hoặc Start menu; file chạy luôn cũ xóa đi cũng được.</p>';
 function auProg(){
   const p=AU.prog||{n:0,t:0},pc=p.t?Math.min(100,Math.round(p.n*100/p.t)):0;
   const el=document.getElementById('aubar');if(el)el.style.width=pc+'%';
@@ -97,7 +95,7 @@ function auSec(){
   const cur=auEsc(MXAPP.version);
   const m=AU.dl?'Đang cập nhật…':AU.st==='...'?'Đang kiểm tra…':AU.st==='new'?'🔄 Có bản mới <b>v'+auEsc(AU.v)+'</b>. Bạn đang dùng v'+cur+'.':
     AU.st==='ok'?'✅ Bạn đang dùng bản mới nhất (v'+cur+').':AU.st==='err'?'Không kiểm tra được'+(AU.err?': '+auEsc(AU.err):' (mất mạng hoặc GitHub chưa trả lời).'):'Bản hiện tại: v'+cur+'.';
-  const act=AU.st!=='new'?'':AU.inst?'<button style="flex:1" class="on" onclick="auInstall()"'+(AU.dl?' disabled':'')+'>⬇️ Cập nhật lên v'+auEsc(AU.v)+'</button>'
+  const act=AU.st!=='new'?'':auNew()?'<button style="flex:1" class="on" onclick="auInstall()"'+(AU.dl?' disabled':'')+'>⬇️ Cập nhật lên v'+auEsc(AU.v)+'</button>'
     :'<button style="flex:1" class="on" onclick="auOpen()">🌐 Mở trang tải về</button>';
   return '<div id="aucard" class="aw-sec"><span class="aw-lb">Bản cập nhật</span><span class="aw-v">'+m+'</span><div class="row wrap">'+
     '<button style="flex:1" onclick="auCheck()"'+(AU.busy||AU.dl?' disabled':'')+'>🔍 Kiểm tra ngay</button>'+act+'</div>'+

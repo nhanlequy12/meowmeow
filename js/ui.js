@@ -1659,7 +1659,7 @@ function doBuy(fid){
 }
 function doFlip(){const it=S.items.find(i=>i.iid===sel);if(it){it.flip=!it.flip;save()}}
 function doStore(){const it=S.items.find(i=>i.iid===sel);if(it){it.room=null;sel=null;save();render()}}
-function doPlace(iid){const it=S.items.find(i=>i.iid===iid);if(!it)return;it.room=cur;it.x=camX+VW/2;it.y=FURN[it.fid].kind==='wall'?70:140;clampItem(it);sel=iid;save();render()}
+function doPlace(iid){const it=S.items.find(i=>i.iid===iid);if(!it)return;it.room=cur;placeFree(it,camX+VW/2);sel=iid;save();render()}
 function doRepair(iid){if(repairItem(iid)){toast('Đã sửa xong, hiệu ứng hoạt động lại',{type:'fix'});render()}else toast('Không đủ xu để sửa.',{type:'warn'})}
 function doBuyRoom(rid){const b=buyRoom(rid);if(b){if(b.moved)syncEnts();toast('Đã mở phòng mới, chứa được '+ROOM[rid].cap+' mèo'+(b.moved?'. Đã chuyển '+b.moved+' bé từ Phòng chờ vào các phòng còn chỗ.':''),{type:'room',title:ROOM[rid].n});setRoom(rid)}}
 function doSkip(){skipTime();syncEnts();render();toast('Đã tua nhanh 10 phút',{icon:'⏩'})}
