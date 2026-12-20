@@ -1277,7 +1277,7 @@ Người dùng thấy game "chậm với chán quá" và bảo làm cả năm đ
 - Kết quả bốc sẵn ở `p.ev.r` nên tải lại không đổi. `game.js` gọi `tripEvStart` (cuối `startTrip`) và `tripEvClaim` (trong `claimTrip`). `S.tev={n,b,last}`.
 
 ### 64d. Cốt truyện "Ngôi nhà có đèn vàng" (`js/story-data.js`, `js/story.js`, `js/story-ui.js`, `css/story.css`; test `tools/storytest.js`)
-- 12 chương ở cấp 1–18, mỗi chương ba mục tiêu, cảnh mở đầu và cảnh kết; sau đó là Nhật ký Mèo Xu không có trang cuối. `S.story={ch, st, base, g, got, seen}`. Mục tiêu `cnt` đếm từ lúc bắt đầu chương; mục tiêu trạng thái đạt rồi thì giữ.
+- (Bản 1.2.12; từ 1.2.20 là 36 chương, xem mục 65.) 12 chương ở cấp 1–18, mỗi chương ba mục tiêu, cảnh mở đầu và cảnh kết; sau đó là Nhật ký Mèo Xu không có trang cuối. `S.story={ch, st, base, g, got, seen}`. Mục tiêu `cnt` đếm từ lúc bắt đầu chương; mục tiêu trạng thái đạt rồi thì giữ.
 - Xoài trong truyện là mèo vện xám (`venxam`), xưng "tớ", gọi người chơi là "bạn", giống hướng dẫn tân thủ. Lời thoại ở mảng `STORY`.
 - 8 kỷ vật (`cat:'story'`): chỉ từ phần thưởng, không bán, không xóa, không bị nhân giá, không tính vào thành tựu số loại nội thất. Trọng tài và `server.py` nạp `js/story-data.js`.
 - Hình do Codex vẽ: kỷ vật ở `js/furn/st-01.js`, `st-02.js`; nền bốn cảnh ngoài trời ở `js/furn/st-03.js` (`stbg<tên>`, biến thể `lit` là đèn hiên sáng), phòng khách và bến cảng ở `st-04.js`. Vẽ lại tối 2026-12-16 bằng hai tài khoản Codex rồi chọn bản tốt hơn từng nhóm: `st-01` tài khoản 1, `st-02` và `st-03` tài khoản 2, `st-04` giữ bản đầu (phiên Codex bị ngắt giữa chừng nên còn vài chi tiết thô: viền phải chăn, lá thừa dưới sàn phòng khách; các bản khác ở `preview/cmp/a`, `preview/cmp/b`). Nhận xét từng hình ở `docs/tasks/st-NN-rerun.md`. Vẽ lại: `PRE=st MODEL=<model> tools/run_codex_gd.sh NN rerun`; `V=b` ra bản thứ hai ở `preview/cmp/b/` để so sánh, `CODEX_HOME=~/.codex2` là tài khoản thứ hai. Xem bằng `node tools/gdprev.js js/furn/st-03.js`.
@@ -1286,3 +1286,52 @@ Người dùng thấy game "chậm với chán quá" và bảo làm cả năm đ
 ### 64e. Việc chung hằng tuần (`server.py` phần `CO_*`, `js/coop.js`, `css/coop.css`; test `tools/cooptest.js`)
 - Chỉ khi chơi qua máy chủ, từ cấp 3, trong 👥 Bạn bè › 🤝 Việc chung. Bảy loại việc xoay theo tuần, mục tiêu theo số người chơi gần đây; mốc 30, 60, 100% có xu và vé; phải góp ít nhất 10% mức một người. Quên nhận thì máy chủ tự trao tuần sau.
 - Phần góp tính từ hiệu hai bản lưu hợp lệ liền nhau, có trần mỗi ngày. Lưu ở `data/coop.json`. Đổi loại việc thì sửa `CO_KIND` (server.py), `CO_TX` (js/coop.js), `KIND` (cooptest).
+
+## 65. Đợt 1.2.13–1.2.22: cốt truyện 36 chương, chế độ bắn súng, các tính năng phụ (2026-12-17 → 12-18)
+
+Người dùng làm đợt này ở một phiên khác. Mục này do phiên sau ghi lại bằng cách đọc commit và mã, nên chỗ nào ghi "chưa rõ" thì hỏi lại người dùng. Mỗi bản đều đã build, đăng Pre-release `app-v<bản>` và đẩy `latest.json` (commit code rồi commit `latest.json`): 1.2.13 `983f0b6`, 1.2.14 `bf6b5d4`, 1.2.15 `1a1aeac`, 1.2.16 `fc7b575`, 1.2.17 `15de922`, 1.2.18 `a14821a`, 1.2.19 `cd84dcb`, 1.2.20 `eb51f36`, 1.2.21 `df2657f`, 1.2.22 `9adb351`. Chi tiết từng bản ở `desktop/RELEASE_NOTES.md` và `PROJECT_PROGRESS.md`.
+
+### 65a. Soát toàn diện (1.2.13)
+Sửa 64 file, không thêm tính năng: Ghép đôi tính vào mục tiêu minigame của cốt truyện; nút làm nhanh không đánh thức bé ngủ; minigame có thưởng bấm Esc, ✕ hay chạm ngoài thì hỏi "Bỏ ván"; bộ lọc 3.400 Hz chỉ áp cho nhạc chiptune, không áp cho bài MP3; trọng tài tính thưởng cốt truyện, kẹp lệnh trừ xu của quản trị viên, nới ngưỡng bản lưu đầu; `server.py` chạy trọng tài ngoài khóa `LOCK`, Việc chung có `.bak`; app Windows sửa chủ đề "Theo Windows", toast giờ yên tĩnh, khay, phím tắt, chuyển hướng http sang https.
+
+### 65b. Khung giao diện mới (1.2.14)
+- `js/shell.js` + `css/shell.css`: nền đổi theo giờ (`body[data-tod=day|dusk|night]`), biểu trưng `#mxcrest` và cụm nút tiện ích `#mxutil` trên thanh trái (máy tính), thanh thao tác nhanh `#mxdock` dưới phòng (Cho ăn, Nước, Truyện, Chơi, Sắp xếp), thanh cốt truyện `#mxstorybar`, màn chào đầu phiên `#mxtitle`. Hàm `shellSyncHomeBars` vẽ lại dock và thanh truyện; các tính năng sau bọc hàm này để chèn nút.
+- `js/ux-plus.js`: dải cảnh báo phòng cần ghé `#uxurg` (🏥 🍖 💧 🌱), bảng Chọn phòng có trạng thái, băng lên cấp `#lvban` không chặn thao tác, phím tắt. `uxCanHotkey(e)` là điều kiện chung (không gõ trong ô nhập, không có hộp thoại, cốt truyện, Contra đang mở); phím mới phải qua hàm này.
+- `js/fx-plus.js` + `css/fx-plus.css`: tia nắng, ánh trăng, hào quang cho 8 kỷ vật của bà, chạm kỷ vật thì hiện câu ký ức (`STORY_LORE`), chữ nổi khi vuốt ve; về sau thêm đom đóm, hạt bốn mùa, nốt nhạc khi nghe máy hát. `fxpLow()` là cờ giảm hiệu ứng. Chỉ là hình, không đổi luật.
+- Phím tắt: 1–7 đổi tab, `[` `]` đổi phòng, S Sổ truyện, F Cho ăn, M Minigame, J Máy hát, B Bản tin, K Bếp, T Huy chương, H Lễ hội, G Khu phố, P Studio ảnh, ? bảng phím tắt.
+
+### 65c. Cốt truyện 10 hồi, 36 chương
+- Vẫn là cơ chế của mục 64d, chỉ thêm dữ liệu trong `js/story-data.js`: `STORY` 36 chương ở cấp 1–36 (mỗi chương một cấp), `STORY_ACTS` 10 hồi, `STORY_WHO` người kể (có Bạn là chủ nhà, Bà và 4 phản diện), `STORY_BIOS`, `STORY_LORE`, `STORY_BOSSES` (9 trận), trang Nhật ký `STORY_PG`, `STORY_NK`. Chương có lựa chọn thoại; Sổ truyện có các tab Câu chuyện, Kỷ vật, Nhân vật, ⚔️ Trận chiến, 💌 Tâm sự.
+- `MAX_LV` vẫn 18: cấp vẫn lên tiếp nhưng từ cấp 18 mỗi cấp cần 16.610 kinh nghiệm, nên chương 19–36 cần cày rất lâu. Chưa ai đo nhịp này (bot `ecobot.js` chưa tính).
+- Chương có `boss` thì cảnh mở đầu chuyển thẳng vào trận Contra (`stEnd` trong `js/story-ui.js`); thắng thì `storyBeatBoss(b)` ghi `S.story.boss[b]=1`, là một mục tiêu kiểu `boss`. Trọng tài không kiểm `S.story.boss`.
+- Thêm chương mới mà người chơi cũ đã sang Nhật ký: `storyS()` đưa về chương chính đầu tiên chưa nhận (`miss`), kể cả ca "Trang Nhật ký 1" của bản cũ (`staleDiary`). `tools/guard.js` cho phép lùi `ch` về đúng chương đó (`oMiss`, `minCh`) nhưng vẫn chặn lùi khi đã nhận đủ (1.2.22 sửa lỗ hổng này). Thêm chương lần sau thì chạy `tools/guardtest.js` và `tools/v1220test.js`.
+
+### 65d. Chế độ bắn súng 2D kiểu Contra
+- `js/story-contra.js` (luật, vòng lặp, điều khiển), `js/story-contra-gfx.js` (`STCT_GFX`: nền 9 bối cảnh, nhân vật, địch, đạn, HUD), `js/story-contra-bossgfx.js` (`STCT_BOSS_GFX`: 9 trùm, nổ, tuyệt chiêu), `css/story-contra.css`. Nạp sau `js/story-ui.js`; hai file vẽ nạp trước file luật. Canvas 640×360 vẽ ở 2× (HD). Mở bằng `contraOpen(chỉ số trận, cb, {hero})`.
+- 9 trận theo `STORY_BOSSES`, 6 chiến binh (Xoài, Mun, Nghệ, Khói, Lão Cáo từ cấp 15, Bác Mướp), vũ khí `[S] [R] [L] [H]` lên tới Lv.3, Tuyệt chiêu `[Q]`, Chém móng phản đạn `[X]`, Gọi đồng đội `[C]`, Boss Rush, Sinh tồn vô tận, Kho vũ khí trả bằng Xu chiến công 🎖️, chế độ Dễ 5 tim, nút cảm ứng.
+- Kỷ lục, chiến binh đang chọn và kho vũ khí lưu ở localStorage `meoxu_contra_rec_v1`, `meoxu_contra_hero_v1`, `meoxu_contra_armory_v1`, không ở `S`.
+
+### 65e. Các tính năng phụ (mỗi cái một file, không thêm trường vào `S`)
+| File | Phím | Nội dung | Lưu ở |
+|---|---|---|---|
+| `js/living-world.js` | B | Bong bóng thoại của mèo trong phòng; Bản tin con ngõ `openBulletin` | `meoxu_lwbub_v1` (công tắc bong bóng) |
+| `js/heart-events.js` | | 27 Sự kiện Tim: 9 nhân vật × 3 tập, mở theo cấp và chương, bậc thân Sơ giao → Trọn đời | `meoxu_hearts_v1` |
+| `js/festivals.js` | H | 4 lễ hội bốn mùa, mỗi cái một trò nhỏ | `meoxu_festivals_v1` |
+| `js/kitchen.js` | K | Bếp Nhà Mèo: 12 món, 2 phiếu miễn phí mỗi ngày (giờ Việt Nam), buff tạm thời | `meoxu_kitchen_v1` |
+| `js/mastery.js` | T | 16 danh hiệu, đeo một cái cạnh tiêu đề | `meoxu_mastery_v1` |
+| `js/town-map.js` | G | Bản đồ khu phố, 6 địa danh dẫn tới các tính năng; ẩn khi chưa xong hướng dẫn tân thủ | |
+| `js/family-photo.js` | P | Studio ảnh gia đình 1200×720, tải PNG | |
+
+- Máy hát (J) ở `js/bgm.js`: 16 bản, gồm các bản cốt truyện, `story_boss`, `story_epic`, `story_finale`.
+- Bếp là chỗ duy nhất trong nhóm này đụng tới xu: trừ `S.coins` khi nấu bằng xu; bọc `tick` (đói, mệt, buồn chậm hơn), `mgPay` (nhân xu minigame `miniMul`), và cho buff vào Contra (`kitchenContraBonus`) và vuốt ve (`kitchenPetBonus`). Xu thêm từ `mgPay` nằm trong quỹ xu của trọng tài.
+- Các file này bọc hàm của game bằng cờ `_mxkWrapped` và tương tự để không bọc hai lần.
+
+### 65f. Kiểm thử
+- `tools/storytest.js` (36 chương), `tools/v1220test.js` (23 phần: cốt truyện, nâng cấp bản lưu, Khu phố, Bếp, vòng nổ trùm), thêm phần trong `tools/guardtest.js`. Ngày 2026-12-20 chạy lại 37 bộ `tools/*test.js` (trừ `friendtest`, `bgmtest`, `facetest`) đều đạt.
+
+### 65g. Còn mở, cần người dùng quyết
+- Tiến độ Tâm sự, Bếp, Lễ hội, Danh hiệu, Contra nằm ở localStorage riêng: không lên máy chủ, không theo khi "Chuyển sang máy khác", và bản sao lưu ra file của app Windows (`MXAPP.persist`, `restore.js`) chỉ có bản lưu chính `meoxu_v2`.
+- Cấp 19–36 của cốt truyện so với `MAX_LV=18` (mục 65c).
+- Hình Contra, bản đồ, studio ảnh, lễ hội được vẽ thẳng bằng code canvas, không qua Codex như quy tắc ở mục 2.
+- Chữ ở các file mới có tiếng Anh và tên nội bộ (Phase, Overdrive, Boss Rush, HD) và nhiều câu dài; chưa soát theo bảng thuật ngữ `docs/RA-SOAT-CHU.md`.
+- Chưa ai chơi thật các phần này trên điện thoại hay chủ đề tối; chưa nghe nhạc mới.
