@@ -1,6 +1,11 @@
-## Mèo Xu cho Windows, bản 1.2.23 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.24 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.24
+
+- **Bấm cập nhật là tự cập nhật, kể cả bản chạy luôn:** Trong Cài đặt › Ứng dụng, nút "Cập nhật" tự tải, kiểm chữ ký và cài bản mới rồi mở lại app. Bản chạy luôn (portable) nay cũng cập nhật được: Mèo Xu được cài như app thường, tiến độ giữ nguyên; từ đó mở từ lối tắt trên Desktop. Bấm "Kiểm tra ngay" không còn làm trang Cài đặt nhảy lên đầu.
+- **Đồ mới mua không còn chồng lên nhau:** Món mới mua, món lấy từ Kho đồ hay đổi ở cửa hàng sự kiện được đặt vào chỗ trống gần nhất trong phòng thay vì luôn rơi đúng một chỗ.
 
 ### Có gì mới ở 1.2.23
 
@@ -209,8 +214,8 @@ Cài bản 1.2.12 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.23.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,29 MB |
-| `MeoXu-1.2.23-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,49 MB |
+| `MeoXu-Setup-1.2.24.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,29 MB |
+| `MeoXu-1.2.24-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,49 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -220,14 +225,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.23.exe` | `8b87dbf3ed7aef0b5d5ec9403eae0428679402f1fe4ae148fed3d5e8e97b97d7` |
-| `MeoXu-1.2.23-portable.exe` | `bad6b2744d2bfcecd319030abed6b3af2b0eef8d999f4f052b8f9cc80c28f9fe` |
+| `MeoXu-Setup-1.2.24.exe` | `6d23ca091be84ffbf88c1f4fcca9f4abc5abea2a30f2d8525735805898fe4d90` |
+| `MeoXu-1.2.24-portable.exe` | `408b3005a76cc0793b4acc8114570db3720c3eeb1e20411da6908e65644d9827` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.23.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.23-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.24.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.24-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.
