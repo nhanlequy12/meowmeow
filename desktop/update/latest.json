@@ -1,11 +1,11 @@
 {
-  "version": "1.2.23",
-  "notes": "- Tiến độ Tâm sự, Bếp, Lễ hội, Danh hiệu và Contra không còn bị bỏ lại: Trước đây phần này chỉ nằm trên máy đang chơi. Nay nó đi cùng bản lưu chính: theo khi Chuyển sang máy khác, khi xuất hoặc nhập file sao lưu, lên máy chủ khi chơi cùng bạn bè, và được app giữ lại khi tắt đột ngột.",
-  "pub_date": "2026-12-20T05:00:47Z",
+  "version": "1.2.24",
+  "notes": "- Bấm cập nhật là tự cập nhật, kể cả bản chạy luôn: Trong Cài đặt › Ứng dụng, nút \"Cập nhật\" tự tải, kiểm chữ ký và cài bản mới rồi mở lại app. Bản chạy luôn (portable) nay cũng cập nhật được: Mèo Xu được cài như app thường, tiến độ giữ nguyên; từ đó mở từ lối tắt trên Desktop. Bấm \"Kiểm tra ngay\" không còn làm trang Cài đặt nhảy lên đầu.\n- Đồ mới mua không còn chồng lên nhau: Món mới mua, món lấy từ Kho đồ hay đổi ở cửa hàng sự kiện được đặt vào chỗ trống gần nhất trong phòng thay vì luôn rơi đúng một chỗ.",
+  "pub_date": "2026-12-20T07:34:07Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjdPN3JzdnJNb2tzMldSYXYwV21uWm54cVJRSVNPbVRUSTQ1Z2VEUzc2VUMwMmU5N2ZzYmRmL0YyN3FBTlVYNmI1Vm82cUZsdlFiMG9OTFNUcDJpdUFrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzQyODQ2CWZpbGU6TcOobyBYdV8xLjIuMjNfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4yMwplZ2g0Zk5RdEZFb0tCN1NWQnZRZVN1WFBJeWNXS1NEbWN1VFE2blFNTkZnRkVQMFRpU0g1b1ByN0o2MDBjWE9sQVJmUjlqdE9WMGJMTUYySmZBNmVDQT09Cg==",
-      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.23/MeoXu-Setup-1.2.23.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjMzcXRPbVY1MEJ5cEprc2Y0SjhiVTM1Mkg1bWRCMGNqKysyTFd1TGlvUnIzQ1haeHRITmJHQlQwRVp1SXZVRlowcnZXdmRLZjdOY2d2T3FVSHlIL2d3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzUyMDQ2CWZpbGU6TcOobyBYdV8xLjIuMjRfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4yNApEQ1FtS0hWSzdGNFFuMjVpZFR4aHFlQWFka2tUR3JVejQyVXBxYy9Ya2tQSklwR0dMN0tYTmR4bEp5dXkrNHFaU0dnREhRQXdZWXF6VDNWVUNLM2ZEZz09Cg==",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.24/MeoXu-Setup-1.2.24.exe"
     }
   }
 }
