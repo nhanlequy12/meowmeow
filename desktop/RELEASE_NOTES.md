@@ -1,6 +1,14 @@
-## Mèo Xu cho Windows, bản 1.2.26 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.27 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.27
+
+- **Các tab chính gọn và dễ nhìn hơn:** Phòng, Viễn chinh, Gacha, Cửa hàng, Mèo, Sưu tập và Thành tựu dùng chung kiểu thẻ, nút và chip với các cửa sổ. Mỗi tab có một nút chính nổi bật cho việc nên làm lúc đó.
+- **Tab Phòng:** tình trạng bát, nhiệt độ, điện gom thành chip cạnh nút Cho ăn; việc cần làm (bé cần chăm, đồ hỏng, khách ghé, ước muốn…) thành các thẻ nhắc nhỏ có nút làm ngay.
+- **Cửa hàng:** chạm một món để xem chi tiết ở khung bên cạnh, nút Mua ngay đó.
+- **Viễn chinh và Gacha:** ô viễn chinh có thanh tiến độ và thời gian còn lại; Gacha có tỉ lệ sao và hai thanh bảo hiểm 5★, 4★.
+- **Mèo, Sưu tập, Thành tựu:** lọc theo phòng, nhóm, độ khó bằng một hàng nút; thẻ gọn hơn, giải thích dài nằm trong chú thích khi rê chuột.
 
 ### Có gì mới ở 1.2.26
 
