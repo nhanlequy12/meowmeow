@@ -1333,6 +1333,7 @@ Sửa 64 file, không thêm tính năng: Ghép đôi tính vào mục tiêu mini
 ### 65g. Còn mở, cần người dùng quyết
 - ĐÃ SỬA 2026-12-20: tiến độ Tâm sự, Bếp, Lễ hội, Danh hiệu, Contra nay đi kèm bản lưu chính (`S.ext`, mục 65e).
 - Cấp 19–36 của cốt truyện so với `MAX_LV=18` (mục 65c).
-- Hình Contra, bản đồ, studio ảnh, lễ hội được vẽ thẳng bằng code canvas, không qua Codex như quy tắc ở mục 2.
+- Hình Contra, bản đồ, studio ảnh, lễ hội được vẽ thẳng bằng code canvas, không qua Codex như quy tắc ở mục 2. Ngày 2026-12-20 người dùng xem hai bản demo do Codex vẽ lại (hạt cườm và vector HD) rồi chọn GIỮ NGUYÊN hình Contra hiện tại (ngoại lệ của quy tắc ảnh): đừng vẽ lại Contra. Khu phố, Lễ hội, Studio ảnh chờ người dùng quyết.
+- Cấp 19–36 của cốt truyện so với `MAX_LV=18` là CỐ Ý (người dùng xác nhận 2026-12-20): giữ nguyên.
 - Chữ ở các file mới có tiếng Anh và tên nội bộ (Phase, Overdrive, Boss Rush, HD) và nhiều câu dài; chưa soát theo bảng thuật ngữ `docs/RA-SOAT-CHU.md`.
 - Chưa ai chơi thật các phần này trên điện thoại hay chủ đề tối; chưa nghe nhạc mới.
