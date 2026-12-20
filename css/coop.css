@@ -1,23 +1,18 @@
-/* ============ VIỆC CHUNG HẰNG TUẦN (js/coop.js) ============ */
-.co-top{display:flex;align-items:center;gap:10px;margin:6px 0}
-.co-top .g{flex:1;min-width:0;line-height:1.4}
-.co-ic{flex:none;font-size:34px;line-height:1}
-.co-bar{position:relative;height:30px;margin:8px 0;border-radius:12px;background:var(--panel2);border:2px solid var(--line);overflow:hidden}
-.co-bar i{position:absolute;inset:0 auto 0 0;background:#8fc98a}
-.co-bar u{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--line);opacity:.7}
-.co-bar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink);white-space:nowrap}
-html[data-theme=dark] .co-bar i{background:#3f7248}
-.co-ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.co-m{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;text-align:center;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-size:13px;line-height:1.35}
-.co-m.ready{border-color:#d9a640;background:#fff1d6;color:#5a3a08}
-.co-m.ready .dim{color:inherit}
-html[data-theme=dark] .co-m.ready{background:#4a3a1c;color:#ffe9bc}
-.co-m.lock{opacity:.8}
-.co-m .sm{min-height:44px;min-width:80px;margin-top:2px}
-.co-st{display:flex;align-items:center;min-height:30px}
-.co-prev{text-align:center;margin:8px 0 2px}
-@media (orientation:landscape) and (max-height:520px){
-  .co-ic{font-size:26px}
-  .co-bar{height:26px;margin:6px 0}
-  .co-m{padding:5px 4px;font-size:12.5px}
-}
+/* ============ VIỆC CHUNG HẰNG TUẦN (js/coop.js) ============
+   Tab trong cửa sổ Bạn bè (uwOpen); hàng người góp dùng .fr-row của css/friend.css. Màu chỉ từ token --c-*. */
+.uw .co-top{display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.uw .co-top>.ico{flex:none}
+.uw .co-top .u-h2{margin:0}
+.uw .co-prog{display:flex;flex-direction:column;gap:var(--sp-1);margin-bottom:var(--sp-3)}
+.uw .co-bar{position:relative}
+.uw .co-bar .ubar{height:14px}
+/* vạch các mốc trên thanh tiến độ */
+.uw .co-bar u{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--c-line)}
+.uw .co-ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.uw .co-m{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);text-align:center}
+.uw .co-m .fr-chips{justify-content:center}
+.uw .co-m.is-ready{border-color:var(--c-reward);background:var(--c-reward-bg)}
+.uw .co-m.is-lock,.uw .co-m.is-few{background:var(--c-surface2);box-shadow:none}
+.uw .co-me{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3)}
+.uw .co-prev{text-align:center;margin:var(--sp-3) 0 0}
+@media (max-width:560px){.uw .co-ms{grid-template-columns:1fr}}

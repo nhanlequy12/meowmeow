@@ -22,7 +22,7 @@
       Nội dung mỗi thông báo cộng dồn theo loại (mỗi loại một dòng) tới lúc đó. Gửi lịch khi người chơi rời đi (trang ẩn, thu nhỏ,
       mất tiêu điểm), gửi lại khi lịch đổi trong lúc vắng (tối đa 1 lần / 5 giây); quay lại thì gửi []. Chấm số trên thanh tác vụ
       = số việc đã tới hạn kể từ lúc rời đi.
-   3. Cài đặt: thẻ "🖥️ Ứng dụng" (bọc pwaCard), thẻ #pwacard của app.js đổi lời cho đúng.
+   3. Cài đặt (tab Ứng dụng, stAdd của js/settings-ui.js): thẻ Cửa sổ (#awcard), Thông báo Windows; thẻ #pwacard đổi lời cho đúng.
    4. Chủ đề: S.set.theme 'auto' (themeEff trong ui.js); chủ đề thực tế đổi thì gọi MXAPP.setTheme.
    5. MXAPP.ready() đúng một lần sau khung vẽ đầu tiên (dự phòng hẹn giờ khi requestAnimationFrame không chạy). */
 const AW={on:!!(window.MXAPP&&window.MXAPP.isApp!==false),msg:'',bad:0,cap:null,busy:0,sent:null,sentAt:0,away:0,awayAt:0,badge:0,th:null,ready:0,tm:0,log:[]};
@@ -193,16 +193,16 @@ function awAcc(ev){
   else if(['Space','Home','End','PageUp','PageDown','Insert','Delete','Tab'].includes(c))k=c;
   return {mods:m,key:k,acc:m.concat(k?[k]:[]).join('+'),ok:!!(k&&(m.includes('Super')||m.filter(x=>x!=='Super').length>=2))};
 }
-const awKeyTxt=a=>a?a.split('+').map(x=>'<kbd>'+esc(x==='Super'?'Win':x==='Control'?'Ctrl':x)+'</kbd>').join('<span class="aw-plus">+</span>'):'<i>đang tắt</i>';
-function awRe(){const m=$('modal'),mb=$('mbox');if(!m||m.style.display!=='flex'||!mb||!mb.querySelector('#awcard'))return;const y=mb.scrollTop;openSettings();$('mbox').scrollTop=y}
+const awKeyTxt=a=>a?a.split('+').map(x=>'<span class="kbd">'+esc(x==='Super'?'Win':x==='Control'?'Ctrl':x)+'</span>').join('<span class="aw-plus">+</span>'):'<i>đang tắt</i>';
+function awRe(){if(document.querySelector('#mbox #awcard'))stRe()}   // stRe (js/settings-ui.js) giữ tab và chỗ cuộn
 function awSet(patch,okMsg){
   if(!awApp()||AW.busy)return;
   AW.busy=1;AW.msg='Đang lưu…';AW.bad=0;awRe();
   Promise.resolve().then(()=>awX().app.set(patch)).then(r=>{
     r=r||{ok:false,err:'Không có phản hồi.'};
     if(r.cfg)try{Object.assign(awX().cfg||(awX().cfg={}),r.cfg)}catch(e){}
-    AW.msg=r.ok?(okMsg||'Đã lưu.'):'❌ '+esc(r.err||'Chưa lưu được.');AW.bad=r.ok?0:1;
-  }).catch(e=>{AW.msg='❌ '+esc(e&&e.message||e||'Chưa lưu được.');AW.bad=1})
+    AW.msg=r.ok?(okMsg||'Đã lưu.'):esc(r.err||'Chưa lưu được.');AW.bad=r.ok?0:1;
+  }).catch(e=>{AW.msg=esc(e&&e.message||e||'Chưa lưu được.');AW.bad=1})
     .then(()=>{AW.busy=0;if(typeof bgmCheck==='function')bgmCheck();if(AW.away)awSend(true);awRe()});
 }
 function awCap(on){AW.cap=on?{mods:[]}:null;window.__mxCap=!!on;AW.msg=on?'':AW.msg;AW.bad=0;awRe()}
@@ -211,56 +211,46 @@ function awTest(){
   if(!awHas('notifyNow'))return;
   AW.msg='Đang gửi…';AW.bad=0;awRe();
   Promise.resolve().then(()=>awX().notifyNow('Mèo Xu','Thông báo đang hoạt động. Mèo Xu sẽ báo khi viễn chinh xong, các bé đói, có bé lạ ghé chơi…','home'))
-    .then(r=>{r=r||{};AW.msg=r.ok===false?'❌ '+esc(r.err||'Chưa gửi được.'):'✅ Đã gửi một thông báo thử.';AW.bad=r.ok===false?1:0})
-    .catch(e=>{AW.msg='❌ '+esc(e&&e.message||e);AW.bad=1}).then(awRe);
+    .then(r=>{r=r||{};AW.msg=r.ok===false?esc(r.err||'Chưa gửi được.'):'Đã gửi một thông báo thử.';AW.bad=r.ok===false?1:0})
+    .catch(e=>{AW.msg=esc(e&&e.message||e);AW.bad=1}).then(awRe);
 }
 function awQuietSet(on){S.set.ntfq=!!on;save();if(AW.away)awSend(true);awRe()}
 function awHide(){awQuitSoon();awCall('hide')}
 function awReset(){awCall('resetWindow');AW.msg='Đã đặt lại kích thước và vị trí cửa sổ.';AW.bad=0;awRe()}
-function awAskQuit(){
-  const mb=$('mbox');AW.sy=mb?mb.scrollTop:0;
-  if(typeof mxDialog==='function'){   // hộp thoại pixel nằm trên hộp Cài đặt: Thôi thì Cài đặt còn nguyên
-    mxDialog({title:'🚪 Thoát Mèo Xu?',mascot:'ask',body:'<p>Tiến độ được lưu ngay trước khi thoát.'+(awCfg().close==='tray'?' Muốn game vẫn chạy để nhận thông báo thì chọn <b>📥 Thu vào khay</b>.':'')+'</p>',
-      buttons:[{id:'quit',label:'🚪 Thoát',kind:'danger'},{id:'no',label:'Thôi'}],cancelId:'no',defaultId:'quit'}).then(r=>{if(r.id==='quit')awQuit()});
-    return;
-  }
-  modal('<h3>🚪 Thoát Mèo Xu?</h3><div>Tiến độ được lưu ngay trước khi thoát.'+(awCfg().close==='tray'?' Muốn game vẫn chạy để nhận thông báo thì chọn <b>📥 Thu vào khay</b>.':'')+'</div>'+
-    '<div class="row" style="justify-content:center;margin-top:10px"><button class="bad" onclick="awQuit()">Thoát</button><button onclick="awBackSet()">Thôi</button></div>');
+function awAskQuit(){   // hộp thoại pixel nằm trên Cài đặt: Thôi thì Cài đặt còn nguyên
+  mxDialog({title:'Thoát Mèo Xu?',mascot:'ask',body:'<p>Tiến độ được lưu ngay trước khi thoát.'+(awCfg().close==='tray'?' Muốn game vẫn chạy để nhận thông báo thì chọn <b>Thu vào khay</b>.':'')+'</p>',
+    buttons:[{id:'quit',label:'Thoát',kind:'danger'},{id:'no',label:'Thôi'}],cancelId:'no',defaultId:'quit'}).then(r=>{if(r.id==='quit')awQuit()});
 }
-function awBackSet(){openSettings();const mb=$('mbox');if(mb)mb.scrollTop=AW.sy||0}
+function awBackSet(){openSettings()}
+// tab Ứng dụng của Cài đặt (js/settings-ui.js): thẻ Cửa sổ (#awcard), Thông báo Windows, Bản cập nhật (#aucard, js/app-update.js)
 function awCard(){
-  const c=awCfg(),B=(on,f,t,x)=>'<button style="flex:1" class="'+(on?'on':'')+'" onclick="'+f+'"'+(AW.busy?' disabled':'')+(x||'')+'>'+t+'</button>';
-  const cl=c.close==='tray'||c.close==='quit'?c.close:'ask',hk=c.hotkey||'';
+  const c=awCfg(),dis=!!AW.busy,cl=c.close==='tray'||c.close==='quit'?c.close:'ask',hk=c.hotkey||'';
+  const sw=(on,k,lb)=>stSw(on,'awSet({'+k+':true})','awSet({'+k+':false})',lb,dis);
+  const line=(lb,ctl,tip)=>'<div class="st-line"'+(tip?' data-tip="'+esc(tip)+'" tabindex="0"':'')+'><span>'+lb+'</span>'+ctl+'</div>';
   const cap=AW.cap?'<div class="aw-cap" role="status">'+(AW.cap.mods.length?awKeyTxt(AW.cap.mods.join('+'))+'<span class="aw-plus">+</span>…':'Nhấn tổ hợp phím mới…')+
-    '<small>Cần phím Win, hoặc hai phím trong Ctrl, Alt, Shift, cùng một phím khác. <kbd>Esc</kbd> để hủy.</small><button class="sm" onclick="awCap(0)">Hủy</button></div>':'';
-  return '<div id="awcard" class="card aw-card" style="flex-direction:column;align-items:stretch"><b>🖥️ Ứng dụng</b>'+
-    '<div class="aw-sec"><span class="aw-lb">Khi bấm ✕ đóng cửa sổ</span><span class="aw-v">'+(cl==='ask'?'Hỏi mỗi lần':cl==='tray'?'Thu vào khay':'Thoát hẳn')+'</span>'+
-      '<div class="row wrap">'+B(cl==='ask','awSet({close:\'ask\'})','❔ Hỏi mỗi lần')+B(cl==='tray','awSet({close:\'tray\'})','📥 Thu vào khay')+B(cl==='quit','awSet({close:\'quit\'})','🚪 Thoát hẳn')+'</div>'+
-      '<small>Thu vào khay: game vẫn chạy ngầm (biểu tượng cạnh đồng hồ) để các bé được chăm và bạn nhận thông báo.</small></div>'+
-    '<div class="aw-sec"><span class="aw-lb">Khởi động cùng Windows</span><div class="row">'+B(c.autostart,'awSet({autostart:true})','Bật')+B(!c.autostart,'awSet({autostart:false})','Tắt')+'</div>'+
-      '<small>Mở máy là Mèo Xu chạy ẩn ở khay, không hiện cửa sổ.</small></div>'+
-    '<div class="aw-sec"><span class="aw-lb">Phím tắt gọi/ẩn game</span><span class="aw-v aw-keys">'+awKeyTxt(hk)+'</span>'+
-      (cap||'<div class="row">'+B(0,'awCap(1)','⌨️ Đổi')+B(!hk,'awHotOff()','Tắt')+'</div>')+
-      '<small>Nhấn ở bất cứ đâu trong Windows để hiện hoặc ẩn Mèo Xu.</small></div>'+
-    '<div class="aw-sec"><span class="aw-lb">Luôn ở trên cùng</span><div class="row">'+B(c.onTop,'awSet({onTop:true})','Bật')+B(!c.onTop,'awSet({onTop:false})','Tắt')+'</div></div>'+
-    '<div class="aw-sec"><span class="aw-lb">Thông báo Windows</span><div class="row wrap">'+B(c.notify!==false,'awSet({notify:true})','🔔 Bật')+B(c.notify===false,'awSet({notify:false})','🔕 Tắt')+
-      (awHas('notifyNow')?'<button style="flex:1" onclick="awTest()"'+(AW.busy?' disabled':'')+'>Gửi thử</button>':'')+'</div>'+
-      '<small>Báo khi bạn không nhìn game: viễn chinh xong, bát hết mà các bé đói, bé lạ ghé chơi, bé xuất viện, bé đi lạc về, kết quả cuộc thi, quà sự kiện. Tối đa khoảng một thông báo mỗi 10 phút (trừ việc quan trọng).</small>'+
-      '<label class="aw-chk"><input type="checkbox"'+(awQuietOn()?' checked':'')+' onchange="awQuietSet(this.checked)"><span>Giờ yên tĩnh <b>23 giờ – 7 giờ</b>: việc xảy ra ban đêm báo gộp lúc 7 giờ sáng.</span></label></div>'+
-    '<div class="aw-sec"><span class="aw-lb">Nhạc khi thu vào khay</span><div class="row">'+B(!c.bgPlay,'awSet({bgPlay:false})','⏸ Dừng')+B(c.bgPlay,'awSet({bgPlay:true})','🎵 Vẫn phát')+'</div></div>'+
-    (typeof auSec==='function'&&awHas('openExternal')?auSec():'')+
-    '<div class="row wrap aw-acts"><button style="flex:1" onclick="awReset()">🔄 Đặt lại cửa sổ</button><button style="flex:1" onclick="awHide()">📥 Thu vào khay</button><button style="flex:1" class="bad" onclick="awAskQuit()">🚪 Thoát Mèo Xu</button></div>'+
-    '<div class="app-msg'+(AW.bad?' bad':AW.msg?' ok':'')+'" id="awmsg">'+AW.msg+'</div>'+
-    '<small class="aw-hint">Phím: <kbd>F11</kbd> toàn màn hình · <kbd>Ctrl</kbd>+<kbd>Q</kbd> thoát'+(hk?' · '+awKeyTxt(hk)+' gọi/ẩn game':'')+'</small></div>';
+    uBtn('Hủy','awCap(0)','t')+'<small>Cần phím Win, hoặc hai phím trong Ctrl, Alt, Shift, cùng một phím khác. '+uKbd('Esc','để hủy')+'</small></div>':'';
+  const win=stCard({id:'awcard',cls:'aw-card st-wide',ic:'gear',t:'Cửa sổ',d:'Cách đóng, khởi động và phím tắt của app.',
+    body:'<div class="st-sub"><span class="u-sub">Khi đóng cửa sổ</span>'+
+      stSeg([{t:'Hỏi mỗi lần',on:cl==='ask',act:"awSet({close:'ask'})",dis},{t:'Thu vào khay',on:cl==='tray',act:"awSet({close:'tray'})",dis,tip:'Game vẫn chạy ngầm (biểu tượng cạnh đồng hồ) để các bé được chăm và bạn nhận thông báo.'},{t:'Thoát hẳn',on:cl==='quit',act:"awSet({close:'quit'})",dis}],'Khi bấm đóng cửa sổ')+'</div>'+
+      line('Khởi động cùng Windows',sw(c.autostart,'autostart','Khởi động cùng Windows'),'Mở máy là Mèo Xu chạy ẩn ở khay, không hiện cửa sổ.')+
+      line('Luôn ở trên cùng',sw(c.onTop,'onTop','Luôn ở trên cùng'))+
+      line('Phát nhạc khi thu vào khay',sw(c.bgPlay,'bgPlay','Phát nhạc khi thu vào khay'))+
+      '<div class="st-sub" data-tip="Nhấn ở bất cứ đâu trong Windows để hiện hoặc ẩn Mèo Xu." tabindex="0"><span class="u-sub">Phím tắt gọi/ẩn game: <span class="aw-keys">'+awKeyTxt(hk)+'</span></span>'+
+        (cap||'<div class="urow">'+uBtn('Đổi phím','awCap(1)','s',dis?{dis:'Đang lưu…'}:0)+(hk?uBtn('Tắt phím tắt','awHotOff()','t',dis?{dis:'Đang lưu…'}:0):'')+'</div>')+'</div>'+
+      '<div class="urow aw-acts">'+uBtn('Đặt lại cửa sổ','awReset()','s')+uBtn('Thu vào khay','awHide()','s')+uBtn('Thoát Mèo Xu','awAskQuit()','s',{cls:'st-bad'})+'</div>'+
+      '<div class="app-msg'+(AW.bad?' bad':AW.msg?' ok':'')+'" id="awmsg">'+AW.msg+'</div>'+
+      '<p class="u-cap aw-hint">'+uKbd('F11','toàn màn hình')+' '+uKbd('Ctrl+Q','thoát')+(hk?' <span>'+awKeyTxt(hk)+' gọi/ẩn game</span>':'')+'</p>'});
+  const ntf=stCard({cls:'aw-card',ic:'bell',t:'Thông báo Windows',d:'Báo khi bạn không nhìn game; tối đa khoảng một thông báo mỗi 10 phút.',
+    tip:'Viễn chinh xong, bát hết mà các bé đói, bé lạ ghé chơi, bé xuất viện, bé đi lạc về, kết quả cuộc thi, quà sự kiện. Việc quan trọng không bị dời.',
+    side:stSw(c.notify!==false,'awSet({notify:true})','awSet({notify:false})','Thông báo Windows',dis),
+    body:line('Giờ yên tĩnh 23 giờ – 7 giờ',stSw(awQuietOn(),'awQuietSet(1)','awQuietSet(0)','Giờ yên tĩnh'),'Việc xảy ra ban đêm báo gộp lúc 7 giờ sáng.')+
+      (awHas('notifyNow')?'<div class="urow">'+uBtn('Gửi thử','awTest()','s',dis?{dis:'Đang lưu…'}:0)+'</div>':'')});
+  return win+ntf+(typeof auSec==='function'&&awHas('openExternal')?auSec():'');
 }
-const AW_PWA='<div id="pwacard" class="card" style="flex-direction:column;align-items:stretch"><b>📱 Ứng dụng và thông báo</b><small>Bạn đang chơi bằng app Mèo Xu cho Windows nên không cần cài thêm. App có <b>thông báo Windows</b> (viễn chinh xong, các bé đói, bé lạ ghé chơi…) khi bạn không nhìn game; bật tắt trong thẻ 🖥️ Ứng dụng ở trên.</small></div>';
-if(awApp()&&typeof pwaCard==='function'){
-  const P0=pwaCard;
-  pwaCard=function(){
-    const h=P0.apply(this,arguments);if(!(APP&&APP.inSet))return h;   // chỉ trong hộp Cài đặt (pwa.js có chỗ vẽ lại riêng #pwacard)
-    const i=h.indexOf('<div id="pwacard"');
-    return i<0?awCard()+h:h.slice(0,i)+awCard()+AW_PWA;
-  };
+const AW_PWA=()=>stCard({id:'pwacard',ic:'bell',t:'Ứng dụng và thông báo',d:'Bạn đang chơi bằng app Mèo Xu cho Windows nên không cần cài thêm. Bật tắt thông báo ở thẻ Thông báo Windows.'});
+if(awApp()&&typeof stAdd==='function'){
+  stAdd({tab:'app',at:20,html:awCard});
+  if(typeof pwaCard==='function')pwaCard=AW_PWA;
 }
 // bắt phím tắt mới: pha bắt trên window, đăng ký trước js/tutorial.js nên chạy trước mọi bộ chặn phím của game
 const awCapOpen=()=>!!(AW.cap&&$('modal')&&$('modal').style.display==='flex'&&$('mbox')&&$('mbox').querySelector('#awcard'));

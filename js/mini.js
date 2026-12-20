@@ -12,7 +12,8 @@
      miniAdd({id, ic, n, lv, d, daily, open, left})  đăng ký trò; open là hàm mở sảnh của trò; left (tùy chọn) trả số lượt còn.
      mgOpen(id) · mgSt(id) · mgLeft(id) · mgDaily(id) · mgBegin(id) → G={id, rew, t0, done} hoặc null · mgPay(G,{coins,xp}) → số xu thật nhận
      mgLv() cấp tính thưởng (tối đa MGC.lvCap) · mgCoin(base, per, k) = round((base + per × mgLv()) × k) · mgBest(id, khóa, điểm, nhỏ hơn là tốt?) → có phải kỷ lục
-   Giao diện: mgModal(html) (hộp rộng, lớp mgw) · mgOnStop(fn) (dừng vòng lặp, hẹn giờ khi hộp đóng hoặc hộp khác mở) · mgBackBtn() nút "‹ Quay về"
+   Giao diện (cửa sổ chung uwOpen của js/ui-kit.js, lớp mgw): mgModal(html, {ui, t, res, keys}) · mgLobby(id, o) sảnh một trò · mgPlay(id, html, o) màn chơi
+     (thanh thông tin ở header) · mgResult(id, o) màn kết quả · mgStars(sao) · mgUi(id) icon pixel của trò · mgOnStop(fn) (dừng vòng lặp, hẹn giờ khi hộp đóng hoặc hộp khác mở) · mgBackBtn() nút "‹ Quay về"
      · MINI_BOOK (mảng đoạn của chương Sổ tay "Minigame"; mỗi trò push một đoạn) · TUT_TEXT.hints.mini. */
 const MGC={daily:5,lvCap:18};
 const MINI=[];
@@ -63,7 +64,9 @@ const MGS={own:0,stop:new Map()};
 // khóa theo mã nguồn của hàm: gọi mgOnStop mỗi ván với cùng một chỗ trong code thì thay hàm cũ, không phình danh sách
 function mgOnStop(f){if(typeof f==='function')MGS.stop.set(String(f),f)}
 function mgStopAll(){MGS.stop.forEach(f=>{try{f()}catch(e){}})}
-function mgModal(h){MGS.own=1;try{modal(h)}finally{MGS.own=0}$('modal').classList.remove('mhw');$('modal').classList.add('mgw')}   // mhw: hộp rộng của Trốn tìm
+// cửa sổ minigame dựng trên cửa sổ chung (js/ui-kit.js); lớp mgw để bấm nhanh không bị chặn (ui.js).
+// o={ui: tên icon, t: tiêu đề, res: HTML bên phải header (thanh thông tin trong ván), keys: gợi ý phím}
+function mgModal(h,o){o=o||{};MGS.own=1;try{uwOpen({id:'mg',ic:o.ui||'dice',title:o.t||'Minigame',res:o.res||'',keys:o.keys,body:h,cls:'mgw'})}finally{MGS.own=0}$('modal').classList.remove('mhw')}   // mhw: hộp rộng của Trốn tìm
 {const M0=modal;modal=function(){if(!MGS.own){$('modal').classList.remove('mgw','mhw');mgStopAll()}return M0.apply(this,arguments)}}
 {const C0=closeModal;closeModal=function(){$('modal').classList.remove('mgw','mhw');mgStopAll();return C0.apply(this,arguments)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)MGS.stop.forEach(f=>{try{f(1)}catch(e){}})});
@@ -81,23 +84,50 @@ function mgAskClose(){
   const b=$('mbox')&&$('mbox').querySelector('button[onclick*="Quit()"]');if(!b)return false;
   MG_CLOSE=closeModal;try{b.click()}finally{MG_CLOSE=null}return true;
 }
-const mgBackBtn=()=>'<button class="sm mg-back" onclick="openMini()">‹ Quay về</button>';
+const mgBackBtn=()=>uBtn('‹ Quay về','openMini()','t',{cls:'mg-back'});
+// icon pixel của từng trò (ic của miniAdd là emoji, chỉ còn dùng trong Sổ tay, Admin, hộp Bỏ ván)
+const MG_UI={match:'cat',guess:'moon',catch:'bowl',run:'paw',hide:'sofa',fish:'fish',beat:'note',bead:'gem'};
+const mgUi=id=>{const o=mgInfo(id);return (o&&o.ui)||MG_UI[id]||'dice'};
+const mgLeftChip=(n,D)=>n?uChip(uIc('coin',16)+'Còn '+n+'/'+D+' ván có thưởng','rw','Bắt đầu ván có thưởng là dùng một lượt; bỏ giữa chừng thì mất lượt đó. Lượt mới lúc 0 giờ.')
+  :uChip('Hết lượt có thưởng','lock','Vẫn chơi vui được, chỉ không có thưởng. Lượt mới lúc 0 giờ.');
+// hàng sao kết quả: st sao sáng trên tổng max (mặc định 3)
+const mgStars=(st,max)=>{max=max||3;let h='';for(let i=0;i<max;i++)h+='<span'+(i<st?'':' class="off"')+'>'+uIc('star',32)+'</span>';
+  return '<div class="mg-stars" role="img" aria-label="'+st+' trên '+max+' sao">'+h+'</div>'};
+// sảnh một trò. o={how: một câu luật chơi, best: chữ kỷ lục (null: không hiện), stat: tooltip của chip kỷ lục, body: phần chọn (mức, bé…),
+//   go: onclick nút Bắt đầu (bỏ trống khi body tự có nút chính), dis: lý do chưa bắt đầu được, note: chú thích nhỏ, keys}
+function mgLobby(id,o){
+  const I=mgInfo(id)||{},chips=mgLeftChip(mgLeft(id),mgDaily(id))+(o.best!=null?uChip(uIc('trophy',16)+o.best,'',o.stat||''):'');
+  mgModal('<div class="mg-bar">'+mgBackBtn()+'<div class="urow">'+chips+'</div></div>'+(o.how?'<p class="u-sub mg-how">'+o.how+'</p>':'')+(o.body||'')+
+    (o.go?'<div class="mg-go">'+uBtn('Bắt đầu',o.go,'p',{dis:o.dis,why:1})+'</div>':'')+(o.note?'<p class="u-cap mg-note">'+o.note+'</p>':''),{ui:mgUi(id),t:I.n,keys:o.keys});
+}
+// màn chơi: thanh thông tin (chip có id để cập nhật) nằm bên phải header; o.quit là onclick nút Bỏ ván (phải chứa "Quit()" để mgAskClose tìm thấy)
+function mgPlay(id,h,o){const I=mgInfo(id)||{};
+  mgModal('<div class="mg-play">'+h+'</div>',{ui:mgUi(id),t:I.n+(o.rew?'':' · chơi vui'),keys:o.keys,res:(o.hud||[]).join('')+uBtn('Bỏ ván',o.quit,'t',{cls:'mg-quit'})})}
+// màn kết quả. o={t: câu chính, st: số sao (bỏ trống nếu trò không chấm sao), max, line: chữ phụ, coins: xu nhận (null: ván chơi vui),
+//   extra: chip thưởng khác, best: kỷ lục mới, top: HTML trên cùng (tranh vừa xong), body: HTML thêm, again/back: onclick Chơi lại / Quay về}
+function mgResult(id,o){const I=mgInfo(id)||{};
+  mgModal('<div class="mg-res">'+(o.top||'')+(o.st!=null?mgStars(o.st,o.max):'')+'<p class="u-h2">'+o.t+'</p>'+(o.line?'<p class="u-sub">'+o.line+'</p>':'')+
+    '<div class="urow mg-rw">'+(o.coins!=null?uChip(uIc('coin',16)+'+'+uN(o.coins)+' xu','rw'):uChip('Ván chơi vui, không có thưởng','lock'))+(o.extra||'')+(o.best?uChip(uIc('trophy',16)+'Kỷ lục mới','ok'):'')+'</div>'+
+    (o.body||'')+'<p class="u-cap">Còn '+mgLeft(id)+' ván có thưởng hôm nay.</p>'+
+    '<div class="urow mg-acts">'+uBtn('Chơi lại',o.again,'p')+uBtn('‹ Quay về',o.back,'s')+'</div></div>',{ui:mgUi(id),t:I.n})}
 
 function openMini(){
   if(!mgAny()){toast('🎮 Minigame mở từ cấp '+Math.min(...MINI.map(o=>o.lv||1))+'.',{icon:'🔒'});return}
   mgStopAll();   // về sảnh từ giữa một trò: dừng vòng lặp của trò đó
   const card=o=>{
-    const on=mgOpen(o.id);
-    if(!on)return '<div class="mg-card lock"><span class="mg-ic">'+o.ic+'</span><b>'+o.n+'</b><small>'+o.d+'</small><span class="mg-left">🔒 Cấp '+o.lv+'</span></div>';
-    const n=mgLeft(o.id),D=o.daily!=null?o.daily:MGC.daily;
-    return '<button class="mg-card" onclick="mgGo(\''+o.id+'\')"><span class="mg-ic">'+o.ic+'</span><b>'+o.n+'</b><small>'+o.d+'</small>'+
-      '<span class="mg-left'+(n?'':' none')+'">'+(n?'Còn '+n+' / '+D+' ván có thưởng':'Hết lượt có thưởng · chơi vui')+'</span></button>'};
-  mgModal('<h3>🎮 Minigame</h3><p class="mg-how">Chơi trong lúc chờ viễn chinh để kiếm thêm xu. Mỗi trò có vài ván có thưởng mỗi ngày (đổi lúc 0 giờ); hết lượt vẫn chơi vui được.</p>'+
-    '<div class="mg-grid">'+MINI.map(card).join('')+'</div>');
+    if(!mgOpen(o.id))return uLock(o.n,'Mở ở cấp '+o.lv);
+    const n=mgLeft(o.id);
+    return '<button type="button" class="ucard is-tap mg-card" onclick="mgGo(\''+o.id+'\')">'+uIc(mgUi(o.id),32)+
+      '<span class="mg-cn"><b>'+o.n+'</b><span class="u-cap u-2l">'+o.d+'</span></span>'+
+      (n?uChip(n+'/'+mgDaily(o.id),'rw','Còn '+n+' ván có thưởng hôm nay'):uChip('Chơi vui','lock','Hết lượt có thưởng hôm nay'))+'</button>'};
+  const n=MINI.reduce((a,o)=>a+(mgOpen(o.id)?mgLeft(o.id):0),0);
+  mgModal('<p class="u-sub mg-how">Chơi lúc chờ viễn chinh để kiếm thêm xu. Mỗi trò có vài ván có thưởng mỗi ngày, đổi lúc 0 giờ.</p>'+
+    '<div class="mg-grid">'+MINI.filter(o=>mgOpen(o.id)).concat(MINI.filter(o=>!mgOpen(o.id))).map(card).join('')+'</div>',
+    {ui:'dice',t:'Minigame',res:n?uChip(uIc('coin',16)+n+' ván có thưởng','rw','Số ván có thưởng còn lại hôm nay của mọi trò'):''});
 }
 function mgGo(id){const o=mgInfo(id);if(!o||!mgOpen(id))return;const f=typeof o.open==='function'?o.open:window[o.open];if(f)f()}
 window.openMini=openMini;window.mgGo=mgGo;
-window.mgModal=mgModal;window.mgOnStop=mgOnStop;window.mgQuit=mgQuit;window.mgAskClose=mgAskClose;window.mgBackBtn=mgBackBtn;
+window.mgModal=mgModal;window.mgLobby=mgLobby;window.mgPlay=mgPlay;window.mgResult=mgResult;window.mgStars=mgStars;window.mgUi=mgUi;window.mgOnStop=mgOnStop;window.mgQuit=mgQuit;window.mgAskClose=mgAskClose;window.mgBackBtn=mgBackBtn;
 
 /* ---------- nút trên cùng ---------- */
 {const R0=renderTop;renderTop=function(){R0.apply(this,arguments);if(!mgAny())return;

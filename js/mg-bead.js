@@ -137,38 +137,40 @@ function bqName(key){
 
 function openBead(){
   if(!mgOpen('bead')){toast('🧩 Xếp hạt cườm mở từ cấp '+MGB.lv+'.',{icon:'🔒'});return}
-  bqStop();const s=mgSt('bead'),left=mgLeft('bead'),D=mgDaily('bead');
-  const mode=k=>{const o=MGB.modes[k],b=s.b[k];
-    return '<button class="bq-mode" onclick="bqGo(\''+k+'\')"><b>'+o.n+'</b><span>'+o.N+'×'+o.N+' hạt</span>'+
-      '<span class="bq-prize">'+(left?'🪙 '+fN(beadPrize(k)):'chơi vui')+'</span>'+
-      '<small>'+(b!=null?'Kỷ lục: '+bqFmt(b):'Chưa chơi')+'</small></button>'};
-  mgModal(mgBackBtn()+'<h3>🧩 Xếp hạt cườm</h3><p class="bq-how">Số bên trái mỗi hàng và trên mỗi cột là độ dài các đoạn hạt liền nhau, theo đúng thứ tự. Tô đủ hạt để hiện mặt một bé.</p>'+
-    '<div class="bq-left'+(left?'':' none')+'">Ván có thưởng hôm nay: còn <b>'+left+' / '+D+'</b></div>'+
-    '<div class="bq-modes">'+Object.keys(MGB.modes).map(mode).join('')+'</div>'+
-    '<small class="bq-note">'+(left?'Bắt đầu ván có thưởng là dùng một lượt; bỏ giữa chừng thì mất lượt đó.':'Hết ván có thưởng hôm nay. Bạn vẫn chơi được nhưng không có xu; lượt mới lúc 0 giờ.')+
-    ' Không giới hạn thời gian; giải càng nhanh càng dễ lập kỷ lục.</small>');
+  bqStop();const s=mgSt('bead'),left=mgLeft('bead'),K=Object.keys(MGB.modes);
+  if(!MGB.modes[BQ.pick])BQ.pick=K[0];
+  const mode=k=>{const o=MGB.modes[k],b=s.b[k],sel=k===BQ.pick;
+    return '<button type="button" class="ucard is-tap mg-mode'+(sel?' is-sel':'')+'" aria-pressed="'+sel+'" onclick="bqPick(\''+k+'\')"><b>'+o.n+'</b><span class="u-cap">'+o.N+'×'+o.N+' hạt</span>'+
+      (left?uChip(uIc('coin',16)+uN(beadPrize(k)),'rw'):'')+'<span class="u-cap">'+(b!=null?'Kỷ lục '+bqFmt(b):'Chưa chơi')+'</span></button>'};
+  const b=s.b[BQ.pick];
+  mgLobby('bead',{how:'Số bên trái mỗi hàng và trên mỗi cột là độ dài các đoạn hạt liền nhau, theo đúng thứ tự. Tô đủ hạt để hiện mặt một bé.',
+    best:b!=null?bqFmt(b):null,stat:s.n?'Đã chơi '+fN(s.n)+' ván, kiếm được '+fN(s.xu)+' xu.':'',go:'bqGo(\''+BQ.pick+'\')',
+    body:'<div class="mg-modes" role="group" aria-label="Chọn mức">'+K.map(mode).join('')+'</div>',note:'Không giới hạn thời gian; giải càng nhanh càng dễ lập kỷ lục.'});
 }
+function bqPick(k){if(MGB.modes[k]){BQ.pick=k;openBead()}}
 
 function bqGo(m){
   bqStop();
   const G=beadStart(m,bqBuf);if(!G){toast('Chưa bắt đầu được ván này.',{icon:'🧩'});return}
-  const P=G.P,N=P.N,o=MGB.modes[m];
+  const P=G.P,N=P.N,o=MGB.modes[m];BQ.pick=m;
   Object.assign(BQ,{G,g:new Int8Array(N*N),hist:[],cur:0,kb:0,acc:0,t0:performance.now(),st:null});
   // cỡ ô vừa khung: điện thoại ngang thấp thì nút nằm bên phải lưới, còn lại nằm trên lưới
   const kc=Math.max(1,...P.cols.map(c=>c.length)),kr=Math.max(1,...P.rows.map(c=>c.length));
   const side=matchMedia('(orientation:landscape) and (max-height:520px)').matches,vh=window.visualViewport?visualViewport.height:innerHeight;
-  const H=(side?vh-42:vh*.88-36)-(side?10:78),W=(side?Math.min(innerWidth*.92,760):Math.min(680,innerWidth-28))-40-(side?142:0);
-  let cs=34,fs=17;for(;cs>14;cs--){fs=Math.max(9,Math.round(cs*.5));if(N*cs+kc*fs*1.2+6<=H&&N*cs+kr*fs*1.5+8<=W)break}
+  // trừ header, footer, thanh công cụ của cửa sổ chung; ô to tới 44px nếu vừa
+  const H=side?vh-100:vh-200,W=side?Math.min(innerWidth*.92,720)-170:Math.min(690,innerWidth-64);
+  let cs=44,fs=17;for(;cs>14;cs--){fs=Math.max(9,Math.round(cs*.5));if(N*cs+kc*fs*1.2+6<=H&&N*cs+kr*fs*1.5+8<=W)break}
   const grp=N%5?4:5,num=c=>(c.length?c:[0]).map(v=>'<i>'+v+'</i>').join('');
   let h='<div class="bq-corner"></div>';
   for(let c=0;c<N;c++)h+='<div class="bq-ck" id="bqk'+c+'">'+num(P.cols[c])+'</div>';
   for(let r=0;r<N;r++){h+='<div class="bq-rk" id="bqr'+r+'">'+num(P.rows[r])+'</div>';
     for(let c=0;c<N;c++)h+='<div class="bq-c'+(c%grp===grp-1?' gr':'')+(r%grp===grp-1?' gb':'')+(c?'':' l')+(r?'':' t')+'" data-i="'+(r*N+c)+'"></div>'}
-  mgModal('<div class="bq-play"><div class="bq-side"><b class="bq-t">🧩 '+o.n+(G.rew?'':' · chơi vui')+'</b><span>⏱ <b id="bqtime">0:00</b></span>'+
-    '<span class="bq-pens"><button id="bqp1" onclick="bqPen(1)">● Tô hạt</button><button id="bqp2" onclick="bqPen(2)">✕ Đánh dấu</button></span>'+
-    '<button id="bqu" onclick="bqUndo()" disabled>↶ Hoàn tác</button><button onclick="bqQuit()">Bỏ ván</button>'+
-    '<small class="bq-tip">Kéo để tô nhiều ô. Chuột phải hoặc nhấn giữ: đánh dấu ✕.</small></div>'+
-    '<div class="bq-board" id="bqb" tabindex="0" role="group" aria-label="Lưới '+N+'×'+N+'. Phím mũi tên để di chuyển, Space để tô hạt, X để đánh dấu, Z để hoàn tác." style="--cs:'+cs+'px;--fs:'+fs+'px;grid-template-columns:auto repeat('+N+',var(--cs));grid-template-rows:auto repeat('+N+',var(--cs))">'+h+'</div></div>');
+  mgPlay('bead','<div class="bq-play"><div class="bq-side">'+
+    '<span class="bq-pens" role="group" aria-label="Bút"><button type="button" class="btn-s" id="bqp1" onclick="bqPen(1)"><i class="bq-dot"></i>Tô hạt</button><button type="button" class="btn-s" id="bqp2" onclick="bqPen(2)">✕ Đánh dấu</button></span>'+
+    '<button type="button" class="btn-t" id="bqu" onclick="bqUndo()" disabled>↶ Hoàn tác</button>'+
+    '<span class="u-cap bq-tip">Kéo để tô nhiều ô. Chuột phải hoặc nhấn giữ để đánh dấu.</span></div>'+
+    '<div class="bq-board" id="bqb" tabindex="0" role="group" aria-label="Lưới '+N+'×'+N+'. Phím mũi tên để di chuyển, Space để tô hạt, X để đánh dấu, Z để hoàn tác." style="--cs:'+cs+'px;--fs:'+fs+'px;grid-template-columns:auto repeat('+N+',var(--cs));grid-template-rows:auto repeat('+N+',var(--cs))">'+h+'</div></div>',{rew:G.rew,quit:'bqQuit()',keys:[['Mũi tên','Di chuyển'],['Space','Tô'],['X','Đánh dấu'],['Z','Hoàn tác']],
+    hud:[uChip(o.n+' '+N+'×'+N,'acc'),uChip(uIc('hourglass',16)+'<b id="bqtime" class="u-num">0:00</b>')]});
   const b=$('bqb');BQ.cells=[...b.querySelectorAll('.bq-c')];
   b.addEventListener('contextmenu',e=>e.preventDefault());
   b.addEventListener('pointerdown',bqDown);b.addEventListener('pointermove',bqMove);
@@ -240,20 +242,17 @@ function bqEnd(){
   clearInterval(BQ.tm);BQ.tm=0;bqSfx(r.coins?'coin':'ok');
   const P=G.P,N=P.N,o=MGB.modes[G.m],g=BQ.g;
   const side=matchMedia('(orientation:landscape) and (max-height:520px)').matches,vh=window.visualViewport?visualViewport.height:innerHeight;
-  const ps=Math.max(8,Math.min(22,Math.floor(((side?vh-70:Math.min(300,vh*.4))-N)/N)));
+  const ps=Math.max(8,Math.min(22,Math.floor(((side?vh-240:Math.min(240,vh*.35))-N)/N)));
   const pic=Array.from(g,(v,i)=>{const c=P.col[i]||[160,103,77];
     return v===1?'<i style="--bc:rgb('+c.join(',')+');--d:'+(Math.floor(i/N)+i%N)*22+'ms"></i>':'<i class="e"></i>'}).join('');
-  mgModal('<div class="bq-end"><div class="bq-pic" style="--ps:'+ps+'px;grid-template-columns:repeat('+N+',var(--ps))" aria-hidden="true">'+pic+'</div>'+
-    '<div class="bq-endi"><h3>🎉 Xong tranh!</h3><div class="bq-who">'+faceTag(P.key,{sz:'m'})+'<b>'+esc(bqName(P.key))+'</b></div>'+
-    '<p>'+o.n+' '+N+'×'+N+' · ⏱ '+bqFmt(ms)+(r.best?' · <b>Kỷ lục mới!</b>':'')+'</p>'+
-    (G.rew?'<div class="bq-win">+🪙 '+fN(r.coins)+'</div>':'<p class="dim">Ván chơi vui, không có xu.</p>')+
-    '<small class="bq-note">Còn '+mgLeft('bead')+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap bq-btns"><button class="on" onclick="bqGo(\''+G.m+'\')">🔁 Chơi lại '+o.n+'</button><button onclick="openBead()">‹ Quay về</button></div></div></div>');
+  mgResult('bead',{top:'<div class="bq-pic" style="--ps:'+ps+'px;grid-template-columns:repeat('+N+',var(--ps))" aria-hidden="true">'+pic+'</div>',
+    t:'Xong tranh!',line:'<span class="bq-who">'+faceTag(P.key,{sz:'m'})+'<b>'+esc(bqName(P.key))+'</b></span>'+o.n+' '+N+'×'+N+' · '+bqFmt(ms),
+    coins:G.rew?r.coins:null,best:r.best,again:'bqGo(\''+G.m+'\')',back:'openBead()'});
   BQ.G=null;
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
 const bqQuit=()=>mgQuit('🧩',()=>BQ.G,openBead,bqPause,()=>{if(!BQ.t0)BQ.t0=performance.now()});
-window.openBead=openBead;window.bqGo=bqGo;window.bqPen=bqPen;window.bqUndo=bqUndo;window.bqQuit=bqQuit;
+window.openBead=openBead;window.bqPick=bqPick;window.bqGo=bqGo;window.bqPen=bqPen;window.bqUndo=bqUndo;window.bqQuit=bqQuit;
 
 MINI_BOOK.push('🧩 Xếp hạt cườm (từ cấp '+MGB.lv+'): số bên trái mỗi hàng và trên mỗi cột là độ dài các đoạn hạt liền nhau, theo đúng thứ tự; tô đủ hạt thì hiện mặt một bé. Dùng ✕ (chuột phải hoặc nhấn giữ) để đánh dấu ô chắc chắn trống. '+
   'Ba mức Dễ 8×8, Vừa 10×10, Khó 12×12, không giới hạn thời gian; ván có thưởng được '+Object.keys(MGB.modes).map(k=>MGB.modes[k].n+' '+MGB.modes[k].base+' + '+MGB.modes[k].per+' × cấp').join(', ')+' xu.');

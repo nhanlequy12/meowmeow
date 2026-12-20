@@ -18,14 +18,15 @@ html[data-theme=dark] .plgo.on{background:#5a2c3a;color:#ffd6e2}
 html[data-theme=dark] #plbar .pl-s{color:#ff9fbb}
 #plbar button{flex:none;min-height:40px}
 @media(orientation:landscape) and (max-height:520px){#plbar{left:6px;bottom:6px;padding:2px 4px 2px 8px;gap:6px}#plbar .pl-tx small{display:none}#plbar button{min-height:36px}}
-/* bảng chọn trò */
-.pl{text-align:left}
-.pl h3{padding-right:28px}
-.pl-intro{font-size:13px;margin-bottom:8px}
-.pl-card{align-items:center}
-.pl-card .pl-big{font-size:32px;width:44px;text-align:center;flex:none}
-.pl-card button{flex:none;min-width:96px}
-.pl-ros{display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.45;margin-top:4px}
-.pl-g{color:var(--good,#1c6340)}.pl-b{color:var(--bad,#a02a1a)}
-.pl-none{padding:6px 9px;border-radius:10px;border:2px dashed var(--soft)}
-@media(max-width:560px){.pl-card{flex-wrap:wrap}.pl-card button{flex:1 1 100%}}
+/* bảng chọn trò (cửa sổ chung uwOpen, màu lấy từ token) */
+.pl{display:flex;flex-direction:column;gap:var(--sp-3);text-align:left}
+.pl-intro{margin:0}
+.pl-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+button.pl-card{display:flex;align-items:center;gap:var(--sp-3);text-align:left}
+.pl-card .ico{flex:none}
+.pl-g{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-1);min-width:0}
+.pl-ros{display:flex;flex-direction:column;gap:var(--sp-2)}
+.pl-grp{display:flex;flex-direction:column;gap:var(--sp-1)}
+.pl-none{margin:0;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-btn8);border:2px dashed var(--c-line)}
+.pl-go{display:flex;flex-direction:column;align-items:flex-end}
+@media(max-width:560px){.pl-cards{grid-template-columns:1fr}.pl-go>button{width:100%}}

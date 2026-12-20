@@ -30,7 +30,7 @@ function uBar(v,max){const p=max>0?Math.max(0,Math.min(100,v/max*100)):0;return 
 // còn lại bỏ hẳn (chỉ trong phần chữ, không đụng thuộc tính như data-tip). Icon riêng của các màn này nằm ở js/icons/ic-*.js (Codex vẽ); thêm icon mới thì thêm vào đây.
 const UK_EMO={'💌':'letter','💛':'heart','🤍':'heart','💗':'heart','💖':'heart','♥':'heart','💍':'ring','🦊':'fox','🐈‍⬛':'cat','🏺':'box','🎖':'medal','🏅':'medal','🥇':'medal','🌟':'star','🔥':'flame','🌸':'blossom','🍂':'maple','🌕':'fullmoon','🌑':'moon','🔔':'bell','🏮':'lantern','🎵':'note','🎶':'note','📰':'news','🗞':'news','📅':'scroll','📌':'pin','🛡':'shield','💧':'drop','🍲':'soup','🍜':'noodle','🍵':'tea','🍙':'rice','⏱':'hourglass','💤':'zzz','🗺':'map','⚔':'sword','🤖':'robot','🐉':'serpent','🐲':'serpent','♾':'infinity','🥟':'dumpling','🧋':'bubbletea','🍨':'icecream','🥞':'pancake','🥮':'mooncake','🎃':'pumpkin','🦁':'lion','🥛':'milk','🍪':'cookie','🍤':'shrimp','🧶':'yarn','📷':'camera','📸':'camera'};
 const UK_RE=new RegExp('('+Object.keys(UK_EMO).join('|')+')\uFE0F?','gu');
-function uEmo(h){return String(h).split(/(<[^>]*>)/).map(p=>p[0]==='<'?p:p.replace(UK_RE,(m,k)=>icoTag(UK_EMO[k])).replace(/\p{Extended_Pictographic}\uFE0F?(\u200D\p{Extended_Pictographic}\uFE0F?)*\s?/gu,m=>EMO_RE.test(m)?(EMO_RE.lastIndex=0,m):'')).join('')}
+function uEmo(h){return String(h).split(/(<[^>]*>)/).map(p=>p[0]==='<'?p:p.replace(UK_RE,(m,k)=>icoTag(UK_EMO[k])).replace(/(?![♂♀©®™])\p{Extended_Pictographic}\uFE0F?(\u200D\p{Extended_Pictographic}\uFE0F?)*\s?/gu,m=>EMO_RE.test(m)?(EMO_RE.lastIndex=0,emo(m)):'')).join('')}
 const uwIs=id=>!!(UW.o&&UW.o.id===id&&$('modal').style.display==='flex');
 function uwHtml(o){
   const tabs=o.tabs&&o.tabs.length?'<nav class="uw-tabs" role="tablist">'+o.tabs.map(t=>{const sel=t.id===o.tab;
@@ -55,7 +55,7 @@ function uwOff(){const m=$('modal'),o=UW.o;m.classList.remove('uw-m');if(o&&o.cl
 {const M0=modal;modal=function(){if(!UW.drawing&&UW.o)uwOff();return M0.apply(this,arguments)}}
 {const C0=closeModal;closeModal=function(){if(UW.o)uwOff();return C0.apply(this,arguments)}}
 addEventListener('keydown',ev=>{const o=UW.o;if(!o||!o.tabs||o.tabs.length<2||$('modal').style.display!=='flex'||ev.ctrlKey||ev.altKey||ev.metaKey)return;
-  if(document.querySelector('#stsc,#ct-arm-ov,#stcontra.on'))return;const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
+  if(document.querySelector('#stsc,#ct-arm-ov,#stcontra.on,#htev'))return;const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
   const k=ev.key,d=k==='ArrowRight'||k==='e'||k==='E'?1:k==='ArrowLeft'||k==='q'||k==='Q'?-1:0;if(!d)return;
   const L=o.tabs.filter(t=>!t.lock);if(L.length<2)return;const i=L.findIndex(t=>t.id===o.tab);
   ev.preventDefault();ev.stopPropagation();uwTab(L[(i+d+L.length)%L.length].id)},true);

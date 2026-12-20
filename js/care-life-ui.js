@@ -56,24 +56,42 @@
     return result;
   };
 
+  // hộp cảnh báo và album tưởng niệm: cửa sổ chung uwOpen (js/ui-kit.js). Nút gắn sự kiện sau khi vẽ (data-care-*), nên không gọi uwDraw lại.
+  const causeChips=list=>list?.length?'<div class="urow care-cs">'+list.map(t=>uChip(esc(t),'alert')).join('')+'</div>':'';
+  if(!document.getElementById('care-css'))document.head.insertAdjacentHTML('beforeend','<style id="care-css">'+
+    '.care-w,.care-m{display:flex;flex-direction:column;gap:var(--sp-3);text-align:left}.care-w p,.care-m p{margin:0}'+
+    '.care-hd{display:flex;align-items:center;gap:var(--sp-3)}.care-hd>div{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0}'+
+    '.care-dl{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-btn8);background:var(--c-alert-bg);color:var(--c-alert);border:2px solid var(--c-alert);font-size:var(--fs-14)}'+
+    '.care-ac{display:flex;flex-wrap:wrap;gap:var(--sp-2)}.care-ac>button{flex:1 1 auto}'+
+    '.care-ph{display:flex;flex-wrap:wrap;gap:var(--sp-2)}.care-ph img{display:block;border-radius:var(--r-btn8)}.care-ph button{padding:var(--sp-1)}'+
+    '.care-em{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-6) var(--sp-4);text-align:center}'+
+    '</style>');
+
   function openWarning(uid){
     const c=S.cats.find(cat=>String(cat.uid)===uid),record=c&&S.crisis?.[c.uid];
     if(!record)return;
-    modal('<h3 data-care-profile="'+esc(c.uid)+'">⚠️ Cảnh báo chăm sóc · '+esc(c.name)+'</h3>'+causes(record.causes)+
+    const med=typeof medOpen==='function'&&medOpen(),book=typeof openHandbook==='function';
+    // nút chính: đọc cảnh báo, rồi chăm sóc khẩn cấp, rồi Nhà thuốc (hoặc hồ sơ của bé)
+    const pk=!record.deadline?'ack':!record.aid?'aid':med?'med':'det',K=k=>k===pk?'p':'s';
+    const btn=(k,attr,label)=>'<button type="button" class="btn-'+(k==='guide'?'t':K(k))+'" '+attr+'>'+label+'</button>';
+    const body='<div class="care-w" data-care-profile="'+esc(c.uid)+'">'+
+      '<div class="care-hd">'+catTag(lk(c),2)+'<div><b class="u-h2">'+esc(c.name)+'</b>'+uChip('Nguy kịch','alert')+'</div></div>'+
+      (record.causes?.length?'<div><span class="u-cap">Nguyên nhân</span>'+causeChips(record.causes)+'</div>':'')+
       (record.deadline
-        ?'<p>Hạn chăm sóc: <strong>'+esc(date(record.deadline))+'</strong>.</p>'
-        :'<p>Bấm “Đã đọc cảnh báo” thì bắt đầu đếm 24 giờ thật, kể cả khi bạn tắt game.</p>')+
-      '<p>Xử lý các nguyên nhân trên trước khi hết hạn. Hết hạn mà bé vẫn nguy kịch thì bé sẽ qua đời, không cứu lại được.</p>'+
-      '<div class="row wrap">'+(record.deadline?'':'<button type="button" class="go" data-care-ack>Đã đọc cảnh báo</button>')+
-      (record.deadline&&!record.aid?'<button type="button" class="go" data-care-aid>Chăm sóc khẩn cấp miễn phí</button>':'')+
-      '<button type="button" class="sm" data-care-details>Xem hồ sơ của bé</button>'+
-      (typeof medOpen==='function'&&medOpen()?'<button type="button" class="sm" data-care-med>Nhà thuốc &amp; Bệnh viện thú y</button>':'')+
-      (typeof openHandbook==='function'?'<button type="button" class="sm" data-care-guide>📖 Sổ tay: Chăm sóc</button>':'')+
-      '</div><p class="dim" role="status" data-care-result></p>');
+        ?'<div class="care-dl">'+uIc('hourglass',16)+'<span>Hạn chăm sóc: <strong>'+esc(date(record.deadline))+'</strong></span></div>'
+        :'<p class="u-sub">Bấm “Đã đọc cảnh báo” thì bắt đầu đếm 24 giờ thật, kể cả khi bạn tắt game.</p>')+
+      '<p class="u-sub">Xử lý các nguyên nhân trên trước khi hết hạn. Hết hạn mà bé vẫn nguy kịch thì bé sẽ qua đời, không cứu lại được.</p>'+
+      '<div class="care-ac">'+(record.deadline?'':btn('ack','data-care-ack','Đã đọc cảnh báo'))+
+      (record.deadline&&!record.aid?btn('aid','data-care-aid','Chăm sóc khẩn cấp miễn phí'):'')+
+      (med?btn('med','data-care-med','Nhà thuốc &amp; Bệnh viện'):'')+
+      btn('det','data-care-details','Xem hồ sơ của bé')+
+      (book?btn('guide','data-care-guide',uIc('book',16)+'Sổ tay: Chăm sóc'):'')+
+      '</div><p class="u-sub" role="status" data-care-result></p></div>';
+    uwOpen({id:'care-warn',ic:'warn',title:'Cảnh báo chăm sóc',body:()=>body});
     const box=$('mbox');
     box.querySelector('[data-care-details]').onclick=()=>openCat(c.uid);
-    const med=box.querySelector('[data-care-med]');
-    if(med)med.onclick=()=>openMed('care',c.uid);
+    const medB=box.querySelector('[data-care-med]');
+    if(medB)medB.onclick=()=>openMed('care',c.uid);
     const guide=box.querySelector('[data-care-guide]');
     if(guide)guide.onclick=()=>openHandbook('care');
     const aid=box.querySelector('[data-care-aid]');
@@ -100,12 +118,13 @@
 
   function openMemorial(){
     const entries=memorials().slice().sort((a,b)=>b.at-a.at);
-    modal('<h3>Album tưởng niệm</h3>'+(entries.length?entries.map((m,i)=>
-      '<section class="cd-sec"><h4>'+esc(m.name)+'</h4><p class="dim">'+
-      esc(SP[m.sp]?.n||'Bé mèo')+(ALLCOAT[m.coat]?.n?' · '+esc(ALLCOAT[m.coat].n):'')+' · '+esc(m.star)+'★ · Qua đời '+esc(date(m.at))+'</p>'+
-      (m.bond!=null?'<p class="dim">Điểm thân thiết: '+esc(m.bond)+'</p>':'')+
-      causes(m.causes)+'<div class="row wrap" data-care-photos="'+i+'"></div></section>'
-    ).join(''):'<p class="dim">Chưa có bé nào trong album tưởng niệm.</p>'));
+    const body='<div class="care-m">'+(entries.length?entries.map((m,i)=>
+      '<section class="ucard"><b class="u-h2">'+esc(m.name)+'</b><div class="urow">'+
+      uChip(esc(SP[m.sp]?.n||'Bé mèo'))+(ALLCOAT[m.coat]?.n?uChip(esc(ALLCOAT[m.coat].n)):'')+uChip(esc(m.star)+'★','rw')+
+      (m.bond!=null?uChip('Thân thiết '+esc(m.bond),'acc','Điểm thân thiết'):'')+'</div>'+
+      '<p class="u-cap">Qua đời '+esc(date(m.at))+'</p>'+causeChips(m.causes)+'<div class="care-ph" data-care-photos="'+i+'"></div></section>'
+    ).join(''):'<div class="care-em">'+uIc('heart',48)+'<p class="u-sub">Chưa có bé nào trong album tưởng niệm.</p></div>')+'</div>';
+    uwOpen({id:'care-mem',ic:'heart',title:'Album tưởng niệm',body:()=>body});
     $('mx').focus();
     for(const host of $('mbox').querySelectorAll('[data-care-photos]')){
       const entry=entries[host.dataset.carePhotos];
@@ -127,7 +146,7 @@
           if(typeof openAlbum==='function'&&typeof photoOpen==='function'&&photoOpen()){
             const button=document.createElement('button');
             button.type='button';
-            button.className='sm';
+            button.className='btn-s';
             button.onclick=()=>{
               closeModal();
               openAlbum(photo.id);

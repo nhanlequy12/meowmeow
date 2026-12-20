@@ -63,26 +63,21 @@ mgOnStop(h=>{if(h){GS.last=0;return}gsStop()});   // trang ẩn: requestAnimatio
 
 function openGuess(){
   if(!mgOpen('guess')){toast('🔍 Đoán bóng mèo mở từ cấp '+MGG.lv+'.',{icon:'🔒'});return}
-  gsStop();const s=mgSt('guess'),left=mgLeft('guess'),D=mgDaily('guess'),n=gsSeen().length,b=s.b.ok;
-  mgModal(mgBackBtn()+'<h3>🔍 Đoán bóng mèo</h3>'+
-    '<p class="gs-how">Mỗi ván '+MGG.q+' câu. Nhìn bóng đen của một bé và chọn đúng tên trong '+MGG.time+' giây. Chỉ hỏi những bé bạn đã gặp.</p>'+
-    '<div class="gs-left'+(left?'':' none')+'">Ván có thưởng hôm nay: còn <b>'+left+' / '+D+'</b></div>'+
-    '<p class="gs-rec">'+(b!=null?'Kỷ lục: <b>'+b+' / '+MGG.q+'</b> câu đúng':'Chưa có kỷ lục')+(left?' · Đúng hết: 🪙 '+fN(gsCoins(MGG.q)):'')+'</p>'+
-    (n<MGG.opt?'<small class="gs-note">Bạn mới gặp '+n+' loài; gặp thêm bé để câu hỏi đa dạng hơn.</small>':'')+
-    '<button class="on gs-go" onclick="gsGo()">▶ Bắt đầu</button>'+
-    '<small class="gs-note">'+(left?'Bắt đầu ván có thưởng là dùng một lượt; bỏ giữa chừng thì mất lượt đó.':'Hết ván có thưởng hôm nay, vẫn chơi vui được; lượt mới lúc 0 giờ.')+'</small>'+
-    (s.n?'<small class="gs-note">Đã chơi '+fN(s.n)+' ván, kiếm được 🪙 '+fN(s.xu)+'.</small>':''));
+  gsStop();const s=mgSt('guess'),left=mgLeft('guess'),n=gsSeen().length,b=s.b.ok;
+  mgLobby('guess',{how:'Mỗi ván '+MGG.q+' câu. Nhìn bóng đen của một bé và chọn đúng tên trong '+MGG.time+' giây. Chỉ hỏi những bé bạn đã gặp.',
+    best:b!=null?b+'/'+MGG.q+' câu đúng':null,stat:s.n?'Đã chơi '+fN(s.n)+' ván, kiếm được '+fN(s.xu)+' xu.':'',go:'gsGo()',keys:[['1–4','Chọn tên']],
+    body:'<div class="urow mg-rw">'+(left?uChip(uIc('coin',16)+'Đúng hết: '+uN(gsCoins(MGG.q))+' xu','rw'):'')+'</div>',
+    note:n<MGG.opt?'Bạn mới gặp '+n+' loài; gặp thêm bé để câu hỏi đa dạng hơn.':''});
 }
 function gsGo(){
   gsStop();const G=gsStart(gsSig);if(!G){toast('Chưa bắt đầu được ván này.',{icon:'🔍'});return}
   GS.G=G;
   const vh=window.visualViewport?visualViewport.height:innerHeight;GS.picH=Math.round(Math.max(100,Math.min(230,vh*.88-150)));
-  mgModal('<div class="gs-hd"><b>🔍 Câu <span id="gsn">1</span>/'+MGG.q+(G.rew?'':' · chơi vui')+'</b><span>Đúng <b id="gsok">0</b></span>'+
-    '<button class="sm" onclick="gsQuit()">Bỏ ván</button></div>'+
-    '<div class="gs-bar" aria-hidden="true"><i id="gsbar"></i></div>'+
+  mgPlay('guess','<div class="gs-bar" aria-hidden="true"><i id="gsbar"></i></div>'+
     '<div class="gs-play"><div class="gs-pic" style="--ph:'+GS.picH+'px"><canvas id="gscv" role="img" aria-label="Bóng đen của một bé mèo"></canvas><span id="gsfx" class="gs-fx"></span></div>'+
-    '<div class="gs-opts">'+[0,1,2,3].slice(0,MGG.opt).map(i=>'<button class="gs-o" id="gso'+i+'" onclick="gsPick('+i+')"><kbd>'+(i+1)+'</kbd><span></span></button>').join('')+'</div></div>'+
-    '<div class="gs-msg" id="gsmsg" aria-live="polite">Bé này là ai?</div>');
+    '<div class="gs-opts">'+[0,1,2,3].slice(0,MGG.opt).map(i=>'<button class="gs-o" id="gso'+i+'" onclick="gsPick('+i+')"><span class="kbd">'+(i+1)+'</span><span></span></button>').join('')+'</div></div>'+
+    '<div class="gs-msg" id="gsmsg" aria-live="polite">Bé này là ai?</div>',{rew:G.rew,quit:'gsQuit()',keys:[['1–4','Chọn tên']],
+    hud:[uChip('Câu <b id="gsn" class="u-num">1</b>/'+MGG.q),uChip('Đúng <b id="gsok" class="u-num">0</b>','ok')]});
   gsShow();
 }
 // vẽ bé lên canvas; dark: tô đen cả hình (viền cũng đen)
@@ -116,19 +111,14 @@ function gsPick(i){
   q.o.forEach((id,j)=>{const b=$('gso'+j);b.disabled=true;if(j===q.k)b.classList.add('ok');else if(j===i)b.classList.add('bad')});
   gsDraw(q.a,0);$('gscv').classList.add('rev');$('gsok').textContent=G.ok;
   const m=$('gsmsg');m.className='gs-msg '+(r?'ok':'bad');
-  m.innerHTML=emo(r?'❤ Đúng rồi! Đây là <b>'+gsName(q.a)+'</b>':(i<0?'⏰ Hết giờ! ':'Chưa đúng. ')+'Đây là <b>'+gsName(q.a)+'</b>');
-  if(r)$('gsfx').innerHTML=emo('❤');
+  m.innerHTML=r?uIc('heart',16)+' Đúng rồi! Đây là <b>'+gsName(q.a)+'</b>':(i<0?'Hết giờ! ':'Chưa đúng. ')+'Đây là <b>'+gsName(q.a)+'</b>';
+  if(r)$('gsfx').innerHTML=uIc('heart',32);
   if(typeof sfx==='function')sfx(r?'ok':'err');
 }
 function gsFinish(){
   const G=GS.G;if(!G)return;const r=G.r;gsStop();if(!r)return;
   if(typeof sfx==='function')sfx(r.coins?'coin':'ok');
-  const left=mgLeft('guess');
-  mgModal('<h3>🔍 Xong ván!</h3><div class="gs-score"><b>'+r.ok+'</b> / '+MGG.q+' câu đúng</div>'+
-    (r.best?'<p><b>Kỷ lục mới!</b></p>':'')+
-    (G.rew?'<div class="gs-win">+🪙 '+fN(r.coins)+'</div>':'<p class="dim">Ván chơi vui, không có xu.</p>')+
-    '<small class="gs-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="gsGo()">🔁 Chơi lại</button><button onclick="openGuess()">‹ Quay về</button></div>');
+  mgResult('guess',{t:'Xong ván!',line:'<b class="u-num">'+r.ok+'</b>/'+MGG.q+' câu đúng',coins:G.rew?r.coins:null,best:r.best,again:'gsGo()',back:'openGuess()'});
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
 const gsQuit=()=>mgQuit('🔍',()=>GS.G,openGuess,()=>{GS.pause=1;if(GS.raf){cancelAnimationFrame(GS.raf);GS.raf=0}},()=>{GS.pause=0;GS.last=0;if(GS.G&&!GS.raf)GS.raf=requestAnimationFrame(gsLoop)});

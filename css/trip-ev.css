@@ -12,18 +12,16 @@
 .tev-line{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 8px;padding:6px 10px;text-align:left;font-size:13.5px;background:var(--panel);color:var(--ink);border:3px dotted var(--gold);border-radius:12px}
 .tev-line span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tev-more{flex:none;color:var(--gold)}
-.tev-dlg{display:flex;flex-direction:column;gap:10px;padding-top:4px}
-.tev-dlg .tev-hd{padding-right:40px}
-.tev-note{text-align:center}
+.tev-dlg{display:flex;flex-direction:column;gap:var(--sp-3);text-align:left}
+.tev-dlg .usay{margin-top:var(--sp-2)}
+.tev-ub{display:flex;gap:var(--sp-2)}.tev-ub>button{flex:1 1 0;min-width:0;white-space:normal}
+.tev-note{margin:0;text-align:center}
 .tev-res{text-align:center;align-items:center}
-.tev-res h3{margin:0}
-.tev-res .tev-say{margin:0;border-radius:12px}
 .tev-pic{position:relative;display:inline-block}
-.tev-ic{position:absolute;right:-18px;top:-4px;font-size:26px}
-.tev-gain{padding:8px 14px;border-radius:12px;background:var(--panel2);border:2px solid var(--good);line-height:1.5}
-.tev-gain b{color:var(--good);font-size:16px}
-.tev-res.bad .tev-gain{border-color:var(--bad)}.tev-res.bad .tev-gain b{color:var(--bad)}
-.tev-next{min-height:44px}
+.tev-ic{position:absolute;right:-24px;top:-4px}
+.tev-gain{display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-2) var(--sp-4);border-radius:var(--r-card12);background:var(--c-ok-bg);border:2px solid var(--c-ok)}
+.tev-gain b{color:var(--c-ok);font-size:var(--fs-16)}
+.tev-res.bad .tev-gain{background:var(--c-alert-bg);border-color:var(--c-alert)}.tev-res.bad .tev-gain b{color:var(--c-alert)}
 @media (prefers-reduced-motion:no-preference){
   .tev-res.good .tev-pic{animation:tevHop .6s cubic-bezier(.3,1.4,.5,1) both}
   .tev-res.bad .tev-pic{animation:tevShake .5s ease-out both}
@@ -35,4 +33,5 @@
 @keyframes tevPop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
 @keyframes tevUp{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
 /* điện thoại ngang: hộp thoại gọn để hai nút không phải cuộn */
-@media (max-height:520px){.tev-dlg{gap:6px}.tev-res .tev-pic img{transform:scale(.8)}}
+@media (max-height:520px){.tev-dlg{gap:var(--sp-2)}}
+@media (max-width:480px){.tev-ub{flex-direction:column}}

@@ -58,19 +58,17 @@ html[data-theme=dark] #welc{border-color:#1c120c;box-shadow:0 0 0 3px var(--pane
   #welc .wc-lt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 
-/* ---- thẻ Cài đặt ---- */
-.wcs .wcs-row{display:flex;align-items:center;gap:10px;margin:6px 0 8px}
-.wcs .wcs-msc{position:relative;flex:0 0 auto;padding:4px 6px 0;min-height:44px;border-radius:14px;background:var(--panel2);border:2px solid var(--line);cursor:pointer;
-  display:flex;align-items:flex-end;justify-content:center;touch-action:manipulation}
-.wcs .wcs-msc:hover{border-color:#4e3026}
+/* ---- thẻ Cài đặt › Chung (js/welcome.js welCard, khung chung css/ui-kit.css) ---- */
+.wcs .wcs-row{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-2)}
+.wcs .wcs-msc{position:relative;flex:0 0 auto;padding:4px 6px 0;min-height:44px;border-radius:var(--r-card12);background:var(--c-surface2);border:2px solid var(--c-line);cursor:pointer;
+  display:flex;align-items:flex-end;justify-content:center;touch-action:manipulation;transition:border-color var(--t-fast) var(--ease)}
+.wcs .wcs-msc:hover{border-color:var(--c-accent-line)}
 .wcs .wcs-msc.hop .msc-cv{animation:wcHop .45s cubic-bezier(.34,1.6,.64,1)}
-.wcs .wcs-bub{position:relative;flex:1;min-width:0;background:var(--panel);border:2px solid #4e3026;border-radius:12px;padding:7px 10px;font-size:12.5px;line-height:1.4;color:var(--ink)}
-.wcs .wcs-bub::before{content:"";position:absolute;left:-8px;top:50%;margin-top:-6px;border:6px solid transparent;border-right:8px solid #4e3026;border-left:0}
-.wcs .wcs-bub.pop{animation:wcPop .28s ease-out}
-.wcs .wcs-lb{font-size:13px;font-weight:700;margin-bottom:4px}
-.wcs-hrt{position:absolute;left:50%;top:14px;font-style:normal;font-size:16px;color:#e8607e;text-shadow:0 1px 0 #4e3026;pointer-events:none;
+.wcs .wcs-bub{position:relative;flex:1;min-width:0;background:var(--c-surface);border:2px solid var(--c-line);border-radius:var(--r-card12);padding:var(--sp-2) var(--sp-3);font-size:var(--fs-14);line-height:1.4;color:var(--c-ink)}
+.wcs .wcs-bub::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-6px;border:6px solid transparent;border-right:8px solid var(--c-line);border-left:0}
+.wcs .wcs-bub.pop{animation:wcPop .18s ease-out}
+.wcs-hrt{position:absolute;left:50%;top:14px;font-style:normal;font-size:16px;color:var(--c-alert);pointer-events:none;
   opacity:0;animation:wcHrt 1.1s ease-out forwards}
-html[data-theme=dark] .wcs .wcs-bub{border-color:#1c120c}
 @keyframes wcHop{0%{transform:translateY(0)}40%{transform:translateY(-8px)}100%{transform:translateY(0)}}
 @keyframes wcPop{0%{opacity:.4;transform:scale(.96)}100%{opacity:1;transform:none}}
 @keyframes wcHrt{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-38px) scale(1.1)}}

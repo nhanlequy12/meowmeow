@@ -6,14 +6,12 @@ html[data-theme=dark] .stchip{background:#5a3a22;color:#ffe3c4}
 .stg.st-go{background:#ffe1c4;color:#7a3a10;border-color:#d08a4a}
 .stg.st-hunt{background:#dcecff;color:#1f4e85;border-color:#86b4e6}
 .stg.st-sulk{background:#ffd9d2;color:#8e1f14;border-color:#e0806e}
-.st-box{text-align:left;border:3px solid #e0a060;background:#fff4e2}
-html[data-theme=dark] .st-box{background:#4a3424}
-.st-box h4{margin:0 0 4px;font-size:15px;text-transform:none;letter-spacing:0}
-.st-why{font-size:13px;line-height:1.45;margin-bottom:6px}
-.st-row{margin:8px 0 0;font-size:13.5px;line-height:1.4}
-.st-row .bar{height:7px;margin-top:4px}
-.st-pick{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-.st-pick .sm{min-height:38px;padding:4px 9px;font-size:12.5px}
-.st-pick .st-no{opacity:.6}
-.st-self{margin-top:8px;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){.stchip{animation:none}}
+/* khung bé đi lạc trong màn chi tiết mèo (cửa sổ chung, token của css/ui-kit.css) */
+#mbox .cd-sec.st-box{border-color:var(--c-alert);background:var(--c-alert-bg)}
+.st-box h4{display:flex;align-items:center;gap:var(--sp-2)}
+.st-why{margin:0 0 var(--sp-2)}
+.st-row{margin:var(--sp-3) 0 0;font-size:var(--fs-14);line-height:1.45}
+.st-row .ubar{margin-top:var(--sp-1);background:var(--c-surface)}
+.st-pick{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2)}
+.st-self{margin:var(--sp-3) 0 0}

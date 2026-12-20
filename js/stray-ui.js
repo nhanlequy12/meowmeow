@@ -27,25 +27,28 @@ if(typeof wxBadges==='function'){const W0=wxBadges;wxBadges=function(c,full){ret
 // khung trong màn chi tiết bé đi lạc
 function straySec(c){
   const s=strayOf(c.uid),t=now(),R=ROOM[s.room]||ROOM.living;
-  const bar=(a,b)=>'<div class="bar"><i style="width:'+Math.round(clamp((t-a)/(b-a),0,1)*100)+'%;background:#e8b83a"></i></div>';
-  const helpers=S.cats.filter(o=>o!==c&&!onTrip(o.uid)).sort((a,b)=>b.en-a.en);
-  const hunt=s.hunt?(()=>{const by=catBy(s.hunt.by);return '<div class="st-row"><b>🔍 '+esc(by?by.name:'Một bé')+' đang đi tìm</b> · còn '+fmtM(s.hunt.end-t)+bar(s.hunt.end-STRAY.hunt.min*60000,s.hunt.end)+'</div>'})():
-    '<div class="st-row"><b>🔍 Nhờ một bé ở nhà đi tìm</b> <small>· '+STRAY.hunt.min+' phút, bé đi tìm tốn '+STRAY.hunt.en+'⚡</small>'+
-      (helpers.length?'<div class="st-pick">'+helpers.slice(0,8).map(o=>{const w=huntWhy(o);return '<button class="sm'+(w?' st-no':'')+'" onclick="doStrayHunt('+c.uid+','+o.uid+')"'+(w?' data-tip="'+esc(w)+'"':'')+'>'+esc(o.name)+' <small>⚡'+Math.round(o.en)+'</small></button>'}).join('')+'</div>':'<div class="dim">Không có bé nào ở nhà để đi tìm.</div>')+'</div>';
+  const bar=(a,b)=>uBar(clamp((t-a)/(b-a),0,1)*100,100);
+  const helpers=S.cats.filter(o=>o!==c&&!onTrip(o.uid)).sort((a,b)=>b.en-a.en);let first=1; // nút chính: bé đi tìm được đầu tiên
+  const hunt=s.hunt?(()=>{const by=catBy(s.hunt.by);return '<div class="st-row"><b>'+esc(by?by.name:'Một bé')+' đang đi tìm</b> · còn '+fmtM(s.hunt.end-t)+bar(s.hunt.end-STRAY.hunt.min*60000,s.hunt.end)+'</div>'})():
+    '<div class="st-row"><b>Nhờ một bé ở nhà đi tìm</b> <span class="u-cap">· '+STRAY.hunt.min+' phút, bé đi tìm tốn '+STRAY.hunt.en+' năng lượng</span>'+
+      (helpers.length?'<div class="st-pick">'+helpers.slice(0,8).map(o=>{const w=huntWhy(o),k=w||!first?'s':'p';if(!w)first=0;
+        return uBtn(esc(o.name)+' <span class="u-cap u-num">'+uIc('bolt',16)+Math.round(o.en)+'</span>','doStrayHunt('+c.uid+','+o.uid+')',k,{dis:w})}).join('')+'</div>':'<p class="u-sub">Không có bé nào ở nhà để đi tìm.</p>')+'</div>';
   const fv=favs(c),foods=FOODS.filter(f=>f.full>0&&!locked(f)).sort((a,b)=>(fv.includes(b.id)?1:0)-(fv.includes(a.id)?1:0)||a.price-b.price);
-  const lure=s.lure?'<div class="st-row"><b>🍲 Bát '+lureName(s.lure.food).toLowerCase()+' đang chờ ở '+R.n+'</b> · bé về sau '+fmtM(s.lure.end-t)+'</div>':
-    '<div class="st-row"><b>🍲 Đặt bát mồi ở '+R.n+'</b> <small>· món khoái khẩu ❤️ '+STRAY.lure.fav+' phút, món khác '+STRAY.lure.other+' phút</small><div class="st-pick">'+
-      foods.slice(0,5).map(f=>{const cost=f.price*STRAY.lure.mult;return '<button class="sm" '+(S.coins<cost?'disabled ':'')+'onclick="doStrayLure('+c.uid+',\''+f.id+'\')">'+(fv.includes(f.id)?'❤️ ':'')+f.ic+' '+f.n+' <small>'+cost+' xu</small></button>'}).join('')+(typeof gdLureBtns==='function'?gdLureBtns(c.uid):'')+'</div></div>';
-  return '<div class="cd-sec st-box"><h4>🗺 '+esc(c.name)+' đã bỏ nhà đi</h4>'+
-    '<div class="st-why">Vì <b>'+esc(s.why.join(', '))+'</b> · đi được '+fmtM(t-s.at)+' · bé vẫn an toàn và đưa về được.</div>'+
-    hunt+lure+'<div class="dim st-self">🏠 Không làm gì thì bé tự về sau '+fmtM(s.at+STRAY.back-t)+'.</div></div>';
+  const lure=s.lure?'<div class="st-row"><b>Bát '+lureName(s.lure.food).toLowerCase()+' đang chờ ở '+R.n+'</b> · bé về sau '+fmtM(s.lure.end-t)+'</div>':
+    '<div class="st-row"><b>Đặt bát mồi ở '+R.n+'</b> <span class="u-cap">· món khoái khẩu '+STRAY.lure.fav+' phút, món khác '+STRAY.lure.other+' phút</span><div class="st-pick">'+
+      foods.slice(0,5).map(f=>{const cost=f.price*STRAY.lure.mult;return uBtn((fv.includes(f.id)?uIc('heart',16):'')+f.ic+' '+f.n+' <span class="u-cap u-num">'+uN(cost)+' xu</span>','doStrayLure('+c.uid+',\''+f.id+'\')','s',
+        {dis:S.coins<cost?'Thiếu '+uN(cost-S.coins)+' xu':'',attr:fv.includes(f.id)?'data-tip="Món khoái khẩu: bé về nhanh hơn"':''})}).join('')+(typeof gdLureBtns==='function'?gdLureBtns(c.uid):'')+'</div></div>';
+  return '<div class="cd-sec st-box"><h4>'+uIc('map',16)+' '+esc(c.name)+' đã bỏ nhà đi</h4>'+
+    '<p class="st-why u-sub">Vì <b>'+esc(s.why.join(', '))+'</b> · đi được '+fmtM(t-s.at)+' · bé vẫn an toàn và đưa về được.</p>'+
+    hunt+lure+'<p class="u-cap st-self">Không làm gì thì bé tự về sau '+fmtM(s.at+STRAY.back-t)+'.</p></div>';
 }
+// màn chi tiết: sửa dòng Nơi ở (và chip nơi ở trên đầu cửa sổ), chèn khung bé đi lạc ngay dưới đầu trang .cd-head
 {const O0=openCat;openCat=function(uid){O0.apply(this,arguments);const c=catBy(uid),mb=$('mbox');if(!c||!mb)return;
   const s=strayOf(uid),h=strayHunter(uid);
-  if(s||h)mb.querySelectorAll('.cd-grid div').forEach(d=>{if(d.textContent==='Đang đi viễn chinh')d.textContent=s?'🗺 Bỏ nhà đi, đang lang thang':'🔍 Đang đi tìm '+((catBy(+h[0])||{}).name||'bạn')});
+  if(s||h)mb.querySelectorAll('.cd-grid div, .cd-loc').forEach(d=>{if(d.textContent==='Đang đi viễn chinh')d.textContent=s?'Bỏ nhà đi, đang lang thang':'Đang đi tìm '+((catBy(+h[0])||{}).name||'bạn')});
   if(!s)return;
-  const d=document.createElement('div');d.innerHTML=emo(straySec(c));const el=d.firstElementChild;
-  const ref=mb.querySelector('.cd-sec');if(ref)ref.parentElement.insertBefore(el,ref);else mb.appendChild(el);
+  const d=document.createElement('div');d.innerHTML=uEmo(straySec(c));const el=d.firstElementChild;
+  const hd=mb.querySelector('.cd-head'),ref=mb.querySelector('.cd-sec');if(hd)hd.after(el);else if(ref)ref.parentElement.insertBefore(el,ref);else mb.appendChild(el);
 }}
 function doStrayHunt(uid,uid2){const e=strayHunt(uid,uid2);if(e){toast(e,{type:'warn'});return}const o=catBy(uid2),c=catBy(uid);
   toast(o.name+' đã đi tìm '+c.name+'. Khoảng '+STRAY.hunt.min+' phút nữa hai bé về.',{icon:'🔍',title:'Đi tìm bạn',key:'hunt'});if(typeof syncEnts==='function')syncEnts();render();openCat(uid)}

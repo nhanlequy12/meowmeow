@@ -51,7 +51,7 @@ html[data-theme=dark]{
   text-shadow:var(--fx-bold)!important;font-weight:400;color:var(--c-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uw-res{display:flex;gap:var(--sp-2);flex:none}
 .uw-res .uchip{font-size:var(--fs-14)}
-.uw-tabs{display:flex;gap:var(--sp-1);padding:var(--sp-2) var(--sp-4) 0;border-bottom:2px solid var(--c-line);overflow-x:auto;scrollbar-width:none;flex:none}
+.uw-tabs{display:flex;flex-wrap:wrap;gap:var(--sp-1);padding:var(--sp-2) var(--sp-4) 0;border-bottom:2px solid var(--c-line);overflow-x:auto;scrollbar-width:none;flex:none}
 .uw-tabs::-webkit-scrollbar{display:none}
 .uw .uw-tab{position:relative;flex:none;min-height:44px;padding:var(--sp-2) var(--sp-4);border:2px solid transparent;border-bottom:0;
   border-radius:var(--r-btn8) var(--r-btn8) 0 0;background:transparent;color:var(--c-ink2);margin-bottom:-2px}
@@ -147,3 +147,5 @@ html[data-theme=dark] .uchip.is-acc{color:var(--c-ink)}
 #tip{z-index:120}
 /* chip trong thẻ hẹp: xuống dòng thay vì tràn khỏi mép thẻ */
 .ucard .uchip{max-width:100%;white-space:normal;text-align:left}
+/* nút phụ đang bật trong một hàng lựa chọn (đổi sự kiện, máy hát) */
+.uw .urow :is(.btn-s,.btn-t).is-sel{background:var(--c-surface2);border-color:var(--c-accent-line)}

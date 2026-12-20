@@ -85,36 +85,38 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)mtPause();e
 // màu trung bình của mặt (bỏ ô viền), null nếu không vẽ được
 const mtSig=k=>{try{const b=faceBuf(k);if(!b)return null;let n=0;const s=[0,0,0];
   b.c.forEach((x,i)=>{if(x&&b.r[i]!=='o'){n++;s[0]+=x[0];s[1]+=x[1];s[2]+=x[2]}});return n?s.map(v=>v/n):null}catch(e){return null}};
-function mtModal(h){MG.own=1;modal(h);MG.own=0;$('modal').classList.add('mtw')}
+// vẽ màn chơi mà không để lớp bọc modal bên dưới dừng ván vừa dựng
+function mtOwn(f){MG.own=1;try{f()}finally{MG.own=0}}
 function mtStop(){clearInterval(MG.tm);MG.tm=0;MG.G=null;MG.lock=0;MG.acc=0;MG.t0=0}
 {const M0=modal;modal=function(){if(!MG.own){$('modal').classList.remove('mtw');mtStop()}return M0.apply(this,arguments)}}
 {const C0=closeModal;closeModal=function(){$('modal').classList.remove('mtw');mtStop();return C0.apply(this,arguments)}}
 
 function openMatch(){
   if(!mtOpen()){toast('🎴 Ghép đôi mặt mèo mở từ cấp '+MT.lv+'.',{icon:'🔒'});return}
-  mtStop();const s=mtSt(),left=mtLeft();
-  const mode=k=>{const o=MT.modes[k],b=s.b[k];
-    return '<button class="mt-mode" onclick="mtGo(\''+k+'\')"><b>'+o.n+'</b><span>'+mtPairs(k)+' cặp · '+o.c+'×'+o.r+'</span>'+
-      '<span class="mt-prize">'+(left?'tới 🪙 '+fN(mtCoins(k,3)):'chơi vui')+'</span>'+
-      '<small>'+(b?'Kỷ lục: '+b.m+' lần sai · '+mtFmt(b.t):'Chưa chơi')+'</small></button>'};
-  mtModal(mgBackBtn()+'<h3>🎴 Ghép đôi mặt mèo</h3><p class="mt-how">Lật hai thẻ một lần, tìm hai mặt mèo giống nhau. Lật hết là thắng; càng ít lần lật sai càng nhiều xu.</p>'+
-    '<div class="mt-left'+(left?'':' none')+'">Ván có thưởng hôm nay: <b>'+left+' / '+MT.daily+'</b></div>'+
-    '<div class="mt-modes">'+Object.keys(MT.modes).map(mode).join('')+'</div>'+
-    '<small class="mt-note">'+(left?'Bắt đầu ván có thưởng là dùng một lượt; bỏ giữa chừng thì mất lượt đó.':'Hết ván có thưởng hôm nay. Bạn vẫn chơi được nhưng không có xu; lượt mới lúc 0 giờ.')+
-    ' Sao: lật sai không quá số cặp được ⭐⭐⭐, không quá gấp đôi được ⭐⭐.</small>'+
-    (s.n?'<small class="mt-note">Đã chơi '+fN(s.n)+' ván, thắng '+fN(s.w)+' ván, kiếm được 🪙 '+fN(s.xu)+'.</small>':''));
+  mtStop();const s=mtSt(),left=mtLeft(),K=Object.keys(MT.modes);
+  if(!MT.modes[MG.pick])MG.pick=K[0];
+  const mode=k=>{const o=MT.modes[k],b=s.b[k],sel=k===MG.pick;
+    return '<button type="button" class="ucard is-tap mg-mode'+(sel?' is-sel':'')+'" aria-pressed="'+sel+'" onclick="mtPick(\''+k+'\')"><b>'+o.n+'</b>'+
+      '<span class="u-cap">'+mtPairs(k)+' cặp · '+o.c+'×'+o.r+'</span>'+(left?uChip(uIc('coin',16)+'tới '+uN(mtCoins(k,3)),'rw'):'')+
+      '<span class="u-cap">'+(b?'Kỷ lục '+b.m+' lần sai · '+mtFmt(b.t):'Chưa chơi')+'</span></button>'};
+  const b=s.b[MG.pick];
+  mgLobby('match',{how:'Lật hai thẻ một lần, tìm hai mặt mèo giống nhau. Lật hết là thắng; càng ít lần lật sai càng nhiều xu.',
+    best:b?b.m+' lần sai · '+mtFmt(b.t):null,stat:s.n?'Đã chơi '+fN(s.n)+' ván, thắng '+fN(s.w)+' ván, kiếm được '+fN(s.xu)+' xu.':'',
+    body:'<div class="mg-modes" role="group" aria-label="Chọn mức">'+K.map(mode).join('')+'</div>',go:'mtGo(\''+MG.pick+'\')',
+    note:'Sao: lật sai không quá số cặp được 3 sao, không quá gấp đôi được 2 sao.'});
 }
+function mtPick(k){if(MT.modes[k]){MG.pick=k;openMatch()}}
 function mtGo(m){
   const G=mtStart(m,mtSig);if(!G){toast('Chưa bắt đầu được ván này.',{icon:'🎴'});return}
   Object.assign(MG,{G,up:[],got:[],miss:0,flips:0,acc:0,t0:performance.now(),lock:0});
-  const o=MT.modes[m];
-  // cỡ thẻ vừa khung: bề ngang hộp và chiều cao màn hình (điện thoại ngang thấp)
-  const vh=(window.visualViewport?visualViewport.height:innerHeight),W=Math.min(innerWidth*.92,600)-40,H=vh*.88-112;
-  const cs=Math.max(40,Math.min(96,Math.floor(Math.min(W/o.c,H/o.r))-6)),sz=cs>=60?'m':'s';
-  const cards=G.deck.map((k,i)=>'<button class="mt-card" id="mtc'+i+'" onclick="mtTap('+i+')" aria-label="Thẻ '+(i+1)+'"><span class="mt-in"><span class="mt-bk">🐾</span><span class="mt-fr">'+faceTag(k,{sz})+'</span></span></button>').join('');
-  mtModal('<div class="mt-hd"><b>🎴 '+o.n+(G.rew?'':' · chơi vui')+'</b><span>Sai <b id="mtmiss">0</b></span><span>Cặp <b id="mtgot">0</b>/'+mtPairs(m)+'</span><span id="mttime">0:00</span>'+
-    '<button class="sm" onclick="mtQuit()">Bỏ ván</button></div>'+
-    '<div class="mt-grid" style="--cs:'+cs+'px;grid-template-columns:repeat('+o.c+',var(--cs))">'+cards+'</div>');
+  const o=MT.modes[m];MG.pick=m;
+  // cỡ thẻ vừa khung: bề ngang hộp và chiều cao màn hình trừ header, footer của cửa sổ (điện thoại ngang thấp không có footer)
+  const vh=(window.visualViewport?visualViewport.height:innerHeight),small=matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+  const W=Math.min(innerWidth*.92,720)-48,H=vh-(small?96:160);
+  const cs=Math.max(44,Math.min(96,Math.floor(Math.min(W/o.c,H/o.r))-6)),sz=cs>=60?'m':'s';
+  const cards=G.deck.map((k,i)=>'<button class="mt-card" id="mtc'+i+'" onclick="mtTap('+i+')" aria-label="Thẻ '+(i+1)+'"><span class="mt-in"><span class="mt-bk">'+uIc('paw',32)+'</span><span class="mt-fr">'+faceTag(k,{sz})+'</span></span></button>').join('');
+  mtOwn(()=>mgPlay('match','<div class="mt-grid" style="--cs:'+cs+'px;grid-template-columns:repeat('+o.c+',var(--cs))">'+cards+'</div>',{rew:G.rew,quit:'mtQuit()',
+    hud:[uChip(o.n,'acc'),uChip('Sai <b id="mtmiss" class="u-num">0</b>'),uChip('Cặp <b id="mtgot" class="u-num">0</b>/'+mtPairs(m)),uChip(uIc('hourglass',16)+'<b id="mttime" class="u-num">0:00</b>')]}));
   MG.tm=setInterval(()=>{const e=$('mttime');if(!MG.G||!e){mtStop();return}e.textContent=mtFmt(mtEl())},500);
 }
 function mtTap(i){
@@ -136,17 +138,14 @@ function mtTap(i){
 function mtEnd(G,r,ms){
   if(MG.G!==G||!r)return;const miss=MG.miss;clearInterval(MG.tm);MG.tm=0;
   if(typeof sfx==='function')sfx(r.coins?'coin':'ok');
-  const o=MT.modes[G.m],left=mtLeft();
-  mtModal('<h3>🎉 Thắng rồi!</h3><div class="mt-stars">'+'⭐'.repeat(r.st)+'<span class="mt-off">'+'⭐'.repeat(3-r.st)+'</span></div>'+
-    '<p>'+o.n+' · '+miss+' lần lật sai · '+mtFmt(ms)+(r.best?' · <b>Kỷ lục mới!</b>':'')+'</p>'+
-    (G.rew?'<div class="mt-win">+🪙 '+fN(r.coins)+'</div>':'<p class="dim">Ván chơi vui, không có xu.</p>')+
-    '<small class="mt-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mtGo(\''+G.m+'\')">🔁 Chơi lại '+o.n+'</button><button onclick="openMatch()">‹ Quay về</button></div>');
+  const o=MT.modes[G.m];
+  mgResult('match',{t:'Thắng rồi!',st:r.st,line:o.n+' · '+miss+' lần lật sai · '+mtFmt(ms),coins:G.rew?r.coins:null,best:r.best,
+    again:'mtGo(\''+G.m+'\')',back:'openMatch()'});
   MG.G=null;
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
 const mtQuit=()=>mgQuit('🎴',()=>MG.G,openMatch,mtPause,mtResume);
-window.openMatch=openMatch;window.mtGo=mtGo;window.mtTap=mtTap;window.mtQuit=mtQuit;
+window.openMatch=openMatch;window.mtPick=mtPick;window.mtGo=mtGo;window.mtTap=mtTap;window.mtQuit=mtQuit;
 
 /* ---------- đăng ký vào sảnh Minigame (js/mini.js có nút 🎮 trên cùng) ---------- */
 miniAdd({id:'match',ic:'🎴',n:'Ghép đôi mặt mèo',lv:MT.lv,d:'Lật thẻ tìm hai mặt mèo giống nhau.',daily:MT.daily,open:openMatch,left:mtLeft});

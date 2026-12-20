@@ -1,6 +1,6 @@
 "use strict";
 /* ============ ÂM THANH TRONG PHÒNG (2026-12-03) ============
-   Nạp sau js/petcue.js, trước js/bgm.js. Không sửa file khác: móc là lớp bọc petCat, pwaCard và một vòng 0,25 giây đọc ents.
+   Nạp sau js/petcue.js, trước js/bgm.js. Không sửa file khác: móc là lớp bọc petCat, stAdd (thẻ Cài đặt) và một vòng 0,25 giây đọc ents.
    - Meo nhỏ khi vuốt ve (tái dùng meow() của ui.js, một chất giọng, chỉ đổi cao độ/nhịp): tối đa 1 meo mỗi 1,5 giây toàn phòng.
    - Rừ rừ nhẹ 1,2 giây ngay sau khi vuốt, và rất nhỏ cứ ~7 giây khi có bé ngủ (nap, ổ) trong phòng đang xem; tối đa một tiếng rừ rừ cùng lúc.
    - Nhai (bé có c.meal st:'eat', k khác 'w'): tiếng "rộp" ngắn ~2 lần/giây mỗi bé, tối đa 3 tiếng cùng một nhịp. Uống (k:'w'): vài tiếng "lạch cạch" nhỏ.
@@ -57,15 +57,13 @@ setInterval(()=>{try{
   else if(RS.ac.state==='running'&&n>RS.purrEnd+500&&n-RS.idleAt>8000)RS.ac.suspend().catch(()=>{});
 }catch(e){}},250);
 
-/* ---------- Cài đặt: thẻ "🐾 Âm thanh trong phòng" ---------- */
-function rsReSettings(){const m=document.getElementById('modal'),mb=document.getElementById('mbox');if(!m||m.style.display!=='flex'||!mb||!mb.querySelector('.rs-card'))return;const y=mb.scrollTop;openSettings();document.getElementById('mbox').scrollTop=y}
+/* ---------- Cài đặt › Âm thanh: thẻ "Âm thanh trong phòng" (stAdd của js/settings-ui.js) ---------- */
+function rsReSettings(){if(typeof stRe==='function')stRe()}
 function rsSet(on){S.set.rsfx=!!on;if(S.set.rsfxv==null)S.set.rsfxv=.5;save();if(on)rsMake();else if(RS.ac&&RS.ac.state==='running')RS.ac.suspend().catch(()=>{});rsReSettings()}
 function rsVolSet(v){S.set.rsfxv=Math.max(0,Math.min(1,+v));const o=document.getElementById('rsvn');if(o)o.textContent=Math.round(S.set.rsfxv*100)+'%'}
 function rsCard(){
   const on=rsOn(),v=Math.round(rsVol()*100);
-  return '<div class="card rs-card" style="flex-direction:column;align-items:stretch"><b>🔊 Âm thanh trong phòng</b>'+
-    '<div class="row"><button style="flex:1" class="'+(on?'on':'')+'" onclick="rsSet(1)">Bật</button><button style="flex:1" class="'+(on?'':'on')+'" onclick="rsSet(0)">Tắt</button></div>'+
-    '<label class="row" style="align-items:center;gap:8px"><span style="flex:none">Âm lượng</span><input type="range" min="0" max="100" value="'+v+'" oninput="rsVolSet(this.value/100)" onchange="save()" style="flex:1;min-width:0" aria-label="Âm lượng âm thanh trong phòng"'+(on?'':' disabled')+'><b id="rsvn" style="flex:none;min-width:3.2em;text-align:right">'+v+'%</b></label>'+
-    '<small>Meo nhỏ và rừ rừ khi vuốt ve, tiếng nhai, tiếng uống nước. Chỉ kêu khi bạn đang xem tab Phòng.</small></div>';
+  return stCard({cls:'rs-card',ic:'cat',t:'Âm thanh trong phòng',d:'Meo, rừ rừ khi vuốt ve, tiếng nhai, tiếng uống nước. Chỉ kêu ở tab Phòng.',
+    side:stSw(on,'rsSet(1)','rsSet(0)','Âm thanh trong phòng'),body:stVol('rsvn',v,'rsVolSet(this.value/100)','save()',!on,'Âm lượng âm thanh trong phòng')});
 }
-if(typeof pwaCard==='function'){const P0=pwaCard;pwaCard=function(){return rsCard()+P0.apply(this,arguments)}}else window.pwaCard=rsCard;
+if(typeof stAdd==='function')stAdd({tab:'snd',at:30,html:rsCard});

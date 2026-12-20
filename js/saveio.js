@@ -1,14 +1,14 @@
-/* Xuất và nhập bản lưu (chỉ chế độ chơi một mình). Nạp sau js/bgm.js và js/dialog.js; bọc pwaCard để thêm thẻ Cài đặt.
+/* Xuất và nhập bản lưu (chỉ chế độ chơi một mình). Nạp sau js/bgm.js và js/dialog.js; thẻ Cài đặt › Tài khoản & dữ liệu thêm bằng stAdd.
    Qua server.py (NET.on) thẻ ẩn hẳn: trọng tài sẽ từ chối bản sửa tay, chỉ có "Chuyển sang máy khác". */
 const SIO_MAX=5*1024*1024;
 const sioSolo=()=>!(typeof NET!=='undefined'&&NET.on);
 const sioNum=n=>(Math.round(+n)||0).toLocaleString('vi-VN');
 function saioCard(){
   if(!sioSolo())return '';
-  return '<div class="card" style="flex-direction:column;align-items:stretch"><b>💾 Sao lưu bản lưu</b>'+
-    '<div class="row wrap"><button style="flex:1" onclick="sioExport()">⬇ Xuất ra file</button><button style="flex:1" onclick="$(\'sioF\').click()">⬆ Nhập từ file</button>'+
-    '<input type="file" id="sioF" accept=".json,application/json" onchange="sioPick(this)" hidden></div>'+
-    '<small>Lưu mèo, xu, phòng, đồ… của ván này thành một file để chép sang máy khác hoặc giữ phòng hờ. Nhập file sẽ <b>thay</b> bản lưu hiện tại. Ảnh trong album không đi theo file.</small></div>';
+  return stCard({ic:'box',t:'Sao lưu bản lưu',d:'Lưu ván này thành một file để chép sang máy khác hoặc giữ phòng hờ. Nhập file sẽ <b>thay</b> bản lưu hiện tại.',
+    tip:'File gồm mèo, xu, phòng, đồ… của ván này. Ảnh trong album không đi theo file.',
+    body:'<div class="urow">'+uBtn('Xuất ra file','sioExport()','p')+uBtn('Nhập từ file',"$('sioF').click()",'s')+
+    '<input type="file" id="sioF" accept=".json,application/json" onchange="sioPick(this)" hidden></div>'});
 }
 function sioExport(){
   if(!sioSolo())return;
@@ -42,7 +42,7 @@ function sioPick(inp){
     mxConfirm('<p>Bản lưu hiện tại sẽ bị <b>thay thế</b>, không hoàn lại được. Nên bấm "Xuất ra file" để giữ bản hiện tại trước.</p>'+
       '<table style="width:100%;text-align:left"><tr><td></td><td>Hiện tại</td><td>Trong file</td></tr>'+
       row('Cấp',S.level,o.level)+row('Số mèo',S.cats.length,o.cats.length)+row('Xu',sioNum(S.coins),sioNum(o.coins))+'</table>',
-      {html:1,danger:1,title:'⚠️ Nhập bản lưu?',ok:'Thay bằng file này',cancel:'Thôi',safe:1}).then(ok=>{
+      {html:1,danger:1,title:'Nhập bản lưu?',ok:'Thay bằng file này',cancel:'Thôi',safe:1}).then(ok=>{
       if(!ok||!sioSolo())return;
       o.last=Date.now(); // mới hơn bản app đã ghi ra file (js/app.js), nếu không lúc mở lại bị khôi phục đè
       try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){return bad('Không ghi được bản lưu (bộ nhớ đầy hoặc bị chặn).')}
@@ -51,4 +51,4 @@ function sioPick(inp){
   };
   r.readAsText(f);
 }
-if(typeof pwaCard==='function'){const P1=pwaCard;pwaCard=function(){return saioCard()+P1.apply(this,arguments)}}else window.pwaCard=saioCard;
+if(typeof stAdd==='function')stAdd({tab:'data',at:20,html:saioCard});

@@ -4,9 +4,9 @@
    Nạp SAU mọi file thêm chương hoặc bọc THB_BOOK.open (tut-wx, tut-pw, tut-med) để lớp bọc này ở ngoài cùng.
    Thêm chương mới: thêm một dòng vào HB_KEY (g: nhóm, h: một dòng mô tả ngắn, k: 2–3 ý chính, **chữ** để in đậm).
    Chương không có trong HB_KEY vẫn hiện, nằm ở nhóm "Khác", không có khung Điều cần nhớ. */
-const HB_GRP=[
-  ['start','🌱 Bắt đầu'],['cats','🎁 Gacha và mèo'],['trip','🧭 Viễn chinh và tiến độ'],['wx','🌦 Thời tiết và sức khỏe'],
-  ['pw','🔌 Điện năng'],['home','🏠 Nhà cửa'],['fun','✨ Hoạt động thêm'],['net','🌐 Chơi cùng bạn'],['set','⚙ Cài đặt'],['etc','📚 Khác']];
+const HB_GRP=[   // [khóa, tên nhóm, icon pixel (uIc)]
+  ['start','Bắt đầu','leaf'],['cats','Gacha và mèo','gacha'],['trip','Viễn chinh và tiến độ','map'],['wx','Thời tiết và sức khỏe','sun'],
+  ['pw','Điện năng','bolt'],['home','Nhà cửa','house'],['fun','Hoạt động thêm','sparkle'],['net','Chơi cùng bạn','town'],['set','Cài đặt','gear'],['etc','Khác','book']];
 const HB_KEY={
   start:{g:'start',h:'Vòng chơi 10 phút',k:['Khoảng **10 phút** ghé một lần: nhận viễn chinh, cho ăn, vuốt ve.','Xu 🪙 mua mọi thứ; vé 🎟 quay một lượt gacha.','Game **tự lưu**, không cần bấm lưu.']},
   room:{g:'start',h:'Xem phòng, vuốt ve',k:['Chạm **một lần** vào mèo: vuốt ve (10 phút/bé, xu = số sao).','Chạm **hai lần** liền: khung nhìn đi theo bé.','Kéo để xem khắp phòng; ＋ － hoặc Ctrl + lăn để phóng to.']},
@@ -67,29 +67,10 @@ const HB_KEY={
   const mark=id=>{try{const o=rd();if(o[id])return;o[id]=1;localStorage.setItem(RK,JSON.stringify(o))}catch(e){}};
   const pages=()=>TUT_TEXT.book.pages.filter(p=>!p.net||(typeof NET!=='undefined'&&NET.on));
   const T=s=>esc(TUT.fill(s));
-  const md=s=>emo(T(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'));
+  const ic=h=>emo(typeof uEmo==='function'?uEmo(h):h);   // emoji: có icon pixel thì đổi, không có thì bỏ (Sổ tay vẽ sau modal nên tự đổi)
+  const md=s=>ic(T(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'));
   const strip=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
-  const st=document.createElement('style');st.textContent=`
-    .hb-q{width:100%;box-sizing:border-box;margin:0 0 8px;padding:8px 10px;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:10px}
-    .hb-sec{margin:10px 0 4px;font-size:13px;font-weight:800;color:var(--ink);letter-spacing:.2px}
-    .hb-sec:first-of-type{margin-top:2px}
-    .thb-chapter .hb-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
-    .thb-chapter .hb-h{font-size:11px;color:var(--dim);font-weight:400;overflow-wrap:anywhere}
-    .hb-new{display:inline-block;margin-left:5px;vertical-align:1px;font-size:9px;font-weight:800;line-height:1;padding:2px 4px;border-radius:6px;background:#e5484d;color:#fff}
-    .hb-none{margin:12px 0;color:var(--dim);text-align:center}
-    .hb-key{margin:4px 0 10px;padding:9px 11px 9px 12px;border:2px solid var(--line);border-left:6px solid #e0a43a;border-radius:12px;background:color-mix(in srgb,#ffd36b 22%,var(--panel))}
-    .hb-key h4{margin:0 0 5px;font-size:14px}
-    .hb-key ul{margin:0;padding-left:18px}
-    .hb-key li{margin:3px 0;line-height:1.4}
-    .hb-key b,.thb-page .hb-n{color:#a3401f}
-    html[data-theme=dark] .hb-key b,html[data-theme=dark] .thb-page .hb-n{color:#ffb38a}
-    .hb-more>summary{cursor:pointer;list-style:none;padding:8px 10px;border:2px dashed var(--line);border-radius:10px;font-weight:700;font-size:13px;text-align:center}
-    .hb-more>summary::-webkit-details-marker{display:none}
-    .hb-more[open]>summary{margin-bottom:4px}
-    .thb-page>p{padding:6px 0 6px 10px;border-left:3px solid var(--line);margin:8px 0}
-    .thb-page .hb-lead{display:block;margin-bottom:1px}
-    @media (max-height:520px) and (orientation:landscape){.hb-key{padding:7px 9px}.hb-key li{margin:1px 0}.thb-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  `;document.head.appendChild(st);
+  // CSS: css/settings.css (phần Sổ tay)
   // in đậm nhãn đầu đoạn ("Phòng lạnh (dưới 20°C): …") và các con số có đơn vị, chỉ trong nút chữ nên không làm hỏng HTML
   const NUM=/([+−\-]?\d[\d.,]*\s?(?:–\s?\d[\d.,]*\s?)?(?:%|°C|xu|vé|phút|giờ|ngày|lượt|chai|suất|điểm|tim|bé|lần|cổng|tấm)(?![\p{L}]))|(cấp \d+)/gu;
   function deco(el){
@@ -111,15 +92,15 @@ const HB_KEY={
     const btn=([p,i])=>{const K=HB_KEY[p.id],txt=strip(p.t+' '+(K?K.h+' '+K.k.join(' '):'')+' '+(p.p||[]).join(' '));
       return '<button class="thb-chapter" data-q="'+esc(txt)+'" onclick="THB_BOOK.chapter('+i+')"><span class="thb-icon" aria-hidden="true">'+T(p.ic)+'</span>'+
         '<span class="hb-tx"><span class="thb-label">'+T(p.t)+(R[p.id]?'':'<span class="hb-new">MỚI</span>')+'</span>'+(K?'<span class="hb-h">'+T(K.h)+'</span>':'')+'</span></button>'};
-    const html='<input class="hb-q" type="search" placeholder="🔎 Tìm trong Sổ tay (ví dụ: lạnh, vé, sạc)" oninput="HB_find(this.value)">'+
-      HB_GRP.filter(([k])=>by[k]).map(([k,n])=>'<div class="hb-grp"><div class="hb-sec">'+emo(esc(n))+'</div><div class="thb-grid">'+by[k].map(btn).join('')+'</div></div>').join('')+
-      '<div class="hb-none" style="display:none">Không tìm thấy chương nào.</div>';
-    const w=document.createElement('div');w.className='hb-idx';w.innerHTML=emo(html);g.replaceWith(w);
+    const html='<label class="hb-qw">'+uIc('book',16)+'<input class="hb-q" type="search" placeholder="Tìm trong Sổ tay (ví dụ: lạnh, vé, sạc)" aria-label="Tìm trong Sổ tay" oninput="HB_find(this.value)"></label>'+
+      HB_GRP.filter(([k])=>by[k]).map(([k,n,c])=>'<section class="hb-grp"><h4 class="hb-sec">'+uIc(c,16)+esc(n)+'</h4><div class="thb-grid">'+by[k].map(btn).join('')+'</div></section>').join('')+
+      '<p class="hb-none u-sub" hidden>Không tìm thấy chương nào.</p>';
+    const w=document.createElement('div');w.className='hb-idx';w.innerHTML=ic(html);g.replaceWith(w);
   }
   window.HB_find=function(q){
     const s=strip(q).trim(),bk=document.querySelector('#mbox .hb-idx');if(!bk)return;let any=0;
     bk.querySelectorAll('.hb-grp').forEach(gr=>{let n=0;gr.querySelectorAll('.thb-chapter').forEach(b=>{const ok=!s||s.split(/\s+/).every(w=>b.dataset.q.includes(w));b.style.display=ok?'':'none';if(ok)n++});gr.style.display=n?'':'none';any+=n});
-    bk.querySelector('.hb-none').style.display=any?'none':'';
+    bk.querySelector('.hb-none').hidden=!!any;
   };
   function chapter(bk,p){
     mark(p.id);
@@ -127,11 +108,11 @@ const HB_KEY={
     if(!p.html)deco(pg);
     const K=HB_KEY[p.id];if(!K)return;
     const box=document.createElement('div');box.className='hb-key';
-    box.innerHTML='<h4>'+emo('⭐')+' Điều cần nhớ</h4><ul>'+K.k.map(s=>'<li>'+md(s)+'</li>').join('')+'</ul>';
+    box.innerHTML='<h4>'+uIc('star',16)+' Điều cần nhớ</h4><ul>'+K.k.map(s=>'<li>'+md(s)+'</li>').join('')+'</ul>';
     pg.before(box);
     const long=(p.html?pg.textContent.length:(p.p||[]).join('').length)>500;
     const d=document.createElement('details');d.className='hb-more';if(!long)d.open=true;
-    d.innerHTML='<summary>📄 Đọc chi tiết đầy đủ</summary>';d.querySelector('summary').innerHTML=emo('📄 Đọc chi tiết đầy đủ');
+    d.innerHTML='<summary>'+uIc('scroll',16)+' Đọc chi tiết đầy đủ</summary>';
     pg.before(d);d.appendChild(pg);
   }
   const open0=THB_BOOK.open;

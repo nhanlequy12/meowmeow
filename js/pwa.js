@@ -78,32 +78,29 @@ function pushSub(){
       return s&&k&&k!==j.key?s.unsubscribe().then(()=>null):s;                    // máy chủ đã đổi khóa (thư mục data bị xóa): đăng ký lại
     }).then(s=>s||PWA.reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uDec(j.key)}));
   }).then(s=>api('push/sub',{id:NET.pl.id,tok:NET.pl.tok,endpoint:s.endpoint}).then(()=>{PWA.sub=s;PWA.push=true;setTimeout(netSync,300)}))   // đồng bộ ngay để máy chủ có kế hoạch thông báo
-    .catch(()=>{PWA.push=false}).then(()=>{PWA.busy=false;if($('pwacard'))$('pwacard').outerHTML=pwaCard()});
+    .catch(()=>{PWA.push=false}).then(()=>{PWA.busy=false;stRe()});
 }
 
-/* ---------- mục trong hộp Cài đặt ---------- */
+/* ---------- mục trong hộp Cài đặt (tab Ứng dụng, js/settings-ui.js) ---------- */
 function pwaCard(){
-  const L=[],B=[];
+  const sw=(on,dis,cap)=>'<div class="st-line"><span>Thông báo</span>'+stSw(on,'ntfEnable()','ntfDisable()','Thông báo',dis)+(on?uBtn('Gửi thử','ntfTest()','s'):'')+'</div>'+(cap?'<p class="u-cap">'+cap+'</p>':'');
+  let d='Game báo khi viễn chinh xong, vào lúc bạn không nhìn game.',b='',tip='';
   if(!pwaOK()){
-    L.push('Cài game thành ứng dụng và nhận thông báo chỉ dùng được khi mở game bằng địa chỉ <b>https://</b> hoặc ngay trên máy chạy máy chủ. Địa chỉ dạng số như 192.168… thì trình duyệt không cho phép.');
+    d='Chỉ dùng được khi mở game bằng địa chỉ https:// hoặc ngay trên máy chạy máy chủ.';
+    tip='Cài game thành ứng dụng và nhận thông báo chỉ dùng được khi mở game bằng địa chỉ https:// hoặc ngay trên máy chạy máy chủ. Địa chỉ dạng số như 192.168… thì trình duyệt không cho phép.';
   }else{
-    if(pwaApp())L.push('Bạn đang mở Mèo Xu dưới dạng ứng dụng đã cài.');
-    else if(PWA.ask)B.push('<button style="flex:1 1 100%" class="on" onclick="pwaInstall()">📲 Cài ứng dụng</button>');   // nút cài nằm riêng một hàng, hai nút thông báo ở hàng dưới
-    else L.push(pwaIOS()?'Cài lên iPhone, iPad: bấm nút Chia sẻ của Safari rồi chọn "Thêm vào MH chính".':'Cài thành ứng dụng: mở menu của trình duyệt, chọn "Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính".');
-    if(!('Notification' in window))L.push(pwaIOS()&&!pwaApp()?'Thông báo: trên iPhone, iPad phải thêm game vào màn hình chính rồi mở từ biểu tượng đó thì mới bật được.':'Trình duyệt này không hỗ trợ thông báo.');
-    else if(!PWA.reg)L.push('Đang chuẩn bị thông báo, mở lại Cài đặt sau vài giây.');
-    else if(Notification.permission==='denied')L.push('Thông báo: trình duyệt đang chặn thông báo của trang này. Mở lại quyền ở biểu tượng cạnh thanh địa chỉ rồi quay lại đây.');
-    else if(ntfOn()){
-      B.push('<button style="flex:1" onclick="ntfTest()">🔔 Gửi thử</button><button style="flex:1" onclick="ntfDisable()">Tắt thông báo</button>');
-      L.push('Thông báo đang bật: game báo khi viễn chinh xong, vào lúc bạn không nhìn game. '+
-        (PWA.push?'Tắt hẳn game vẫn nhận được, do máy chủ gửi tới.':NET.on?'Tắt hẳn game thì chưa nhận được, vì máy chủ chưa gửi được thông báo tới trình duyệt này.':'Tắt hẳn game thì không nhận được; muốn vậy phải chơi cùng bạn bè qua máy chủ.'));
-    }else{
-      B.push('<button style="flex:1" class="on" onclick="ntfEnable()">🔔 Bật thông báo</button>');
-      L.push('Bật thông báo để game báo khi viễn chinh xong.');
-    }
+    if(pwaApp())b+='<div class="st-line"><span>Ứng dụng</span>'+uChip('Đã cài','ok')+'</div>';
+    else if(PWA.ask)b+='<div class="st-line"><span>Ứng dụng</span>'+uBtn('Cài ứng dụng','pwaInstall()','p')+'</div>';
+    else b+='<div class="st-line"><span>Ứng dụng</span><span class="u-cap">'+(pwaIOS()?'Safari: bấm Chia sẻ rồi chọn "Thêm vào MH chính".':'Menu trình duyệt › "Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính".')+'</span></div>';
+    if(!('Notification' in window))b+=sw(0,1,pwaIOS()&&!pwaApp()?'Trên iPhone, iPad phải thêm game vào màn hình chính rồi mở từ biểu tượng đó thì mới bật được.':'Trình duyệt này không hỗ trợ thông báo.');
+    else if(!PWA.reg)b+=sw(0,1,'Đang chuẩn bị thông báo, mở lại Cài đặt sau vài giây.');
+    else if(Notification.permission==='denied')b+=sw(0,1,'Trình duyệt đang chặn thông báo của trang này. Mở lại quyền ở biểu tượng cạnh thanh địa chỉ rồi quay lại đây.');
+    else b+=sw(ntfOn(),0,ntfOn()?(PWA.push?'Tắt hẳn game vẫn nhận được, do máy chủ gửi tới.':NET.on?'Tắt hẳn game thì chưa nhận được: máy chủ chưa gửi được thông báo tới trình duyệt này.':'Tắt hẳn game thì không nhận được; muốn vậy phải chơi cùng bạn bè qua máy chủ.'):'');
   }
-  return '<div id="pwacard" class="card" style="flex-direction:column;align-items:stretch"><b>📱 Ứng dụng và thông báo</b>'+(B.length?'<div class="row wrap">'+B.join('')+'</div>':'')+'<small>'+L.join('<br>')+'</small></div>';
+  return stCard({id:'pwacard',ic:'bell',t:'Ứng dụng và thông báo',d,tip,body:b});
 }
+// gọi theo tên: app.js, app-win.js thay pwaCard bằng dòng giải thích khi chạy trong app
+if(typeof stAdd==='function')stAdd({tab:'app',at:30,html:()=>pwaCard()});
 function pwaInstall(){
   if(!PWA.ask)return;const a=PWA.ask;PWA.ask=null;
   a.prompt();(a.userChoice||Promise.resolve()).then(()=>openSettings()).catch(()=>{});
@@ -130,7 +127,7 @@ function ntfTest(){
 function pwaTheme(){const m=document.querySelector('meta[name=theme-color]'),c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();if(m&&c)m.setAttribute('content',c)}
 {const st=setTheme;setTheme=function(t){st(t);pwaTheme()}}
 pwaTheme();
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.ask=e;if($('pwacard'))$('pwacard').outerHTML=pwaCard()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.ask=e;stRe()});
 window.addEventListener('appinstalled',()=>{PWA.ask=null});
 if(pwaOK()){
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{PWA.reg=r;if(ntfOn())pushSub()}).catch(()=>{});

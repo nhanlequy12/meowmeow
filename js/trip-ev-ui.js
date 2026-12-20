@@ -28,19 +28,29 @@ const tevMsg=(x,k)=>'<div class="tev-hd">'+catTag(lk(x.c),k)+'<div class="g"><b>
   if(!tripEvOpen().length||S.trips.some(p=>p&&now()>=p.end))return; // có bé đã về thì ui.js tự thêm ❗
   const b=document.querySelector('#tabs button[onclick="setTab(\'trip\')"]');if(b&&!b.dataset.tev){b.dataset.tev=1;b.insertAdjacentHTML('beforeend',' ❗');emoEl(b)}}}
 
+// hộp tin nhắn và kết quả: cửa sổ chung uwOpen (js/ui-kit.js, id 'tripev'); thẻ ở tab Viễn chinh và dòng tin ở tab Phòng giữ kiểu cũ
+function tevOddsUw(x){
+  const o=tripEvOdds(x.p,x.c),w=tevWord(o.p),K={hi:'ok',ok:'ok',mid:'rw',lo:'alert'}[w[1]];
+  return '<div class="urow tev-uo">'+uChip(uIc('dice',16)+'Cơ hội khi liều: <b>'+w[0]+' ('+Math.round(o.p*100)+'%)</b>',K)+
+    o.good.map(t=>uChip('▲ '+esc(t),'ok','Thuộc tính giúp bé')).join('')+o.bad.map(t=>uChip('▼ '+esc(t),'alert','Thuộc tính cản bé')).join('')+'</div>';
+}
 function openTripEv(slot){
   const L=tripEvOpen(),x=L.find(x=>x.slot===slot)||L[0];
   if(!x){toast('Không còn tin nhắn nào đang chờ.',{type:'trip',key:'tripev0'});return}
-  modal('<div class="tev-dlg">'+tevMsg(x,2)+tevOddsHtml(x)+tevBtns(x)+'<div class="dim tev-note">Chỉ chọn được một lần. Bạn không chọn thì '+esc(x.c.name)+' chọn cách an toàn.</div></div>');
+  const body='<div class="tev-dlg"><div class="tev-hd">'+catTag(lk(x.c),2)+'<div class="g"><b class="u-h2">'+x.E.n+'</b><div class="u-sub">'+esc(x.c.name)+' nhắn từ '+DEST[x.p.dest].n+'</div><div class="usay">“'+x.E.say+'”</div></div></div>'+
+    tevOddsUw(x)+'<div class="tev-ub">'+uBtn(uIc('shield',16)+x.E.la,'tevGo('+x.slot+",'a')",'s')+uBtn(uIc('dice',16)+x.E.lb,'tevGo('+x.slot+",'b')",'p')+'</div>'+
+    '<p class="u-cap tev-note">Chỉ chọn được một lần. Bạn không chọn thì '+esc(x.c.name)+' chọn cách an toàn.</p></div>';
+  uwOpen({id:'tripev',ic:'letter',title:'Tin nhắn viễn chinh',body:()=>body});
 }
 function tevGo(slot,k){
   const r=tripEvPick(slot,k);
   if(r.err){closeModal();render();toast(r.err,{type:'warn',key:'tripev0'});return}
   const bad=k==='b'&&!r.win,left=tripEvOpen();render();
-  modal('<div class="tev-dlg tev-res '+(bad?'bad':'good')+'"><div class="tev-pic">'+catTag(lk(r.c),2)+'<span class="tev-ic">'+(bad?'💦':k==='b'?'🎉':'🐾')+'</span></div>'+
-    '<h3>'+(k==='a'?'An toàn là trên hết':r.win?'Liều mà trúng!':'Hụt mất rồi')+'</h3><div class="tev-say">“'+r.text+'”</div>'+
-    '<div class="tev-gain">Tính khi nhận quà của chuyến này:<br><b>'+r.gain+'</b></div>'+
-    (left.length?'<button class="go tev-next" onclick="openTripEv('+left[0].slot+')">💬 Đọc tin tiếp theo ('+left.length+')</button>':'')+'</div>');
+  const body='<div class="tev-dlg tev-res '+(bad?'bad':'good')+'"><div class="tev-pic">'+catTag(lk(r.c),2)+'<span class="tev-ic">'+uIc(bad?'drop':k==='b'?'party':'paw',32)+'</span></div>'+
+    '<b class="u-h2">'+(k==='a'?'An toàn là trên hết':r.win?'Liều mà trúng!':'Hụt mất rồi')+'</b><div class="usay">“'+r.text+'”</div>'+
+    '<div class="tev-gain"><span class="u-cap">Tính khi nhận quà của chuyến này</span><b>'+r.gain+'</b></div>'+
+    (left.length?uBtn(uIc('letter',16)+'Đọc tin tiếp theo ('+left.length+')','openTripEv('+left[0].slot+')','p',{cls:'tev-next'}):'')+'</div>';
+  uwOpen({id:'tripev',ic:'letter',title:'Kết quả',body:()=>body});
   if(typeof sfx==='function')sfx(bad?'err':'ok');
 }
 

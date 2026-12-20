@@ -62,12 +62,25 @@ function ciClaim(){
   toast('Ngày '+(i+1)+' trong vòng 7 ngày'+(r.t?' · +'+r.t+' vé 🎟':'')+' · chuỗi '+c.st+' ngày liên tục',{type:'level',title:'📅 Điểm danh',coins:r.c,icon:'📅'});
   openQuests();render();
 }
+// thẻ nhiệm vụ dùng chung (js/event-ui.js cũng dùng): o={ic tên icon, t, p, n, cap, rew HTML chip, act HTML nút, got}
+function qCard(o){
+  return '<div class="ucard'+(o.got?' is-off':'')+'" style="display:flex;align-items:center;gap:var(--sp-3)"><span style="flex:none">'+uIc(o.ic||'scroll',32)+'</span>'+
+    '<div style="flex:1;min-width:0;display:grid;gap:var(--sp-1)"><b class="u-2l">'+o.t+'</b>'+(o.n?uBar(o.p,o.n):'')+
+    '<span class="urow">'+(o.cap?'<span class="u-cap u-num">'+o.cap+'</span>':'')+(o.rew||'')+'</span></div><div style="flex:none">'+o.act+'</div></div>';
+}
+// nút nhận: đã nhận → chip; xong → nút (kind 'p' cho nút chính duy nhất của tab); chưa xong → nút tắt kèm lý do
+const qAct=(got,done,on,kind,why)=>got?uChip(uIc('check',16)+'Đã nhận','ok'):done?uBtn('Nhận',on,kind):uBtn('Nhận','','s',{dis:why||'Chưa xong'});
+const qRewChip=(c,t)=>uChip(uIc('coin',16)+uN(c),'rw')+(t?uChip(uIc('ticket',16)+'+'+t,'rw'):'');
+const Q_IC={wish:'sparkle',trip:'pack',feed:'bowl',pet:'paw',catch:'bfly',tripcoin:'coin',gacha:'gacha',fav:'heart',buy:'sofa',play:'yarn',mini:'dice',match:'dice'};
 function ciBox(){
   const k=ciDone(),ready=ciReady();
-  return '<div class="qhd"><b>📅 Điểm danh 7 ngày</b> <small class="dim">· chuỗi '+(ciS().st||0)+' ngày'+(ready?' · bỏ lỡ một ngày là quay về Ngày 1':'')+'</small></div><div class="cig">'+
-    [0,1,2,3,4,5,6].map(i=>{const r=ciRew(i),st=i<k?' got':i===k&&ready?' now':'';
-      return '<div class="cid'+st+'"><small>Ngày '+(i+1)+'</small><b>'+(i<k?'✅':'🪙')+'</b><small>'+fmtN(r.c)+(r.t?'<br>+'+r.t+' 🎟':'')+'</small></div>'}).join('')+'</div>'+
-    (ready?'<button class="go" style="width:100%;margin:6px 0 2px" onclick="ciClaim()">📅 Điểm danh hôm nay</button>':'<div class="dim" style="margin:4px 2px">Đã điểm danh hôm nay. Mai quay lại nhé.</div>');
+  return '<div class="urow" style="margin-bottom:var(--sp-3)">'+uChip(uIc('flame',16)+'Chuỗi '+(ciS().st||0)+' ngày','acc','Điểm danh liền nhiều ngày để giữ chuỗi. Bỏ lỡ một ngày là quay về Ngày 1.')+
+    '<span class="u-cap">Vòng 7 ngày, ngày 7 thưởng lớn nhất</span></div>'+
+    '<div class="ugrid" style="grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--sp-2)">'+
+    [0,1,2,3,4,5,6].map(i=>{const r=ciRew(i),got=i<k,now=i===k&&ready;
+      return '<div class="ucard'+(got?' is-off':now?' is-sel':'')+'" style="display:grid;justify-items:center;gap:var(--sp-1);padding:var(--sp-2);text-align:center">'+
+        '<span class="u-cap">Ngày '+(i+1)+'</span>'+uIc(got?'check':i===6?'gift':'coin',32)+'<b class="u-num">'+uN(r.c)+'</b>'+(r.t?uChip(uIc('ticket',16)+'+'+r.t,'rw'):'')+'</div>'}).join('')+'</div>'+
+    '<div style="margin-top:var(--sp-4)">'+(ready?uBtn(uIc('scroll',16)+'Điểm danh hôm nay','ciClaim()','p'):'<p class="u-sub" style="margin:0">Đã điểm danh hôm nay. Mai quay lại nhé.</p>')+'</div>';
 }
 const qReady=()=>!qOn()||!S.q?0:[...(S.q.h||[]),...(S.q.d||[])].filter(x=>x.p>=x.n&&!x.got).length+(S.q.d&&S.q.d.every(x=>x.got)&&!S.q.all?1:0)+(ciReady()?1:0);
 onAct=(k,v)=>{
@@ -85,18 +98,34 @@ function qClaim(w,i){
   toast(Q_DEF[x.k].t(x.n)+(x.tk?' · +1 vé':''),{type:'coin',title:'Nhận thưởng nhiệm vụ',coins:c});openQuests();render();
 }
 function qLeft(w){const d=qDate(),e=new Date(d);if(w==='h')e.setHours(d.getHours()+1,0,0,0);else e.setHours(24,0,0,0);const m=Math.ceil((e-d)/60000);return m>60?Math.floor(m/60)+' giờ'+(m%60?' '+(m%60)+' phút':''):m+' phút'}
-function qRow(w,x,i,rew){
-  const D=Q_DEF[x.k],done=x.p>=x.n;
-  return '<div class="card qrow'+(x.got?' qgot':'')+'"><div class="qic">'+D.ic+'</div><div class="g"><b>'+D.t(x.n)+'</b><div class="bar"><i style="width:'+Math.round(x.p/x.n*100)+'%"></i></div><small>'+(x.k==='tripcoin'?fmtN(x.p)+'/'+fmtN(x.n):x.p+'/'+x.n)+' · thưởng 🪙 '+fmtN(rew)+(x.tk?' + 1 🎟':'')+'</small></div>'+
-    (x.got?'<span class="dim">✅ Đã nhận</span>':'<button class="sm'+(done?' on':'')+'" '+(done?'':'disabled')+' onclick="qClaim(\''+w+'\','+i+')">'+(done?'Nhận':Math.floor(x.p/x.n*100)+'%')+'</button>')+'</div>';
+function qRow(w,x,i,rew,kind){
+  const D=Q_DEF[x.k],done=x.p>=x.n,cnt=x.k==='tripcoin'?uN(x.p)+'/'+uN(x.n):x.p+'/'+x.n;
+  return qCard({ic:Q_IC[x.k],t:D.t(x.n),p:x.p,n:x.n,cap:cnt,rew:qRewChip(rew,x.tk?1:0),got:x.got,act:qAct(x.got,done,'qClaim(\''+w+'\','+i+')',kind,'Còn '+(x.k==='tripcoin'?uN(x.n-x.p):x.n-x.p)+' nữa')});
 }
+// mỗi tab một nút chính: nút Nhận đầu tiên bấm được
+function qList(w,L,rew,extra){let p=0;const k=x=>!x.got&&x.p>=x.n&&!p++?'p':'s';
+  return L.map((x,i)=>qRow(w,x,i,rew,k(x))).join('')+(extra?extra(p?'s':'p'):'')}
+const qCanH=()=>S.q.h.some(x=>!x.got&&x.p>=x.n),qCanD=()=>S.q.d.some(x=>!x.got&&x.p>=x.n)||(S.q.d.every(x=>x.got)&&!S.q.all);
+const qGot=L=>L.filter(x=>x.got).length+'/'+L.length;
+function qBody(t){
+  const q=S.q,gap='<div class="ugrid" style="gap:var(--sp-2)">';
+  if(t==='ci')return ciBox();
+  if(t==='h')return '<p class="u-sub" style="margin:0 0 var(--sp-3)">Đổi mới sau <b class="u-num">'+qLeft('h')+'</b></p>'+gap+qList('h',q.h,q.rh)+'</div>'+
+    '<div class="urow" style="margin-top:var(--sp-4)">'+uChip(uIc('bfly',16)+'Đã bắt '+uN(q.n||0)+' khách lạ','','Khách lạ (chuột, bướm, cuộn len) thỉnh thoảng chạy qua phòng: chạm vào để bắt, được xu và đôi khi có vé.')+'</div>';
+  const all=q.d.every(x=>x.got),b=qRewAll();
+  return '<p class="u-sub" style="margin:0 0 var(--sp-3)">Đổi mới sau <b class="u-num">'+qLeft('d')+'</b></p>'+gap+
+    qList('d',q.d,q.rd,kind=>qCard({ic:'gift',t:'Xong cả ba nhiệm vụ hôm nay',p:q.d.filter(x=>x.got).length,n:3,cap:q.d.filter(x=>x.got).length+'/3',rew:qRewChip(b.coins,b.tickets),got:q.all,
+      act:qAct(q.all,all,"qClaim('all')",kind,'Nhận đủ ba nhiệm vụ trước')}))+'</div>';
+}
+const QW={t:null};
 function openQuests(){
-  if(!qSync())return;const q=S.q,all=q.d.every(x=>x.got),b=qRewAll();
-  modal('<h3>📜 Nhiệm vụ</h3>'+ciBox()+
-    '<div class="qhd"><b>Trong giờ</b> <small class="dim">· đổi mới sau '+qLeft('h')+'</small></div>'+q.h.map((x,i)=>qRow('h',x,i,q.rh)).join('')+
-    '<div class="qhd"><b>Hôm nay</b> <small class="dim">· đổi mới sau '+qLeft('d')+'</small></div>'+q.d.map((x,i)=>qRow('d',x,i,q.rd)).join('')+
-    '<div class="card qrow'+(q.all?' qgot':'')+'"><div class="qic">🎁</div><div class="g"><b>Xong cả ba nhiệm vụ hôm nay</b><br><small>thưởng 🪙 '+fmtN(b.coins)+' + '+b.tickets+' 🎟</small></div>'+(q.all?'<span class="dim">✅ Đã nhận</span>':'<button class="sm'+(all?' on':'')+'" '+(all?'':'disabled')+' onclick="qClaim(\'all\')">'+(all?'Nhận':q.d.filter(x=>x.got).length+'/3')+'</button>')+'</div>'+
-    '<div class="dim" style="margin:6px 2px">Khách lạ (chuột, bướm, cuộn len) thỉnh thoảng chạy qua phòng: chạm vào để bắt, được xu và đôi khi có vé. Đã bắt '+(q.n||0)+' vị.</div>');
+  if(!qSync()||typeof uwOpen!=='function')return;
+  if(uwIs('quests')){uwDraw();return}
+  const can={ci:ciReady(),h:qCanH(),d:qCanD()};
+  uwOpen({id:'quests',ic:'scroll',title:'Nhiệm vụ',
+    res:()=>uChip(uIc('coin',16)+uN(S.coins),'rw','Xu hiện có')+uChip(uIc('ticket',16)+uN(S.tickets),'rw','Vé hiện có'),
+    get tabs(){return [{id:'ci',t:'Điểm danh',dot:ciReady()?1:0},{id:'h',t:'Trong giờ',n:qGot(S.q.h),dot:qCanH()?1:0},{id:'d',t:'Hôm nay',n:qGot(S.q.d),dot:qCanD()?1:0}]},
+    tab:['ci','h','d'].find(k=>can[k])||QW.t||'d',body:qBody,onTab:id=>{QW.t=id}});
 }
 // nút Nhiệm vụ trên thanh trên cùng (thanh này được vẽ lại mỗi giây)
 {const rt=renderTop;renderTop=function(){rt.apply(this,arguments);if(!qSync())return;const n=qReady(),el=document.createElement('div');

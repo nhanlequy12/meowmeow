@@ -27,19 +27,24 @@ function rupShopBox(){
 {const S0=PANEL.shop;PANEL.shop=function(){const h=S0.apply(this,arguments);if(shopT!=='rooms')return h;
   const box=rupShopBox(),i=h.indexOf('<div class="card"');return i<0?h+box:h.slice(0,i)+box+h.slice(i)}}
 
-// bảng nâng cấp một phòng
+// bảng nâng cấp một phòng (cửa sổ chung uwOpen, id 'rup'; đang mở thì chỉ vẽ lại)
 function openRup(rid){
   const r=ROOM[rid];if(!r||!S.rooms[rid])return;
-  const L=rupLv(rid),ks=['cap',...rupKinds(rid)],nx=L+1,p=rupPrice(rid,nx),why=rupWhy(rid);
-  const val=(k,n)=>rupFx(k,rupVal(rid,k,n)??(k==='regen'||k==='hunger'?1:0));
-  const head='<tr><th></th>'+Array.from({length:RUP.max+1},(_,n)=>'<th class="'+(n===L?'on':n===nx?'nx':'')+'">'+(n?'Cấp '+n:'Gốc')+'</th>').join('')+'</tr>';
-  const rows=ks.map(k=>'<tr><td>'+RUP_TX[k].ic+' '+RUP_TX[k].n+'</td>'+Array.from({length:RUP.max+1},(_,n)=>'<td class="'+(n===L?'on':n===nx?'nx':'')+'">'+val(k,n)+'</td>').join('')+'</tr>').join('');
-  const cost='<tr><td>🪙 Giá</td>'+Array.from({length:RUP.max+1},(_,n)=>'<td class="'+(n===L?'on':n===nx?'nx':'')+'">'+(n?(n<=L?'✓':rupPrice(rid,n).toLocaleString('vi-VN')):'–')+'</td>').join('')+'</tr>';
-  const act=L>=RUP.max?'<div class="rup-max">✨ '+esc(r.n)+' đã ở cấp phòng tối đa.</div>':
-    '<div class="rup-diff">Lên cấp phòng '+nx+': '+rupDiff(rid,nx).map(d=>'<b>'+RUP_TX[d.k].ic+' '+RUP_TX[d.k].n+' '+rupFx(d.k,d.from??(d.k==='regen'||d.k==='hunger'?1:0))+' → '+rupFx(d.k,d.to)+'</b>').join(', ')+'</div>'+
-    '<button class="go rup-buy" '+(why?'disabled data-tip="'+esc(why)+'"':'')+' onclick="doRup(\''+rid+'\')">⬆ Nâng lên cấp phòng '+nx+' · 🪙 '+p.toLocaleString('vi-VN')+'</button>'+(why?'<div class="dim rup-why">'+esc(why)+'</div>':'');
-  modal('<h3>⬆️ Nâng cấp '+esc(r.n)+' '+rupStars(rid)+'</h3><div class="dim">'+esc(r.d)+' Nâng cấp giữ mãi, mèo trong phòng hưởng lợi ích ngay.</div>'+
-    '<div class="rup-tw"><table class="rup-t">'+head+rows+cost+'</table></div>'+act);
+  const o={ic:'house',title:'Nâng cấp '+esc(r.n),res:()=>uChip(rupStars(rid),'rw','Cấp phòng '+rupLv(rid)+'/'+RUP.max)+uChip(uIc('coin',16)+uN(S.coins),'rw','Xu hiện có'),body:()=>rupBody(rid)};
+  if(uwIs('rup')){const same=UW.o.rid===rid;Object.assign(UW.o,o,{rid});uwDraw(!same);return}
+  uwOpen(Object.assign({id:'rup',rid},o));
+}
+function rupBody(rid){
+  const r=ROOM[rid],L=rupLv(rid),ks=['cap',...rupKinds(rid)],nx=L+1,p=rupPrice(rid,nx),why=rupWhy(rid);
+  const val=(k,n)=>rupFx(k,rupVal(rid,k,n)??(k==='regen'||k==='hunger'?1:0)),cl=n=>n===L?'on':n===nx?'nx':'',N=Array.from({length:RUP.max+1},(_,n)=>n);
+  const head='<tr><th></th>'+N.map(n=>'<th class="'+cl(n)+'">'+(n?'Cấp '+n:'Gốc')+(n===L?'<small>Đang có</small>':n===nx?'<small>Tiếp theo</small>':'')+'</th>').join('')+'</tr>';
+  const rows=ks.map(k=>'<tr><td>'+RUP_TX[k].ic+' '+RUP_TX[k].n+'</td>'+N.map(n=>'<td class="'+cl(n)+'">'+val(k,n)+'</td>').join('')+'</tr>').join('');
+  const cost='<tr><td>'+uIc('coin',16)+' Giá</td>'+N.map(n=>'<td class="'+cl(n)+'">'+(n?(n<=L?uIc('check',16):uN(rupPrice(rid,n))):'–')+'</td>').join('')+'</tr>';
+  const act=L>=RUP.max?'<div class="ucard rup-max">'+uIc('sparkle',32)+'<b>'+esc(r.n)+' đã ở cấp phòng tối đa.</b></div>':
+    '<div class="ucard rup-diff"><b>Lên cấp phòng '+nx+'</b><div class="urow">'+rupDiff(rid,nx).map(d=>uChip(RUP_TX[d.k].ic+' '+RUP_TX[d.k].n+' '+rupFx(d.k,d.from??(d.k==='regen'||d.k==='hunger'?1:0))+' → <b>'+rupFx(d.k,d.to)+'</b>','ok')).join('')+'</div>'+
+    '<div class="rup-go2">'+uBtn('Nâng lên cấp phòng '+nx+' · '+uIc('coin',16)+uN(p),"doRup('"+rid+"')",'p',{dis:why,why:1,cls:'rup-buy'})+'</div></div>';
+  return '<div class="rup"><p class="u-sub u-2l" tabindex="0" data-tip="'+esc(r.d+' Nâng cấp giữ mãi, mèo trong phòng hưởng lợi ích ngay.')+'">'+esc(r.d)+' Nâng cấp giữ mãi, mèo trong phòng hưởng lợi ích ngay.</p>'+
+    '<table class="rup-t">'+head+rows+cost+'</table>'+act+'</div>';
 }
 function doRup(rid){
   const r=rupBuy(rid);if(r.err){toast(r.err,{type:'warn'});return}

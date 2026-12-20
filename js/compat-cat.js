@@ -52,7 +52,7 @@ function cpCatSec(c){
       why=bad?pick(m.cur.why,e=>e.s<0):pick(b.why,e=>e.s>0);
     warn='<div class="cpd-warn '+(bad?'cpx':'cp1')+'"><div class="cpd-wt"><i aria-hidden="true">'+(bad?'!':X.betterMark)+'</i><b>'+esc(head)+'</b>'+
       (why.length?'<span>'+esc(why.map(e=>e.t).join('. '))+'</span>':'')+'</div>'+
-      (b?'<button type="button" class="sm on" onclick="doMove('+uid+',\''+b.id+'\')">'+esc(ft(T.moveTo,{r:b.n}))+'</button>':'')+'</div>';
+      (b?uBtn(esc(ft(T.moveTo,{r:b.n})),'doMove('+uid+',\''+b.id+'\')','s'):'')+'</div>';
   }
 
   /* --- phòng --- */
@@ -119,7 +119,7 @@ function cpCatSec(c){
     let ref=tg&&tg.closest('.cd-sec');
     if(!ref&&rn&&rn.previousElementSibling&&rn.previousElementSibling.classList.contains('cd-sec')&&!rn.previousElementSibling.classList.contains('st-box'))ref=rn.previousElementSibling;
     if(!ref)return;
-    ref.insertAdjacentHTML('afterend',emo(cpCatSec(c)));
+    ref.insertAdjacentHTML('afterend',uEmo(cpCatSec(c)));
   }catch(e){console.warn('cpCatSec',e)}
 }}
 

@@ -1,27 +1,28 @@
 (function () {
   'use strict';
 
-  /* ============ BẢN ĐỒ KHU PHỐ NGÕ ĐÈN VÀNG (v1.2.20) ============
-     - Overlay toàn cảnh #town-ov (z-index: 34), nền Canvas2D đổi theo khung giờ (day|dusk|night)
-       & thời tiết 4 mùa (hoa anh đào / đom đóm / lá phong / tuyết nhẹ), tôn trọng fxpLow().
-     - 6 Địa danh tương tác hiển thị trạng thái sống thực từ game.
+  /* ============ BẢN ĐỒ KHU PHỐ NGÕ ĐÈN VÀNG ============
+     - Cửa sổ chung uwOpen (id 'town', js/ui-kit.js): khung tranh Canvas2D đổi theo khung giờ (day|dusk|night)
+       và bốn mùa (hoa anh đào / đom đóm / lá phong / tuyết), tôn trọng fxpLow(); dưới là lưới 6 địa danh (.ucard).
+     - uwDraw thay cả HTML hộp thoại: canvas, bộ nghe gắn trong openTownMap; townCleanup (onClose) dừng vòng lặp, gỡ bộ nghe.
      - Bọc an toàn shellSyncHomeBars() chèn #mxd-town vào đầu #mxdock và #mxu-town vào #mxutil.
-     - Phím tắt G qua uxCanHotkey(e); bắt Escape ở capture phase.
+     - Phím tắt G qua uxCanHotkey(e); Esc do modal() đóng; P mở Studio ảnh khi đang xem khu phố.
      - Không thêm field mới vào S. Xuất công khai: window.openTownMap, window.closeTownMap. */
 
   const G = typeof window !== 'undefined' ? window : globalThis;
 
+  // icn: tên icon pixel (uIc); '' = chưa có icon cùng nghĩa (tuyết, hoàng hôn), chỉ để chữ
   const SEASON_META = {
-    spring: { id: 'spring', ic: '🌸', name: 'Mùa Xuân', vibe: 'Hoa anh đào bay nhẹ qua mái ngói' },
-    summer: { id: 'summer', ic: '☀️', name: 'Mùa Hạ', vibe: 'Đom đóm lập lòe bên rặng cây đầu ngõ' },
-    autumn: { id: 'autumn', ic: '🍂', name: 'Mùa Thu', vibe: 'Lá phong đỏ rơi nhẹ dưới ánh đèn vàng' },
-    winter: { id: 'winter', ic: '❄️', name: 'Mùa Đông', vibe: 'Tuyết đầu mùa phủ êm hiên nhà ấm áp' },
+    spring: { id: 'spring', icn: 'blossom', name: 'Mùa Xuân', vibe: 'Hoa anh đào bay nhẹ qua mái ngói' },
+    summer: { id: 'summer', icn: 'sun', name: 'Mùa Hạ', vibe: 'Đom đóm lập lòe bên rặng cây đầu ngõ' },
+    autumn: { id: 'autumn', icn: 'maple', name: 'Mùa Thu', vibe: 'Lá phong đỏ rơi nhẹ dưới ánh đèn vàng' },
+    winter: { id: 'winter', icn: '', name: 'Mùa Đông', vibe: 'Tuyết đầu mùa phủ êm hiên nhà ấm áp' },
   };
 
   const TOD_META = {
-    day: { id: 'day', ic: '☀️', label: 'Ban ngày' },
-    dusk: { id: 'dusk', ic: '🌇', label: 'Hoàng hôn' },
-    night: { id: 'night', ic: '🌙', label: 'Đêm đèn vàng' },
+    day: { id: 'day', icn: 'sun', label: 'Ban ngày', short: 'Ngày' },
+    dusk: { id: 'dusk', icn: '', label: 'Hoàng hôn', short: 'Chiều' },
+    night: { id: 'night', icn: 'moon', label: 'Đêm đèn vàng', short: 'Đêm' },
   };
 
   const STATE = {
@@ -36,9 +37,9 @@
     season: 'spring',
     todOverride: 'auto',
     particles: [],
+    landmarks: [],
     keyFn: null,
     resizeFn: null,
-    prevFocus: null,
   };
 
   /* ---------- Truy cập an toàn biến lexical ES6 & hàm hệ thống ---------- */
@@ -203,7 +204,7 @@
 
   function canOpenHotkey(e) {
     if (typeof document !== 'undefined') {
-      if (document.getElementById('town-ov') || document.getElementById('fphoto-ov')) return false;
+      if (isTownOpen() || (typeof uwIs === 'function' && uwIs('fphoto'))) return false;
     }
     try { if (typeof uxCanHotkey === 'function') return !!uxCanHotkey(e); } catch (err) {}
     try { if (typeof G.uxCanHotkey === 'function') return !!G.uxCanHotkey(e); } catch (err) {}
@@ -698,9 +699,9 @@
     const wrap = STATE.el.querySelector('.tm-canvas-wrap');
     const rect = wrap && typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
     const cssW = rect && rect.width > 80 ? rect.width : 920;
-    const cssH = rect && rect.height > 80 ? rect.height : 520;
+    const cssH = rect && rect.height > 80 ? rect.height : 200;
     const w = Math.max(320, Math.min(1200, Math.round(cssW)));
-    const h = Math.max(240, Math.min(820, Math.round(cssH)));
+    const h = Math.max(120, Math.min(820, Math.round(cssH)));
     if (cv.width !== w || cv.height !== h) {
       cv.width = w;
       cv.height = h;
@@ -739,6 +740,7 @@
   }
 
   /* ---------- Dữ liệu sống cho 6 Địa Danh ---------- */
+  // chip: { n: tên icon, txt: chữ, k: kiểu uChip ('', 'ok', 'rw', 'acc') }
   function buildLandmarks() {
     const st = getS();
     const roomCount = st && st.rooms && typeof st.rooms === 'object' ? Object.keys(st.rooms).length : 1;
@@ -753,16 +755,16 @@
       if (typeof STORY !== 'undefined' && Array.isArray(STORY) && STORY.length) totalCh = STORY.length;
       else if (Array.isArray(G.STORY) && G.STORY.length) totalCh = G.STORY.length;
     } catch (e) {}
-    const chLabel = chRaw >= totalCh ? ('📖 Nhật ký · Trang ' + (chRaw - totalCh + 1)) : ('📖 Chương ' + (chRaw + 1));
+    const chLabel = chRaw >= totalCh ? ('Nhật ký · Trang ' + (chRaw - totalCh + 1)) : ('Chương ' + (chRaw + 1));
     const ph = getStoryPhase();
     const storyReady = tutDone && (ph === 'intro' || ph === 'end');
     const hUnread = tutDone ? getHeartUnread() : 0;
     const homeHot = storyReady || hUnread > 0;
-    const homeBadge = storyReady
-      ? { txt: '✨ Chương mới!', cls: 'hot' }
+    const homeChip = storyReady
+      ? { n: 'sparkle', txt: 'Chương mới', k: 'acc' }
       : hUnread > 0
-      ? { txt: '💌 ' + hUnread + ' tâm sự mới', cls: 'hot' }
-      : { txt: chLabel, cls: 'ok' };
+      ? { n: 'letter', txt: hUnread + ' tâm sự mới', k: 'acc' }
+      : { n: 'book', txt: chLabel, k: 'ok' };
 
     // 2. Bếp Ấm Nhà Mèo
     const ks = getKitchenStats();
@@ -770,37 +772,31 @@
     const freeLeft = ks && Number.isFinite(Number(ks.freeLeft)) ? Math.max(0, Number(ks.freeLeft)) : 0;
     const freeMax = ks && Number.isFinite(Number(ks.freeMax)) ? Math.max(1, Number(ks.freeMax)) : 2;
     const remMin = activeBuff && activeBuff.remMs > 0 ? Math.max(1, Math.ceil(activeBuff.remMs / 60000)) : 0;
-    const kitchenDot = activeBuff ? 'gold' : freeLeft > 0 ? 'hot' : 'idle';
     const kitchenSub = activeBuff
       ? 'Đang thơm: ' + (activeBuff.short || activeBuff.name || 'Món ấm') + ' (' + remMin + ' phút)'
       : freeLeft > 0
       ? 'Bếp đang đỏ lửa · Còn ' + freeLeft + '/' + freeMax + ' phiếu miễn phí'
       : 'Đã nấu ' + (ks ? ks.cookedUnique : 0) + '/12 món Việt cho đàn mèo';
-    const kitchenBadge = activeBuff
-      ? { txt: (activeBuff.ic || '🍲') + ' Buff còn ' + remMin + 'p', cls: 'gold' }
+    const kitchenChip = activeBuff
+      ? { n: 'soup', txt: 'Món ăn còn ' + remMin + ' phút', k: 'rw' }
       : freeLeft > 0
-      ? { txt: '🎟️ ' + freeLeft + ' phiếu miễn phí', cls: 'hot' }
-      : { txt: '🍲 ' + (ks ? ks.cookedTotal : 0) + ' lần nấu', cls: '' };
+      ? { n: 'ticket', txt: freeLeft + ' phiếu miễn phí', k: 'acc' }
+      : { n: 'soup', txt: uN(ks ? ks.cookedTotal : 0) + ' lần nấu', k: '' };
 
     // 3. Quảng Trường Lễ Hội
     const seObj = SEASON_META[STATE.season] || SEASON_META.spring;
     const festDone = getFestivalDone();
-    const festDot = festDone >= 4 ? 'gold' : 'hot';
-    const festBadge = festDone >= 4
-      ? { txt: '🏆 4/4 Trọn bốn mùa', cls: 'gold' }
-      : { txt: seObj.ic + ' Tiến độ ' + festDone + '/4 lễ hội', cls: 'ok' };
+    const festChip = festDone >= 4
+      ? { n: 'trophy', txt: '4/4 trọn bốn mùa', k: 'rw' }
+      : { n: seObj.icn, txt: festDone + '/4 lễ hội', k: 'ok' };
 
     // 4. Đấu Trường Contra
     const tokens = getContraTokens();
     const boss = getBossProgress();
-    const contraDot = tokens > 0 ? 'gold' : boss.done < boss.total ? 'hot' : 'idle';
-    const contraBadge = { txt: '🎖️ ' + tokens + ' Xu Chiến Công', cls: tokens > 0 ? 'gold' : '' };
-    const contraBadge2 = { txt: '💀 Boss ' + boss.done + '/' + boss.total, cls: boss.done >= boss.total ? 'ok' : '' };
 
     // 5. Quán Nhạc & Bản Tin Ngõ Nhỏ
     const trackCount = getBgmTrackCount();
     const bgmOn = !!(st && st.set && st.set.bgm);
-    const musicBadge = { txt: '🎵 ' + trackCount + ' bản nhạc', cls: bgmOn ? 'ok' : '' };
 
     // 6. Hiệu Ảnh Gia Đình & Đài Vinh Danh
     const ms = getMasterySummary();
@@ -808,111 +804,184 @@
     const mTot = ms ? ms.total : 16;
     const mUnseen = ms ? ms.unseen : 0;
     const mTitle = ms && ms.equipped && ms.equipped.title ? ms.equipped.title : '';
-    const photoDot = mUnseen > 0 ? 'hot' : mUnl > 0 ? 'gold' : 'idle';
-    const photoBadge = mUnseen > 0
-      ? { txt: '✨ +' + mUnseen + ' Huy chương mới', cls: 'hot' }
-      : { txt: '🏅 ' + mUnl + '/' + mTot + ' Huy chương', cls: mUnl > 0 ? 'gold' : '' };
+    const photoChip = mUnseen > 0
+      ? { n: 'sparkle', txt: '+' + mUnseen + ' huy chương mới', k: 'acc' }
+      : { n: 'medal', txt: mUnl + '/' + mTot + ' huy chương', k: mUnl > 0 ? 'rw' : '' };
 
     return [
       {
-        id: 'home',
-        ic: '🏠',
-        name: 'Nhà Mèo Đèn Vàng',
+        id: 'home', ic: 'house', name: 'Nhà Mèo Đèn Vàng',
         sub: roomCount + ' phòng · ' + catCount + ' bé mèo đang ở nhà',
-        dot: homeHot ? 'hot' : 'idle',
-        badges: [homeBadge],
+        hot: homeHot,
+        chips: [homeChip],
         cardAct: homeHot ? function () { goStory(); } : goHomeRoom,
         btns: [
-          { label: '🏠 Về phòng', pri: !homeHot, act: goHomeRoom },
-          { label: '📖 Sổ truyện', pri: homeHot, act: function () { goStory(); } },
+          { label: 'Về phòng', pri: !homeHot, act: goHomeRoom },
+          { label: 'Đọc truyện', pri: homeHot, act: function () { goStory(); } },
         ],
       },
       {
-        id: 'kitchen',
-        ic: '🍳',
-        name: 'Bếp Ấm Nhà Mèo',
+        id: 'kitchen', ic: 'soup', name: 'Bếp Ấm Nhà Mèo',
         sub: kitchenSub,
-        dot: kitchenDot,
-        badges: [kitchenBadge],
+        hot: !activeBuff && freeLeft > 0,
+        chips: [kitchenChip],
         cardAct: goKitchen,
-        btns: [
-          { label: '🍳 Vào Bếp Ấm', pri: true, act: goKitchen },
-        ],
+        btns: [{ label: 'Vào bếp', pri: true, act: goKitchen }],
       },
       {
-        id: 'festival',
-        ic: '🏮',
-        name: 'Quảng Trường Lễ Hội',
-        sub: seObj.ic + ' ' + seObj.name + ' · Không khí lễ hội bốn mùa',
-        dot: festDot,
-        badges: [festBadge],
+        id: 'festival', ic: 'lantern', name: 'Quảng Trường Lễ Hội',
+        sub: seObj.name + ' · Không khí lễ hội bốn mùa',
+        hot: false,
+        chips: [festChip],
         cardAct: goFestival,
-        btns: [
-          { label: '🏮 Tham gia Lễ hội', pri: true, act: goFestival },
-        ],
+        btns: [{ label: 'Dự lễ hội', pri: true, act: goFestival }],
       },
       {
-        id: 'contra',
-        ic: '⚔️',
-        name: 'Đấu Trường Contra',
-        sub: 'Chiến dịch 2D · Bảo vệ Ngõ Đèn Vàng',
-        dot: contraDot,
-        badges: [contraBadge, contraBadge2],
+        id: 'contra', ic: 'sword', name: 'Đấu Trường Contra',
+        sub: 'Chiến dịch bắn súng · Bảo vệ Ngõ Đèn Vàng',
+        hot: false,
+        chips: [
+          { n: 'medal', txt: uN(tokens) + ' xu chiến công', k: tokens > 0 ? 'rw' : '' },
+          { n: 'sword', txt: 'Boss ' + boss.done + '/' + boss.total, k: boss.done >= boss.total ? 'ok' : '' },
+        ],
         cardAct: function () { goStory('boss'); },
         btns: [
-          { label: '⚔️ Chọn trận', pri: true, act: function () { goStory('boss'); } },
-          { label: '🛡️ Kho Vũ Khí', pri: false, act: goArmory },
+          { label: 'Chọn trận', pri: true, act: function () { goStory('boss'); } },
+          { label: 'Mở kho vũ khí', pri: false, act: goArmory },
         ],
       },
       {
-        id: 'music',
-        ic: '🎶',
-        name: 'Quán Nhạc & Bản Tin Ngõ Nhỏ',
+        id: 'music', ic: 'note', name: 'Quán Nhạc & Bản Tin',
         sub: (bgmOn ? 'Nhạc nền đang vang dịu' : 'Nhạc nền đang tạm nghỉ') + ' · Nhật báo khu phố',
-        dot: 'idle',
-        badges: [musicBadge],
+        hot: false,
+        chips: [{ n: 'note', txt: trackCount + ' bản nhạc', k: bgmOn ? 'ok' : '' }],
         cardAct: goJukebox,
         btns: [
-          { label: '🎶 Máy hát', pri: true, act: goJukebox },
-          { label: '📰 Bản tin', pri: false, act: goBulletin },
+          { label: 'Mở máy hát', pri: true, act: goJukebox },
+          { label: 'Đọc bản tin', pri: false, act: goBulletin },
         ],
       },
       {
-        id: 'photo',
-        ic: '📸',
-        name: 'Hiệu Ảnh Gia Đình & Đài Vinh Danh',
-        sub: mTitle ? 'Danh hiệu: ' + mTitle : 'Chụp ảnh gia đình HD & ngắm Huy chương',
-        dot: photoDot,
-        badges: [photoBadge],
+        id: 'photo', ic: 'camera', name: 'Hiệu Ảnh & Đài Vinh Danh',
+        sub: mTitle ? 'Danh hiệu: ' + mTitle : 'Chụp ảnh gia đình và ngắm huy chương',
+        hot: mUnseen > 0,
+        chips: [photoChip],
         cardAct: goFamilyPhoto,
         btns: [
-          { label: '📸 Chụp ảnh', pri: true, act: goFamilyPhoto },
-          { label: '🏅 Vinh danh', pri: false, act: goMastery },
+          { label: 'Chụp ảnh', pri: true, act: goFamilyPhoto },
+          { label: 'Xem huy chương', pri: false, act: goMastery },
         ],
       },
     ];
   }
 
-  /* ---------- Mở & Đóng Bản Đồ Khu Phố ---------- */
-  function updateAtmoHeader() {
-    if (!STATE.el) return;
+  /* ---------- Cửa sổ chung uwOpen('town') ---------- */
+  function isTownOpen() {
+    try { return typeof uwIs === 'function' && uwIs('town'); } catch (e) { return false; }
+  }
+
+  function icn(n, s) {
+    return n && typeof uIc === 'function' ? uIc(n, s || 16) : '';
+  }
+
+  function chipHtml(c) {
+    return uChip(icn(c.n) + escHtml(c.txt), c.k);
+  }
+
+  function atmoHtml() {
     const seObj = SEASON_META[STATE.season] || SEASON_META.spring;
     const todObj = TOD_META[currentTod()] || TOD_META.day;
-    const pill = STATE.el.querySelector('#tm-atmo-pill');
-    if (pill) {
-      pill.textContent = seObj.ic + ' ' + seObj.name + ' · ' + todObj.ic + ' ' + todObj.label;
-    }
-    const skyTag = STATE.el.querySelector('#tm-sky-tag');
-    if (skyTag) {
-      skyTag.textContent = seObj.ic + ' ' + seObj.vibe;
-    }
+    return chipHtml({ n: seObj.icn, txt: seObj.name, k: '' }) + chipHtml({ n: todObj.icn, txt: todObj.label, k: '' });
+  }
+
+  function townRes() {
+    return '<span class="urow" id="tm-atmo">' + atmoHtml() + '</span>';
+  }
+
+  function townBody() {
+    const seObj = SEASON_META[STATE.season] || SEASON_META.spring;
+    const L = STATE.landmarks;
+    // đúng 1 nút chính cả màn: hành động chính của địa danh đầu tiên đang có việc, không có thì của Nhà Mèo
+    let priCard = L.findIndex(function (lm) { return lm.hot; });
+    if (priCard < 0) priCard = 0;
+    const tods = [['auto', 'hourglass', 'Giờ thật', 'Theo giờ thực']].concat(['day', 'dusk', 'night'].map(function (k) {
+      return [k, TOD_META[k].icn, TOD_META[k].short, TOD_META[k].label];
+    }));
+    const todHtml = tods.map(function (t) {
+      const on = STATE.todOverride === t[0];
+      return '<button type="button" class="btn-t tm-tod-btn" data-tod="' + t[0] + '" aria-pressed="' + on + '" data-tip="' + escHtml(t[3]) + '">' +
+        icn(t[1]) + escHtml(t[2]) + '</button>';
+    }).join('');
+    const cards = L.map(function (lm, i) {
+      const btns = lm.btns.map(function (bt, j) {
+        const kind = bt.pri ? (i === priCard ? 'p' : 's') : 't';
+        return '<button type="button" class="btn-' + kind + '" data-lm="' + i + '" data-bt="' + j + '">' + escHtml(bt.label) + '</button>';
+      }).join('');
+      return '<article class="ucard is-tap tm-card" data-lm-card="' + i + '">' +
+        (lm.hot ? '<span class="ubadge" aria-label="Có việc mới"></span>' : '') +
+        '<div class="tm-card-hd">' + icn(lm.ic, 32) +
+          '<div class="tm-meta"><h4 class="u-h">' + escHtml(lm.name) + '</h4>' +
+          '<p class="u-sub u-2l" data-tip="' + escHtml(lm.sub) + '">' + escHtml(lm.sub) + '</p></div></div>' +
+        '<div class="urow">' + lm.chips.map(chipHtml).join('') + '</div>' +
+        '<div class="urow tm-acts">' + btns + '</div>' +
+      '</article>';
+    }).join('');
+    return '<div class="tm-root">' +
+      '<div class="tm-canvas-wrap" aria-hidden="true"><canvas id="tm-canvas" width="920" height="200"></canvas></div>' +
+      '<div class="urow tm-bar">' +
+        '<p class="u-sub tm-vibe">' + icn(seObj.icn) + escHtml(seObj.vibe) + '</p>' +
+        '<div class="urow tm-tod" role="group" aria-label="Khung giờ ngắm phố">' + todHtml + '</div>' +
+      '</div>' +
+      '<div class="ugrid tm-grid">' + cards + '</div>' +
+    '</div>';
+  }
+
+  function updateAtmo() {
+    const a = document.getElementById('tm-atmo');
+    if (a) a.innerHTML = atmoHtml();
+    if (!STATE.el) return;
     const btns = STATE.el.querySelectorAll('.tm-tod-btn');
     for (let i = 0; i < btns.length; i++) {
-      const b = btns[i];
-      const on = b.getAttribute('data-tod') === STATE.todOverride;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-tod') === STATE.todOverride ? 'true' : 'false');
     }
+  }
+
+  function onTownClick(e) {
+    const tg = e.target && typeof e.target.closest === 'function' ? e.target : null;
+    if (!tg) return;
+    const todBtn = tg.closest('.tm-tod-btn');
+    if (todBtn) {
+      STATE.todOverride = todBtn.getAttribute('data-tod') || 'auto';
+      updateAtmo();
+      renderTownCanvas(0);
+      playSfx('click');
+      return;
+    }
+    const actBtn = tg.closest('button[data-lm]');
+    const card = tg.closest('[data-lm-card]');
+    const lm = STATE.landmarks[Number(actBtn ? actBtn.getAttribute('data-lm') : card ? card.getAttribute('data-lm-card') : -1)];
+    if (!lm) return;
+    if (actBtn) {
+      const bt = lm.btns[Number(actBtn.getAttribute('data-bt'))];
+      if (bt && typeof bt.act === 'function') bt.act();
+    } else if (!tg.closest('button') && typeof lm.cardAct === 'function') {
+      lm.cardAct();
+    }
+  }
+
+  // gỡ vòng lặp và bộ nghe; gọi qua onClose của uwOpen (cả khi hộp khác mở đè)
+  function townCleanup() {
+    STATE.open = false;
+    stopLoop();
+    if (STATE.keyFn && typeof G.removeEventListener === 'function') G.removeEventListener('keydown', STATE.keyFn, true);
+    STATE.keyFn = null;
+    if (STATE.resizeFn && typeof G.removeEventListener === 'function') G.removeEventListener('resize', STATE.resizeFn);
+    STATE.resizeFn = null;
+    STATE.el = null;
+    STATE.canvas = null;
+    STATE.ctx = null;
+    STATE.particles = [];
+    STATE.landmarks = [];
   }
 
   function isTutorialBlocking() {
@@ -924,10 +993,11 @@
 
   function openTownMap() {
     if (typeof document === 'undefined' || !document.body) return;
-    if (STATE.open) {
+    if (isTownOpen()) {
       closeTownMap();
       return;
     }
+    if (STATE.open) townCleanup();
     if (isTutorialBlocking()) {
       try {
         if (typeof toast === 'function') toast('Hoàn thành hướng dẫn tân thủ trước khi dạo Khu Phố nhé!', { icon: '🗺️', key: 'town_tut' });
@@ -935,160 +1005,47 @@
       } catch (e) {}
       return;
     }
+    if (typeof uwOpen !== 'function') return;
     // Nếu Studio Ảnh đang mở thì đóng gọn trước khi mở Bản đồ
-    if (typeof G.closeFamilyPhoto === 'function' && document.getElementById('fphoto-ov')) {
+    if (typeof G.closeFamilyPhoto === 'function' && (typeof uwIs === 'function' && uwIs('fphoto'))) {
       try { G.closeFamilyPhoto(); } catch (e) {}
     }
 
-    STATE.prevFocus = document.activeElement;
     STATE.season = detectSeason();
     STATE.todOverride = 'auto';
     STATE.t = 0;
-    STATE.open = true;
+    STATE.landmarks = buildLandmarks();
 
-    const seObj = SEASON_META[STATE.season] || SEASON_META.spring;
-    const todObj = TOD_META[currentTod()] || TOD_META.day;
-    const landmarks = buildLandmarks();
-
-    const ov = document.createElement('div');
-    ov.id = 'town-ov';
-    ov.setAttribute('role', 'dialog');
-    ov.setAttribute('aria-modal', 'true');
-    ov.setAttribute('aria-label', 'Bản đồ Khu Phố Ngõ Đèn Vàng');
-    ov.tabIndex = -1;
-
-    const cardsHtml = landmarks.map(function (lm, idx) {
-      const badgesHtml = lm.badges.map(function (b) {
-        return '<span class="tm-stat' + (b.cls ? ' ' + b.cls : '') + '">' + escHtml(b.txt) + '</span>';
-      }).join('');
-      const btnsHtml = lm.btns.map(function (bt, bIdx) {
-        return '<button type="button" class="tm-btn' + (bt.pri ? ' pri' : '') + '" data-lm="' + idx + '" data-bt="' + bIdx + '">' + escHtml(bt.label) + '</button>';
-      }).join('');
-      const dotCls = lm.dot === 'hot' ? ' hot' : lm.dot === 'gold' ? ' gold' : '';
-      return (
-        '<article class="tm-card" data-lm-card="' + idx + '">' +
-          '<div class="tm-card-top">' +
-            '<div class="tm-ic" aria-hidden="true">' + lm.ic + '<span class="tm-dot' + dotCls + '"></span></div>' +
-            '<div class="tm-meta">' +
-              '<h3 class="tm-name">' + escHtml(lm.name) + '</h3>' +
-              '<p class="tm-sub">' + escHtml(lm.sub) + '</p>' +
-            '</div>' +
-          '</div>' +
-          '<div class="tm-badge-row">' + badgesHtml + '</div>' +
-          '<div class="tm-acts">' + btnsHtml + '</div>' +
-        '</article>'
-      );
-    }).join('');
-
-    ov.innerHTML =
-      '<div class="tm-shell">' +
-        '<header class="tm-head">' +
-          '<div class="tm-head-l">' +
-            '<h3 class="tm-title">🗺️ Khu Phố Ngõ Đèn Vàng</h3>' +
-            '<span class="tm-atmo" id="tm-atmo-pill">' + escHtml(seObj.ic + ' ' + seObj.name + ' · ' + todObj.ic + ' ' + todObj.label) + '</span>' +
-          '</div>' +
-          '<div class="tm-head-r">' +
-            '<div class="tm-tod-grp" role="group" aria-label="Khung giờ ngắm phố">' +
-              '<button type="button" class="tm-tod-btn on" data-tod="auto" title="Theo giờ thực" aria-pressed="true">🕒</button>' +
-              '<button type="button" class="tm-tod-btn" data-tod="day" title="Ban ngày" aria-pressed="false">☀️</button>' +
-              '<button type="button" class="tm-tod-btn" data-tod="dusk" title="Hoàng hôn" aria-pressed="false">🌇</button>' +
-              '<button type="button" class="tm-tod-btn" data-tod="night" title="Đêm đèn vàng" aria-pressed="false">🌙</button>' +
-            '</div>' +
-            '<button type="button" class="tm-close" id="tm-close-btn" aria-label="Đóng bản đồ">✕ Đóng</button>' +
-          '</div>' +
-        '</header>' +
-        '<div class="tm-body">' +
-          '<div class="tm-stage">' +
-            '<div class="tm-canvas-wrap" aria-hidden="true">' +
-              '<canvas id="tm-canvas" width="920" height="520"></canvas>' +
-              '<div class="tm-scrim"></div>' +
-            '</div>' +
-            '<div class="tm-sky-tag" id="tm-sky-tag">' + escHtml(seObj.ic + ' ' + seObj.vibe) + '</div>' +
-            '<div class="tm-grid">' + cardsHtml + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<footer class="tm-foot">' +
-          '<span>Chạm vào từng địa danh để di chuyển nhanh trong <b>Ngõ Đèn Vàng</b></span>' +
-          '<span>Phím <b>G</b> Khu Phố · <b>P</b> Studio Ảnh · <b>Esc</b> Đóng</span>' +
-        '</footer>' +
-      '</div>';
-
-    document.body.appendChild(ov);
-    if (typeof G.emoEl === 'function') {
-      try { G.emoEl(ov); } catch (e) {}
-    }
-    STATE.el = ov;
-    STATE.canvas = ov.querySelector('#tm-canvas');
-    STATE.ctx = STATE.canvas && typeof STATE.canvas.getContext === 'function' ? STATE.canvas.getContext('2d') : null;
-    STATE.particles = seedParticles(STATE.season, STATE.canvas ? STATE.canvas.width : 920, STATE.canvas ? STATE.canvas.height : 520);
-
-    // Gắn sự kiện click
-    ov.addEventListener('click', function (e) {
-      if (e.target === ov) {
-        closeTownMap();
-        return;
-      }
-      const closeBtn = e.target && typeof e.target.closest === 'function' ? e.target.closest('#tm-close-btn') : null;
-      if (closeBtn) {
-        closeTownMap();
-        return;
-      }
-      const todBtn = e.target && typeof e.target.closest === 'function' ? e.target.closest('.tm-tod-btn') : null;
-      if (todBtn) {
-        const mode = todBtn.getAttribute('data-tod') || 'auto';
-        STATE.todOverride = mode;
-        updateAtmoHeader();
-        renderTownCanvas(0);
-        playSfx('click');
-        return;
-      }
-      const actBtn = e.target && typeof e.target.closest === 'function' ? e.target.closest('button[data-lm]') : null;
-      if (actBtn) {
-        const li = Number(actBtn.getAttribute('data-lm'));
-        const bi = Number(actBtn.getAttribute('data-bt'));
-        const lm = landmarks[li];
-        if (lm && lm.btns[bi] && typeof lm.btns[bi].act === 'function') {
-          lm.btns[bi].act();
-        }
-        return;
-      }
-      const card = e.target && typeof e.target.closest === 'function' ? e.target.closest('[data-lm-card]') : null;
-      if (card) {
-        const li = Number(card.getAttribute('data-lm-card'));
-        const lm = landmarks[li];
-        if (lm && typeof lm.cardAct === 'function') {
-          lm.cardAct();
-        }
-      }
+    uwOpen({
+      id: 'town',
+      ic: 'map',
+      title: 'Khu Phố Ngõ Đèn Vàng',
+      res: townRes,
+      body: townBody,
+      keys: [['P', 'Studio ảnh']],
+      onClose: townCleanup,
     });
+    const root = document.querySelector('#mbox .tm-root');
+    if (!root) return;
+    STATE.open = true;
+    STATE.el = root;
+    STATE.canvas = root.querySelector('#tm-canvas');
+    STATE.ctx = STATE.canvas && typeof STATE.canvas.getContext === 'function' ? STATE.canvas.getContext('2d') : null;
+    STATE.particles = seedParticles(STATE.season, STATE.canvas ? STATE.canvas.width : 920, STATE.canvas ? STATE.canvas.height : 200);
+    root.addEventListener('click', onTownClick);
 
-    // Bắt phím Escape ở capture phase (bỏ qua nếu .mxd-ov đang mở)
+    // P mở Studio ảnh khi đang xem khu phố (uxCanHotkey chặn phím tắt lúc hộp thoại mở)
     STATE.keyFn = function (e) {
-      if (!STATE.open) return;
-      if (typeof document !== 'undefined' && document.querySelector('.mxd-ov')) return;
-      if (e.key === 'Escape') {
+      if (!isTownOpen() || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.mxd-ov')) return;
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (e.key === 'p' || e.key === 'P') {
         e.preventDefault();
         e.stopImmediatePropagation();
-        closeTownMap();
-        return;
-      }
-      const tg = e.target;
-      const inInput = tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.isContentEditable);
-      if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        if (e.key === 'p' || e.key === 'P') {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          goFamilyPhoto();
-          return;
-        }
-        if (e.key && e.key.length === 1 && e.key !== ' ') {
-          e.stopImmediatePropagation();
-        }
+        goFamilyPhoto();
       }
     };
-    if (typeof G.addEventListener === 'function') {
-      G.addEventListener('keydown', STATE.keyFn, true);
-    }
+    if (typeof G.addEventListener === 'function') G.addEventListener('keydown', STATE.keyFn, true);
 
     STATE.resizeFn = function () {
       if (STATE.resizeTimer) clearTimeout(STATE.resizeTimer);
@@ -1097,43 +1054,16 @@
         if (STATE.open) syncCanvasSize();
       }, 90);
     };
-    if (typeof G.addEventListener === 'function') {
-      G.addEventListener('resize', STATE.resizeFn);
-    }
+    if (typeof G.addEventListener === 'function') G.addEventListener('resize', STATE.resizeFn);
 
     playSfx('click');
     syncCanvasSize();
     startLoop();
-
-    const closeBtnEl = ov.querySelector('#tm-close-btn');
-    if (closeBtnEl && typeof closeBtnEl.focus === 'function') {
-      try { closeBtnEl.focus(); } catch (e) {}
-    }
   }
 
   function closeTownMap() {
-    if (!STATE.open) return;
-    STATE.open = false;
-    stopLoop();
-    if (STATE.keyFn && typeof G.removeEventListener === 'function') {
-      G.removeEventListener('keydown', STATE.keyFn, true);
-    }
-    STATE.keyFn = null;
-    if (STATE.resizeFn && typeof G.removeEventListener === 'function') {
-      G.removeEventListener('resize', STATE.resizeFn);
-    }
-    STATE.resizeFn = null;
-    if (STATE.el && STATE.el.parentNode) {
-      STATE.el.parentNode.removeChild(STATE.el);
-    }
-    STATE.el = null;
-    STATE.canvas = null;
-    STATE.ctx = null;
-    STATE.particles = [];
-    if (STATE.prevFocus && STATE.prevFocus.isConnected && typeof STATE.prevFocus.focus === 'function') {
-      try { STATE.prevFocus.focus(); } catch (e) {}
-    }
-    STATE.prevFocus = null;
+    if (isTownOpen() && typeof closeModal === 'function') closeModal(); // onClose → townCleanup
+    else if (STATE.open) townCleanup();
   }
 
   /* ---------- Chèn nút #mxd-town vào đầu #mxdock & #mxu-town vào #mxutil ---------- */
@@ -1223,7 +1153,7 @@
       document.addEventListener('DOMContentLoaded', installHooks);
     }
     document.addEventListener('keydown', function (e) {
-      if (STATE.open) return;
+      if (isTownOpen()) return;
       if (e.key !== 'g' && e.key !== 'G') return;
       if (!canOpenHotkey(e)) return;
       e.preventDefault();

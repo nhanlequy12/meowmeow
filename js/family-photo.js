@@ -2,12 +2,13 @@
   'use strict';
 
   /* ============ STUDIO ẢNH KỶ NIỆM GIA ĐÌNH (v1.2.20) ============
-     - Overlay #fphoto-ov (z-index: 35) dựng khung ảnh gia đình HD 1200×720 trên Canvas2D.
+     - Cửa sổ chung uwOpen (js/ui-kit.js, id 'fphoto'): ảnh xem trước HD 1200×720 trên Canvas2D bên trái, điều khiển bên phải.
+       Nút gọi fpAct(loại, giá trị); đổi lựa chọn cập nhật tại chỗ, không uwDraw (giữ focus ô lời đề). Esc đóng do ui.js.
      - 4 Phông nền 4 mùa vẽ minh họa chi tiết + 3 Kiểu khung ảnh (Gỗ Đèn Vàng / Polaroid / Bưu Thiếp Hoàng Kim).
      - Đội hình tối đa 6 bé mèo từ getS().cats (tự bổ sung Xoài, Mun, Mây, Nghệ, Bác Mướp, Khói khi ít mèo).
      - Lời đề ảnh tối đa 48 ký tự (sanitize chặt, chỉ vẽ qua fillText, tuyệt đối không gắn innerHTML).
      - Xuất file MeoXu-KyNiem-YYYYMMDD.png kèm chớp trắng 0.35s, âm thanh story_chime/ok và toast.
-     - Phím tắt P qua uxCanHotkey(e); bắt Escape ở capture phase; không thêm field mới vào S.
+     - Phím tắt P qua uxCanHotkey(e); không thêm field mới vào S.
      - Xuất công khai: window.openFamilyPhoto, window.closeFamilyPhoto. */
 
   const G = typeof window !== 'undefined' ? window : globalThis;
@@ -16,17 +17,18 @@
   const MAX_CAPTION = 48;
   const VN_OFFSET_MS = 7 * 3600000;
 
+  // px: icon pixel và chữ ngắn trên nút; name: tên đầy đủ trong tooltip
   const BACKDROPS = [
-    { id: 'spring', ic: '🌸', name: 'Xuân Hoa Anh Đào' },
-    { id: 'summer', ic: '🏮', name: 'Hạ Đêm Đèn Lồng' },
-    { id: 'autumn', ic: '🌕', name: 'Thu Trăng Ngõ Đèn Vàng' },
-    { id: 'winter', ic: '❄️', name: 'Đông Đêm Tuyết Đầu Tiên' },
+    { id: 'spring', ic: '🌸', px: 'blossom', short: 'Xuân', name: 'Xuân Hoa Anh Đào' },
+    { id: 'summer', ic: '🏮', px: 'lantern', short: 'Hạ', name: 'Hạ Đêm Đèn Lồng' },
+    { id: 'autumn', ic: '🌕', px: 'fullmoon', short: 'Thu', name: 'Thu Trăng Ngõ Đèn Vàng' },
+    { id: 'winter', ic: '❄️', px: 'bell', short: 'Đông', name: 'Đông Đêm Tuyết Đầu Tiên' },
   ];
 
   const FRAMES = [
-    { id: 'wood', ic: '🪵', name: 'Gỗ Đèn Vàng' },
-    { id: 'polaroid', ic: '📷', name: 'Polaroid Kỷ Niệm' },
-    { id: 'gold', ic: '✨', name: 'Bưu Thiếp Hoàng Kim' },
+    { id: 'wood', ic: '🪵', short: 'Gỗ', name: 'Gỗ Đèn Vàng' },
+    { id: 'polaroid', ic: '📷', short: 'Polaroid', name: 'Polaroid Kỷ Niệm' },
+    { id: 'gold', ic: '✨', short: 'Bưu thiếp', name: 'Bưu Thiếp Hoàng Kim' },
   ];
 
   const CAPTIONS = [
@@ -47,7 +49,6 @@
   ];
 
   const STATE = {
-    open: false,
     el: null,
     canvas: null,
     ctx: null,
@@ -56,8 +57,6 @@
     caption: CAPTIONS[0],
     shuffleSeed: 0,
     flashTimer: 0,
-    keyFn: null,
-    prevFocus: null,
   };
 
   /* ---------- Dùng chung helper từ town-map.js (_mxH), có fallback khi nạp lẻ ---------- */
@@ -967,13 +966,14 @@
     if (lbl && pack) {
       const names = pack.roster.map(function (c) { return c.name; }).join(' · ');
       lbl.textContent = names;
+      lbl.setAttribute('data-tip', names); // chữ bị cắt 2 dòng thì rê chuột để xem đủ
     }
   }
 
   /* ---------- Chớp máy ảnh & Lưu file .PNG ---------- */
   function triggerFlash() {
     if (!STATE.el) return;
-    const fl = STATE.el.querySelector('.fp-flash');
+    const fl = STATE.el.querySelector('.fp-stage');
     if (!fl) return;
     fl.classList.remove('on');
     void fl.offsetWidth;
@@ -1009,117 +1009,53 @@
     }
   }
 
-  /* ---------- Đồng bộ giao diện chọn & Mở/Đóng Studio ---------- */
+  /* ---------- Cửa sổ Studio (uwOpen id 'fphoto'): xem trước bên trái, điều khiển bên phải ---------- */
+  const isOpen = function () { return typeof uwIs === 'function' && uwIs('fphoto'); };
+
+  // nút chọn: cập nhật tại chỗ bằng aria-pressed (không uwDraw, kẻo mất focus ô lời đề)
   function syncControlStates() {
     if (!STATE.el) return;
-    const bgBtns = STATE.el.querySelectorAll('[data-fp-bg]');
-    for (let i = 0; i < bgBtns.length; i++) {
-      const on = bgBtns[i].getAttribute('data-fp-bg') === STATE.backdrop;
-      bgBtns[i].classList.toggle('on', on);
-      bgBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
-    const frBtns = STATE.el.querySelectorAll('[data-fp-frame]');
-    for (let i = 0; i < frBtns.length; i++) {
-      const on = frBtns[i].getAttribute('data-fp-frame') === STATE.frame;
-      frBtns[i].classList.toggle('on', on);
-      frBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
-    const preBtns = STATE.el.querySelectorAll('[data-fp-pre]');
-    for (let i = 0; i < preBtns.length; i++) {
-      const idx = Number(preBtns[i].getAttribute('data-fp-pre'));
-      const on = CAPTIONS[idx] === STATE.caption;
-      preBtns[i].classList.toggle('on', on);
-    }
+    const mark = function (sel, attr, cur) {
+      const bs = STATE.el.querySelectorAll(sel);
+      for (let i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute(attr) === cur ? 'true' : 'false');
+    };
+    mark('[data-fp-bg]', 'data-fp-bg', STATE.backdrop);
+    mark('[data-fp-frame]', 'data-fp-frame', STATE.frame);
     const cnt = STATE.el.querySelector('#fp-cnt');
-    if (cnt) {
-      cnt.textContent = sanitizeCaption(STATE.caption).length + '/' + MAX_CAPTION;
-    }
+    if (cnt) cnt.textContent = sanitizeCaption(STATE.caption).length + '/' + MAX_CAPTION;
   }
 
-  function openFamilyPhoto() {
-    if (typeof document === 'undefined' || !document.body) return;
-    if (STATE.open) {
-      closeFamilyPhoto();
-      return;
-    }
-    if (typeof G.closeTownMap === 'function' && document.getElementById('town-ov')) {
-      try { G.closeTownMap(); } catch (e) {}
-    }
+  function optBtn(kind, attr, it, cur) {
+    const on = it.id === cur;
+    return uBtn((it.px ? uIc(it.px, 16) : '') + escHtml(it.short), "fpAct('" + kind + "','" + it.id + "')", 's',
+      { cls: 'fp-opt', attr: attr + '="' + it.id + '" aria-pressed="' + on + '" data-tip="' + escHtml(it.name) + '" aria-label="' + escHtml(it.name) + '"' });
+  }
 
-    STATE.prevFocus = document.activeElement;
-    STATE.backdrop = detectSeason();
-    STATE.open = true;
+  function studioBody() {
+    const real = buildPhotoRoster().realCount;
+    return '<div class="fp-lay">' +
+      '<div class="fp-stage-col"><div class="fp-stage"><canvas id="fp-canvas" width="' + CW + '" height="' + CH + '" role="img" aria-label="Ảnh xem trước"></canvas></div></div>' +
+      '<div class="fp-ctrl">' +
+        '<section><h4 class="u-h">Phông nền</h4><div class="fp-opts fp-bg">' +
+          BACKDROPS.map(function (b) { return optBtn('bg', 'data-fp-bg', b, STATE.backdrop); }).join('') + '</div></section>' +
+        '<section><h4 class="u-h">Khung ảnh</h4><div class="fp-opts fp-fr">' +
+          FRAMES.map(function (f) { return optBtn('fr', 'data-fp-frame', f, STATE.frame); }).join('') + '</div></section>' +
+        '<section><h4 class="u-h">Đội hình</h4><p class="u-sub u-2l fp-roster" id="fp-roster-txt" tabindex="0"></p>' +
+          uBtn('Đổi đội hình', "fpAct('mix')", 's', { dis: real > 6 ? '' : 'Nhà có từ 7 bé trở lên mới đổi được', cls: 'fp-wide' }) + '</section>' +
+        '<section><label class="u-h fp-lbl" for="fp-caption">Lời đề<span class="u-cap u-num" id="fp-cnt"></span></label>' +
+          '<input id="fp-caption" class="fp-inp" type="text" maxlength="' + MAX_CAPTION + '" autocomplete="off" placeholder="Viết lời đề, tối đa ' + MAX_CAPTION + ' ký tự">' +
+          uBtn('Dùng lời mẫu', "fpAct('cap')", 't', { cls: 'fp-wide', attr: 'data-tip="Lần lượt ' + CAPTIONS.length + ' lời đề có sẵn"' }) + '</section>' +
+        uBtn(uIc('camera', 16) + 'Lưu ảnh', "fpAct('save')", 'p', { cls: 'fp-save', attr: 'data-tip="Tải tệp PNG ' + CW + '×' + CH + ' về máy"' }) +
+      '</div></div>';
+  }
 
-    const ov = document.createElement('div');
-    ov.id = 'fphoto-ov';
-    ov.setAttribute('role', 'dialog');
-    ov.setAttribute('aria-modal', 'true');
-    ov.setAttribute('aria-label', 'Studio Ảnh Kỷ Niệm Gia Đình');
-    ov.tabIndex = -1;
-
-    const bgHtml = BACKDROPS.map(function (b) {
-      const on = b.id === STATE.backdrop;
-      return '<button type="button" class="fp-chip' + (on ? ' on' : '') + '" data-fp-bg="' + b.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + b.ic + ' ' + escHtml(b.name) + '</button>';
-    }).join('');
-
-    const frHtml = FRAMES.map(function (f) {
-      const on = f.id === STATE.frame;
-      return '<button type="button" class="fp-chip' + (on ? ' on' : '') + '" data-fp-frame="' + f.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + f.ic + ' ' + escHtml(f.name) + '</button>';
-    }).join('');
-
-    const preHtml = CAPTIONS.map(function (txt, idx) {
-      const on = txt === STATE.caption;
-      return '<button type="button" class="fp-pre' + (on ? ' on' : '') + '" data-fp-pre="' + idx + '">' + escHtml(txt) + '</button>';
-    }).join('');
-
-    ov.innerHTML =
-      '<div class="fp-shell">' +
-        '<header class="fp-head">' +
-          '<div class="fp-head-l">' +
-            '<h3 class="fp-title">📸 Studio Ảnh Kỷ Niệm Gia Đình</h3>' +
-            '<span class="fp-res">1200×720 HD</span>' +
-          '</div>' +
-          '<button type="button" class="fp-close" id="fp-close-btn" aria-label="Đóng studio ảnh">✕ Đóng</button>' +
-        '</header>' +
-        '<div class="fp-body">' +
-          '<div class="fp-stage-col">' +
-            '<div class="fp-stage">' +
-              '<canvas id="fp-canvas" width="1200" height="720"></canvas>' +
-              '<div class="fp-flash" aria-hidden="true"></div>' +
-            '</div>' +
-            '<div class="fp-roster-bar">' +
-              '<span>🐾 <b>Đội hình lên ảnh:</b> <span id="fp-roster-txt"></span></span>' +
-              '<button type="button" class="fp-shuffle" id="fp-shuffle-btn">🔀 Đổi đội hình</button>' +
-            '</div>' +
-          '</div>' +
-          '<aside class="fp-ctrl">' +
-            '<section class="fp-group">' +
-              '<div class="fp-lbl"><span>🎨 Phông nền 4 mùa</span></div>' +
-              '<div class="fp-choices">' + bgHtml + '</div>' +
-            '</section>' +
-            '<section class="fp-group">' +
-              '<div class="fp-lbl"><span>🖼️ Kiểu khung ảnh</span></div>' +
-              '<div class="fp-choices frames">' + frHtml + '</div>' +
-            '</section>' +
-            '<section class="fp-group">' +
-              '<label class="fp-lbl" for="fp-caption"><span>✍️ Lời đề ảnh</span><span class="fp-cnt" id="fp-cnt">0/48</span></label>' +
-              '<input id="fp-caption" class="fp-input" type="text" maxlength="48" placeholder="Viết lời đề kỷ niệm (tối đa 48 ký tự)…">' +
-              '<div class="fp-presets">' + preHtml + '</div>' +
-            '</section>' +
-            '<button type="button" class="fp-save" id="fp-save-btn">📸 Lưu Ảnh .PNG</button>' +
-          '</aside>' +
-        '</div>' +
-      '</div>';
-
-    document.body.appendChild(ov);
-    if (typeof G.emoEl === 'function') {
-      try { G.emoEl(ov); } catch (e) {}
-    }
-    STATE.el = ov;
-    STATE.canvas = ov.querySelector('#fp-canvas');
+  // gắn lại sau khi vẽ: lấy canvas, ô lời đề, vẽ ảnh
+  function studioMount() {
+    const root = document.querySelector('#mbox .fp-lay');
+    STATE.el = root;
+    STATE.canvas = root ? root.querySelector('#fp-canvas') : null;
     STATE.ctx = STATE.canvas && typeof STATE.canvas.getContext === 'function' ? STATE.canvas.getContext('2d') : null;
-
-    const inp = ov.querySelector('#fp-caption');
+    const inp = root ? root.querySelector('#fp-caption') : null;
     if (inp) {
       inp.value = sanitizeCaption(STATE.caption);
       inp.addEventListener('input', function () {
@@ -1128,116 +1064,67 @@
         renderFamilyPhoto();
       });
     }
-
-    ov.addEventListener('click', function (e) {
-      if (e.target === ov) {
-        closeFamilyPhoto();
-        return;
-      }
-      const closeBtn = e.target && typeof e.target.closest === 'function' ? e.target.closest('#fp-close-btn') : null;
-      if (closeBtn) {
-        closeFamilyPhoto();
-        return;
-      }
-      const bgBtn = e.target && typeof e.target.closest === 'function' ? e.target.closest('[data-fp-bg]') : null;
-      if (bgBtn) {
-        STATE.backdrop = bgBtn.getAttribute('data-fp-bg') || 'spring';
-        syncControlStates();
-        renderFamilyPhoto();
-        playClickSfx();
-        return;
-      }
-      const frBtn = e.target && typeof e.target.closest === 'function' ? e.target.closest('[data-fp-frame]') : null;
-      if (frBtn) {
-        STATE.frame = frBtn.getAttribute('data-fp-frame') || 'wood';
-        syncControlStates();
-        renderFamilyPhoto();
-        playClickSfx();
-        return;
-      }
-      const preBtn = e.target && typeof e.target.closest === 'function' ? e.target.closest('[data-fp-pre]') : null;
-      if (preBtn) {
-        const idx = Number(preBtn.getAttribute('data-fp-pre'));
-        if (CAPTIONS[idx]) {
-          STATE.caption = CAPTIONS[idx];
-          if (inp) inp.value = STATE.caption;
-          syncControlStates();
-          renderFamilyPhoto();
-          playClickSfx();
-        }
-        return;
-      }
-      const shBtn = e.target && typeof e.target.closest === 'function' ? e.target.closest('#fp-shuffle-btn') : null;
-      if (shBtn) {
-        STATE.shuffleSeed = (STATE.shuffleSeed + 1) % 997;
-        renderFamilyPhoto();
-        playClickSfx();
-        return;
-      }
-      const svBtn = e.target && typeof e.target.closest === 'function' ? e.target.closest('#fp-save-btn') : null;
-      if (svBtn) {
-        savePhotoPng();
-      }
-    });
-
-    // Bắt phím Escape ở capture phase (bỏ qua nếu .mxd-ov đang mở)
-    STATE.keyFn = function (e) {
-      if (!STATE.open) return;
-      if (typeof document !== 'undefined' && document.querySelector('.mxd-ov')) return;
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        closeFamilyPhoto();
-        return;
-      }
-      const tg = e.target;
-      const inInput = tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.isContentEditable);
-      if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && e.key && e.key.length === 1 && e.key !== ' ') {
-        e.stopImmediatePropagation();
-      }
-    };
-    if (typeof G.addEventListener === 'function') {
-      G.addEventListener('keydown', STATE.keyFn, true);
-    }
-
     syncControlStates();
     renderFamilyPhoto();
-    playClickSfx();
-
-    const closeEl = ov.querySelector('#fp-close-btn');
-    if (closeEl && typeof closeEl.focus === 'function') {
-      try { closeEl.focus(); } catch (e) {}
-    }
   }
 
-  function closeFamilyPhoto() {
-    if (!STATE.open) return;
-    STATE.open = false;
+  function studioClose() {
     if (STATE.flashTimer) {
       clearTimeout(STATE.flashTimer);
       STATE.flashTimer = 0;
     }
-    if (STATE.keyFn && typeof G.removeEventListener === 'function') {
-      G.removeEventListener('keydown', STATE.keyFn, true);
-    }
-    STATE.keyFn = null;
-    if (STATE.el && STATE.el.parentNode) {
-      STATE.el.parentNode.removeChild(STATE.el);
-    }
     STATE.el = null;
     STATE.canvas = null;
     STATE.ctx = null;
-    if (STATE.prevFocus && STATE.prevFocus.isConnected && typeof STATE.prevFocus.focus === 'function') {
-      try { STATE.prevFocus.focus(); } catch (e) {}
+  }
+
+  G.fpAct = function (k, v) {
+    if (!isOpen() || !STATE.el) return;
+    if (k === 'save') { savePhotoPng(); return; }
+    if (k === 'bg' && BACKDROPS.some(function (b) { return b.id === v; })) STATE.backdrop = v;
+    else if (k === 'fr' && FRAMES.some(function (f) { return f.id === v; })) STATE.frame = v;
+    else if (k === 'mix') STATE.shuffleSeed = (STATE.shuffleSeed + 1) % 997;
+    else if (k === 'cap') {
+      STATE.caption = CAPTIONS[(CAPTIONS.indexOf(STATE.caption) + 1) % CAPTIONS.length];
+      const inp = STATE.el.querySelector('#fp-caption');
+      if (inp) inp.value = STATE.caption;
+    } else return;
+    syncControlStates();
+    renderFamilyPhoto();
+    playClickSfx();
+  };
+
+  function openFamilyPhoto() {
+    if (typeof document === 'undefined' || !document.body || typeof uwOpen !== 'function') return;
+    if (isOpen()) {
+      closeFamilyPhoto();
+      return;
     }
-    STATE.prevFocus = null;
+    if (typeof G.closeTownMap === 'function' && (typeof uwIs === 'function' && uwIs('town'))) {
+      try { G.closeTownMap(); } catch (e) {}
+    }
+    STATE.backdrop = detectSeason();
+    uwOpen({
+      id: 'fphoto',
+      ic: 'camera',
+      title: 'Studio ảnh gia đình',
+      res: uChip(CW + '×' + CH, '', 'Ảnh lưu ra tệp PNG ' + CW + '×' + CH),
+      body: studioBody,
+      keys: [['P', 'Mở studio nhanh']],
+      onClose: studioClose,
+    });
+    studioMount();
+    playClickSfx();
+  }
+
+  function closeFamilyPhoto() {
+    if (isOpen() && typeof closeModal === 'function') closeModal();
   }
 
   if (typeof document !== 'undefined') {
     document.addEventListener('keydown', function (e) {
-      if (STATE.open) return;
       if (e.key !== 'p' && e.key !== 'P') return;
-      if (!canOpenHotkey(e)) return;
+      if (isOpen() || !canOpenHotkey(e)) return;
       e.preventDefault();
       openFamilyPhoto();
     });

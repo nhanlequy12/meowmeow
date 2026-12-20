@@ -1,68 +1,34 @@
-/* ============ PHỤ KIỆN ĐỘI (js/acc-ui.js) ============ */
-.acc-slots{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:6px}
-.acc-slot{display:flex;align-items:center;gap:6px;background:var(--panel2);border:2px dotted var(--line);border-radius:12px;padding:6px 8px;min-width:0}
-.acc-slot .g{flex:1;min-width:0;line-height:1.25}
-.acc-slot b{font-size:14px}
-.acc-slot button{min-height:44px}
-.acc-ic{font-size:24px;width:30px;text-align:center;flex:0 0 auto}
-.acc-hd{align-items:center;gap:8px;margin-bottom:6px}
-.acc-hd .g{flex:1;min-width:0;font-size:16px}
-.acc-tabs{margin-bottom:8px}
-.acc-tabs button{min-height:44px;flex:1 1 0}
-.acc-hid{margin:0 0 8px;padding:6px 8px;border-radius:10px;background:var(--panel2)}
-.acc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
-.acc-c{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:var(--panel);border:3px dotted var(--line);border-radius:14px;padding:6px;min-width:0}
-.acc-c.on{border-style:solid;border-color:var(--gold,#e0b040);background:var(--panel2)}
+/* ============ PHỤ KIỆN ĐỘI (js/acc-ui.js): Shop đồ, Tủ đồ (cửa sổ chung, token của css/ui-kit.css) ============ */
+.acc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sp-2);margin:0 0 var(--sp-3)}
+.acc-c{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);text-align:center;padding:var(--sp-2);min-width:0}
 .acc-c.lk .acc-pv{opacity:.55}
-.acc-c b{font-size:13.5px;line-height:1.2}
-.acc-c small{color:var(--dim);font-weight:600;font-size:12px}
-.acc-c button{width:100%;min-height:44px;margin-top:auto}
-.acc-pv{display:flex;align-items:flex-end;justify-content:center;min-height:62px;font-size:30px}
-.acc-shop .acc-pv{min-width:58px}
-.acc-shop.lk .acc-pv,.acc-shop.lk .g{opacity:.6}
-.acc-btns{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
-.acc-btns button{min-height:44px;white-space:nowrap}
-.acc-intro{grid-column:1/-1;margin-bottom:8px}
-.acc-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;max-height:60vh;overflow:auto}
-.acc-cat{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 6px;text-align:left;border-radius:12px}
-.acc-cat span{display:flex;flex-direction:column;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px}
-.acc-cat small{color:var(--dim);font-size:11.5px;font-weight:600}
-@media (max-height:520px) and (orientation:landscape){
-  .acc-g{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
-  .acc-pv{min-height:50px}
-}
+.acc-c b{font-size:var(--fs-14);line-height:1.3}
+.acc-c button{width:100%;margin-top:auto}
+.acc-pv{display:flex;align-items:center;justify-content:center;min-height:104px}
+.acc-ico{image-rendering:pixelated;width:auto;height:auto;max-width:84px;max-height:104px;object-fit:contain;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.acc-hid{margin:0 0 var(--sp-2);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-card12);background:var(--c-surface2)}
 
-
-/* hàng chọn bé trong tủ đồ + nút Thay đồ ở hàng nút dưới phòng */
-.acc-cats{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px;-webkit-overflow-scrolling:touch}
+/* hàng chọn bé (icon mặt) và nút Shop đồ ở hàng nút dưới phòng */
+.acc-top{align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-2)}
+.acc-cats{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
 .acc-cats .fc{flex:0 0 auto}
 .fdbtns .acgo{white-space:nowrap}
 @media(max-width:800px){.fdbtns>button.acgo{flex:0 0 auto;min-width:52px;padding-left:8px;padding-right:8px}.acgo .ac-l{display:none}}
 
-/* màn Trang phục (kiểu ô trang bị) và nút nhỏ trong chi tiết mèo */
-.eq-open{display:flex;justify-content:flex-end;margin:-2px 0 6px}
-.eq-stage{display:grid;grid-template-columns:1fr minmax(120px,1.4fr) 1fr;grid-template-areas:". h ." "n cat b" ". f .";gap:8px;align-items:center;justify-items:center;margin:6px 0 10px}
+/* Tủ đồ: bé ở giữa, bốn ô đồ quanh (kiểu ô trang bị) */
+.eq-stage{display:grid;grid-template-columns:1fr minmax(120px,1.4fr) 1fr;grid-template-areas:". h ." "n cat b" ". f .";gap:var(--sp-1);align-items:center;justify-items:center;margin:0 0 var(--sp-3)}
 .eq-h{grid-area:h}.eq-n{grid-area:n}.eq-b{grid-area:b}.eq-f{grid-area:f}.eq-cat{grid-area:cat;display:flex;justify-content:center}
-.eq-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:92px;min-height:84px;padding:6px 4px;border:2px dashed var(--line);border-radius:12px;background:var(--panel2);cursor:pointer;text-align:center}
-.eq-slot.has{border-style:solid}
-.eq-slot.on{outline:3px solid var(--acc,#e07a5f);outline-offset:1px}
-.eq-slot .eq-ic{font-size:24px;line-height:1.1}
-.eq-slot small{opacity:.7;font-size:10px}
-.eq-slot b{font-size:11px;line-height:1.2;word-break:break-word}
-.acc-pick-h{margin:2px 0 6px}
-.acc-ft{justify-content:center;margin-top:8px;gap:8px}
-.eq-empty{padding:10px 0;text-align:center}
-@media(max-height:520px){.eq-slot{width:78px;min-height:64px}.eq-slot small{display:none}}
-
-/* ảnh món đồ (không có mèo) */
-.acc-ico{image-rendering:pixelated;width:auto;height:auto;max-width:84px;max-height:104px;object-fit:contain;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.uw .eq-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:96px;min-height:72px;padding:var(--sp-1);
+  border:2px dashed var(--c-line);border-radius:var(--r-card12);background:var(--c-surface2);color:var(--c-ink);cursor:pointer;text-align:center;
+  transition:border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.uw .eq-slot.has{border-style:solid}
+.uw .eq-slot.on{border-color:var(--c-accent-line);box-shadow:0 0 0 2px var(--c-accent)}
+.uw .eq-slot:active{transform:scale(.96)}
+.eq-slot .eq-ic{line-height:0}
 .eq-slot .eq-ic .acc-ico{max-width:44px;max-height:56px}
-.acc-pv{min-height:104px;align-items:center}
-/* gọn dọc: hộp Trang phục với 1-2 món vừa khung 404x760 không hiện thanh cuộn */
-.eq-stage{gap:2px;margin:0 0 4px}
-.eq-slot{min-height:70px;padding:4px}
-.acc-hd{margin-bottom:2px}
-.acc-cats{padding:0 0 4px;margin-bottom:0}
-.acc-pick-h{margin:0 0 4px}
-.acc-ft{margin-top:4px}
-.acc-c{padding:4px}
+.uw .eq-slot small{font-size:var(--fs-12);color:var(--c-ink2)}
+.uw .eq-slot b{font-size:var(--fs-12);line-height:1.2;word-break:break-word}
+.acc-pick-h{margin:0 0 var(--sp-2)}
+.eq-empty{padding:var(--sp-3) 0;text-align:center}
+@media(max-height:520px){.uw .eq-slot{width:80px;min-height:60px}.uw .eq-slot small{display:none}}
+@media (prefers-reduced-motion:reduce){.uw .eq-slot{transition:none}}

@@ -25,7 +25,7 @@
       ['🔋','Cấp '+GEN_LV,'Máy phát ở tầng hầm cấp điện khi mất điện.']],
     rwTitle:'🎉 Hoàn thành hướng dẫn điện năng',rwBtn:'Nhận thưởng',rwGot:'Đã nhận thưởng',
     skip:'Bạn vẫn nhận đủ quà. Xem lại trong Sổ tay ở ⚙ Cài đặt.',
-    replay:'▶ Xem lại hướng dẫn điện năng',
+    replay:'Xem lại hướng dẫn điện năng',
     outTitle:'⛈ Mất điện rồi!',
     out:[['⏳','15 phút','Ô 🔌 trên cùng đếm ngược tới lúc có điện.'],
       ['🔋','Máy vẫn chạy pin','Chỉ là chưa sạc được.'],
@@ -49,8 +49,8 @@
     pw_ok:['Xem số xu rồi bấm Xác nhận.'],
     pw_cable:['Tia sét nhỏ nhấp nháy là đang sạc, đầy thì tự rút.','Máy sắp hết pin sẽ hiện vạch đỏ.'],
     pw_chip:['Ô 🔌 trên cùng mở Sách điện, xem pin mọi máy. Bấm vào nhé.'],
-    pw_left:['Trang trái là nguồn điện và các máy pin yếu.'],
-    pw_right:['Trang phải là mọi máy điện, kèm nút Sạc.'],
+    pw_left:['Tab Nguồn điện là điện lưới, điện mặt trời, máy phát và các máy pin yếu.'],
+    pw_right:['Tab Thiết bị là mọi máy điện, kèm nút Sạc.'],
     pw_storm:['Còn chuyện sấm sét nữa.'],
     pw_done:['Xong rồi! Quà nhỏ cho bạn đây.'],
     pw_bye:['Ghé nhà thì ngó ô 🔌 một chút. Chúc nhà mình luôn đủ điện!'],
@@ -104,12 +104,12 @@
     {id:'pw_out',say:'pw_out',tab:'home',target:()=>rectOf(outItem())||$('roomwrap'),enter(){shut();look(devItem(),1)},skip:()=>!outItem()},
     {id:'pw_dev',say:'pw_dev',tab:'home',target:()=>rectOf(devItem())||$('roomwrap'),act:'openPw',done:()=>modalHas('.pw-chg,.pw-ok'),enter(){shut();look(devItem(),1)},skip:()=>!devItem()||!!devItem().charge},
     {id:'pw_btn',say:'pw_btn',target:'#mbox .pw-chg',act:'pwPick',done:()=>modalHas('.pw-ol'),enter(){const d=devItem();if(d&&!modalHas('.pw-chg'))openPw(d.iid)},skip:()=>!devItem()||!!devItem().charge||!pwQuote(devItem()).need},
-    {id:'pw_pick',say:'pw_pick',target:'#mbox .pw-ol:not(.off) .go',act:'pwConfirm',done:()=>modalHas('.pw-ok'),enter(){const d=devItem();if(d&&!modalHas('.pw-ol'))pwPick(d.iid)},skip:()=>!devItem()||!!devItem().charge||!pwOutlets(devItem().room).some(o=>!pwOutletWhy(o,devItem()))},
+    {id:'pw_pick',say:'pw_pick',target:'#mbox .pw-ol:not(.off) button',act:'pwConfirm',done:()=>modalHas('.pw-ok'),enter(){const d=devItem();if(d&&!modalHas('.pw-ol'))pwPick(d.iid)},skip:()=>!devItem()||!!devItem().charge||!pwOutlets(devItem().room).some(o=>!pwOutletWhy(o,devItem()))},
     {id:'pw_ok',say:'pw_ok',target:'#mbox .pw-ok',act:'doPwCharge',done:()=>!!(devItem()&&devItem().charge),close:1,enter(){const d=devItem(),o=outItem();if(d&&!modalHas('.pw-ok'))o&&!pwOutletWhy(o,d)?pwConfirm(d.iid,o.iid):pwPick(d.iid)},skip:()=>!devItem()||!!devItem().charge||!pwOutlets(devItem().room).some(o=>!pwOutletWhy(o,devItem()))},
     {id:'pw_cable',say:'pw_cable',tab:'home',target:()=>$('roomwrap'),enter(){shut();look(devItem(),1)}},
     {id:'pw_chip',say:'pw_chip',tab:'home',target:'#top .pwchip',act:'openPower',done:()=>pwBookOn(),enter:shut},
-    {id:'pw_left',say:'pw_left',target:'#pwbook .wb-l',enter(){if(!pwBookOn())openPower()}},
-    {id:'pw_right',say:'pw_right',target:'#pwbook .wb-r',enter(){if(!pwBookOn())openPower()}},
+    {id:'pw_left',say:'pw_left',target:'#mbox .pw-src',enter(){openPower('src')}},
+    {id:'pw_right',say:'pw_right',target:'#mbox .pw-devs',enter(){openPower('dev')}},
     {id:'pw_storm',say:'pw_storm',card:()=>'<h3>'+TX.pw.stormTitle+'</h3>'+rows(TX.pw.storm),enter:shut},
     {id:'pw_done',say:'pw_done',tab:'home',card:rwCard,btn:1,enter:shut,tap(){giveRw()},skip:()=>live()&&got('pwrw')},
     {id:'pw_bye',say:'pw_bye',guide:1,enter:shut}
@@ -117,7 +117,7 @@
   const OSTEPS=[
     {id:'pwo_hi',say:'pwo_hi',card:()=>'<h3>'+TX.pw.outTitle+'</h3>'+rows(TX.pw.out),enter:shut},
     {id:'pwo_chip',say:'pwo_chip',tab:'home',target:'#top .pwchip',enter:shut,skip:()=>live()&&!pwOut()},
-    {id:'pwo_book',say:'pwo_book',target:'#pwbook .wb-l',enter(){if(!pwBookOn())openPower()}},
+    {id:'pwo_book',say:'pwo_book',target:'#mbox .pw-src',enter(){openPower('src')}},
     {id:'pwo_bye',say:'pwo_bye',guide:1,enter:shut}
   ];
   const genItem=()=>S.items.find(i=>FURN[i.fid].gen&&i.room==='basement')||S.items.find(i=>FURN[i.fid].gen);

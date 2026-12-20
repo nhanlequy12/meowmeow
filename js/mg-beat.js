@@ -121,17 +121,18 @@ mgOnStop(h=>{if(h){bPause(1);return}bStop()});
 
 function openBeat(){
   if(!mgOpen('beat')){toast('🎵 Nhịp meo mở từ cấp '+MGBT.lv+'.',{icon:'🔒'});return}
-  bStop();const s=mgSt('beat'),left=mgLeft('beat'),D=mgDaily('beat');
-  const mode=k=>{const o=MGBT.modes[k],b=s.b[k];
-    return '<button class="bt-mode" onclick="btGo(\''+k+'\')"><b>'+o.n+'</b><span>'+bNotes(k).length+' nốt</span>'+
-      '<span class="bt-prize">'+(left?'tới 🪙 '+fN(bCoins(1,k)):'chơi vui')+'</span><small>'+(b!=null?'Kỷ lục: '+fN(b)+' điểm':'Chưa chơi')+'</small></button>'};
-  mgModal(mgBackBtn()+'<h3>🎵 Nhịp meo</h3>'+
-    '<p class="bt-how">Bàn chân rơi xuống ba làn. Bấm đúng làn khi chân chạm vạch: chạm hoặc bấm chuột vào làn, hay phím D F J (← ↓ →). Trúng nhịp là bé kêu "meo".</p>'+
-    '<div class="bt-left'+(left?'':' none')+'">Ván có thưởng hôm nay: còn <b>'+left+' / '+D+'</b></div>'+
-    '<div class="bt-modes">'+Object.keys(MGBT.modes).map(mode).join('')+'</div>'+
-    (bVol()?'':'<small class="bt-note">🔇 Âm thanh trò chơi đang tắt trong Cài đặt nên bài nhạc sẽ im.</small>')+
-    '<small class="bt-note">'+(left?'Ván có thưởng: xu theo độ chính xác, các bé trong phòng đang xem được thêm độ vui. Bỏ giữa chừng thì mất lượt.':'Hết ván có thưởng hôm nay, vẫn chơi vui được; lượt mới lúc 0 giờ.')+'</small>');
+  bStop();const s=mgSt('beat'),left=mgLeft('beat'),K=Object.keys(MGBT.modes);
+  if(!MGBT.modes[B.pick])B.pick=K[1]||K[0];
+  const mode=k=>{const o=MGBT.modes[k],b=s.b[k],sel=k===B.pick;
+    return '<button type="button" class="ucard is-tap mg-mode'+(sel?' is-sel':'')+'" aria-pressed="'+sel+'" onclick="btPick(\''+k+'\')"><b>'+o.n+'</b><span class="u-cap">'+bNotes(k).length+' nốt</span>'+
+      (left?uChip(uIc('coin',16)+'tới '+uN(bCoins(1,k)),'rw'):'')+'<span class="u-cap">'+(b!=null?'Kỷ lục '+fN(b)+' điểm':'Chưa chơi')+'</span></button>'};
+  const b=s.b[B.pick];
+  mgLobby('beat',{how:'Bàn chân rơi xuống ba làn. Bấm đúng làn khi chân chạm vạch: chạm hoặc bấm chuột vào làn, hay phím D F J. Trúng nhịp là bé kêu "meo".',
+    best:b!=null?uN(b)+' điểm':null,stat:s.n?'Đã chơi '+fN(s.n)+' ván, kiếm được '+fN(s.xu)+' xu.':'',go:'btGo(\''+B.pick+'\')',keys:[['D F J','Ba làn'],['← ↓ →','Ba làn']],
+    body:'<div class="mg-modes" role="group" aria-label="Chọn mức">'+K.map(mode).join('')+'</div>',
+    note:(bVol()?'':'Âm thanh trò chơi đang tắt trong Cài đặt nên bài nhạc sẽ im. ')+(left?'Ván có thưởng: các bé trong phòng đang xem được thêm độ vui.':'')});
 }
+function btPick(k){if(MGBT.modes[k]){B.pick=k;openBeat()}}
 // chọn hình nốt cho ba làn: mặt các bé ở nhà trong phòng đang xem, thiếu thì bàn chân
 function bImgs(px){
   const keys=[...new Set((typeof cur!=='undefined'&&S.rooms[cur]?homeCats(cur):[]).map(lk0))].slice(0,3),out=[];
@@ -149,10 +150,10 @@ function btGo(mode){
   else B.p0=performance.now()/1000+.4;
   const o=MGBT.modes[mode],vh=window.visualViewport?visualViewport.height:innerHeight;
   const H=Math.round(Math.max(160,Math.min(420,vh*.88-120)));
-  mgModal('<div class="bt-hd"><b>🎵 '+o.n+(G.rew?'':' · chơi vui')+'</b><span>Combo <b id="btcb">0</b></span><span>Điểm <b id="btpt">0</b></span>'+
-    '<button class="sm" onclick="btQuit()">Bỏ ván</button></div>'+
-    '<div class="bt-stage"><canvas id="btcv" style="height:'+H+'px" aria-label="Ba làn nhịp: trái, giữa, phải"></canvas>'+
-    '<div class="bt-pause" id="btpause" hidden><button class="on" onclick="btResume()">▶ Tiếp tục</button></div></div>');
+  B.pick=mode;
+  mgPlay('beat','<div class="bt-stage"><canvas id="btcv" style="height:'+H+'px" aria-label="Ba làn nhịp: trái, giữa, phải"></canvas>'+
+    '<div class="bt-pause" id="btpause" hidden>'+uBtn('Tiếp tục','btResume()','p')+'</div></div>',{rew:G.rew,quit:'btQuit()',keys:[['D F J','Ba làn'],['← ↓ →','Ba làn']],
+    hud:[uChip(o.n,'acc'),uChip('Combo <b id="btcb" class="u-num">0</b>'),uChip('Điểm <b id="btpt" class="u-num">0</b>','rw')]});
   const cv=$('btcv'),d=DPR();B.cv=cv;B.g=cv.getContext('2d');
   B.W=Math.round(cv.clientWidth*d);B.H=Math.round(H*d);cv.width=B.W;cv.height=B.H;
   const cs=getComputedStyle(document.documentElement),v=(k,f)=>(cs.getPropertyValue(k)||'').trim()||f,dk=document.documentElement.dataset.theme==='dark';
@@ -225,14 +226,11 @@ function btFinish(){
   const G=B.G;if(!G)return;bjTime(B.J,Infinity);
   const res=bjRes(B.J),r=bEnd(G,res,typeof cur!=='undefined'?cur:null);B.end=1;bStop();if(!r)return;
   if(typeof sfx==='function')sfx(r.coins?'coin':'ok');
-  const o=MGBT.modes[G.m],left=mgLeft('beat');
-  mgModal('<h3>🎵 Hết bài!</h3>'+
-    '<div class="bt-res"><span class="p">Hoàn hảo <b>'+res.p+'</b></span><span class="g">Tốt <b>'+res.g+'</b></span><span class="m">Trượt <b>'+res.m+'</b></span></div>'+
-    '<p>'+o.n+' · chính xác '+Math.round(r.acc*100)+'% · combo dài nhất '+res.mx+'</p>'+
-    '<div class="bt-pts">'+fN(r.pts)+' điểm'+(r.best?' · <b>Kỷ lục mới!</b>':'')+'</div>'+
-    (G.rew?'<div class="bt-win">+🪙 '+fN(r.coins)+'</div>'+(r.cats?'<p>😊 '+r.cats+' bé trong phòng +'+r.hp+' độ vui</p>':''):'<p class="dim">Ván chơi vui, không có thưởng.</p>')+
-    '<small class="bt-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="btGo(\''+G.m+'\')">🔁 Chơi lại '+o.n+'</button><button onclick="openBeat()">‹ Quay về</button></div>');
+  const o=MGBT.modes[G.m];
+  mgResult('beat',{t:'Hết bài!',line:o.n+' · '+fN(r.pts)+' điểm · chính xác '+Math.round(r.acc*100)+'% · combo dài nhất '+res.mx,
+    coins:G.rew?r.coins:null,best:r.best,extra:G.rew&&r.cats?uChip(uIc('smile',16)+r.cats+' bé +'+r.hp+' độ vui','ok'):'',
+    body:'<div class="urow mg-rw">'+uChip('Hoàn hảo <b class="u-num">'+res.p+'</b>','ok')+uChip('Tốt <b class="u-num">'+res.g+'</b>','acc')+uChip('Trượt <b class="u-num">'+res.m+'</b>','alert')+'</div>',
+    again:'btGo(\''+G.m+'\')',back:'openBeat()'});
   if((r.coins||r.cats||G.rew)&&typeof renderTop==='function')renderTop();
 }
 const btQuit=()=>mgQuit('🎵',()=>B.G,openBeat,()=>bPause(0),btResume);
@@ -244,7 +242,7 @@ document.addEventListener('keydown',e=>{
   const l=BKEY[e.code]!=null?BKEY[e.code]:BKEY[e.key];if(l==null)return;
   e.preventDefault();if(!e.repeat)btHit(l);
 });
-window.openBeat=openBeat;window.btGo=btGo;window.btQuit=btQuit;window.btResume=btResume;
+window.openBeat=openBeat;window.btPick=btPick;window.btGo=btGo;window.btQuit=btQuit;window.btResume=btResume;
 
 MINI_BOOK.push('🎵 Nhịp meo (từ cấp '+MGBT.lv+'): bàn chân rơi xuống ba làn theo nhạc, bấm đúng làn khi chân chạm vạch (chạm, bấm chuột, hoặc phím D F J). Ba mức Chậm, Vừa, Nhanh; mức càng nhanh càng nhiều xu. Ván có thưởng cho xu theo độ chính xác và làm các bé trong phòng đang xem vui hơn.');
 }

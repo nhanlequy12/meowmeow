@@ -1,6 +1,6 @@
 "use strict";
 /* ============ NHẠC NỀN (2026-11-14) ============
-   Nhạc chiptune tự viết bằng WebAudio, không dùng file. Nạp sau js/pwa.js (bọc pwaCard để thêm thẻ Cài đặt) và sau js/tut-text.js
+   Nhạc chiptune tự viết bằng WebAudio, không dùng file. Nạp sau js/pwa.js (thẻ Cài đặt thêm bằng stAdd của js/settings-ui.js) và sau js/tut-text.js
    (thêm một dòng vào chương Sổ tay "Cài đặt"); thứ tự gợi ý: ngay sau js/play-ui.js.
    - Sáu bản ngắn lặp lại (BGM_T): day (ban ngày), eve (chiều tà 17–21 giờ), night (đêm 21–5 giờ), rain (mưa, giông, sương mù),
      snow (tuyết, trời lạnh, mùa đông), fest (lễ hội: thời tiết lý tưởng, hoặc do tính năng khác chọn qua bgmHook). bgmPick() chọn
@@ -270,7 +270,7 @@ document.addEventListener('visibilitychange',bgmCheck);
 if(S&&S.set&&S.set.bgm&&bgmWant()){bgmEnsure();bgmCheck()}
 
 /* ---------- Cài đặt ---------- */
-const bgmReSettings=()=>{const m=$('modal'),mb=$('mbox');if(!m||m.style.display!=='flex'||!mb||!mb.querySelector('.bgm-card'))return;const y=mb.scrollTop;openSettings();$('mbox').scrollTop=y};
+const bgmReSettings=()=>{if(typeof stRe==='function')stRe()};   // Cài đặt đang mở thì vẽ lại, giữ tab và chỗ cuộn (js/settings-ui.js)
 function bgmSet(on){
   S.set.bgm=!!on;if(S.set.bgmv==null)S.set.bgmv=.6;save();
   if(on){bgmEnsure();BGM.cur=null;bgmCheck()}else bgmCheck();
@@ -332,27 +332,23 @@ async function bgmPickFile(inp){
 async function bgmDelMine(){await bgmDbPut(null);bgmSetMine(null,'');if(bgmSrc()==='mine')bgmUse('nang');else bgmReSettings()}
 function bgmCard(){
   const on=!!(S.set&&S.set.bgm),v=Math.round(bgmVolOf()*100),s=bgmSrc(),E=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-  const opt=(id,ic,n,sub)=>'<button class="bgm-o'+(s===id?' on':'')+'" onclick="bgmUse(\''+id+'\')" aria-pressed="'+(s===id)+'"><span class="bgm-oi">'+ic+'</span><span class="bgm-on">'+n+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
+  const opt=(id,ic,n,sub)=>'<button type="button" class="ucard is-tap bgm-o'+(s===id?' is-sel':'')+'" onclick="bgmUse(\''+id+'\')" aria-pressed="'+(s===id)+'">'+uIc(ic,32)+'<span class="bgm-on"><b>'+n+'</b>'+(sub?'<small class="u-cap">'+sub+'</small>':'')+'</span></button>';
   const auto=BGM_T[(on&&s==='auto'&&BGM.cur)||bgmPick()];
-  return '<div class="card bgm-card" style="flex-direction:column;align-items:stretch"><b>🎵 Nhạc nền</b>'+
-    '<div class="row"><button style="flex:1" class="'+(on?'on':'')+'" onclick="bgmSet(1)">🎵 Bật</button><button style="flex:1" class="'+(on?'':'on')+'" onclick="bgmSet(0)">🔇 Tắt</button></div>'+
-    '<label class="row" style="align-items:center;gap:8px"><span style="flex:none">Âm lượng</span><input type="range" min="5" max="100" value="'+v+'" oninput="bgmVol(this.value/100)" onchange="save()" style="flex:1;min-width:0" aria-label="Âm lượng nhạc nền"><b id="bgmvn" style="flex:none;min-width:3.2em;text-align:right">'+v+'%</b></label>'+
+  return stCard({cls:'bgm-card st-wide',ic:'note',t:'Nhạc nền',d:(on?'Đang phát':'Bật lên sẽ phát')+': <b>'+E(bgmSrcName())+'</b>.',
+    tip:'Nút nhạc cạnh Cài đặt bật tắt nhạc nhanh. Nhạc tự tạm dừng khi bạn ẩn trang và khi mở hộp gacha.',side:stSw(on,'bgmSet(1)','bgmSet(0)','Nhạc nền'),
+    body:stVol('bgmvn',v,'bgmVol(this.value/100)','save()',0,'Âm lượng nhạc nền',5)+
     '<div class="bgm-ol">'+
-      Object.keys(BGM_SONGS).map(id=>opt(id,'🎶',BGM_SONGS[id].n,BGM.err[id]?'không tải được file, đang phát nhạc tự động':'bài hát của Mèo Xu')).join('')+
-      opt('auto','🎹','Nhạc tự động','đổi theo giờ'+(typeof wxOpen==='function'&&wxOpen()?' và thời tiết':'')+' · bây giờ: '+auto.n)+
-      (BGM.mine?opt('mine','🎧',E(BGM.mineName||'Bài của bạn'),'bài bạn tự chọn, chỉ lưu ở máy này'):'')+
+      Object.keys(BGM_SONGS).map(id=>opt(id,'note',BGM_SONGS[id].n,BGM.err[id]?'không tải được file, đang phát nhạc tự động':'bài hát của Mèo Xu')).join('')+
+      opt('auto','sun','Nhạc tự động','đổi theo giờ'+(typeof wxOpen==='function'&&wxOpen()?' và thời tiết':'')+' · bây giờ: '+auto.n)+
+      (BGM.mine?opt('mine','heart',E(BGM.mineName||'Bài của bạn'),'bài bạn tự chọn, chỉ lưu ở máy này'):'')+
     '</div>'+
-    '<div class="row wrap" style="gap:6px"><button class="sm" onclick="$(\'bgmf\').click()">📁 '+(BGM.mine?'Đổi bài của bạn':'Chọn bài của bạn')+'</button><input type="file" id="bgmf" accept="audio/*" onchange="bgmPickFile(this)" hidden>'+
-      (BGM.mine?'<button class="sm" onclick="bgmDelMine()">🗑 Bỏ bài của bạn</button>':'')+'</div>'+
-    '<small>'+(on?'Đang phát':'Bật lên sẽ phát')+': <b>'+E(bgmSrcName())+'</b>. Nút 🎵 cạnh Cài đặt bật tắt nhạc nhanh. Nhạc tự tạm dừng khi bạn ẩn trang và khi mở hộp gacha.</small></div>';
+    '<div class="urow">'+uBtn(BGM.mine?'Đổi bài của bạn':'Chọn bài của bạn',"$('bgmf').click()",'s')+'<input type="file" id="bgmf" accept="audio/*" onchange="bgmPickFile(this)" hidden>'+
+      (BGM.mine?uBtn('Bỏ bài của bạn','bgmDelMine()','t'):'')+'</div>'});
 }
 // CSS của nút nhanh và bảng chọn nhạc
 (()=>{const st=document.createElement('style');st.textContent=
   '.hdr .bgmq{margin-left:auto;min-width:44px;justify-content:center;gap:4px}.hdr .bgmq .bq{font-size:18px;line-height:1}.hdr .bgmq.wait{animation:bgmqW 1.6s ease-in-out infinite}@keyframes bgmqW{50%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){.hdr .bgmq.wait{animation:none}}'+
-  '.bgm-ol{display:flex;flex-direction:column;gap:6px}.bgm-o{display:flex;align-items:center;gap:10px;text-align:left;justify-content:flex-start;min-height:48px}'+
-  '.bgm-oi{font-size:22px;flex:none}.bgm-on{display:flex;flex-direction:column;line-height:1.25}.bgm-on small{font-weight:400;opacity:.85}'+
-  '.bgm-up{display:inline-flex;align-items:center;gap:4px;cursor:pointer}'+
-  '@media (orientation:landscape) and (max-height:520px){.hdr{gap:6px}#app #top,#app:not([data-tab=home]) #top{margin-right:166px}}'+
+    '@media (orientation:landscape) and (max-height:520px){.hdr{gap:6px}#app #top,#app:not([data-tab=home]) #top{margin-right:166px}}'+
   '@media (orientation:landscape) and (max-height:400px) and (max-width:1023px){.hdr .bgmq .bt{display:none}#app #top,#app:not([data-tab=home]) #top{margin-right:104px}}';
   document.head.appendChild(st)})();
 bgmQuickDraw();
@@ -362,7 +358,7 @@ addEventListener('click',ev=>{
   const b=$('bgmq');if(!b)return;const r=b.getBoundingClientRect();
   if(r.width&&ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){ev.stopImmediatePropagation();ev.preventDefault();bgmQuick()}
 },true);
-if(typeof pwaCard==='function'){const P0=pwaCard;pwaCard=function(){return bgmCard()+P0.apply(this,arguments)}}else window.pwaCard=bgmCard;
+if(typeof stAdd==='function')stAdd({tab:'snd',at:10,html:bgmCard});   // tab Âm thanh của Cài đặt (js/settings-ui.js)
 
 /* ---------- Sổ tay: một dòng trong chương Cài đặt ---------- */
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const pg=TUT_TEXT.book.pages.find(p=>p.id==='settings');

@@ -5,10 +5,10 @@
    cửa sổ tự tải trang mới), acceptTerms(), legal() → Promise<{eula,privacy}>). Bản web không có MXAPP thì file này không làm gì.
    - Màn chào lần đầu #appwel (z-index 70, trên hướng dẫn tân thủ và lớp chào chuyển máy): bước 1 Điều khoản (khi terms < termsVer),
      bước 2 Chọn chế độ chơi (khi mode chưa chọn). Chặn phím và chạm tới game bên dưới để hướng dẫn tân thủ không tự bấm qua.
-   - Cài đặt: thẻ "🖥️ Chế độ chơi" (bọc pwaCard như js/petcue.js, js/bgm.js).
+   - Cài đặt: thẻ "Chế độ chơi" ở tab Ứng dụng (stAdd của js/settings-ui.js); #pwacard đổi thành một dòng giải thích.
    - Không đổi luật chơi, không ghi gì vào S. Hai chế độ là hai origin khác nhau nên có hai bản lưu riêng.
    - Nạp ngay sau js/pwa.js; CSS ở css/app.css. */
-const APP={on:!!(window.MXAPP&&window.MXAPP.isApp),st:null,ok:false,busy:false,url:'',pn:0,lg:null,lgk:'eula',back:null,inSet:0,sy:0,surl:null,smsg:'',sbad:0};
+const APP={on:!!(window.MXAPP&&window.MXAPP.isApp),st:null,ok:false,busy:false,url:'',pn:0,lg:null,lgk:'eula',back:null,surl:null,smsg:'',sbad:0};
 const appX=()=>window.MXAPP;
 const appEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const appEmo=h=>typeof emo==='function'?emo(h):h;
@@ -135,9 +135,9 @@ function appPing(raw,msgId,keep){
   if(!n){put('Địa chỉ chưa hợp lệ.','bad');return}
   put('Đang kiểm tra '+appEsc(n)+'…','');
   Promise.resolve().then(()=>appX().ping(n)).then(r=>{
-    if(r&&r.ok)put('✅ Kết nối được'+(r.ms!=null?' ('+Math.round(r.ms)+' ms)':'')+'.','ok');
-    else put('❌ Không kết nối được'+(r&&r.err?': '+appEsc(r.err):'.'),'bad');
-  }).catch(e=>put('❌ Không kết nối được: '+appEsc(e&&e.message||e),'bad'));
+    if(r&&r.ok)put('Kết nối được'+(r.ms!=null?' ('+Math.round(r.ms)+' ms)':'')+'.','ok');
+    else put('Không kết nối được'+(r&&r.err?': '+appEsc(r.err):'.'),'bad');
+  }).catch(e=>put('Không kết nối được: '+appEsc(e&&e.message||e),'bad'));
 }
 function appGo(mode,url){
   return Promise.resolve().then(()=>mode==='friend'?appX().setMode('friend',url):appX().setMode('solo'))
@@ -165,77 +165,64 @@ addEventListener('keydown',ev=>{
   }
 },true);
 
-/* ---------- Cài đặt: thẻ "🖥️ Chế độ chơi" ---------- */
+/* ---------- Cài đặt: thẻ "Chế độ chơi" (tab Ứng dụng, js/settings-ui.js) ---------- */
 function appCard(){
   if(!APP.on)return '';
   const X=appX(),fr=X.mode==='friend';
   if(APP.surl==null)APP.surl=fr?X.server||'':'';
   const n=appNorm(APP.surl);
-  return '<div id="appcard" class="card" style="flex-direction:column;align-items:stretch"><b>🖥️ Chế độ chơi</b>'+
-    '<div>Đang chơi: <b>'+appModeTxt(X.mode)+'</b>'+(fr&&X.server?'<br><small>Máy chủ: <code>'+appEsc(X.server)+'</code></small>':'')+'</div>'+
-    '<input id="appsv" class="app-in" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Địa chỉ máy chủ, ví dụ 192.168.1.5" value="'+appEsc(APP.surl)+'" oninput="appSvIn(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();appSvGo()}">'+
+  return stCard({id:'appcard',ic:'house',t:'Chế độ chơi',d:'Đang chơi: <b>'+appModeTxt(X.mode)+'</b>'+(fr&&X.server?' · máy chủ <code>'+appEsc(X.server)+'</code>':''),tip:APP_SAVES.replace(/<[^>]+>/g,''),
+    side:uChip('App '+appEsc(X.version||''),'','Phiên bản app '+(X.version||'')),
+    body:'<input id="appsv" class="app-in" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Địa chỉ máy chủ, ví dụ 192.168.1.5" aria-label="Địa chỉ máy chủ" value="'+appEsc(APP.surl)+'" oninput="appSvIn(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();appSvGo()}">'+
     '<div class="app-norm" id="appsvn">'+appNormTxt(APP.surl,n)+'</div>'+
-    '<div class="row wrap"><button style="flex:1" onclick="appSvPing()">🔍 Kiểm tra</button><button style="flex:1" class="on" onclick="appSvGo()">'+(fr?'🔄 Đổi máy chủ':'👥 Chơi cùng bạn bè')+'</button>'+
-    (fr?'<button style="flex:1 1 100%" onclick="appAskSolo()">🐾 Chơi một mình</button>':'')+'</div>'+
+    '<div class="urow">'+uBtn(fr?'Đổi máy chủ':'Chơi cùng bạn bè','appSvGo()','p')+uBtn('Kiểm tra','appSvPing()','s')+(fr?uBtn('Chơi một mình','appAskSolo()','s'):'')+'</div>'+
     '<div class="app-msg'+(APP.sbad===1?' bad':APP.sbad===2?' ok':'')+'" id="appsmsg">'+APP.smsg+'</div>'+
-    '<small>'+APP_SAVES+(fr?' Muốn chơi tiếp tiến độ của trình duyệt với máy chủ này: dùng mục <b>Chuyển sang máy khác</b> bên dưới.':'')+'</small>'+
-    '<small>Phiên bản app '+appEsc(X.version||'')+' · <a href="#" onclick="appOpenLegal();return false">Điều khoản và quyền riêng tư</a></small></div>';
+    '<p class="u-cap">Phiên bản app '+appEsc(X.version||'')+' · <a href="#" onclick="appOpenLegal();return false">Điều khoản và quyền riêng tư</a>'+(fr?' · Mang tiến độ của trình duyệt vào app: tab Tài khoản & dữ liệu › Chuyển sang máy khác.':'')+'</p>'});
 }
 function appSvIn(el){APP.surl=el.value;APP.pn++;APP.smsg='';APP.sbad=0;appSetMsg('appsmsg','');const n=$('appsvn');if(n)n.innerHTML=appNormTxt(el.value,appNorm(el.value))}
 function appSvPing(){appPing(APP.surl,'appsmsg',s=>{APP.smsg=s.t;APP.sbad=s.k==='bad'?1:s.k==='ok'?2:0})}
-// mở lại Cài đặt đúng chỗ đang cuộn (như pcueSet của js/petcue.js)
-function appBackSet(){openSettings();const mb=$('mbox');if(mb)mb.scrollTop=APP.sy}
-function appKeepY(){const mb=$('mbox');APP.sy=mb?mb.scrollTop:0}
+// về Cài đặt: openSettings (js/settings-ui.js) tự về đúng tab và chỗ đang cuộn
+function appBackSet(){openSettings()}
 function appSvGo(){
   const X=appX(),n=appNorm(APP.surl);
   if(!n){APP.smsg='Địa chỉ chưa hợp lệ. Ví dụ: 192.168.1.5 hoặc https://abc.trycloudflare.com';APP.sbad=1;appSetMsg('appsmsg',APP.smsg,'bad');return}
   if(X.mode==='friend'&&n===X.server){APP.smsg='Bạn đang chơi với máy chủ này rồi.';APP.sbad=2;appSetMsg('appsmsg',APP.smsg,'ok');return}
   APP.cf={mode:'friend',url:n};
-  appAsk('👥 '+(X.mode==='friend'?'Đổi máy chủ?':'Chuyển sang chơi cùng bạn bè?'),
+  appAsk(X.mode==='friend'?'Đổi máy chủ?':'Chuyển sang chơi cùng bạn bè?',
     '<p>Game sẽ tải lại và kết nối tới <b>'+appEsc(n)+'</b>.</p>'+
-    '<p class="mxd-dim">'+(X.mode==='friend'?'Mỗi máy chủ có hồ sơ riêng. Hồ sơ ở máy chủ cũ vẫn còn ở đó.':APP_SAVES)+'</p>','🔗 Kết nối');
+    '<p class="mxd-dim">'+(X.mode==='friend'?'Mỗi máy chủ có hồ sơ riêng. Hồ sơ ở máy chủ cũ vẫn còn ở đó.':APP_SAVES)+'</p>','Kết nối');
 }
 function appAskSolo(){
   APP.cf={mode:'solo'};
-  appAsk('🐾 Chuyển sang chơi một mình?','<p>Game sẽ tải lại và mở tiến độ chơi một mình trên máy này.</p>'+
-    '<p class="mxd-dim">'+APP_SAVES+' Hồ sơ trên máy chủ vẫn giữ nguyên.</p>','🐾 Chơi một mình');
+  appAsk('Chuyển sang chơi một mình?','<p>Game sẽ tải lại và mở tiến độ chơi một mình trên máy này.</p>'+
+    '<p class="mxd-dim">'+APP_SAVES+' Hồ sơ trên máy chủ vẫn giữ nguyên.</p>','Chơi một mình');
 }
 // hộp xác nhận đổi chế độ (hộp thoại pixel của js/dialog.js, nằm trên hộp Cài đặt): đồng ý thì đổi, lỗi thì báo trong thẻ Chế độ chơi và hộp lỗi
 function appAsk(title,body,okLbl){
-  if(typeof mxDialog!=='function'){appKeepY();modal('<h3>'+title+'</h3>'+body+'<div class="app-msg" id="appcmsg"></div><div class="row" style="justify-content:center;margin-top:8px"><button class="on" onclick="appConfirm(this)">'+okLbl+'</button><button onclick="appBackSet()">Thôi</button></div>');return}
   mxDialog({title,body,mascot:'ask',buttons:[{id:'go',label:okLbl,kind:'primary'},{id:'no',label:'Thôi'}],cancelId:'no',defaultId:'go'}).then(r=>{
     if(r.id!=='go')return;
     const c=APP.cf;if(!c)return;
     APP.smsg='Đang chuyển…';APP.sbad=0;appSetMsg('appsmsg',APP.smsg,'');
     appGo(c.mode,c.url).then(x=>{
       if(x.ok)return;   // cửa sổ sẽ tự tải trang mới
-      APP.smsg='❌ '+appEsc(x.err||'Chưa chuyển được.');APP.sbad=1;appSetMsg('appsmsg',APP.smsg,'bad');
+      APP.smsg=appEsc(x.err||'Chưa chuyển được.');APP.sbad=1;appSetMsg('appsmsg',APP.smsg,'bad');
       mxDialog({title:'Chưa chuyển được',kind:'err',mascot:'err',body:'<p>'+appEsc(x.err||'Chưa chuyển được.')+'</p>',buttons:[{id:'ok',label:'Đã hiểu',kind:'primary'}],cancelId:'ok',defaultId:'ok'});
     });
   });
 }
-function appConfirm(btn){
-  const c=APP.cf;if(!c)return;
-  if(btn){btn.disabled=true;btn.textContent='Đang chuyển…'}
-  appGo(c.mode,c.url).then(r=>{
-    if(r.ok)return;   // cửa sổ sẽ tự tải trang mới
-    if(btn){btn.disabled=false;btn.textContent=c.mode==='solo'?'Chơi một mình':'Kết nối'}
-    appSetMsg('appcmsg','❌ '+appEsc(r.err||'Chưa chuyển được.'),'bad');
-  });
-}
+// toàn văn điều khoản (cửa sổ chung, hai tab; © ® ™ ghi bằng mã số vì uEmo của khung chung bỏ các ký tự này); "‹ Quay về" về đúng chỗ trong Cài đặt
 function appOpenLegal(k){
-  if(k)APP.lgk=k;else appKeepY();
-  modal('<h3>📜 Điều khoản và quyền riêng tư</h3>'+appLegalHtml(APP.lgk,APP.lg?APP.lg[APP.lgk]:null).replace(/data-lg="(\w+)"/g,'onclick="appOpenLegal(\'$1\')"')+
-    '<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="appBackSet()">‹ Quay về</button></div>');
-  if(!APP.lg)appLegal().then(()=>{const m=document.getElementById('modal'),b=document.querySelector('#mbox .app-legal');if(m&&m.style.display==='flex'&&b)appOpenLegal(APP.lgk)});
+  if(k)APP.lgk=k;
+  const body=t=>'<div class="app-legal" tabindex="0">'+(APP.lg?(String(APP.lg[t]||'').trim()?appEsc(APP.lg[t]).replace(/[©®™]/g,c=>'&#'+c.charCodeAt(0)+';'):'(Chưa có văn bản.)'):'Đang tải…')+'</div>'+
+    '<div class="urow st-foot">'+uBtn('‹ Quay về','appBackSet()','s')+'</div>';
+  uwOpen({id:'legal',ic:'scroll',title:'Điều khoản và quyền riêng tư',tabs:[{id:'eula',t:'Điều khoản sử dụng'},{id:'privacy',t:'Quyền riêng tư'}],tab:APP.lgk,body,onTab:t=>{APP.lgk=t}});
+  if(!APP.lg)appLegal().then(()=>{if(uwIs('legal'))uwDraw()});
 }
 
 if(APP.on){
-  // chỉ thêm thẻ khi đang vẽ hộp Cài đặt: js/pwa.js có chỗ thay #pwacard bằng pwaCard(), không để thẻ này bị nhân đôi
-  {const O=openSettings;openSettings=function(){APP.inSet++;try{return O.apply(this,arguments)}finally{APP.inSet--}}}
+  if(typeof stAdd==='function')stAdd({tab:'app',at:10,html:appCard});
   // trong app không có service worker: thẻ "Ứng dụng và thông báo" của pwa.js (nút cài, thông báo) không dùng được, thay bằng một dòng giải thích
-  if(typeof pwaCard==='function'){pwaCard=function(){return (APP.inSet?appCard():'')+
-    '<div id="pwacard" class="card" style="flex-direction:column;align-items:stretch"><b>📱 Ứng dụng và thông báo</b><small>Bạn đang chơi bằng app Mèo Xu cho Windows nên không cần cài thêm. App có thông báo Windows khi bạn không nhìn game.</small></div>'}}
+  if(typeof pwaCard==='function')pwaCard=function(){return stCard({id:'pwacard',ic:'bell',t:'Ứng dụng và thông báo',d:'Bạn đang chơi bằng app Mèo Xu cho Windows nên không cần cài thêm. App có thông báo Windows khi bạn không nhìn game.'})};
   document.documentElement.classList.add('mx-app');
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',appWelOpen);else appWelOpen();
 }

@@ -295,6 +295,7 @@ async function main() {
   await step('2. Cài đặt', async () => {
     const t0 = Date.now();
     await tap(app.page, '.hdr button:has-text("Cài đặt")');
+    await tap(app.page, '#mbox .uw-tab:has-text("Ứng dụng")');
     await app.page.waitForSelector('#mbox #appcard', { timeout: 8000 });
     const r = await app.page.evaluate(() => ({ app: document.getElementById('appcard').innerText, pwa: document.querySelectorAll('#pwacard').length, pwaT: (document.getElementById('pwacard') || {}).innerText || '' }));
     check('thẻ "Chế độ chơi" có "Phiên bản app <VER>" và chế độ đang chơi', /Chế độ chơi/.test(r.app) && r.app.includes('Phiên bản app ' + VER) && /Chơi một mình/.test(r.app), r.app.replace(/\s+/g, ' ').slice(0, 160));
@@ -391,7 +392,7 @@ async function main() {
     check('mở lại app: IndexedDB còn ảnh vừa chụp', shot && r.ids.includes(shot.id), r.ids.join(','));
     await skipFlow(app.page, 3000);
     await app.page.evaluate(() => openAlbum());
-    const pol = await waitFor(() => app.page.evaluate(() => document.querySelectorAll('#phalb .ph-pol').length), 6000);
+    const pol = await waitFor(() => app.page.evaluate(() => document.querySelectorAll('#mbox .ph-pol').length), 6000);
     check('album hiện ảnh sau khi mở lại', pol >= 1, pol + ' ảnh');
     await app.page.evaluate(() => closeAlbum());
     const e = errsSince(t0);
@@ -405,6 +406,7 @@ async function main() {
     const t0 = Date.now();
     await closeModalIfAny(app.page);
     await tap(app.page, '.hdr button:has-text("Cài đặt")');
+    await tap(app.page, '#mbox .uw-tab:has-text("Ứng dụng")');
     await app.page.waitForSelector('#mbox #appsv', { timeout: 8000 });
     await app.page.fill('#appsv', '127.0.0.1:' + srvPort);
     const nrm = await app.page.evaluate(() => $('appsvn').textContent);
@@ -472,12 +474,14 @@ async function main() {
     // mã chuyển máy từ Cài đặt
     await closeModalIfAny(pb);
     await tap(pb, '.hdr button:has-text("Cài đặt")');
+    await tap(pb, '#mbox .uw-tab:has-text("Tài khoản")');
     await tap(pb, '#xfcard button:has-text("Chuyển sang máy khác")');
     const code = await waitFor(() => pb.evaluate(() => { const m = /\b([A-Z0-9]{4}-[A-Z0-9]{4})\b/.exec($('mbox').innerText); return m && m[1]; }), 15000);
     check('trình duyệt: Cài đặt › Chuyển sang máy khác cho mã 8 ký tự', code, code);
     // app: Cài đặt › Nhận tiến độ từ máy khác
     await closeModalIfAny(app.page);
     await tap(app.page, '.hdr button:has-text("Cài đặt")');
+    await tap(app.page, '#mbox .uw-tab:has-text("Tài khoản")');
     await tap(app.page, '#xfcard button:has-text("Nhận tiến độ")');
     await app.page.waitForSelector('#xfcode', { timeout: 5000 });
     await app.page.fill('#xfcode', code || '');

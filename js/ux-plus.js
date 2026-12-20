@@ -36,16 +36,6 @@ function uxRoomStatus(rid){
   return res;
 }
 
-function uxBadgeHtml(st,includePet){
-  const parts=[];
-  if(st.sick)parts.push('<span class="ux-b sick" title="Có bé đang ốm">🏥'+st.sick+'</span>');
-  if(st.hungry)parts.push('<span class="ux-b hung" title="Có bé đang đói">🍖'+st.hungry+'</span>');
-  if(st.thirsty)parts.push('<span class="ux-b thir" title="Có bé đang khát">💧'+st.thirsty+'</span>');
-  if(st.ripe)parts.push('<span class="ux-b ripe" title="Cây đã chín, thu hoạch ngay">🌱'+st.ripe+'</span>');
-  if(includePet&&st.pet)parts.push('<span class="ux-b pet" title="Có bé vuốt ve được">🤚'+st.pet+'</span>');
-  return parts.join('');
-}
-
 function uxUrgEl(){
   let el=document.getElementById('uxurg');
   if(!el){
@@ -106,20 +96,26 @@ if(typeof renderTop==='function'){
   };
 }
 
-/* ---------- 2. Bảng Chọn phòng giàu thông tin ---------- */
+/* ---------- 2. Bảng Chọn phòng giàu thông tin (cửa sổ chung, id 'rooms') ---------- */
+function uxRoomChips(st){
+  const o=[];
+  if(st.sick)o.push(uChip(uIc('warn',16)+st.sick+' ốm','alert','Có bé đang ốm'));
+  if(st.hungry)o.push(uChip(uIc('bowl',16)+st.hungry+' đói','alert','Có bé đang đói'));
+  if(st.thirsty)o.push(uChip(uIc('drop',16)+st.thirsty+' khát','acc','Có bé đang khát'));
+  if(st.ripe)o.push(uChip(uIc('leaf',16)+st.ripe+' cây chín','ok','Cây đã chín, thu hoạch ngay'));
+  if(st.pet)o.push(uChip(uIc('paw',16)+st.pet+' vuốt được','','Có bé vuốt ve được'));
+  return o.join('');
+}
 if(typeof openRooms==='function'){
   openRooms=function(){
-    const rooms=ownedRooms();
-    modal('<h3>Chọn phòng</h3>'+rooms.map(r=>{
-      const cnt=catsIn(r.id).length;
-      const st=uxRoomStatus(r.id);
-      const badges=uxBadgeHtml(st,true);
-      return '<div class="card tap" onclick="closeModal();setRoom(\''+r.id+'\')">'+
-        '<div style="font-size:24px">'+(r.id===cur?'📍':'🚪')+'</div>'+
-        '<div class="g"><b>'+r.n+'</b> <small>· '+cnt+'/'+r.cap+' mèo'+(cnt>=r.cap?' · <span style="color:var(--bad)">đầy</span>':'')+'</small>'+
-        (badges?'<div class="ux-rrow">'+badges+'</div>':'')+
-        '<br><small>'+r.d+'</small></div></div>';
-    }).join(''));
+    if(typeof uwOpen!=='function')return;
+    uwOpen({id:'rooms',ic:'door',title:'Chọn phòng',body:()=>'<div class="ugrid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">'+ownedRooms().map(r=>{
+      const cnt=catsIn(r.id).length,full=cnt>=r.cap,here=r.id===cur;
+      return '<button type="button" class="ucard is-tap'+(here?' is-sel':'')+'" style="display:grid;gap:var(--sp-2)" aria-current="'+here+'" onclick="closeModal();setRoom(\''+r.id+'\')">'+
+        '<span class="urow"><b class="u-h" style="margin:0;flex:1;min-width:0">'+r.n+'</b>'+(here?uChip(uIc('pin',16)+'Đang xem','acc'):'')+'</span>'+
+        '<span class="urow">'+uChip(uIc('cat',16)+cnt+'/'+r.cap+(full?' · đầy':''),full?'alert':'')+uxRoomChips(uxRoomStatus(r.id))+'</span>'+
+        (r.d?'<span class="u-cap u-2l" data-tip="'+esc(r.d)+'">'+r.d+'</span>':'')+'</button>';
+    }).join('')+'</div>'});
   };
 }
 
@@ -198,17 +194,18 @@ if(typeof addXp==='function'){
   };
 }
 
-/* ---------- 3b. Máy hát ấm cúng (Jukebox — 16 bản nhạc nền) ---------- */
+/* ---------- 3b. Máy hát ấm cúng (Jukebox, 16 bản nhạc nền; cửa sổ chung, id 'jukebox') ---------- */
 const UXP_JB_GROUPS=[
-  {title:'🏠 Phòng & Thời tiết',ids:['day','eve','night','rain','snow','fest']},
-  {title:'📖 Cốt truyện & Lễ hội',ids:['story_warm','story_rain','story_hope','story_heart','story_festival']},
-  {title:'⚔️ Chiến trận Contra',ids:['story_boss','story_epic','story_sky','story_chrono','story_finale']},
+  {id:'room',title:'Phòng và thời tiết',ids:['day','eve','night','rain','snow','fest']},
+  {id:'story',title:'Cốt truyện và lễ hội',ids:['story_warm','story_rain','story_hope','story_heart','story_festival']},
+  {id:'battle',title:'Trận chiến',ids:['story_boss','story_epic','story_sky','story_chrono','story_finale']},
 ];
 const UXP_JB_IC={
-  day:'☀️',eve:'🌅',night:'🌙',rain:'🌧️',snow:'❄️',fest:'🎉',
-  story_warm:'🏮',story_rain:'☔',story_hope:'🌤️',story_heart:'💌',story_festival:'🎆',
-  story_boss:'⚔️',story_epic:'🔥',story_sky:'🐲',story_chrono:'⏳',story_finale:'🌑',
+  day:'sun',eve:'sun',night:'moon',rain:'drop',snow:'sparkle',fest:'party',
+  story_warm:'lantern',story_rain:'drop',story_hope:'sun',story_heart:'letter',story_festival:'party',
+  story_boss:'sword',story_epic:'flame',story_sky:'serpent',story_chrono:'hourglass',story_finale:'moon',
 };
+const UXP_JB={t:null};
 
 function uxJbValidId(id){
   return typeof id==='string'&&/^[a-z0-9_]+$/i.test(id)&&typeof BGM_T!=='undefined'&&Object.prototype.hasOwnProperty.call(BGM_T,id);
@@ -216,7 +213,6 @@ function uxJbValidId(id){
 
 function uxJbSelect(id){
   if(id!==null&&!uxJbValidId(id))return;
-  const mb=document.getElementById('mbox'),y=mb?mb.scrollTop:0;
   if(typeof bgmForce==='function'){
     bgmForce(id);
   }else if(typeof BGM!=='undefined'){
@@ -229,97 +225,64 @@ function uxJbSelect(id){
   if(typeof shellSyncBgmBtn==='function')shellSyncBgmBtn();
   if(typeof sfx==='function')sfx('click');
   openJukebox();
-  const mb2=document.getElementById('mbox');
-  if(mb2)mb2.scrollTop=y;
 }
 
 function uxJbToggle(){
-  const mb=document.getElementById('mbox'),y=mb?mb.scrollTop:0;
   if(typeof bgmSet==='function')bgmSet(!(typeof S!=='undefined'&&S&&S.set&&S.set.bgm));
   else if(typeof bgmQuick==='function')bgmQuick();
   if(typeof shellSyncBgmBtn==='function')shellSyncBgmBtn();
   openJukebox();
-  const mb2=document.getElementById('mbox');
-  if(mb2)mb2.scrollTop=y;
 }
 
-function openJukebox(){
-  if(typeof modal!=='function')return;
-  if(typeof BGM_T==='undefined'){
-    modal('<h3>🎶 Máy hát Mèo Xu</h3><p class="dim">Hệ thống nhạc nền đang tải…</p>');
-    return;
-  }
-  const eFn=typeof esc==='function'?esc:s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function uxJbState(){
   const on=!!(typeof S!=='undefined'&&S&&S.set&&S.set.bgm);
   const forced=typeof BGM!=='undefined'&&BGM&&uxJbValidId(BGM.force)?BGM.force:null;
   const picked=forced||(typeof BGM!=='undefined'&&BGM&&uxJbValidId(BGM.cur)?BGM.cur:(typeof bgmPick==='function'?bgmPick():'day'));
-  const curTrack=uxJbValidId(picked)?BGM_T[picked]:null;
   const isSong=!forced&&typeof bgmSrc==='function'&&bgmSrc()!=='auto';
+  return {on,forced,picked,isSong};
+}
+
+function uxJbBody(t){
+  if(typeof BGM_T==='undefined')return '<p class="u-sub">Hệ thống nhạc nền đang tải…</p>';
+  const {on,forced,picked,isSong}=uxJbState(),curTrack=uxJbValidId(picked)?BGM_T[picked]:null;
   const nowName=forced&&curTrack?curTrack.n:(isSong&&typeof bgmSrcName==='function'?bgmSrcName():(curTrack?curTrack.n:'Nhạc nền'));
-  const modeLbl=forced?'🔒 Đang phát bản bạn chọn':'🔄 Tự động theo giờ & thời tiết';
-  const eqHtml='<span class="jb-eq'+(on?'':' off')+'" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
-
-  const headHtml=
-    '<div class="jb-head">'+
-      '<div class="jb-now">'+
-        eqHtml+
-        '<div class="jb-now-tx">'+
-          '<small>'+(on?'Đang phát':'Đang tắt nhạc')+' · '+modeLbl+'</small>'+
-          '<b>'+eFn(nowName)+'</b>'+
-        '</div>'+
-      '</div>'+
-      '<div class="jb-ctrl">'+
-        '<button type="button" class="sm'+(!forced?' on':'')+'" onclick="uxJbSelect(null)">🔄 Tự động theo giờ</button>'+
-        '<button type="button" class="sm jb-mute'+(on?' on':'')+'" onclick="uxJbToggle()" aria-pressed="'+(on?'true':'false')+'">'+(on?'🔊 Đang bật':'🔇 Đang tắt')+'</button>'+
-      '</div>'+
-    '</div>';
-
-  const secsHtml=UXP_JB_GROUPS.map(g=>{
-    const validIds=g.ids.filter(id=>uxJbValidId(id));
-    if(!validIds.length)return '';
-    const btns=validIds.map(id=>{
-      const T=BGM_T[id];
-      const isForced=forced===id;
-      const isCur=!forced&&!isSong&&picked===id&&on;
-      const ic=UXP_JB_IC[id]||'🎵';
-      const bpm=T&&T.bpm?T.bpm+' BPM':'';
-      return '<button type="button" class="jb-trk'+(isForced?' on':isCur?' cur':'')+'" onclick="uxJbSelect(\''+id+'\')" aria-pressed="'+(isForced?'true':'false')+'">'+
-        '<span class="jb-ic" aria-hidden="true">'+ic+'</span>'+
-        '<span class="jb-tx"><b>'+eFn(T.n||id)+'</b>'+(bpm?'<small>'+bpm+'</small>':'')+'</span>'+
-        (isForced?'<span class="jb-st" aria-hidden="true">▶</span>':isCur?'<span class="jb-st" aria-hidden="true">•</span>':'')+
-      '</button>';
-    }).join('');
-    return '<section class="jb-sec"><h4 class="jb-sttl">'+g.title+'</h4><div class="jb-grid">'+btns+'</div></section>';
+  const head='<div class="ucard" style="display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;margin-bottom:var(--sp-4)">'+uIc('note',48)+
+    '<div style="flex:1;min-width:180px"><span class="u-cap">'+(on?'Đang phát':'Đang tắt nhạc')+'</span><b class="u-h2" style="display:block">'+esc(nowName)+'</b>'+
+      uChip(forced?uIc('lock',16)+'Bản bạn chọn':uIc('sun',16)+'Tự động theo giờ và thời tiết',forced?'acc':'')+'</div>'+
+    '<div class="urow">'+uBtn('Tự động theo giờ','uxJbSelect(null)','s',{cls:!forced?'is-sel':'',attr:'aria-pressed="'+!forced+'"'})+
+      uBtn(on?'Tắt nhạc':'Bật nhạc','uxJbToggle()','p',{attr:'aria-pressed="'+on+'"'})+'</div></div>';
+  const g=UXP_JB_GROUPS.find(x=>x.id===t)||UXP_JB_GROUPS[0];
+  const btns=g.ids.filter(uxJbValidId).map(id=>{
+    const T=BGM_T[id],isForced=forced===id,isCur=!forced&&!isSong&&picked===id&&on;
+    return '<button type="button" class="ucard is-tap'+(isForced?' is-sel':'')+'" style="display:flex;align-items:center;gap:var(--sp-3)" onclick="uxJbSelect(\''+id+'\')" aria-pressed="'+isForced+'">'+
+      uIc(UXP_JB_IC[id]||'note',32)+'<span style="flex:1;min-width:0;display:grid"><b>'+esc(T.n||id)+'</b>'+(T.bpm?'<span class="u-cap u-num">'+T.bpm+' nhịp/phút</span>':'')+'</span>'+
+      (isForced?uChip('Đang phát','acc'):isCur?uChip('Đang phát','ok'):'')+'</button>';
   }).join('');
+  return head+'<div class="ugrid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">'+btns+'</div>';
+}
 
-  modal('<div class="jb-wrap"><h3>🎶 Máy hát Mèo Xu</h3>'+headHtml+secsHtml+'</div>');
+function openJukebox(){
+  if(typeof uwOpen!=='function')return;
+  if(uwIs('jukebox')){uwDraw();return}
+  const st=typeof BGM_T!=='undefined'?uxJbState():null,gp=st&&UXP_JB_GROUPS.find(g=>g.ids.includes(st.picked));
+  uwOpen({id:'jukebox',ic:'note',title:'Máy hát Mèo Xu',tabs:UXP_JB_GROUPS.map(g=>({id:g.id,t:g.title,n:g.ids.length})),
+    tab:UXP_JB.t||(gp?gp.id:'room'),body:uxJbBody,keys:[['J','Mở máy hát']],onTab:id=>{UXP_JB.t=id}});
 }
 window.openJukebox=openJukebox;
 
-/* ---------- 4. Phím tắt thông minh cho máy tính ---------- */
+/* ---------- 4. Phím tắt thông minh cho máy tính (cửa sổ chung, id 'keys') ---------- */
 function uxOpenKeys(){
-  if(typeof modal!=='function')return;
-  const rows=[
-    ['1 – 7','Chuyển nhanh 7 mục chính (Phòng, Gacha, Viễn chinh, Cửa hàng, Sưu tập, Thành tựu, Mèo)'],
-    ['[ / ]','Đổi sang phòng trước / phòng sau'],
-    ['S','Mở Sổ câu chuyện (Câu chuyện · Trận chiến · Tâm sự · Kỷ vật · Nhân vật)'],
-    ['J','Mở Máy hát (chọn trong 16 bản nhạc nền)'],
-    ['G','Mở Bản đồ Khu Phố'],
-    ['P','Mở Studio Ảnh Gia Đình'],
-    ['B','Mở Bản tin con ngõ hôm nay'],
-    ['H','Mở Lễ hội bốn mùa'],
-    ['K','Mở Bếp nhà mèo'],
-    ['T','Mở Huy chương & Danh hiệu'],
-    ['F','Mở bảng Cho ăn'],
-    ['M','Mở Trò chơi nhỏ'],
-    ['Contra 2D','WASD/Mũi tên di chuyển · Space/K nhảy kép · J/Z bắn · Shift/L lướt · X/V Chém/Parry · C Gọi Đồng Đội · Q/E Tuyệt chiêu'],
-    ['Space / Enter','Đi tiếp câu thoại khi xem cảnh truyện (1 / 2 để chọn câu trả lời)'],
-    ['Esc','Đóng hộp thoại hoặc cảnh đang mở'],
-    ['?','Hiện bảng phím tắt này'],
-  ];
-  modal('<h3>⌨️ Phím tắt nhanh</h3><p class="dim" style="margin:0 0 8px">Áp dụng khi không mở hộp thoại hay ô nhập chữ.</p>'+
-    '<div class="ux-keys">'+rows.map(r=>'<div class="ux-krow"><kbd>'+r[0]+'</kbd><span>'+r[1]+'</span></div>').join('')+'</div>'+
-    '<div class="row" style="margin-top:10px"><button class="p" style="flex:1" onclick="closeModal()">Đã hiểu</button></div>');
+  if(typeof uwOpen!=='function')return;
+  const sec=(t,rows)=>'<section class="ucard" style="display:grid;gap:var(--sp-2)"><h4 class="u-h">'+t+'</h4>'+rows.map(r=>
+    '<div style="display:flex;align-items:center;gap:var(--sp-3);min-height:32px"><span style="flex:none;min-width:120px">'+r[0].map(k=>uKbd(k)).join(' ')+'</span><span class="u-sub" style="flex:1;min-width:0">'+r[1]+'</span></div>').join('')+'</section>';
+  const body=
+    '<p class="u-sub" style="margin:0 0 var(--sp-3)">Dùng được khi không mở hộp thoại hay ô nhập chữ.</p><div class="ugrid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">'+
+    sec('Di chuyển',[[['1','–','7'],'Chuyển nhanh 7 mục chính'],[['[',']'],'Phòng trước, phòng sau'],[['Esc'],'Đóng hộp thoại hoặc cảnh đang mở'],[['?'],'Hiện bảng phím tắt này']])+
+    sec('Mở nhanh',[[['S'],'Sổ truyện'],[['F'],'Cho ăn'],[['M'],'Minigame'],[['J'],'Máy hát'],[['G'],'Bản đồ khu phố'],[['P'],'Studio ảnh gia đình'],[['B'],'Bản tin con ngõ'],[['H'],'Lễ hội bốn mùa'],[['K'],'Bếp nhà mèo'],[['T'],'Danh hiệu']])+
+    sec('Cảnh truyện',[[['Space','Enter'],'Đi tiếp câu thoại'],[['1','2'],'Chọn câu trả lời']])+
+    sec('Trong trận chiến',[[['WASD'],'Di chuyển (hoặc phím mũi tên)'],[['Space','K'],'Nhảy, nhảy kép'],[['J','Z'],'Bắn'],[['Shift','L'],'Lướt'],[['X','V'],'Chém, đỡ đòn'],[['C'],'Gọi đồng đội'],[['Q','E'],'Tuyệt chiêu']])+
+    '</div><div class="urow" style="margin-top:var(--sp-4);justify-content:flex-end">'+uBtn('Đã hiểu','closeModal()','p')+'</div>';
+  uwOpen({id:'keys',ic:'gear',title:'Phím tắt',body,keys:[['?','Mở bảng này']]});
 }
 
 function uxCanHotkey(e){

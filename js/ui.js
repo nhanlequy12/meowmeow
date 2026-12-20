@@ -952,14 +952,23 @@ function tripFx(c,inf){
 }
 let pk={slot:0,dest:'alley'};
 function openPicker(slot){pk.slot=slot;if(DEST[pk.dest].lvl>S.level)pk.dest='alley';drawPicker()}
+// cửa sổ chung: mỗi điểm đến là một tab (điểm chưa mở thì khóa); wxKit (js/wx-ui.js) gọi lại drawPicker để vẽ lại giữ chỗ cuộn
 function drawPicker(){
-  const d=DEST[pk.dest],night=isNight();
-  const cats=S.cats.filter(c=>!onTrip(c.uid)).map(c=>({c,inf:tripInfo(c,pk.dest,pk.kit)})).sort((a,b)=>(a.inf.why?1:0)-(b.inf.why?1:0)||b.inf.est-a.inf.est);
-  modal('<h3>Điểm đến</h3><div class="row wrap" style="justify-content:center">'+
-    DESTS.map(x=>'<button class="sm '+(x.id===pk.dest?'on':'')+'" '+(x.lvl>S.level?'disabled':'')+' onclick="pk.dest=\''+x.id+'\';drawPicker()">'+x.ic+' '+x.n+(x.lvl>S.level?' 🔒 Cấp '+x.lvl:'')+'</button>').join('')+
-    '</div><div class="dim" style="margin-top:6px">'+d.min+' phút · '+d.coin+' xu gốc · tốn '+d.en+'⚡'+(d.tags.length?' · '+d.tags.map(t=>TAGN[t]).join(', '):'')+' · bây giờ là '+(night?'ban đêm 🌙':'ban ngày ☀')+'</div>'+(typeof wxPrep==='function'?wxPrep():'')+'<h3>Chọn mèo</h3>'+
-    (cats.length?cats.map(o=>{const c=o.c,sp=SP[c.sp];
-      return '<div class="card '+(o.inf.why?'':'tap')+'" style="'+(o.inf.why?'opacity:.5':'')+'" '+(o.inf.why?'':'onclick="doTrip('+c.uid+')"')+'>'+catTag(lk(c),1)+'<div class="g">'+nm(c)+' '+sexIc(c)+' '+starsC(c)+'<br><small>'+(o.inf.why||('~'+o.inf.est+' xu · '+fmt(o.inf.dur)+' · −'+o.inf.cost+'⚡'+(typeof wxRiskTag==='function'?wxRiskTag(o.inf):'')))+'</small><div>'+tripFx(c,o.inf)+'</div>'+stats(c)+'</div></div>'}).join(''):'<div class="dim">Không còn bé nào ở nhà.</div>'));
+  if(uwIs('picker')){uwDraw();return}
+  uwOpen({id:'picker',ic:'pack',title:'Chọn mèo đi viễn chinh',tab:pk.dest,
+    tabs:DESTS.map(x=>({id:x.id,t:x.ic+' '+x.n,lock:x.lvl>S.level?'Mở ở cấp '+x.lvl:''})),onTab:id=>{pk.dest=id},body:pkBody});
+}
+function pkBody(t){
+  pk.dest=t;const d=DEST[t],night=isNight();
+  const cats=S.cats.filter(c=>!onTrip(c.uid)).map(c=>({c,inf:tripInfo(c,t,pk.kit)})).sort((a,b)=>(a.inf.why?1:0)-(b.inf.why?1:0)||b.inf.est-a.inf.est);
+  const best=cats[0]&&!cats[0].inf.why?cats[0]:null;
+  return '<p class="u-sub pk-dinfo">'+uIc('hourglass',16)+d.min+' phút · '+uIc('coin',16)+d.coin+' xu gốc · '+uIc('bolt',16)+'tốn '+d.en+(d.tags.length?' · '+d.tags.map(x=>TAGN[x]).join(', '):'')+
+      ' · '+(night?uIc('moon',16)+'Ban đêm':uIc('sun',16)+'Ban ngày')+'</p>'+(typeof wxPrep==='function'?wxPrep():'')+
+    '<h4 class="pk-h">Chọn mèo</h4>'+(best?'<div class="urow pk-best">'+uBtn('Gửi '+esc(best.c.name),'doTrip('+best.c.uid+')','p')+'<span class="u-cap">Bé mang về nhiều xu nhất ở đây</span></div>':'')+
+    (cats.length?cats.map(o=>{const c=o.c,w=o.inf.why;
+      return '<div class="card ucard pk-cat'+(w?' is-off':' tap is-tap')+'"'+(w?'':' onclick="doTrip('+c.uid+')"')+'>'+catTag(lk(c),1)+'<div class="g"><div>'+nm(c)+' '+sexE(c)+' '+starsC(c)+'</div>'+
+        '<div class="u-cap">'+(w||(uChip(uIc('coin',16)+'~'+uN(o.inf.est),'rw')+' '+fmt(o.inf.dur)+' · −'+o.inf.cost+'⚡'+(typeof wxRiskTag==='function'?wxRiskTag(o.inf):'')))+'</div>'+
+        '<div class="pk-fx">'+tripFx(c,o.inf)+'</div>'+stats(c)+'</div></div>'}).join(''):'<p class="u-sub">Không còn bé nào ở nhà.</p>');
 }
 function doTrip(uid){
   if(!startTrip(pk.slot,uid,pk.dest,pk.kit))return;
@@ -1502,8 +1511,11 @@ function showMulti(L){
   if(L){MULTI={L,nw:new Set(L.filter(c=>c.isNew).map(c=>c.uid))};L.forEach(c=>{delete c.isNew});save()}
   if(!MULTI)return;
   const A=MULTI.L.filter(c=>catBy(c.uid)),n5=A.filter(c=>c.star===5).length,n4=A.filter(c=>c.star===4).length; // bỏ bé đã phóng sinh từ màn chi tiết
-  modal('<h3>Kết quả '+MULTI.L.length+' lượt</h3><div class="dim">'+(n5?n5+' bé 5★ · ':'')+(n4?n4+' bé 4★ · ':'')+'chạm vào một bé để xem thông tin và đổi tên.</div>'+
-    '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(104px,1fr));margin:8px 0">'+A.slice().sort((a,b)=>b.star-a.star).map(c=>'<div class="cell tap" style="border-color:'+scol(c.star)+(c.star>=4?';border-style:solid':'')+'" onclick="openCat('+c.uid+',1)">'+catTag(lk(c),1.5)+'<br>'+nm(c)+'<br>'+starsOf(c.star)+(MULTI.nw.has(c.uid)?'<br><span class="tag x">MỚI</span>':'')+'<br><span class="dim">'+(onTrip(c.uid)?'Đang viễn chinh':ROOM[c.room].n)+'</span></div>').join('')+'</div>');
+  uwOpen({id:'multi',ic:'gacha',title:'Kết quả '+MULTI.L.length+' lượt',res:(n5?uChip(n5+' bé 5★','rw'):'')+(n4?uChip(n4+' bé 4★','acc'):''),
+    body:'<p class="u-sub">Chạm vào một bé để xem thông tin và đổi tên.</p><div class="mu-grid">'+A.slice().sort((a,b)=>b.star-a.star).map(c=>
+      '<button type="button" class="ucard is-tap mu-c"'+(c.star>=4?' style="border-color:'+scol(c.star)+'"':'')+' onclick="openCat('+c.uid+',1)">'+catTag(lk(c),1.5)+nm(c)+starsOf(c.star)+
+      (MULTI.nw.has(c.uid)?uChip('MỚI','ok'):'')+'<span class="u-cap">'+(onTrip(c.uid)?'Đang viễn chinh':ROOM[c.room].n)+'</span></button>').join('')+'</div>'+
+      '<div class="urow mu-ft">'+uBtn('Xong','closeModal()','p')+'</div>'});
 }
 // quick: bé thứ hai trở đi của gacha 10 lượt, bỏ màn hộp quà: bé có intro thì vào intro luôn, không thì hiện thẻ kết quả luôn
 function playGacha(c,quick){
@@ -1580,35 +1592,51 @@ function gachaDone(){
 // back=1: mở từ bảng kết quả gacha 10 lượt, có nút quay lại bảng (giữ qua đổi tên, chuyển phòng nhờ catBack)
 let catBack=0;
 const inHospX=c=>!!(S.hosp&&S.hosp[c.uid]);
+// ♂ ♀ là ký tự emoji nên uEmo của cửa sổ chung (js/ui-kit.js) bỏ mất: trong cửa sổ chung viết bằng mã thực thể
+const sexE=c=>c.sex==='f'?'<span class="f" aria-label="Cái">&#9792;</span>':'<span class="m" aria-label="Đực">&#9794;</span>';
+// gọi TRƯỚC khi mở lại một cửa sổ chung của file này (bấm nút bên trong): còn đúng cửa sổ id với khóa key thì giữ chỗ cuộn;
+// sau khi mọi lớp bọc (file khác) chạy xong, phần chúng gắn thẳng vào #mbox (ví dụ khung Pin của js/pw-ui.js) được chuyển vào thân cửa sổ
+function uwRe(id,key){const bd=uwIs(id)&&UW.o.key===key&&document.querySelector('#mbox .uw-bd'),y=bd?bd.scrollTop:0;
+  queueMicrotask(()=>{const mb=$('mbox'),b=mb.querySelector('.uw-bd');if(!b)return;[...mb.children].forEach(e=>{if(!e.classList.contains('uw'))b.appendChild(e)});if(y)b.scrollTop=y})}
+/* Màn chi tiết mèo: một trang cuộn trong cửa sổ chung. Đầu trang .cd-head (ảnh, sao, bậc hiếm, nút nhanh .cd-act), rồi các khung .cd-sec
+   xếp hai cột (.cd-cols) trên màn rộng. Các file khác bọc openCat và chèn khung theo mốc: .cd-head (acc-ui: nút Tủ đồ vào .cd-act;
+   care-life-ui: Tình trạng; stray-ui: bé đi lạc), khung Thuộc tính .cd-tags (compat-cat: .cp-sec; contest-ui: huy chương), .cp-sec (bond-ui).
+   Mốc hướng dẫn tân thủ: .cd-head, [data-cat-section="profile"], .cd-tags trong .cd-sec, .cp-sec. Mọi nút bên trong mở lại bằng openCat(uid,catBack). */
 function openCat(uid,back){
   const c=catBy(uid); if(!c)return; const sp=SP[c.sp],away=onTrip(uid),bf=buffOf(c),ct=coatOf(c),rb=isRb(c);
-  catBack=back&&MULTI?1:0;
+  catBack=back&&MULTI?1:0;uwRe('cat',uid);
   const row=(k,v)=>'<div class="k">'+k+'</div><div>'+v+'</div>';
-  const st=(ic,n,v,col)=>'<div class="k">'+ic+' '+n+'</div><div class="bar"><i style="width:'+Math.round(v)+'%;background:'+col+'"></i></div><div class="n">'+Math.round(v)+'%</div>';
-  modal((catBack?'<div class="cd-back"><button class="sm" onclick="showMulti()">‹ Quay về</button></div>':'')+
-    // đầu trang: ảnh, tên, sao, bậc hiếm
-    '<div class="cd-head r'+c.star+(rb?' rb':'')+'">'+catTag(big(c),3)+'<h2>'+esc(c.name)+' '+sexIc(c)+'</h2>'+
-      '<div class="cd-star">'+starsC(c)+'</div><div class="cd-rank" style="color:'+scol(c.star)+'">'+STAR[c.star].n+(rb?' · '+(isRare(c)?'✨ Màu hiếm':formOf(c)?'✨ Trang phục hiếm':'💎 Mắt quý hiếm'):'')+'</div></div>'+
-    // hồ sơ
+  const st=(ic,n,v,low)=>'<div class="k">'+uIc(ic,16)+' '+n+'</div><div class="cd-bar'+(low?' is-low':'')+'">'+uBar(v,100)+'</div><div class="n u-num">'+Math.round(v)+'%</div>';
+  const loc=away?(inHospX(c)?'Đang nằm viện':'Đang đi viễn chinh'):ROOM[c.room].n,be=bedItem(c);
+  const fav=favs(c).map(f=>FOOD[f].ic+' '+FOOD[f].n).join(', ')+(typeof favDrink==='function'&&DRINK[favDrink(c)]?' · '+DRINK[favDrink(c)].ic+' '+DRINK[favDrink(c)].n:'');
+  const desc=sp.d,relDis=away?'Bé đang vắng nhà':S.cats.length<=1?'Phải giữ lại ít nhất một bé':'';
+  const body=(catBack?'<div class="cd-back">'+uBtn('‹ Kết quả 10 lượt','showMulti()','t')+'</div>':'')+
+    // đầu trang: ảnh, sao, bậc hiếm, tuổi; .cd-act là chỗ các lớp bọc thêm nút nhanh
+    '<div class="cd-head r'+c.star+(rb?' rb':'')+'"><div class="cd-pic">'+catTag(big(c),3)+'</div><div class="cd-hi">'+
+      '<div class="cd-star">'+starsC(c)+'</div><div class="cd-rank" style="color:'+scol(c.star)+'">'+STAR[c.star].n+(rb?' · '+(isRare(c)?'Màu hiếm':formOf(c)?'Trang phục hiếm':'Mắt quý hiếm'):'')+'</div>'+
+      '<div class="urow">'+uChip(ageTxt(c),'',AGE_TIP[ageStage(c)])+(ct?uChip(esc(ct.n)):'')+'</div><div class="urow cd-act"></div></div></div>'+
+    '<div class="cd-cols">'+
+    // hồ sơ: mô tả dài gọn 2 dòng, đủ chữ ở chú thích
     '<div class="cd-sec" data-cat-section="profile"><h4>Hồ sơ</h4><div class="cd-grid">'+
-      row('Giống','<b>'+sp.n+'</b>'+(sp.base?' <span class="dim">· gốc '+SP[sp.base].n+(sp.short?' (chân ngắn)':'')+'</span>':''))+
-      kindRow(sp,row)+
-      (ct?row(coatLbl(c),'<b>'+ct.n+'</b> '+coatTags(c)):'')+
-      row('Tuổi','<span class="tag g" tabindex="0" data-tip="'+esc(AGE_TIP[ageStage(c)])+'">'+ageTxt(c)+'</span>')+
-      row('Nơi ở',away?(inHospX(c)?'🏥 Đang nằm viện':'Đang đi viễn chinh'):ROOM[c.room].n)+
-      row('Khoái khẩu',favs(c).map(f=>FOOD[f].ic+' '+FOOD[f].n).join(', ')+(typeof favDrink==='function'&&DRINK[favDrink(c)]?' · '+DRINK[favDrink(c)].ic+' '+DRINK[favDrink(c)].n:''))+
-    '</div><div class="cd-desc">'+sp.d+'</div></div>'+
+      row('Giống','<b>'+sp.n+'</b>'+(sp.base?' <span class="u-cap">· gốc '+SP[sp.base].n+(sp.short?' (chân ngắn)':'')+'</span>':''))+
+      kindRow(sp,row)+(ct?row(coatLbl(c),'<b>'+ct.n+'</b> '+coatTags(c)):'')+
+      row('Nơi ở',loc)+row('Khoái khẩu',fav)+
+    '</div><p class="cd-desc u-2l" tabindex="0" data-tip="'+esc(desc)+'">'+desc+'</p></div>'+
     // chỉ số
-    '<div class="cd-sec"><h4>Chỉ số</h4><div class="cd-stats">'+st('🍗','Độ no',c.full,c.full<20?'#ff6b6b':'#ffb347')+st('⚡','Năng lượng',c.en,'#7fb7ff')+st('😊','Độ vui',c.hp,'#5fd08a')+'</div>'+
-      (away&&!bf.food?'':'<div class="dim cd-note">'+(away?'':'Độ vui đang hướng tới '+Math.round(happyTarget(c))+'%.')+(bf.food?' Đang hưởng tác dụng của '+FOOD[bf.food].n+' (còn'+fmt(bf.until-now())+').':'')+'</div>')+
-      (bedItem(c)?'<div class="row" style="margin-top:8px;align-items:center"><span class="g">😴 Đang ngủ ở <b>'+FURN[bedItem(c).fid].n+'</b></span><button class="sm" onclick="kickOut('+uid+');openCat('+uid+',catBack)">Đánh thức</button></div>':'')+'</div>'+
+    '<div class="cd-sec"><h4>Chỉ số</h4><div class="cd-stats">'+st('drum','Độ no',c.full,c.full<20)+st('bolt','Năng lượng',c.en,c.en<20)+st('smile','Độ vui',c.hp,c.hp<20)+'</div>'+
+      (away&&!bf.food?'':'<p class="u-cap cd-note">'+(away?'':'Độ vui đang hướng tới '+Math.round(happyTarget(c))+'%.')+(bf.food?' Đang hưởng tác dụng của '+FOOD[bf.food].n+' (còn '+fmt(bf.until-now())+').':'')+'</p>')+
+      (be?'<div class="urow cd-bed">'+uIc('zzz',16)+'<span class="g">Đang ngủ ở <b>'+FURN[be.fid].n+'</b></span>'+uBtn('Đánh thức','kickOut('+uid+');openCat('+uid+',catBack)','s')+'</div>':'')+'</div>'+
     (typeof wxCatSec==='function'?wxCatSec(c):'')+
     // thuộc tính
     '<div class="cd-sec"><h4>Thuộc tính ('+c.traits.length+')</h4><div class="cd-tags">'+c.traits.map(t=>tagOf(t)).join('')+'</div></div>'+
-    // đổi tên, chuyển phòng
-    '<div class="cd-sec"><h4>Đổi tên</h4><div class="row"><input id="cname" maxlength="16" autocapitalize="words" enterkeyhint="done" value="'+esc(c.name)+'" style="flex:1"><button class="sm" onclick="$(\'cname\').value=pick(NAMES)">🎲</button><button class="sm on" onclick="doRename('+uid+')">Đổi tên</button></div></div>'+
-    (away?'':'<div class="cd-sec"><h4>Chuyển phòng</h4><div class="row wrap">'+ownedRooms().concat([ROOM.wait]).map(r=>'<button class="sm '+(r.id===c.room?'on':'')+'" '+(r.id!==c.room&&catsIn(r.id).length>=r.cap?'disabled':'')+' onclick="doMove('+uid+',\''+r.id+'\')">'+r.n+' '+catsIn(r.id).length+'/'+(r.wait?'∞':r.cap)+'</button>').join('')+'</div></div>')+
-    '<div class="row" style="justify-content:center;margin-top:12px"><button class="sm bad" '+(away||S.cats.length<=1?'disabled':'')+' onclick="doRehome('+uid+')">🕊 Phóng sinh (+'+STAR[c.star].sell+' xu'+(c.star===5?', +1 vé':'')+')</button></div>');
+    // đổi tên (nút chính của màn), chuyển phòng
+    '<div class="cd-sec"><h4>Đổi tên</h4><div class="urow cd-name"><input id="cname" maxlength="16" autocapitalize="words" enterkeyhint="done" value="'+esc(c.name)+'" aria-label="Tên mới" onkeydown="if(event.key===\'Enter\')doRename('+uid+')">'+
+      uBtn(uIc('dice',16),'$(\'cname\').value=pick(NAMES)','s',{attr:'aria-label="Tên ngẫu nhiên"'})+uBtn('Đổi tên','doRename('+uid+')','p')+'</div></div>'+
+    (away?'':'<div class="cd-sec"><h4>Chuyển phòng</h4><div class="cd-rooms">'+ownedRooms().concat([ROOM.wait]).map(r=>{const here=r.id===c.room,n=catsIn(r.id).length;
+      return uBtn(esc(r.n)+' <span class="u-cap u-num">'+n+'/'+(r.wait?'∞':r.cap)+'</span>','doMove('+uid+',\''+r.id+'\')','s',{cls:here?'is-sel':'',attr:here?'aria-pressed="true"':'',dis:!here&&n>=r.cap?'Phòng đã đầy':''})}).join('')+'</div></div>')+
+    '</div>'+
+    '<div class="cd-foot">'+uBtn(uIc('bird',16)+'Phóng sinh · +'+STAR[c.star].sell+' xu'+(c.star===5?', +1 vé':''),'doRehome('+uid+')','t',{cls:'u-danger',dis:relDis})+'</div>';
+  uwOpen({id:'cat',key:uid,ic:'cat',title:esc(c.name)+' '+sexE(c),res:uChip(uIc(away?'pack':'house',16)+'<span class="cd-loc">'+loc+'</span>','',away?'':'Phòng bé đang ở'),body});
 }
 function doRename(uid){const v=$('cname').value.trim().slice(0,16);if(!v)return;catBy(uid).name=v;save();render();openCat(uid,catBack);toast('Đã đổi tên',{icon:'✏️',title:v})}
 /* --- ổ ngủ: chạm vào ổ trong phòng mở hộp này: bé đang ngủ (đuổi ra), các bé khác trong phòng (cho đi ngủ, bé mệt nhất đứng đầu) --- */
@@ -1616,13 +1644,15 @@ function openBed(iid){
   const it=S.items.find(i=>i.iid===iid);if(!it||it.room!==cur||!FURN[it.fid].bed){closeModal();return}
   const f=FURN[it.fid],cap=f.bed.at.length,inb=bedCats(iid),full=inb.length>=cap,others=homeCats(cur).filter(c=>c.bed!==iid).sort((a,b)=>a.en-b.en);
   const eta=c=>Math.max(1,Math.ceil((100-c.en)/(tM(c,'regen')*roomRegen(cur)*f.bed.en*(c.full<=0?.3:1))))+' phút';
-  const card=(c,note,btn)=>'<div class="card">'+catTag(lk(c),1)+'<div class="g">'+nm(c)+' '+starsC(c)+'<br><small>⚡ '+Math.round(c.en)+'%'+(note?' · '+note:'')+'</small><div class="bar" style="margin-top:4px"><i style="width:'+Math.round(c.en)+'%;background:#7fb7ff"></i></div></div>'+btn+'</div>';
-  const h4=t=>'<h4 style="margin:12px 0 6px;text-align:left">'+t+'</h4>';
-  modal('<h3>'+f.n+'</h3><div class="dim">Ngủ ở đây hồi năng lượng nhanh gấp '+String(f.bed.en).replace('.',',')+' lần. Chứa '+cap+' bé. Bé tự dậy khi đầy năng lượng.</div>'+
-    h4('😴 Đang ngủ ('+inb.length+'/'+cap+')')+(inb.length?inb.map(c=>card(c,'đầy sau khoảng '+eta(c),'<button class="sm bad" onclick="doKick('+c.uid+','+iid+')">Đuổi ra</button>')).join('')+
-      (inb.length>1?'<div style="text-align:right"><button class="sm" onclick="doKickAll('+iid+')">Đuổi hết ra</button></div>':''):'<div class="dim">Chưa có bé nào ngủ ở đây.</div>')+
-    h4('Cho bé đi ngủ'+(full?' · ổ đã đủ chỗ':''))+(others.length?others.map(c=>{const b2=bedItem(c),mx=c.en>=100;
-      return card(c,b2?'đang ngủ ở '+FURN[b2.fid].n:'','<button class="sm on" '+(mx||full?'disabled':'')+' onclick="doBed('+c.uid+','+iid+')">'+(mx?'⚡ Đã đầy':b2?'Chuyển sang':'Cho ngủ')+'</button>')}).join(''):'<div class="dim">Không còn bé nào khác ở nhà trong phòng này.</div>'));
+  const card=(c,note,btn)=>'<div class="ucard bed-row">'+catTag(lk(c),1)+'<div class="g">'+nm(c)+' '+starsC(c)+'<div class="u-cap">'+uIc('bolt',16)+Math.round(c.en)+'%'+(note?' · '+note:'')+'</div>'+uBar(c.en,100)+'</div>'+btn+'</div>';
+  let first=1; // nút chính: cho bé mệt nhất (đứng đầu, còn cho ngủ được) đi ngủ
+  uwRe('bed',iid);
+  uwOpen({id:'bed',key:iid,ic:'zzz',title:esc(f.n),res:uChip(inb.length+'/'+cap+' chỗ',full?'alert':'ok','Số bé đang ngủ trên số chỗ của ổ'),
+    body:'<p class="u-sub">Hồi năng lượng nhanh gấp '+String(f.bed.en).replace('.',',')+' lần. Bé tự dậy khi đầy năng lượng.</p>'+
+    '<h4>Đang ngủ</h4>'+(inb.length?inb.map(c=>card(c,'đầy sau khoảng '+eta(c),uBtn('Đuổi ra','doKick('+c.uid+','+iid+')','s'))).join('')+
+      (inb.length>1?'<div class="urow bed-all">'+uBtn('Đuổi hết ra','doKickAll('+iid+')','t')+'</div>':''):'<p class="u-sub">Chưa có bé nào ngủ ở đây.</p>')+
+    '<h4>Cho bé đi ngủ</h4>'+(others.length?others.map(c=>{const b2=bedItem(c),mx=c.en>=100,off=mx?'Bé đã đầy năng lượng':full?'Ổ đã đủ chỗ':'',k=off||!first?'s':'p';if(!off)first=0;
+      return card(c,b2?'đang ngủ ở '+FURN[b2.fid].n:'',uBtn(b2?'Chuyển sang':'Cho ngủ','doBed('+c.uid+','+iid+')',k,{dis:off}))}).join(''):'<p class="u-sub">Không còn bé nào khác ở nhà trong phòng này.</p>')});
 }
 function doBed(uid,iid){const r=putBed(uid,iid,1);if(r.err)toast(r.err,{type:'warn'});openBed(iid)}
 // đuổi ra: đánh dấu bé trong phòng để bé nhảy ra hoặc chạy ra thay vì bước xuống từ từ
@@ -1637,10 +1667,13 @@ function askRelease(uids,step){
   if(S.cats.length-cs.length<1){toast('Phải giữ lại ít nhất một bé.',{type:'warn'});return}
   relQ=cs.map(c=>c.uid);
   const rare=cs.filter(c=>c.star>=4),coins=cs.reduce((a,c)=>a+releaseGift(c).coins,0),tk=cs.reduce((a,c)=>a+releaseGift(c).ticket,0);
-  const row=c=>'<div class="card">'+catTag(lk(c),1)+'<div class="g">'+nm(c)+' '+sexIc(c)+' '+starsC(c)+'<br><small>'+kind(c)+'</small></div></div>';
-  if(step===2){modal('<h3 style="color:var(--bad)">Chắc chắn chứ?</h3><div>'+(rare.length>1?'Trong số này có '+rare.length+' bé hiếm 4★–5★:':'Đây là bé hiếm:')+'</div>'+rare.map(row).join('')+'<div class="dim">Phóng sinh rồi không lấy lại được.</div><div class="row" style="justify-content:center;margin-top:10px"><button class="bad" onclick="doRelease()">Vẫn phóng sinh</button><button class="go" onclick="closeModal()">Giữ lại</button></div>');return}
-  modal('<h3>Phóng sinh '+(cs.length>1?cs.length+' bé':esc(cs[0].name))+'?</h3><div style="max-height:40vh;overflow:auto">'+cs.map(row).join('')+'</div><div>Bạn nhận lại 🪙 <b>'+coins+'</b>'+(tk?' và 🎟 <b>'+tk+'</b> vé':'')+'.</div><div class="dim">Bé sẽ rời nhà và không quay lại. Sưu tập vẫn ghi là bạn từng nuôi bé.</div>'+
-    '<div class="row" style="justify-content:center;margin-top:10px"><button class="bad" onclick="'+(rare.length?'askRelease(relQ,2)':'doRelease()')+'">🕊 Phóng sinh</button><button onclick="closeModal()">Giữ lại</button></div>');
+  // nút đặt TRƯỚC danh sách (thả nhiều bé thì danh sách dài); js/bond-ui.js chèn dòng nhắc kết thân trước .rl-act
+  const row=c=>'<div class="ucard rl-c">'+catTag(lk(c),1)+'<div class="g">'+nm(c)+' '+sexE(c)+' '+starsC(c)+'<div class="u-cap">'+kind(c)+'</div></div></div>';
+  if(step===2){uwOpen({id:'release',ic:'warn',title:'Chắc chắn chứ?',body:'<p class="u-sub">'+(rare.length>1?'Trong số này có '+rare.length+' bé hiếm 4★–5★.':'Đây là bé hiếm.')+' Phóng sinh rồi không lấy lại được.</p>'+
+    '<div class="urow rl-act">'+uBtn('Giữ lại','closeModal()','p')+uBtn('Vẫn phóng sinh','doRelease()','s',{cls:'u-danger'})+'</div><div class="rl-list">'+rare.map(row).join('')+'</div>'});return}
+  uwOpen({id:'release',ic:'bird',title:'Phóng sinh '+(cs.length>1?cs.length+' bé':esc(cs[0].name))+'?',
+    body:'<p class="u-sub">Bạn nhận lại '+uIc('coin',16)+'<b class="u-num">'+uN(coins)+'</b> xu'+(tk?' và '+uIc('ticket',16)+'<b>'+tk+'</b> vé':'')+'. Bé sẽ rời nhà và không quay lại. Sưu tập vẫn ghi là bạn từng nuôi bé.</p>'+
+    '<div class="urow rl-act">'+uBtn('Phóng sinh',rare.length?'askRelease(relQ,2)':'doRelease()','p')+uBtn('Giữ lại','closeModal()','s')+'</div><div class="rl-list">'+cs.map(row).join('')+'</div>'});
 }
 function doRelease(){
   const cs=relQ.map(catBy).filter(c=>c&&!onTrip(c.uid));let coins=0,tk=0,done=[];
@@ -1648,7 +1681,7 @@ function doRelease(){
   relQ=[];mg.sel={};if(!done.length){closeModal();return}
   syncEnts();render();
   // hoạt ảnh chào tạm biệt: vẫy rồi chạy ra khỏi màn hình
-  modal('<h3>Tạm biệt nhé!</h3><div style="overflow:hidden;white-space:nowrap;padding:14px 0">'+done.slice(0,6).map((c,i)=>'<span class="bye" style="animation-delay:'+i*.12+'s">'+catTag(lk(c),2)+'</span>').join('')+'</div><div class="dim">'+done.map(c=>esc(c.name)).join(', ')+' đã lên đường tìm cuộc sống mới.</div>');
+  uwOpen({id:'bye',ic:'bird',title:'Tạm biệt nhé!',body:'<div class="rl-bye">'+done.slice(0,6).map((c,i)=>'<span class="bye" style="animation-delay:'+i*.12+'s">'+catTag(lk(c),2)+'</span>').join('')+'</div><p class="u-sub">'+done.map(c=>esc(c.name)).join(', ')+' đã lên đường tìm cuộc sống mới.</p>'});
   setTimeout(()=>{if($('mbox').querySelector('.bye'))closeModal();toast((done.length>1?done.length+' bé':done[0].name)+' đã được phóng sinh'+(tk?' · +'+tk+' vé':''),{type:'coin',title:'Phóng sinh',coins})},2100);
 }
 function mgSel(uid){if(mg.sel[uid])delete mg.sel[uid];else mg.sel[uid]=1;renderPanel()}
@@ -1781,16 +1814,7 @@ function setTheme(t){S.set.theme=t;applySet();save();render();openSettings()}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!S||!S.set||S.set.theme!=='auto')return;applySet();
   if(typeof pwaTheme==='function')pwaTheme();render();const mb=$('mbox');if(mb&&$('modal').style.display==='flex'&&mb.querySelector('.tut-book')){const y=mb.scrollTop;openSettings();$('mbox').scrollTop=y}})}catch(e){}
 function setBead(v){S.set.bead=v;save();fitCanvas();camY=VH;clampCam();openSettings()}
-function openSettings(){
-  applySet();
-  modal('<h3>⚙️ Cài đặt</h3>'+
-   '<div class="card" style="flex-direction:column;align-items:stretch"><b>Giao diện</b><div class="row wrap"><button style="flex:1" class="'+(S.set.theme==='soft'?'on':'')+'" onclick="setTheme(\'soft\')">🌤 Trầm dịu</button><button style="flex:1" class="'+(S.set.theme==='dark'?'on':'')+'" onclick="setTheme(\'dark\')">🌙 Tối</button><button style="flex:1" class="'+(S.set.theme==='auto'?'on':'')+'" onclick="setTheme(\'auto\')">🖥️ '+(window.MXAPP?'Theo Windows':'Theo hệ thống')+'</button></div>'+(S.set.theme==='auto'?'<small>Đang theo máy: '+(themeEff()==='dark'?'🌙 tối':'🌤 sáng')+'. Đổi chế độ sáng tối của máy thì game đổi theo.</small>':'')+'</div>'+
-   '<div class="card" style="flex-direction:column;align-items:stretch"><b>Cỡ hạt cườm trong phòng</b><div class="row"><button style="flex:1" class="'+(S.set.bead?'':'on')+'" onclick="setBead(0)">Tự động</button><button style="flex:1" class="'+(S.set.bead?'on':'')+'" onclick="setBead(1)">Hạt to, rõ</button></div><small>'+(ZMIN>=6&&!S.set.bead?'Màn hình này đã đủ nét: mỗi hạt hiện '+ZMIN/2+' điểm ảnh nên thấy rõ dạng hạt.':'Tự động: thấy được nhiều phòng nhất, nhưng trên màn hình thường mỗi hạt chỉ 2 điểm ảnh. Hạt to: mỗi hạt ít nhất 3 điểm ảnh nên thấy rõ dạng hạt cườm, bù lại phải kéo để xem hết phòng.')+'</small></div>'+
-   '<div class="card" style="flex-direction:column;align-items:stretch"><b>Độ tối nền phòng</b><input type="range" min="0" max="60" value="'+Math.round(S.set.dim*100)+'" oninput="S.set.dim=this.value/100" onchange="save()"><small>Kéo sang phải để nền phòng tối hơn. Mèo và đồ đạc không bị tối theo.</small></div>'+
-   '<div class="card tut-book" style="flex-direction:column;align-items:stretch"><b>📖 Sổ tay hướng dẫn</b><div class="row wrap">'+(typeof openHandbook==='function'?'<button style="flex:1" class="on" onclick="openHandbook()">📖 Mở sổ tay</button>':'')+'<button style="flex:1" onclick="closeModal();TUT.startReplay()">▶ Chơi lại hướng dẫn</button></div><small>Chơi lại hướng dẫn không tốn xu, vé, nhưng cũng không phát quà lần nữa.</small></div>'+
-   (typeof pwaCard==='function'?pwaCard():'')+(typeof xferCard==='function'?xferCard():'')+(typeof creditsCard==='function'?creditsCard():'')+   // chuyển máy (js/net.js); cài ứng dụng và thông báo (js/pwa.js); đặt sau Sổ tay để mẹo lần đầu mở Cài đặt vẫn trỏ đúng chỗ cũ
-   '<div class="card" style="flex-direction:column;align-items:stretch"><b>Dữ liệu</b><div class="row wrap"><button class="sm bad" onclick="closeModal();resetAll()">🗑 Chơi lại từ đầu</button></div></div>');
-}
+// openSettings: js/settings-ui.js
 const PANEL={
  ach(){return typeof achPage==='function'?achPage():''},
  home(){
@@ -1883,15 +1907,19 @@ const PANEL={
 // Mèo trang phục không có trang phục hiếm thì chỉ có một ô là trang phục thường
 function openBreed(id){
   if(VARIANTS.some(v=>v.id===id))return;
-  const b=SP[id],sc=S.seenCoat||{},th=themeOf(b);
-  const head='<h3>'+b.n+' '+starsOf(b.r)+'</h3>'+(th?'<div style="margin-bottom:4px"><b>'+th+'</b></div>':'')+'<div class="dim">'+b.d+(b.short?' Giống chân ngắn.':'')+'</div>'+(b.xt?'<div style="margin-top:6px">'+tagOf(b.xt)+'</div>':'')+(typeof cpaBreed==='function'?cpaBreed(id):'');
-  if(!b.coats){modal(head+'<div class="grid" style="grid-template-columns:1fr;margin:10px 0"><div class="cell">'+catTag(id,2)+'<br><b>Trang phục thường</b><br><span class="dim">Bé này chỉ có một kiểu trang phục.</span></div></div>'+
-    (b.r===5?'<button class="sm" onclick="replayIntro(\''+id+'\')">▶ Xem lại màn xuất hiện</button>':''));return}
-  modal(head+'<div class="grid" style="grid-template-columns:repeat(2,1fr);margin:10px 0">'+b.coats.map(k=>{const ct=COATS[k];
-    return sc[id+'~'+k]?'<div class="cell">'+catTag(id+'~'+k,2)+'<br><b>'+(ct.form?'✨ ':ct.u?'✦ ':'')+ct.n+'</b>'+(ct.f>=.99?'<br><span class="dim">gần như luôn là cái</span>':ct.f<=.25?'<br><span class="dim">đa số là đực</span>':'')+'</div>'
-                       :'<div class="cell unk">'+catTag(id+'~'+k,2)+'<br><b>???</b>'+(ct.form?'<br><span class="dim">trang phục hiếm</span>':ct.u?'<br><span class="dim">màu ít gặp</span>':'')+'</div>'}).join('')+'</div>'+
-    (b.r===5&&INTRO[id]?'<div class="row wrap" style="justify-content:center"><button class="sm" onclick="replayIntro(\''+id+'\')">▶ Xem lại màn xuất hiện</button>'+
-      b.coats.filter(k=>COATS[k].form&&sc[id+'~'+k]).map(k=>'<button class="sm" onclick="replayIntro(\''+id+'\',\''+k+'\')">▶ Màn xuất hiện: ✨ '+COATS[k].n+'</button>').join('')+'</div>':''));
+  const b=SP[id],sc=S.seenCoat||{},th=themeOf(b),d=b.d+(b.short?' Giống chân ngắn.':'');
+  const cell=(key,seen,name,note)=>'<div class="ucard br-c'+(seen?'':' is-off unk')+'">'+catTag(key,2)+'<b>'+name+'</b>'+(note?'<span class="u-cap">'+note+'</span>':'')+'</div>';
+  const cells=b.coats?b.coats.map(k=>{const ct=COATS[k],seen=sc[id+'~'+k];
+    return seen?cell(id+'~'+k,1,(ct.form?uIc('sparkle',16):ct.u?'✦ ':'')+ct.n,ct.f>=.99?'gần như luôn là cái':ct.f<=.25?'đa số là đực':'')
+               :cell(id+'~'+k,0,'???',ct.form?'trang phục hiếm':ct.u?'màu ít gặp':'')}).join(''):cell(id,1,'Trang phục thường','Bé này chỉ có một kiểu trang phục.');
+  // nút chính: xem lại màn xuất hiện (bé 5★); các trang phục hiếm đã gặp là nút phụ
+  const act=b.coats?(b.r===5&&INTRO[id]?uBtn('Xem lại màn xuất hiện','replayIntro(\''+id+'\')','p')+
+      b.coats.filter(k=>COATS[k].form&&sc[id+'~'+k]).map(k=>uBtn('Xem màn: '+COATS[k].n,'replayIntro(\''+id+'\',\''+k+'\')','s')).join(''):'')
+    :b.r===5?uBtn('Xem lại màn xuất hiện','replayIntro(\''+id+'\')','p'):'';
+  uwOpen({id:'breed',key:id,ic:'book',title:esc(b.n),res:uChip(starsOf(b.r))+(th?uChip(esc(th)):''),
+    body:'<p class="u-sub u-2l br-d" tabindex="0" data-tip="'+esc(d)+'">'+d+'</p>'+(b.xt?'<div class="urow">'+tagOf(b.xt)+'</div>':'')+(typeof cpaBreed==='function'?cpaBreed(id):'')+
+      '<h4 class="br-h">'+(b.coats?(b.xt?'Trang phục':'Màu lông')+' <span class="u-cap u-num">'+b.coats.filter(k=>sc[id+'~'+k]).length+'/'+b.coats.length+'</span>':'Trang phục')+'</h4>'+
+      '<div class="br-grid">'+cells+'</div>'+(act?'<div class="urow br-act">'+act+'</div>':'')});
 }
 
 /* ============ ADMIN (chỉ để test): Ctrl+Shift+A, hoặc chạm 7 lần liên tiếp vào tên game ============ */

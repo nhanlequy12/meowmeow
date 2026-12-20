@@ -8,7 +8,6 @@
    - Ô 🐾 trên cùng khi có bé đang ghé hoặc bé muốn ở lại (bấm mở danh sách mèo ghé chơi). Dòng nhắc trên tab Phòng khi bé ở phòng đang xem.
    - Thẻ bé lạ: làm quen, vuốt ve, mời ăn, nhận nuôi, để bé đi. Báo lúc tải game nếu có bé ghé lúc vắng. Sổ tay, mẹo lần đầu, thẻ Admin. */
 const vsMin=ms=>{const m=Math.max(1,Math.ceil(ms/60000)),h=Math.floor(m/60);return h?h+' giờ'+(m%60?' '+m%60+' phút':''):m+' phút'};
-const vsBar=(p,col)=>'<div class="bar vs-bar"><i style="width:'+Math.round(clamp(p,0,1)*100)+'%;background:'+(col||'#f0889c')+'"></i></div>';
 const vsCur=()=>S.vis&&S.vis.cur&&S.vis.g&&S.vis.g[S.vis.cur.id]?S.vis.cur:null;
 const vsReady=()=>visKnown().filter(id=>S.vis.g[id].st==='ready');
 
@@ -70,27 +69,38 @@ function vsLikes(c){
   const lk=c.traits.map(t=>TRAITS[t].e.like).filter(Boolean).map(l=>FURN[l[0]]?FURN[l[0]].n:'').filter(Boolean);
   return [...fv,...lk];
 }
+// thẻ bé lạ và danh sách: cửa sổ chung uwOpen (js/ui-kit.js); đang mở đúng thẻ đó thì chỉ vẽ lại (giữ vị trí cuộn)
+function vsShow(id,ic,title,body){
+  const o={ic,title,body:()=>body,res:()=>uChip(uIc('coin',16)+uN(S.coins),'rw','Xu hiện có')};
+  if(uwIs(id)){Object.assign(UW.o,o);uwDraw();return}
+  uwOpen(Object.assign({id},o));
+}
 function openGuest(id){
   const V=S.vis,g=V&&V.g&&V.g[id],c=visCat(id);
   if(!g||!c){toast('Bé đã đi rồi.',{icon:'👋',key:'vsgone'});closeModal();return}
   const cu=vsCur(),here=cu&&cu.id===id,ready=g.st==='ready',left=visDaysLeft(id);
   let act='';
-  if(ready)act='<div class="vs-ask"><b>'+esc(c.name)+' đã quen nhà bạn và muốn ở lại!</b><div class="row wrap"><button class="go" onclick="doVisAdopt(\''+id+'\')">🏠 Nhận nuôi</button><button onclick="doVisLetGo(\''+id+'\')">👋 Để bé đi</button></div>'+
-    '<div class="dim">Nhận nuôi: bé thành mèo của bạn, vào phòng còn chỗ (hết chỗ thì vào Phòng chờ). Để bé đi: bé không ghé nữa.</div></div>';
+  // nút chính: Nhận nuôi khi bé muốn ở lại; còn lại là Vuốt ve (hoặc món mời ăn đầu tiên khi đã vuốt)
+  if(ready)act='<div class="ucard vs-ask"><b class="u-h2">'+esc(c.name)+' đã quen nhà bạn và muốn ở lại!</b>'+
+    '<p class="u-sub">Nhận nuôi: bé thành mèo của bạn, vào phòng còn chỗ (hết chỗ thì vào Phòng chờ). Để bé đi: bé không ghé nữa.</p>'+
+    '<div class="vs-btns">'+uBtn('Để bé đi',"doVisLetGo('"+id+"')",'t')+uBtn(uIc('house',16)+'Nhận nuôi',"doVisAdopt('"+id+"')",'p')+'</div></div>';
   else if(here){
     const fv=favs(c),foods=FOODS.filter(f=>f.full>0&&(!locked(f)||(S.fdinv&&S.fdinv[f.id]>0))).sort((a,b)=>(fv.includes(b.id)?1:0)-(fv.includes(a.id)?1:0)||visFoodCost(a.id)-visFoodCost(b.id)).slice(0,5);
-    act='<div class="vs-act"><div class="vs-row"><b>🤚 Vuốt ve</b> '+(cu.pet?'<span class="dim">✓ đã vuốt lần ghé này</span>':'<button class="sm" onclick="doVisPet(\''+id+'\')">Vuốt ve +'+VIS.pts.pet+'</button>')+'</div>'+
-      '<div class="vs-row"><b>🍽️ Mời ăn</b> '+(cu.fed?'<span class="dim">✓ bé đã ăn lần ghé này</span>':'<span class="dim">món khoái khẩu ❤️ +'+VIS.pts.fav+', món khác +'+VIS.pts.feed+'</span><div class="vs-pick">'+
-        foods.map(f=>{const k=visFoodCost(f.id),n=(S.fdinv&&S.fdinv[f.id])||0;return '<button class="sm" '+(k&&S.coins<k?'disabled ':'')+'onclick="doVisFeed(\''+f.id+'\',\''+id+'\')">'+(fv.includes(f.id)?'❤️ ':'')+f.ic+' '+f.n+' <small>'+(k?k+' xu':'còn '+n)+'</small></button>'}).join('')+'</div>')+'</div>'+
-      '<div class="dim">Còn ở đây '+vsMin(cu.end-now())+' nữa.</div></div>';
-  }else act='<div class="dim vs-away">Bé không ở đây lúc này. Bé có thể ghé lại trước khi đi xa nếu nhà bạn có thứ bé thích.</div>';
+    const poor=f=>{const k=visFoodCost(f.id);return !!(k&&S.coins<k)},pf=cu.pet?foods.find(f=>!poor(f)):null; // đã vuốt rồi thì món mời ăn đầu tiên là nút chính
+    act='<div class="ucard vs-act"><div class="vs-row"><span class="vs-l">'+uIc('paw',16)+'<b>Vuốt ve</b></span>'+(cu.pet?uChip('Đã vuốt lần ghé này','ok'):uBtn('Vuốt ve +'+VIS.pts.pet,"doVisPet('"+id+"')",'p'))+'</div>'+
+      '<div class="vs-row"><span class="vs-l">'+uIc('bowl',16)+'<b>Mời ăn</b></span>'+(cu.fed?uChip('Bé đã ăn lần ghé này','ok'):'<span class="u-cap">Món khoái khẩu +'+VIS.pts.fav+', món khác +'+VIS.pts.feed+'</span>')+'</div>'+
+      (cu.fed?'':'<div class="vs-pick">'+foods.map(f=>{const k=visFoodCost(f.id),n=(S.fdinv&&S.fdinv[f.id])||0;
+        return uBtn((fv.includes(f.id)?uIc('heart',16):'')+f.ic+' '+f.n+' <small>'+(k?k+' xu':'còn '+n)+'</small>',"doVisFeed('"+f.id+"','"+id+"')",f===pf?'p':'s',{dis:poor(f)?'Không đủ xu':''})}).join('')+'</div>')+
+      '<p class="u-cap">Còn ở đây '+vsMin(cu.end-now())+' nữa.</p></div>';
+  }else act='<p class="u-sub vs-away">Bé không ở đây lúc này. Bé có thể ghé lại trước khi đi xa nếu nhà bạn có thứ bé thích.</p>';
   const lk=vsLikes(c);
-  modal('<div class="vs-card"><div class="vs-hd r'+c.star+'">'+catTag(lk0(c),3)+'<div><h3>'+esc(c.name)+' '+sexIc(c)+' <span class="vs-tag">Bé lạ</span></h3>'+
-      '<div>'+starsOf(c.star)+' <span class="dim">'+esc(SP[c.sp].n)+' · '+STAR[c.star].n+'</span></div></div></div>'+
-    '<div class="vs-fr"><div class="row"><b>💞 Làm quen</b><span>'+Math.round(g.pts)+' / '+VIS.need+'</span></div>'+vsBar(g.pts/VIS.need)+
-      '<div class="dim">Đã ghé '+g.n+' lần'+(here?' · đang ở '+ROOM[cu.rid].n:'')+(left>=0&&!ready?' · nhớ nhà bạn thêm '+(left+1)+' ngày':'')+'</div></div>'+
-    (lk.length?'<div class="vs-like">Bé thích: <b>'+esc(lk.join(', '))+'</b>. Đặt những thứ này trong phòng (món ăn để trong bát) để bé ghé nhiều và vào đúng phòng đó.</div>':'')+
-    act+(ready?'':'<div class="vs-foot"><button class="sm" onclick="doVisLetGo(\''+id+'\')">👋 Để bé đi</button>'+(here&&tab!=='home'||here&&cur!==cu.rid?'<button class="sm" onclick="vsGo()">🚪 Tới '+ROOM[cu.rid].n+'</button>':'')+'</div>')+'</div>');
+  const body='<div class="vs-card"><div class="ucard vs-hd">'+catTag(lk0(c),3)+'<div class="vs-ht"><div class="urow"><b class="u-h2">'+esc(c.name)+' '+sexIc(c)+'</b>'+uChip('Bé lạ','acc')+'</div>'+
+      '<div class="urow">'+starsOf(c.star)+'<span class="u-sub">'+esc(SP[c.sp].n)+' · '+STAR[c.star].n+'</span></div></div></div>'+
+    '<div class="vs-fr"><div class="vs-frh"><span class="vs-l">'+uIc('heart',16)+'<b>Làm quen</b></span><b class="u-num">'+Math.round(g.pts)+' / '+VIS.need+'</b></div>'+uBar(g.pts,VIS.need)+
+      '<span class="u-cap">Đã ghé '+g.n+' lần'+(here?' · đang ở '+ROOM[cu.rid].n:'')+(left>=0&&!ready?' · nhớ nhà bạn thêm '+(left+1)+' ngày':'')+'</span></div>'+
+    (lk.length?'<div class="vs-like"><span class="u-cap" data-tip="Đặt những thứ này trong phòng (món ăn để trong bát) để bé ghé nhiều và vào đúng phòng đó.">Bé thích</span><div class="urow">'+lk.map(t=>uChip(esc(t))).join('')+'</div></div>':'')+
+    act+(ready?'':'<div class="vs-foot">'+(here&&tab!=='home'||here&&cur!==cu.rid?uBtn(uIc('door',16)+'Tới '+ROOM[cu.rid].n,'vsGo()','s'):'')+uBtn('Để bé đi',"doVisLetGo('"+id+"')",'t')+'</div>')+'</div>';
+  vsShow('guest','paw',esc(c.name)+' · bé lạ',body);
 }
 // lk0 (khóa ngoại hình gốc, không có hậu tố phụ kiện) nay khai báo trong js/game.js
 function vsGo(){const cu=vsCur();if(!cu)return;closeModal();if(tab!=='home')setTab('home');if(cur!==cu.rid)setRoom(cu.rid)}
@@ -117,12 +127,15 @@ let VLG=null;
 function openVisits(){
   if(!visOpen()){toast('Mèo ghé chơi mở ở cấp '+VIS.lv+'.',{icon:'🔒'});return}
   const V=visS(),cu=vsCur(),ks=visKnown().sort((a,b)=>(V.g[b].st==='ready')-(V.g[a].st==='ready')||V.g[b].pts-V.g[a].pts);
-  const row=id=>{const c=visCat(id),g=V.g[id],here=cu&&cu.id===id,rd=g.st==='ready';
-    return '<div class="vs-it'+(rd?' rd':'')+'" role="button" tabindex="0" onclick="openGuest(\''+id+'\')" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();openGuest(\''+id+'\')}">'+catTag(lk0(c),2)+'<div class="g"><b>'+esc(c.name)+'</b> '+starsOf(c.star)+'<div class="dim">'+esc(SP[c.sp].n)+(here?' · <b>đang ở '+ROOM[cu.rid].n+'</b>':' · đã ghé '+g.n+' lần')+'</div>'+vsBar(g.pts/VIS.need)+'</div>'+
-      (rd?'<button class="sm go" onclick="event.stopPropagation();doVisAdopt(\''+id+'\')">🏠 Nhận nuôi</button>':'<span class="dim">'+Math.round(g.pts)+'/'+VIS.need+'</span>')+'</div>'};
-  modal('<h3>🐾 Mèo ghé chơi</h3><div class="dim vs-sub">Hôm nay: '+Math.min(V.n,VIS.perDay)+'/'+VIS.perDay+' lượt ghé · tối đa '+VIS.newPerDay+' bé lạ mới mỗi ngày. Bé thích món ăn trong bát, đồ chơi và nội thất hợp ý.</div>'+
-    (ks.length?'<div class="vs-list">'+ks.map(row).join('')+'</div>':'<div class="dim vs-away">Chưa có bé lạ nào ghé. Để thức ăn trong bát và đặt đồ chơi, bé sẽ sớm ghé chơi.</div>')+
-    '<div class="dim vs-sub">Đã nhận nuôi '+V.ad.length+' bé gần đây. Bé đủ 💞 '+VIS.need+' điểm làm quen thì hỏi nhận nuôi; bạn có thể từ chối.</div>');
+  let pr=0;
+  const row=id=>{const c=visCat(id),g=V.g[id],here=cu&&cu.id===id,rd=g.st==='ready',p=rd&&!pr;if(p)pr=1;
+    return '<div class="ucard vs-it'+(rd?' rd':'')+'"><button type="button" class="vs-io" onclick="openGuest(\''+id+'\')" aria-label="Xem '+esc(c.name)+'">'+catTag(lk0(c),2)+'<span class="vs-g"><span class="urow"><b>'+esc(c.name)+'</b>'+starsOf(c.star)+'</span>'+
+      '<span class="u-cap">'+esc(SP[c.sp].n)+(here?' · <b>đang ở '+ROOM[cu.rid].n+'</b>':' · đã ghé '+g.n+' lần')+'</span>'+uBar(g.pts,VIS.need)+'</span></button>'+
+      (rd?uBtn(uIc('house',16)+'Nhận nuôi',"doVisAdopt('"+id+"')",p?'p':'s'):uChip(Math.round(g.pts)+'/'+VIS.need,'','Điểm làm quen'))+'</div>'};
+  const body='<div class="vs-card"><p class="u-sub vs-sub" data-tip="Bé thích món ăn trong bát, đồ chơi và nội thất hợp ý.">Hôm nay: '+Math.min(V.n,VIS.perDay)+'/'+VIS.perDay+' lượt ghé · tối đa '+VIS.newPerDay+' bé lạ mới mỗi ngày.</p>'+
+    (ks.length?'<div class="vs-list">'+ks.map(row).join('')+'</div>':'<p class="u-sub vs-away">Chưa có bé lạ nào ghé. Để thức ăn trong bát và đặt đồ chơi, bé sẽ sớm ghé chơi.</p>')+
+    '<p class="u-cap vs-sub">Đã nhận nuôi '+V.ad.length+' bé gần đây. Bé đủ '+VIS.need+' điểm làm quen thì hỏi nhận nuôi; bạn có thể từ chối.</p></div>';
+  vsShow('visits','paw','Mèo ghé chơi',body);
 }
 
 /* ---------- báo lúc tải game: bé ghé trong lúc vắng ---------- */

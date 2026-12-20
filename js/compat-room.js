@@ -116,20 +116,21 @@ function cpPut(uid,rid){
   else{toast(onTrip(uid)?cprFt(CPR_TX.cantAway,{t:cprAway(c)}):cprFt(CPR_TX.cantFull,{r:ROOM[rid].n,n:catsIn(rid).length,k:ROOM[rid].cap}),{type:'warn'});renderPanel()}
 }
 
-/* ---------- Xếp gợi ý: xem trước, bấm Áp dụng mới đổi ---------- */
+/* ---------- Xếp gợi ý: xem trước, bấm Áp dụng mới đổi (cửa sổ chung uwOpen, id 'arrange') ---------- */
 function openArrange(){
   cprHide();
   const T=CP_TEXT.ui,p=CPR.plan=CP.plan(),mv=p.moves;
-  if(!mv.length){modal('<div class="cpr-dlg"><h3>'+T.arrangeTitle+'</h3><div class="cpr-nomv">'+T.arrangeNone+'</div></div>');return}
+  if(!mv.length){uwOpen({id:'arrange',ic:'house',title:T.arrangeTitle,body:()=>'<div class="cpr-dlg"><div class="cpr-nomv">'+uIc('check',48)+'<p class="u-h2">'+T.arrangeNone+'</p></div></div>'});return}
   const G={};mv.forEach(m=>(G[m.to]=G[m.to]||[]).push(m));
   const row=m=>{const c=catBy(m.uid),g=cprSign(m.gain);
-    return '<div class="cpr-mv">'+faceChip({key:lk(c),lv:m.lv,tip:c.name+' · '+CP.label(m.lv)})+
-      '<div class="cpr-mt"><div class="cpr-m1"><b>'+esc(c.name)+'</b><span class="cpr-rt"><span class="dim">'+ROOM[m.from].n+' →</span> '+ROOM[m.to].n+'</span></div><small>'+esc(m.why)+'</small></div>'+
-      '<b class="cpr-gn '+(Math.round(m.gain)<0?'dn':'up')+'" data-tip="'+esc(cprFt(CPR_TX.gainTip,{v:g}))+'">'+cprFt(CPR_TX.gain,{v:g})+'</b></div>'};
-  modal('<div class="cpr-dlg"><h3>'+T.arrangeTitle+'</h3><div class="dim cpr-sub">'+T.arrangeSub+'</div>'+
-    '<div class="cpr-sum">'+cprFt(CPR_TX.sum,{n:mv.length,g:cprSign(p.gain)})+'</div>'+
-    ROOMS.concat([ROOM.wait]).filter(r=>G[r.id]).map(r=>'<div class="cpr-gh">🚪 <b>'+r.n+'</b> <small>· '+cprFt(CPR_TX.grp,{n:G[r.id].length})+'</small></div><div class="cpr-gl">'+G[r.id].map(row).join('')+'</div>').join('')+
-    '<div class="cpr-ac"><button type="button" class="go cpr-go" onclick="cprGo()">'+T.arrangeGo+'</button><button type="button" onclick="cprNo()">'+T.arrangeNo+'</button></div></div>');
+    return '<div class="ucard cpr-mv">'+faceChip({key:lk(c),lv:m.lv,tip:c.name+' · '+CP.label(m.lv)})+
+      '<div class="cpr-mt"><div class="cpr-m1"><b>'+esc(c.name)+'</b><span class="cpr-rt u-cap">'+ROOM[m.from].n+' → <b>'+ROOM[m.to].n+'</b></span></div><span class="u-cap u-2l" data-tip="'+esc(m.why)+'">'+esc(m.why)+'</span></div>'+
+      uChip(cprFt(CPR_TX.gain,{v:g}),Math.round(m.gain)<0?'alert':'ok',cprFt(CPR_TX.gainTip,{v:g}))+'</div>'};
+  const body='<div class="cpr-dlg"><p class="u-sub cpr-sub">'+T.arrangeSub+'</p>'+
+    '<div class="cpr-sum">'+uChip(cprFt(CPR_TX.sum,{n:mv.length,g:cprSign(p.gain)}),'ok')+'</div>'+
+    ROOMS.concat([ROOM.wait]).filter(r=>G[r.id]).map(r=>'<h4 class="cpr-gh">'+uIc('door',16)+' <b>'+r.n+'</b> <span class="u-cap">'+cprFt(CPR_TX.grp,{n:G[r.id].length})+'</span></h4><div class="cpr-gl">'+G[r.id].map(row).join('')+'</div>').join('')+
+    '<div class="cpr-ac">'+uBtn(T.arrangeNo,'cprNo()','t')+uBtn(T.arrangeGo,'cprGo()','p',{cls:'cpr-go'})+'</div></div>';
+  uwOpen({id:'arrange',ic:'house',title:T.arrangeTitle,body:()=>body,onClose:()=>{CPR.plan=null}});
 }
 function cprNo(){CPR.plan=null;closeModal()}
 function cprGo(){
@@ -158,19 +159,15 @@ document.head.insertAdjacentHTML('beforeend','<style id="cpr-css">'+
 'button.cpr-more{flex:none;min-height:36px;padding:3px 12px;white-space:nowrap}'+
 '.cpr-mk{position:relative;display:inline-block;vertical-align:middle;font-size:11px;line-height:1.4;padding:0 6px}'+
 'span.cpr-mk:not(.cpl){padding:0}.cpr-mk .cpm{position:static;display:inline-block;vertical-align:middle;border:0}'+
-'.mwrap:has(>#mbox>.cpr-dlg),#modal .box:has(>.cpr-dlg){max-width:min(660px,100%)}'+
-'.cpr-dlg{text-align:left}.cpr-dlg h3{margin:0 0 4px;padding-right:30px}'+
-'.cpr-sub{font-size:13px;line-height:1.35}.cpr-nomv{margin:10px 0 4px;font-size:14.5px}'+
-'.cpr-sum{margin:6px 0 2px;font-size:13.5px;font-weight:700}'+
-'.cpr-gh{margin:8px 0 4px;font-size:14px}.cpr-gh small{color:var(--dim)}'+
-'.cpr-gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:4px 8px}'+
-'.cpr-mv{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 8px 4px 6px;border:2px solid var(--soft,#d9c3a5);border-radius:12px;background:var(--panel)}'+
-'.cpr-mt{flex:1;min-width:0;font-size:13px;line-height:1.25}.cpr-mt small{display:block;font-size:12px;color:var(--dim)}'+
-'.cpr-m1{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px}.cpr-m1 b{font-size:13.5px}.cpr-rt{white-space:nowrap;font-size:12.5px}'+
-'.cpr-gn{flex:none;font-size:13.5px;white-space:nowrap;color:var(--cp2)}.cpr-gn.dn{color:var(--cpx)}'+
-'.cpr-ac{display:flex;gap:8px;position:sticky;bottom:-14px;z-index:1;margin:10px 0 -14px;padding:6px 0 14px;background:var(--bg);box-shadow:0 -8px 8px -6px var(--bg)}'+
-'.cpr-ac button{flex:1 1 0;min-height:44px}.cpr-ac .cpr-go{flex:2 1 0;font-weight:700}'+
+'.cpr-dlg{display:flex;flex-direction:column;gap:var(--sp-2);text-align:left}.cpr-sub{margin:0}'+
+'.cpr-nomv{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-6) var(--sp-4);text-align:center}.cpr-nomv p{margin:0}'+
+'.cpr-gh{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-1) var(--sp-2);margin:var(--sp-2) 0 0}'+
+'.cpr-gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--sp-2)}'+
+'.cpr-mv{display:flex;align-items:center;gap:var(--sp-2);min-width:0}'+
+'.cpr-mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}'+
+'.cpr-m1{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--sp-2)}.cpr-m1>b{font-size:var(--fs-14)}.cpr-rt{white-space:nowrap}'+
+'.cpr-ac{display:flex;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-2)}'+
 '@media(pointer:coarse){button.cpr-mi{min-height:40px}button.cpr-arr,.cpr-w button,button.cpr-more{min-height:44px}.cpr-fit{padding-top:2px;padding-bottom:2px}}'+
 '@media(orientation:landscape) and (max-height:520px){.cpr-fit{margin-bottom:6px}.cpr-lb{font-size:13px}.cpr-ws{gap:5px 8px;margin-bottom:6px}.cpr-w{flex-basis:360px}'+
-  '.cpr-gh{margin:6px 0 3px}.cpr-ac{margin-top:6px}}'+
+  '}'+
 '</style>');

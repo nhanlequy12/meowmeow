@@ -2,7 +2,7 @@
 /* ============ THỜI TIẾT: GIAO DIỆN ============
    Nạp sau ui.js, quest.js, achieve.js, wish.js. Bọc các hàm có sẵn (renderTop, PANEL.home, PANEL.shop, PANEL.trip, entPos, choose, stepEnt, critStep, critDraw)
    giống cách quest.js làm, nên ui.js chỉ cần vài móc nhỏ (stats, openCat, drawPicker, doTrip, drawItem).
-   - Thanh thời tiết trên cùng (biểu tượng, nhiệt độ, mùa, ⚠ khi sắp có thời tiết nguy hiểm), bấm vào xem dự báo: openWeather.
+   - Thanh thời tiết trên cùng (biểu tượng, nhiệt độ, mùa, ⚠ khi sắp có thời tiết nguy hiểm), bấm vào mở Sách khí hậu (cửa sổ chung uwOpen): openWeather.
    - Dòng khí hậu phòng dưới nút Cho ăn, bấm vào xem chi tiết và bật tắt thiết bị: openClimate. Nút Cho uống ở js/meal-ui.js.
    - Trạng thái mèo: biểu tượng trên thẻ (wxBadges), mục Sức khỏe và thời tiết trong màn chi tiết (wxCatSec), dùng vật phẩm ở nhà.
    - Cửa hàng: tab 🧰 Sinh tồn (vật phẩm dùng một lần). Viễn chinh: khung chuẩn bị (wxPrep), tỉ lệ thành công từng bé (wxRiskTag), nhật ký.
@@ -16,7 +16,6 @@ const hhmm=t=>{const d=new Date(t+WXC.tz*3600000);return String(d.getUTCHours())
 const wxAhead=()=>wxForecast(wxHasStation()?WXC.warnAhead+1:WXC.warnAhead);
 const wxNextDanger=()=>{const o=wxNow();return wxDanger(o)?o:wxAhead().find(wxDanger)};
 const wxPct=(v,up,dn)=>v>1?up+' hơn '+Math.round((v-1)*100)+'%':v<1?dn+' hơn '+Math.round((1-v)*100)+'%':''; // hệ số thời gian, năng lượng viễn chinh → chữ
-const wxBar=(v,col)=>'<div class="bar" style="margin:3px 0 0"><i style="width:'+Math.round(clamp(v,0,100))+'%;background:'+col+'"></i></div>';
 
 /* ---------- thanh thời tiết và dự báo ---------- */
 {const R0=renderTop;renderTop=function(){R0.apply(this,arguments);
@@ -25,7 +24,7 @@ const wxBar=(v,col)=>'<div class="bar" style="margin:3px 0 0"><i style="width:'+
   else el.innerHTML=o.w.ic+' <b>'+Math.round(o.temp)+'°</b> <span class="dim">'+o.season.ic+' '+o.season.n+'</span>'+(dg?' <b style="color:var(--bad)">⚠</b>':'');
   emoEl(el);const top=$('top'),xp=top.querySelector('.xp');top.insertBefore(el,xp||null);
 }}
-// openWeather, openClimate: nay mở cuốn sách khí hậu (xem mục CUỐN SÁCH KHÍ HẬU bên dưới)
+// openWeather, openClimate: mở Sách khí hậu (mục SÁCH KHÍ HẬU bên dưới)
 // cảnh báo sớm thời tiết nguy hiểm, báo khi trời chuyển xấu, cảm biến báo phòng khó chịu
 setInterval(()=>{
   if(!S||!S.tut||!S.tut.done||!wxOpen())return;
@@ -42,27 +41,25 @@ setInterval(()=>{
 const wxLine=rid=>{if(!wxOpen())return '';const rc=roomClimate(rid),n=rc.D.on.length;
   return '<div class="wxline"><div class="g tap" onclick="openClimate()">🌡 <b>'+fmtT(rc.T)+'</b> <span class="dim">(ngoài '+fmtT(rc.o.temp)+' '+rc.o.w.ic+')</span> · 💦 '+rc.hum+'% · 😌 <b style="color:'+(rc.comfort>=60?'var(--good)':rc.comfort>=35?'var(--gold)':'var(--bad)')+'">'+rc.comfort+'</b>'+(rc.rain>.2?' · ☔':'')+(rc.wind>.3?' · 🌬':'')+(rc.noise?' · ⛈':'')+' · '+(n?n+' thiết bị':'chưa có thiết bị')+' <span class="dim">›</span></div></div>'};
 {const H0=PANEL.home;PANEL.home=function(){const h=H0.apply(this,arguments);if(edit)return h;const k='Sắp xếp đồ</button></div></div>',i=h.indexOf(k);return i<0?wxLine(cur)+h:h.slice(0,i+k.length)+wxLine(cur)+h.slice(i+k.length)}}
-function wxToggle(iid,dev,off){const it=S.items.find(i=>i.iid===iid);if(!it)return;it.off=off==null?!it.off:!!off;/* off: trạng thái đích, không đảo */wxDirty();save();if(dev)openDev(iid);else openClimate()}
+function wxToggle(iid,dev,off){const it=S.items.find(i=>i.iid===iid);if(!it)return;it.off=off==null?!it.off:!!off;/* off: trạng thái đích, không đảo */wxDirty();save();if(dev)openDev(iid);else if(bookOn())bookDraw();else openClimate()}
 // thiết bị bật tắt tay (máy sưởi, quạt thường và loại chạy pin): chạm vào món trong phòng mở bảng nhỏ (ui.js ptrEnd gọi wxDevTap)
 const batTxt=i=>typeof pwBatTxt==='function'?pwBatTxt(i):''; // pin sạc tay: js/pw-ui.js
 function wxDevTap(it){const f=FURN[it.fid],w=f.wx;if((f.pw||f.pwx)&&typeof openPw==='function'){openPw(it.iid);return true}if(!w||!((w.heat||w.cool)&&!w.auto))return false;openDev(it.iid);return true} // đồ điện: bảng pin và nút Sạc thiết bị (js/pw-ui.js)
 function openDev(iid){
   const i=S.items.find(x=>x.iid===iid);if(!i||!i.room){closeModal();return}
   const f=FURN[i.fid],w=f.wx,rc=roomClimate(i.room),on=rc.D.on.some(d=>d.i===i),off=rc.D.off.find(d=>d.i===i),th=rc.D.on.some(d=>d.f.wx.thermo);
-  const st=i.broken?'Đang hỏng':(typeof pwDead==='function'&&pwDead(i))?'Hết pin, ngừng chạy':i.off?'Đang tắt':on?(th?'Đang bật · bộ điều chỉnh nhiệt độ tự chạy khi cần':'Đang chạy'):(off?off.why:'');
-  const dead=(typeof pwDead==='function'&&pwDead(i)),pct=f.pw?pwPct(i)*100:0;
-  modal('<h3>'+f.n+'</h3><div style="text-align:center">'+furnTag(f.id,(!i.off&&!dead&&!i.broken&&f.anim)?'a1':'',96,72)+'</div>'+
-    '<div class="cd-sec"><div class="cd-grid"><div class="k">Trạng thái</div><div><b style="color:'+(on?'var(--good)':'var(--bad)')+'">'+st+'</b></div>'+
-    '<div class="k">Tác dụng</div><div>'+(w.heat?'🔥 ấm thêm '+String(w.heat).replace('.',',')+'°C ':'')+(w.cool?'❄️ mát '+String(w.cool).replace('.',',')+'°C':'')+'</div>'+
-    (f.pw?'<div class="k">🔋 Pin</div><div>'+batTxt(i)+wxBar(pct,pct<20?'#ff6b6b':'#5fd08a')+'</div>':'')+
-    '<div class="k">Phòng</div><div>'+ROOM[i.room].n+' · '+fmtT(rc.T)+'</div></div></div>'+
-    '<div class="dim" style="margin-top:6px">'+furnDesc(f)+'</div>'+
-    '<div class="row" style="justify-content:center;margin-top:8px">'+(i.broken||dead?'':'<button class="sm '+(i.off?'on':'')+'" onclick="wxToggle('+iid+',1,'+(i.off?0:1)+')">'+(i.off?'▶ Bật':'⏸ Tắt')+'</button>')+'<button class="sm" onclick="openClimate(\''+i.room+'\')">🌡 Khí hậu phòng</button></div>');
+  const dead=typeof pwDead==='function'&&pwDead(i),pct=f.pw?pwPct(i)*100:0;
+  const st=i.broken?'Đang hỏng':dead?'Hết pin, ngừng chạy':i.off?'Đang tắt':on?(th?'Đang bật · bộ điều chỉnh nhiệt độ tự chạy khi cần':'Đang chạy'):(off?off.why:'');
+  const can=!i.broken&&!dead,clim=uBtn('Khí hậu phòng',"openClimate('"+i.room+"')",can?'s':'p');
+  uwOpen({id:'wxdev',cls:'wbw',ic:'gear',title:f.n,body:'<div class="wb-dev">'+furnTag(f.id,(!i.off&&can&&f.anim)?'a1':'',96,72)+'<div class="g">'+
+    wbKv([['Trạng thái',uChip(st,on?'ok':'alert')],['Tác dụng',(w.heat?'Ấm thêm '+String(w.heat).replace('.',',')+'°C ':'')+(w.cool?'Mát đi '+String(w.cool).replace('.',',')+'°C':'')],
+      f.pw&&['Pin',batTxt(i)+lvBar(pct,100,pct<20?'r':'g')],['Phòng',ROOM[i.room].n+' · '+fmtT(rc.T)]])+'</div></div>'+furnDesc(f)+
+    '<div class="urow wb-act">'+(can?uBtn(i.off?'Bật máy':'Tắt máy','wxToggle('+iid+',1,'+(i.off?0:1)+')','p'):'')+clim+'</div>'});
 }
 
 // climHtml (trang chi tiết phòng trong sách) nằm ở js/wx-guide.js cùng trang Giải thích nhanh
 
-/* ---------- CUỐN SÁCH KHÍ HẬU: trang trái dự báo thời tiết, trang phải khí hậu các phòng (chia trang nhỏ, lật giấy). CSS: css/wxbook.css ---------- */
+/* ---------- biểu tượng thời tiết động (dùng ở Sách khí hậu bên dưới, Sách điện, vườn) ---------- */
 const WXK={sunny:'sun',ideal:'bow',hot:'hot',heatwave:'hot',drizzle:'rain',storm:'storm',cold:'frost',snow:'snow',blizzard:'bliz',wind:'wind',fog:'fog'};
 // biểu tượng thời tiết chuyển động (SVG 36×36): nắng, nắng nóng, cầu vồng, mưa, giông, lạnh, tuyết, bão tuyết, gió, sương mù
 function wxIcon(type,sz){
@@ -84,100 +81,89 @@ function wxIcon(type,sz){
   else h=[9,15,21,27].map((y,i)=>'<rect class="fog '+(i%2?'b':'')+'" x="'+(i%2?7:4)+'" y="'+y+'" width="'+(i%2?22:26)+'" height="3.4" rx="1.7" fill="#aab0c0"/>').join('');
   return '<svg class="wi'+(k==='bliz'?' fast':'')+'" width="'+(sz||36)+'" height="'+(sz||36)+'" viewBox="0 0 36 36" aria-hidden="true">'+h+'</svg>';
 }
-const WB={pg:0,rid:null,per:4,dir:'',g:null}; // g: trang Giải thích nhanh đang mở (js/wx-guide.js)
-const bookOn=()=>{const e=$('wxbook');return !!(e&&e.classList.contains('on'))};
-const comfCol=v=>v>=60?'#5fbf7a':v>=40?'#e8a83a':'#e0584a',comfTxt=v=>v>=60?'Dễ chịu':v>=40?'Tạm được':'Khó chịu'; // 60, 40: ngưỡng hồi sức khỏe, khỏi ốm (js/wx.js)
-// cảnh báo của một phòng: quá lạnh, quá nóng, mưa tạt, gió lùa, không hợp với mèo
+/* ---------- SÁCH KHÍ HẬU: cửa sổ chung uwOpen (js/ui-kit.js), id 'wxbook'. Ba tab: Thời tiết (dự báo), Các phòng (danh sách, bấm một phòng
+   mở trang chi tiết ngay trong tab, nút "‹ Quay về"), Giải thích (js/wx-guide.js). CSS: css/wxbook.css ---------- */
+const WB={tab:'wx',rid:null,g:null,last:''}; // rid: phòng đang xem chi tiết; g: Giải thích nhanh {t, rid, k} (js/wx-guide.js); last: thân vừa vẽ (để nhịp 5 giây chỉ vẽ lại khi đổi)
+const bookOn=()=>typeof uwIs==='function'&&uwIs('wxbook');
+const comfTxt=v=>v>=60?'Dễ chịu':v>=40?'Tạm được':'Khó chịu'; // 60, 40: ngưỡng hồi sức khỏe, khỏi ốm (js/wx.js)
+const WLK={g:'ok',y:'rw',r:'alert',b:'',f:'acc',x:'lock'}; // mức nhãn → kiểu chip của khung chung
+const cfLv=v=>v>=60?'g':v>=40?'y':'r';
+const lvBar=(v,max,lv)=>uBar(v,max).replace('class="ubar"','class="ubar lv-'+lv+'"'); // thanh tiến độ tô theo mức (css/wxbook.css)
+const wbKv=L=>'<dl class="wb-kv">'+L.filter(Boolean).map(r=>'<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('')+'</dl>'; // bảng nhãn – giá trị, dùng chung với js/pw-ui.js
+// cảnh báo của một phòng: [mức, chữ]
 function roomWarn(rc){
   const L=[];
-  if(rc.T<WXC.coldAt)L.push(['c','❄️ Quá lạnh']);else if(rc.T<WXC.ideal[0])L.push(['w','Hơi lạnh']);
-  if(rc.T>WXC.hotAt)L.push(['','🔥 Quá nóng']);else if(rc.T>WXC.ideal[1])L.push(['w','Hơi nóng']);
-  if(rc.rain>.2)L.push(['c','☔ Mưa tạt']);if(rc.wind>.3)L.push(['w','🌬 Gió lùa']);
-  if(rc.comfort<40)L.push(['','⚠ Không hợp với mèo']);
+  if(rc.T<WXC.coldAt)L.push(['r','Quá lạnh']);else if(rc.T<WXC.ideal[0])L.push(['y','Hơi lạnh']);
+  if(rc.T>WXC.hotAt)L.push(['r','Quá nóng']);else if(rc.T>WXC.ideal[1])L.push(['y','Hơi nóng']);
+  if(rc.rain>.2)L.push(['y','Mưa tạt']);if(rc.wind>.3)L.push(['y','Gió lùa']);
+  if(rc.comfort<40)L.push(['r','Không hợp với mèo']);
   return L;
 }
-function bookLeft(){
+function bookWx(){
   const o=wxNow(),st=wxHasStation(),fc=wxForecast(st?6:3),se=o.season,t=wxClock(),nd=(wxDay(t)+1)*DAYMS-WXC.tz*3600000,ns=SEASONS[(SEASONS.indexOf(se)+1)%4];
-  const dg=wxDanger(o)?o:fc.find(wxDanger);
-  const row=x=>'<div class="wb-fr'+(wxDanger(x)?' bad':'')+'">'+wxIcon(x.type,26)+'<div class="g"><b>'+hhmm(x.s)+'–'+hhmm(x.e)+'</b> · '+x.w.n+(wxDanger(x)?' <span class="wb-tag">⚠ nguy hiểm</span>':'')+'</div><b>'+fmtT(x.temp)+'</b></div>';
-  return '<h3>Dự báo thời tiết</h3>'+
-    '<div class="wb-now">'+wxIcon(o.type,68)+'<div><div class="t">'+fmtT(o.temp)+'</div><div class="n">'+o.w.n+'</div><small>còn '+fmtL(o.e-t)+' (tới '+hhmm(o.e)+')</small></div></div>'+
-    '<div class="wb-chips"><span class="wb-chip">'+se.ic+' Mùa '+se.n+'</span><span class="wb-chip">💦 Ẩm '+o.hum+'%</span><span class="wb-chip">🌬 Gió '+(o.wind>=.7?'mạnh':o.wind>=.3?'vừa':'nhẹ')+'</span><span class="wb-chip" data-tip="Mỗi mùa kéo dài một ngày; thời tiết đổi mỗi 5 giờ và giống nhau với mọi người chơi.">'+ns.ic+' '+ns.n+' sau '+fmtL(nd-t)+'</span></div>'+
-    (dg?'<div class="wb-warn">⚠ '+(dg===o?'Đang có '+o.w.n.toLowerCase()+'!':dg.w.n+' lúc '+hhmm(dg.s)+' (còn '+fmtL(dg.s-t)+').')+' Đưa các bé ở phòng ngoài trời vào nhà, bật sưởi hoặc quạt, hoãn viễn chinh nếu chưa có vật phẩm.</div>':'')+
-    '<h4>'+fc.length+' đợt tới'+(st?'':' <span class="dim" style="text-transform:none;letter-spacing:0" data-tip="Lắp Trạm dự báo thời tiết (Cửa hàng, mục Chống thời tiết) để xem 6 đợt tới và được báo trước sớm hơn.">· 📡 thêm trạm để xem xa hơn</span>')+'</h4>'+
-    '<div class="wb-fc">'+fc.map(row).join('')+'</div>'+
-    '<div class="wb-fx"><b>🐱 Với mèo:</b> '+o.w.d+'<br><b>Viễn chinh:</b> '+[wxPct(o.w.dur,'lâu','nhanh'),wxPct(o.w.cost,'tốn năng lượng','tốn ít năng lượng'),o.w.risk>=.04?'dễ gặp sự cố':'ít rủi ro',o.w.coin>1?'thêm '+Math.round((o.w.coin-1)*100)+'% xu':''].filter(Boolean).join(', ')+'.</div>';
+  const dg=wxDanger(o)?o:fc.find(wxDanger),wind=o.wind>=.7?'mạnh':o.wind>=.3?'vừa':'nhẹ';
+  const trip=[wxPct(o.w.dur,'lâu','nhanh'),wxPct(o.w.cost,'tốn năng lượng','tốn ít năng lượng'),o.w.risk>=.04?'dễ gặp sự cố':'ít rủi ro',o.w.coin>1?'thêm '+Math.round((o.w.coin-1)*100)+'% xu':''].filter(Boolean).join(', ');
+  const row=x=>{const bad=wxDanger(x);return '<li class="wb-fr'+(bad?' is-bad':'')+'">'+wxIcon(x.type,32)+'<span class="u-num u-cap">'+hhmm(x.s)+'–'+hhmm(x.e)+'</span><b class="g">'+x.w.n+'</b>'+
+    (bad?uChip(uIc('warn',16)+'Nguy hiểm','alert'):'')+'<b class="u-num">'+fmtT(x.temp)+'</b></li>'};
+  return '<div class="wb-lay">'+
+    '<section class="ucard wb-now">'+wxIcon(o.type,64)+'<div class="g"><div class="wb-t u-num">'+fmtT(o.temp)+'</div><h4>'+o.w.n+'</h4><span class="u-cap">Còn '+fmtL(o.e-t)+' (tới '+hhmm(o.e)+')</span></div>'+
+      '<div class="urow wb-chips">'+uChip('Mùa '+se.n,'','Mỗi mùa kéo dài một ngày; thời tiết đổi mỗi 5 giờ và giống nhau với mọi người chơi.')+uChip(uIc('drop',16)+'Ẩm '+o.hum+'%')+uChip('Gió '+wind)+uChip(ns.n+' sau '+fmtL(nd-t),'','Mùa kế tiếp')+'</div>'+
+      (dg?'<p class="wb-warn">'+uIc('warn',16)+' <b>'+(dg===o?'Đang có '+o.w.n.toLowerCase()+'.':dg.w.n+' lúc '+hhmm(dg.s)+' (còn '+fmtL(dg.s-t)+').')+'</b> <span class="u-2l" tabindex="0" data-tip="Đưa các bé ở phòng ngoài trời vào nhà, bật sưởi hoặc quạt, hoãn viễn chinh nếu chưa có vật phẩm.">Đưa các bé ngoài trời vào nhà, bật sưởi hoặc quạt.</span></p>':'')+'</section>'+
+    '<section class="ucard"><h4>'+fc.length+' đợt tới</h4><ol class="wb-fc">'+fc.map(row).join('')+'</ol>'+
+      (st?'':uChip(uIc('lock',16)+'Lắp trạm để xem 6 đợt','lock','Lắp Trạm dự báo thời tiết (Cửa hàng, mục Chống thời tiết) để xem 6 đợt tới và được báo trước sớm hơn.'))+'</section>'+
+    '<section class="ucard wb-fx"><h4>Ảnh hưởng</h4><p class="u-sub"><b>Với mèo:</b> '+o.w.d+'</p><p class="u-sub"><b>Viễn chinh:</b> '+trip+'.</p></section>'+
+  '</div><div class="urow wb-act">'+uBtn('Xem các phòng',"uwTab('rooms')",'p')+
+    (typeof pwOpen==='function'&&pwOpen()?uBtn(uIc('bolt',16)+'Mở Sách điện','openPower()','s'):'')+
+    (typeof openHandbook==='function'?uBtn(uIc('book',16)+'Sổ tay',"openHandbook('weather')",'t'):'')+'</div>';
 }
-function bookRight(){
-  const rooms=ownedRooms();
-  if(WB.rid&&S.rooms[WB.rid])return '<div class="wb-sheet"><div class="wb-bar"><button class="sm wb-back" onclick="bookRoom(null)">‹ Quay về</button><button class="sm on wb-go" onclick="bookGo(\''+WB.rid+'\')">'+(WB.rid===cur&&tab==='home'?'🏠 Xem phòng này':'🚪 Đến '+ROOM[WB.rid].n)+' ▸</button></div><div class="wb-det">'+climHtml(WB.rid)+'</div></div>';
+function bookRooms(){
+  const rid=WB.rid&&S.rooms[WB.rid]?WB.rid:null;
+  if(rid)return '<div class="urow wb-bar">'+uBtn('‹ Quay về','bookRoom(null)','t',{cls:'wb-back'})+'<span class="g"></span>'+
+    uBtn(uIc('door',16)+(rid===cur&&tab==='home'?'Xem phòng này':'Đến '+ROOM[rid].n),"bookGo('"+rid+"')",'p',{cls:'wb-go'})+'</div><div class="wb-det">'+climHtml(rid)+'</div>';
   WB.rid=null;
-  const n=Math.max(1,Math.ceil(rooms.length/WB.per));WB.pg=clamp(WB.pg,0,n-1);
-  const row=r=>{const rc=roomClimate(r.id),W=roomWarn(rc),on=rc.D.on,cls=rc.T<WXC.ideal[0]?'cold':rc.T>WXC.ideal[1]?'hot':rc.comfort>=60?'ok':'meh';
-    return '<button class="wb-room '+cls+'" onclick="bookRoom(\''+r.id+'\')" aria-label="Khí hậu '+r.n+'"><div class="g"><div class="nm">'+(r.id===cur?'📍 ':'')+r.n+' <small>· '+homeCats(r.id).length+' bé</small></div>'+
-      '<div class="ln">🌡 <b>'+fmtT(rc.T)+'</b> · 💦 '+rc.hum+'% · 😌 <b style="color:'+comfCol(rc.comfort)+'">'+rc.comfort+'</b> '+comfTxt(rc.comfort)+'</div>'+
-      '<div class="bar"><i style="width:'+Math.round(clamp(rc.comfort,0,100))+'%;background:'+comfCol(rc.comfort)+'"></i></div>'+
-      '<div class="ln">'+(W.length?W.map(w=>'<span class="wb-tag '+w[0]+'">'+w[1]+'</span>').join(' '):'<span class="wb-tag ok">✓ Phù hợp với mèo</span>')+'</div></div>'+
-      '<div class="dv">'+(on.length?on.slice(0,3).map(d=>furnTag(d.f.id,'',24,20)).join('')+(on.length>3?'+'+(on.length-3):''):'<span class="dim">chưa có<br>thiết bị</span>')+'</div></button>'};
-  return '<div class="wb-sheet"><h3>Khí hậu các phòng</h3><div class="wb-list">'+rooms.slice(WB.pg*WB.per,(WB.pg+1)*WB.per).map(row).join('')+'</div>'+
-    '<div class="wb-nav"><button class="sm" '+(WB.pg<=0?'disabled':'')+' onclick="bookPage(-1)" aria-label="Trang trước">◀</button><span class="pg">Trang '+(WB.pg+1)+' / '+n+'</span><button class="sm" '+(WB.pg>=n-1?'disabled':'')+' onclick="bookPage(1)" aria-label="Trang sau">▶</button>'+(typeof bookGuide==='function'?'<button class="sm wb-help" onclick="bookGuide()" aria-label="Giải thích nhanh">📖<span> Giải thích</span></button>':'')+'</div></div>';
+  const rooms=ownedRooms(),bad=rooms.filter(r=>wxIssues(r.id).some(x=>x.lv==='r'));
+  const row=r=>{const rc=roomClimate(r.id),W=roomWarn(rc),on=rc.D.on,lv=cfLv(rc.comfort);
+    return '<button type="button" class="ucard is-tap wb-room" onclick="bookRoom(\''+r.id+'\')" aria-label="Khí hậu '+esc(r.n)+'">'+
+      '<span class="wb-rh"><b>'+(r.id===cur?uIc('pin',16):'')+r.n+'</b><span class="u-cap">'+homeCats(r.id).length+' bé</span></span>'+
+      '<span class="urow">'+uChip(fmtT(rc.T),WLK[stTemp(rc.T)[0]],'Nhiệt độ phòng')+uChip(uIc('drop',16)+rc.hum+'%',WLK[stHum(rc.hum)[0]],'Độ ẩm')+uChip(uIc('smile',16)+rc.comfort+' · '+comfTxt(rc.comfort),WLK[lv],'Độ thoải mái 0–100')+'</span>'+
+      lvBar(rc.comfort,100,lv)+
+      '<span class="urow">'+(W.length?W.map(w=>uChip(w[1],WLK[w[0]])).join(''):uChip(uIc('check',16)+'Hợp với mèo','ok'))+'</span>'+
+      '<span class="wb-dv">'+(on.length?on.slice(0,4).map(d=>furnTag(d.f.id,'',24,20)).join('')+(on.length>4?'<span class="u-cap">+'+(on.length-4)+'</span>':''):'<span class="u-cap">Chưa có thiết bị</span>')+'</span></button>'};
+  return '<p class="u-sub">'+rooms.length+' phòng'+(bad.length?' · <b class="wb-bad">'+bad.length+' phòng cần xử lý</b>':' · các phòng đều ổn')+'. Bấm một phòng để xem chi tiết.</p>'+
+    '<div class="ugrid wb-rooms">'+rooms.map(row).join('')+'</div>'+
+    '<div class="urow wb-act">'+(bad.length?uBtn('Xem cách xử lý '+bad[0].n,"bookGuide('fix','"+bad[0].id+"')",'p'):uBtn('Giải thích các chỉ số','bookGuide()','p'))+'</div>';
 }
-// vẽ lại: part = 'l' (trang trái), 'r' (trang phải) hoặc bỏ trống (cả hai). Sau khi vẽ danh sách phòng thì đo chỗ trống để biết mỗi trang nhỏ chứa được mấy phòng.
-function bookDraw(part){
-  const e=$('wxbook');if(!e||!bookOn())return;
-  if(part!=='r'){const l=e.querySelector('.wb-l');l.innerHTML=emo(bookLeft())}
-  if(part!=='l'){const r=e.querySelector('.wb-r'),old=r.innerHTML,d=WB.dir;r.innerHTML=emo(bookRight());WB.dir='';
-    const L=r.querySelector('.wb-list');
-    if(L&&!WB.fit){WB.fit=1;const it=L.firstElementChild,rh=it?Math.max(50,...[...L.children].map(c=>c.offsetHeight)):62,per=Math.max(1,Math.floor((L.clientHeight+6)/(rh+6)));
-      if(per!==WB.per){const first=WB.pg*WB.per;WB.per=per;WB.pg=Math.floor(first/per);r.innerHTML=emo(bookRight())}}
-    bookFlip(r,old,d)}
+function bookBodyRaw(t){return t==='guide'&&typeof guideSheet==='function'?guideSheet():t==='rooms'?bookRooms():bookWx()}
+function bookBody(t){return WB.last=bookBodyRaw(t)}
+function bookTabs(){
+  const o=wxNow(),dg=wxDanger(o)||wxAhead().some(wxDanger),bad=ownedRooms().some(r=>roomWarn(roomClimate(r.id)).some(w=>w[0]==='r'));
+  return [{id:'wx',t:'Thời tiết',dot:dg?1:0},{id:'rooms',t:'Các phòng',n:ownedRooms().length,dot:bad?1:0},{id:'guide',t:'Giải thích'}];
 }
-// lật một tờ giấy quanh gáy sách (giữa hai trang). d='fl' lật tới: tờ cũ nhấc lên, lật sang trái, để lộ trang mới bên dưới.
-// d='fr' lật lại: tờ mới từ trang trái lật sang phải, đè lên trang cũ. Điện thoại dọc: gáy nằm ngang, lật lên và xuống.
-// Dùng chung cho sách điện (js/pw-ui.js). CSS: .wb-flip trong css/wxbook.css
-function bookFlip(r,old,d){
-  const B=r&&r.parentElement;if(!B||!d||!old||!r.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  B.querySelectorAll('.wb-flip').forEach(x=>x.remove());
-  const v=matchMedia('(max-width:760px) and (orientation:portrait)').matches,fw=d==='fl',nw=r.innerHTML,ax=v?'rotateX(':'rotateY(',A=v?180:-180,T=a=>ax+a+'deg)';
-  const face=(c,h)=>'<div class="wb-page wb-face '+c+'">'+(h||'')+'<i class="wb-shade"></i></div>';
-  const w=document.createElement('div');w.className='wb-flip'+(v?' v':'');w.setAttribute('aria-hidden','true');
-  w.style.cssText='left:'+r.offsetLeft+'px;top:'+r.offsetTop+'px;width:'+r.offsetWidth+'px;height:'+r.offsetHeight+'px';
-  // mặt sau của tờ giấy chính là trang trái (lật lại thì nhấc trang trái lên, lật tới thì tờ cũ nằm xuống thành trang trái)
-  const l=B.querySelector('.wb-l'),lx=l.offsetLeft-r.offsetLeft,ly=l.offsetTop-r.offsetTop,lw=l.offsetWidth,lh=l.offsetHeight,px=n=>Math.round(n)+'px';
-  w.innerHTML=(fw?'':face('wb-r wb-under',old))+'<i class="wb-cast"></i><i class="wb-cast o"></i><div class="wb-leaf">'+face('wb-r wb-recto',fw?old:nw)+face('wb-l wb-verso',l.innerHTML)+'</div>';
-  B.appendChild(w);
-  Object.assign(w.querySelector('.wb-cast.o').style,{left:px(lx),top:px(ly),width:px(lw),height:px(lh)});
-  Object.assign(w.querySelector('.wb-verso').style,v?{left:px(lx),top:px(-ly-lh),width:px(lw),height:px(lh)}:{left:px(-lx-lw),top:px(ly),width:px(lw),height:px(lh)});
-  const o={duration:v?600:680,easing:'cubic-bezier(.45,.05,.3,1)',fill:'both'},q=w.querySelector.bind(w),sh=.42,
-    first=[{opacity:0},{opacity:sh,offset:.5},{opacity:sh}],second=[{opacity:sh},{opacity:sh,offset:.5},{opacity:0}],
-    near=[{opacity:0},{opacity:.55,offset:.22},{opacity:0,offset:.5},{opacity:0}],far=[{opacity:0},{opacity:0,offset:.5},{opacity:.55,offset:.8},{opacity:0}];
-  const an=q('.wb-leaf').animate([{transform:T(fw?0:A)},{transform:T(fw?A:0)}],o);
-  q('.wb-recto .wb-shade').animate(fw?first:second,o);q('.wb-verso .wb-shade').animate(fw?second:first,o);
-  // bóng của tờ giấy đổ xuống trang phải (lúc tờ còn bên phải) và trang trái (lúc tờ đã sang trái)
-  q('.wb-cast').animate(fw?near:far,o);q('.wb-cast.o').animate(fw?far:near,o);
-  const end=()=>{if(w.isConnected)w.remove()};an.finished.then(end,end);setTimeout(end,o.duration+400);
+const bookRes=()=>{const o=wxNow();return uChip(fmtT(o.temp),'',o.w.n+' · mùa '+o.season.n)};
+// vẽ lại cửa sổ đang mở (giữ vị trí cuộn); top: cuộn về đầu
+function bookDraw(top){if(!bookOn())return;UW.o.tabs=bookTabs();uwDraw(top)}
+function bookShow(){
+  if(bookOn()){UW.o.tab=WB.tab;bookDraw(1);return}
+  uwOpen({id:'wxbook',cls:'wbw',ic:'sun',title:'Sách khí hậu',res:bookRes,tabs:bookTabs(),tab:WB.tab,body:bookBody,
+    onTab:t=>{WB.tab=t;if(t==='guide'&&!WB.g&&typeof wgAuto==='function')WB.g=wgAuto(WB.rid)},onClose:()=>{WB.last=''}});
 }
+// rid: mở thẳng trang chi tiết phòng đó (tab Các phòng); bỏ trống: tab Thời tiết
 function openBook(rid){
   if(!wxOpen()){toast('Thời tiết và khí hậu phòng mở khóa ở cấp '+WX_LV+'.',{icon:'🔒',title:'Chưa mở khóa',key:'wxlock'});return}
-  if($('modal').style.display==='flex'&&!$('modal').classList.contains('lock'))closeModal();
-  let e=$('wxbook');
-  if(!e){e=document.createElement('div');e.id='wxbook';e.addEventListener('click',ev=>{if(ev.target===e)closeBook()});document.body.appendChild(e)}
-  WB.rid=rid&&S.rooms[rid]?rid:null;WB.g=null;
-  if(!WB.rid){const i=ownedRooms().findIndex(r=>r.id===cur);if(i>=0)WB.pg=Math.floor(i/WB.per)}
-  if(bookOn()){bookDraw('r');return}
-  e.innerHTML='<div class="wb-book" role="dialog" aria-label="Sách khí hậu"><div class="wb-mark"></div><button class="wb-x sm" aria-label="Đóng" onclick="closeBook()">✕</button><div class="wb-page wb-l"></div><div class="wb-spine"></div><div class="wb-page wb-r"></div></div>';
-  e.classList.add('on');WB.fit=0;bookDraw();
+  const m=$('modal');if(!bookOn()&&m.style.display==='flex'&&m.classList.contains('lock'))return; // không đè hộp thoại khóa
+  WB.g=null;WB.rid=rid&&S.rooms[rid]?rid:null;WB.tab=WB.rid?'rooms':'wx';bookShow();
 }
-function closeBook(){const e=$('wxbook');if(e)e.classList.remove('on')}
-function bookPage(d){WB.pg+=d;WB.dir=d>0?'fl':'fr';bookDraw('r')}
-function bookRoom(rid){WB.g=null;WB.dir=rid?'fl':'fr';if(!rid)WB.fit=0;if(!rid){const i=ownedRooms().findIndex(r=>r.id===WB.rid);if(i>=0)WB.pg=Math.floor(i/WB.per)}WB.rid=rid;bookDraw('r')}
+function closeBook(){if(bookOn())closeModal()}
+function bookRoom(rid){WB.g=null;WB.rid=rid&&S.rooms[rid]?rid:null;WB.tab='rooms';bookShow()}
 // đóng sách và chuyển thẳng tới phòng đó (tab Phòng) để đặt, bật tắt thiết bị hoặc dời mèo
 function bookGo(rid){if(!S.rooms[rid])return;closeBook();if(tab!=='home')setTab('home');if(cur!==rid)setRoom(rid);toast('Đã chuyển tới '+ROOM[rid].n+'. Chạm vào máy sưởi, quạt để bật tắt; bấm Sắp xếp đồ để đặt thiết bị mới.',{icon:'🚪',title:'Khí hậu phòng',key:'bookgo'})}
+// mở chi tiết mèo từ sách: cửa sổ mèo thay sách, nên gắn nút quay lại đúng phòng đang xem (mất khi màn mèo tự vẽ lại)
+function bookCat(uid){const rid=WB.rid;openCat(uid);const m=$('mbox');if(!rid||$('modal').style.display!=='flex'||bookOn())return;
+  const b=document.createElement('div');b.className='urow wb-ret';b.innerHTML=uBtn('‹ Về Sách khí hậu',"openClimate('"+rid+"')",'t');(m.querySelector('.uw-bd')||m).prepend(b)}
 function openWeather(){openBook()}
-function openClimate(rid){openBook(rid||WB.rid||cur)}
-addEventListener('keydown',ev=>{if(ev.key==='Escape'&&bookOn()&&$('modal').style.display!=='flex')closeBook()});
-addEventListener('resize',()=>{if(bookOn()){WB.fit=0;bookDraw('r')}});
-setInterval(()=>{if(bookOn()&&$('modal').style.display!=='flex'){bookDraw('l');if(!WB.rid&&!WB.g)bookDraw('r')}},5000);
+function openClimate(rid){openBook(rid||(bookOn()&&WB.rid)||cur)}
+// trời, phòng đổi theo thời gian: nhịp 5 giây vẽ lại tab Thời tiết và danh sách phòng nếu nội dung đã khác
+setInterval(()=>{if(bookOn()&&(WB.tab==='wx'||(WB.tab==='rooms'&&!WB.rid))&&bookBodyRaw(WB.tab)!==WB.last)bookDraw()},5000);
 
 /* ---------- trạng thái mèo ---------- */
 const wxStatusLeft=(c,k)=>{const x=wxs(c),F=wxFeel(c);

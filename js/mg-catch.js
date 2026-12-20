@@ -68,22 +68,20 @@ const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function openCatch(){
   hcStop();
   if(!mgOpen('catch')){toast('🧺 Hứng đồ ăn mở từ cấp '+MGH.lv+'.',{icon:'🔒'});return}
-  const L=hcCats(),left=mgLeft('catch'),D=mgDaily('catch'),st=mgSt('catch'),w=hcWind();
+  const L=hcCats(),left=mgLeft('catch'),st=mgSt('catch'),w=hcWind();
   let c=L.find(x=>x.uid===HC.pick)||L[0];
-  const head=mgBackBtn()+'<h3>🧺 Hứng đồ ăn</h3><p class="hc-how">Di chuyển bé để hứng đồ ăn rơi xuống; né lá khô và rác (mất 1 mạng, có 3 mạng). Ván dài '+MGH.dur+' giây.</p>'+
-    '<div class="hc-left'+(left?'':' none')+'">Ván có thưởng hôm nay: còn <b>'+left+' / '+D+'</b></div>';
-  if(!c){mgModal(head+'<p class="dim">Không có bé nào ở nhà để chơi. Đợi bé đi viễn chinh về nhé.</p>');return}
+  const lob={how:'Di chuyển bé để hứng đồ ăn rơi; né lá khô và rác (mất 1 mạng, có '+MGH.lives+' mạng). Ván dài '+MGH.dur+' giây.',
+    best:st.b.s!=null?uN(st.b.s)+' điểm':null,stat:st.n?'Đã chơi '+fN(st.n)+' ván, kiếm được '+fN(st.xu)+' xu.':'',keys:[['←/→','Di chuyển']]};
+  if(!c){mgLobby('catch',Object.assign(lob,{body:'<p class="ulock">Không có bé nào ở nhà để chơi. Đợi bé đi viễn chinh về nhé.</p>'}));return}
   HC.pick=c.uid;
   const fv=hcFav(c);
-  const opt=x=>'<option value="'+x.uid+'"'+(x===c?' selected':'')+'>'+esc(x.name)+' · '+x.star+'★</option>';
-  mgModal(head+
-    '<div class="hc-pick">'+catTag(lk(c),1.5)+'<div class="hc-pk"><label>Bé chơi cùng <select onchange="hcSel(this.value)">'+L.map(opt).join('')+'</select></label>'+
-    '<small>'+(fv.length?'Món khoái khẩu được 2 điểm: '+fv.map(icoTag).join(' '):'Bé không có món khoái khẩu nào rơi trong trò này.')+'</small>'+
-    '<small>Ván có thưởng: bé được thêm 1 độ no mỗi món (tối đa '+MGH.fed+') và '+MGH.hp+' độ vui.</small></div></div>'+
-    (w?'<p class="hc-wind">🌬 Đang '+esc(w.n.toLowerCase())+': đồ rơi bị gió đẩy '+(w.k>0?'sang phải':'sang trái')+'.</p>':'')+
-    '<small class="hc-note">Kéo, rê chuột hoặc chạm để di chuyển; phím ← → hoặc A D cũng được. '+(left?'Tới 🪙 '+fN(hcCoins(MGH.full))+' khi được '+MGH.full+' điểm.':'Hết ván có thưởng hôm nay, vẫn chơi vui được; lượt mới lúc 0 giờ.')+'</small>'+
-    '<small class="hc-note">'+(st.b.s!=null?'Kỷ lục: '+fN(st.b.s)+' điểm':'Chưa có kỷ lục')+(st.n?' · Đã chơi '+fN(st.n)+' ván, kiếm được 🪙 '+fN(st.xu):'')+'</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:8px"><button class="on" onclick="hcGo()">▶ Bắt đầu</button></div>');
+  const opt=x=>'<option value="'+x.uid+'"'+(x===c?' selected':'')+'>'+esc(x.name)+' · '+x.star+' sao</option>';
+  mgLobby('catch',Object.assign(lob,{go:'hcGo()',
+    body:'<div class="ucard mg-pick">'+catTag(lk(c),1.5)+'<div class="mg-pk"><label class="u-sub">Bé chơi cùng <select onchange="hcSel(this.value)">'+L.map(opt).join('')+'</select></label>'+
+      '<div class="urow">'+(fv.length?uChip('Món khoái khẩu x2 điểm: '+fv.map(n=>uIc(n,16)).join(''),'acc','Bắt được món khoái khẩu của bé được '+MGH.fav+' điểm.'):uChip('Không có món khoái khẩu','', 'Bé không có món khoái khẩu nào rơi trong trò này.'))+
+      (w?uChip('Gió '+(w.k>0?'→':'←'),'alert','Đang '+w.n.toLowerCase()+': đồ rơi bị gió đẩy '+(w.k>0?'sang phải':'sang trái')+'.'):'')+'</div>'+
+      '<span class="u-cap">Ván có thưởng: +1 độ no mỗi món (tối đa '+MGH.fed+'), +'+MGH.hp+' độ vui.</span></div></div>',
+    note:'Kéo, rê chuột hoặc chạm để di chuyển. '+(left?'Tới '+fN(hcCoins(MGH.full))+' xu khi được '+MGH.full+' điểm.':'')}));
 }
 function hcSel(v){HC.pick=+v;openCatch()}
 
@@ -93,11 +91,11 @@ function hcGo(){
   const c=S.cats.find(x=>x.uid===G.uid);HC.pick=c.uid;
   if(!HC.reg){HC.reg=1;mgOnStop(x=>{if(HC.G){if(x)hcPause();else hcStop()}})}
   const w=hcWind();
-  mgModal('<div class="hc-hd"><b>🧺'+(G.rew?'':' Chơi vui')+'</b><span id="hcL"></span><span>Điểm <b id="hcS">0</b></span><span>⏱ <b id="hcT">'+MGH.dur+'</b></span>'+
-    (w?'<span class="hc-w">🌬 '+(w.k>0?'→':'←')+'</span>':'')+'<button class="sm" onclick="hcQuit()">Bỏ ván</button></div><canvas id="hcCv" class="hc-cv" tabindex="0" aria-label="Khung chơi Hứng đồ ăn"></canvas>');
+  mgPlay('catch','<canvas id="hcCv" class="mg-cv hc-cv" tabindex="0" aria-label="Khung chơi Hứng đồ ăn"></canvas>',{rew:G.rew,quit:'hcQuit()',keys:[['←/→','Di chuyển']],
+    hud:['<span class="uchip" id="hcL"></span>',uChip('Điểm <b id="hcS" class="u-num">0</b>'),uChip(uIc('hourglass',16)+'<b id="hcT" class="u-num">'+MGH.dur+'</b>')].concat(w?[uChip('Gió '+(w.k>0?'→':'←'),'alert')]:[])});
   const cv=$('hcCv'),r=cv.getBoundingClientRect(),vh=window.visualViewport?visualViewport.height:innerHeight;
   const small=matchMedia('(orientation:landscape) and (max-height:520px)').matches;
-  const hc=Math.round(Math.max(150,Math.min(r.width*.62,small?vh-96:vh*.88-90))),d=window.devicePixelRatio||1;
+  const hc=Math.round(Math.max(150,Math.min(r.width*.62,small?vh-92:vh-160))),d=window.devicePixelRatio||1;
   cv.style.height=hc+'px';cv.width=Math.round(r.width*d);cv.height=Math.round(hc*d);
   const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
   const W=cv.width,H=cv.height,f=Math.max(1,Math.round(H*.22/80)),fi=Math.max(1,Math.round(H*.1/24));
@@ -113,7 +111,7 @@ function hcGo(){
 function hcHud(){
   const l=$('hcL'),s=$('hcS'),t=$('hcT');if(!l)return;
   const lv=Math.max(0,Math.min(MGH.lives,HC.lives));
-  l.innerHTML=emo('❤'.repeat(lv))+'<span class="hc-off">'+emo('❤'.repeat(MGH.lives-lv))+'</span>';l.setAttribute('aria-label','Còn '+lv+' mạng');
+  l.innerHTML=uIc('heart',16).repeat(lv)+'<span class="mg-off">'+uIc('heart',16).repeat(MGH.lives-lv)+'</span>';l.setAttribute('aria-label','Còn '+lv+' mạng');
   s.textContent=HC.score;t.textContent=Math.max(0,Math.ceil(MGH.dur-HC.t));
 }
 function hcPtr(e){
@@ -204,12 +202,9 @@ function hcFinish(){
   const score=HC.score,good=HC.good,out=HC.lives<=0,c=HC.c;
   const r=hcEnd(G,score,good);hcStop();if(!r)return;
   hcSfx(r.coins?'coin':'ok');
-  const left=mgLeft('catch');
-  mgModal('<h3>🧺 '+(out?'Hết mạng rồi!':'Hết giờ!')+'</h3><div class="hc-stars">'+'⭐'.repeat(r.st)+'<span class="hc-off">'+'⭐'.repeat(3-r.st)+'</span></div>'+
-    '<p>'+fN(score)+' điểm · bắt được '+fN(good)+' món'+(r.best?' · <b>Kỷ lục mới!</b>':'')+'</p>'+
-    (G.rew?'<div class="hc-win">+🪙 '+fN(r.coins)+'</div>'+(r.fed||r.hp?'<p>'+esc(c.name)+': '+[r.fed?'+'+r.fed+' độ no':'',r.hp?'+'+r.hp+' độ vui':''].filter(Boolean).join(', ')+'</p>':''):'<p class="dim">Ván chơi vui, không có thưởng.</p>')+
-    '<small class="hc-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="hcGo()">🔁 Chơi lại</button><button onclick="openCatch()">‹ Quay về</button></div>');
+  mgResult('catch',{t:out?'Hết mạng rồi!':'Hết giờ!',st:r.st,line:fN(score)+' điểm · bắt được '+fN(good)+' món',coins:G.rew?r.coins:null,best:r.best,
+    extra:G.rew&&(r.fed||r.hp)?uChip(esc(c.name)+': '+[r.fed?'+'+r.fed+' độ no':'',r.hp?'+'+r.hp+' độ vui':''].filter(Boolean).join(', '),'ok'):'',
+    again:'hcGo()',back:'openCatch()'});
   if((r.coins||r.fed||r.hp||G.rew)&&typeof renderTop==='function')renderTop();
 }
 const hcQuit=()=>mgQuit('🧺',()=>HC.G,openCatch,hcPause,hcResume);

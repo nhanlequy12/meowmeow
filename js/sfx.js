@@ -202,17 +202,16 @@ if(typeof closeModal==='function'){const C0=closeModal;closeModal=function(){
   }
   return r}}
 
-/* ---------- Cài đặt: thẻ "🔊 Âm thanh giao diện" (bọc pwaCard như js/petcue.js) ---------- */
-function sfxReSettings(){const mb=document.getElementById('mbox');if(!mb||!mb.querySelector('.sfx-card'))return;const y=mb.scrollTop;openSettings();document.getElementById('mbox').scrollTop=y}
+/* ---------- Cài đặt › Âm thanh: thẻ "Âm thanh giao diện" (stAdd của js/settings-ui.js) ---------- */
+function sfxReSettings(){if(typeof stRe==='function')stRe()}
 function sfxSet(on){S.set.sfx=!!on;if(S.set.sfxv==null)S.set.sfxv=.5;save();if(on){sfxMake();sfx('ok',{force:1})}sfxReSettings()}
 function sfxVolSet(v){S.set.sfxv=Math.max(0,Math.min(1,+v));const o=document.getElementById('sfxvn');if(o)o.textContent=Math.round(S.set.sfxv*100)+'%'}
 function sfxTry(){sfxMake();['tap','open','tab','coin','ok','close','err'].forEach((k,i)=>setTimeout(()=>sfx(k,{force:1}),i*260))}
 function sfxCard(){
   const on=sfxOn(),v=Math.round(sfxVol()*100);
-  return '<div class="card sfx-card" style="flex-direction:column;align-items:stretch"><b>🔊 Âm thanh giao diện</b>'+
-    '<div class="row"><button style="flex:1" class="'+(on?'on':'')+'" onclick="sfxSet(1)">Bật</button><button style="flex:1" class="'+(on?'':'on')+'" onclick="sfxSet(0)">Tắt</button></div>'+
-    '<label class="row" style="align-items:center;gap:8px"><span style="flex:none">Âm lượng</span><input type="range" min="0" max="100" value="'+v+'" oninput="sfxVolSet(this.value/100)" onchange="save();sfx(\'tap\',{force:1})" style="flex:1;min-width:0" aria-label="Âm lượng âm giao diện"'+(on?'':' disabled')+'><b id="sfxvn" style="flex:none;min-width:3.2em;text-align:right">'+v+'%</b></label>'+
-    '<div class="row"><button class="sm" onclick="sfxTry()"'+(on?'':' disabled')+'>▶ Nghe thử</button></div>'+
-    '<small>Tiếng nhỏ khi bấm nút, mở và đóng bảng, đổi tab, nhận xu. Riêng với nhạc nền: nút 🎵 chỉ bật tắt nhạc.</small></div>';
+  return stCard({cls:'sfx-card',ic:'bell',t:'Âm thanh giao diện',d:'Tiếng nhỏ khi bấm nút, mở và đóng bảng, đổi tab, nhận xu.',tip:'Nút nhạc cạnh Cài đặt chỉ bật tắt nhạc nền, không đổi âm này.',
+    side:stSw(on,'sfxSet(1)','sfxSet(0)','Âm thanh giao diện'),
+    body:stVol('sfxvn',v,'sfxVolSet(this.value/100)',"save();sfx('tap',{force:1})",!on,'Âm lượng âm giao diện')+
+      '<div class="urow">'+uBtn('Nghe thử','sfxTry()','s',on?0:{dis:'Bật âm thanh giao diện trước'})+'</div>'});
 }
-if(typeof pwaCard==='function'){const P0=pwaCard;pwaCard=function(){return sfxCard()+P0.apply(this,arguments)}}else window.pwaCard=sfxCard;
+if(typeof stAdd==='function')stAdd({tab:'snd',at:20,html:sfxCard});

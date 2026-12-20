@@ -52,11 +52,11 @@ function cpfSort(k,L){
 function cpfHead(k){
   const c=cpfCat();
   if(!c){const r=cpfRec(k);if(!r)return '';const n=homeCats(cur).length;
-    return '<div class="cpf-head cpf-rh" data-tip="'+esc(CP.ft(CP_TEXT.ui.menuHeadTip,{r:ROOM[cur].n}))+'" data-tk="cpfh'+k+'"><span class="cpf-hi">🏠</span><span class="cpf-ht">'+CP.ft(esc(CP_TEXT.ui.menuHead),{v:n,r:'<b>'+esc(ROOM[cur].n)+'</b>'})+'</span></div>'}
+    return '<div class="cpf-head cpf-rh" data-tip="'+esc(CP.ft(CP_TEXT.ui.menuHeadTip,{r:ROOM[cur].n}))+'" data-tk="cpfh'+k+'"><span class="cpf-hi">'+uIc('house',16)+'</span><span class="cpf-ht">'+CP.ft(esc(CP_TEXT.ui.menuHead),{v:n,r:'<b>'+esc(ROOM[cur].n)+'</b>'})+'</span></div>'}
   const U=CP_TEXT.ui,best=cpfAll(k,c)[0],fit=best&&best.lv>=1,nm='<b>'+esc(c.name)+'</b>';
   return '<div class="cpf-head">'+faceChip({key:lk(c),lv:0,sz:'s',cls:'cpf-me'}).replace(' tabindex="0"','')+
     '<span class="cpf-ht">'+(fit?CP.ft(esc(U.forCat),{c:nm}):nm+' · '+esc(k==='f'?CPF_TX.anyFood:U.anyDrink))+'</span>'+
-    '<button type="button" class="cpf-x" aria-label="'+esc(CPF_TX.clear)+'" data-tip="'+esc(CPF_TX.clear)+'" onclick="cpfClear()">✕</button></div>';
+    '<button type="button" class="btn-t cpf-x" aria-label="'+esc(CPF_TX.clear)+'" data-tip="'+esc(CPF_TX.clear)+'" onclick="cpfClear()">✕</button></div>';
 }
 function cpfItem(k,f,cats){
   // đang cho một bé: mức của bé đó đã có dấu riêng ở đầu hàng nên hàng icon chỉ còn các bé khác
@@ -113,34 +113,30 @@ document.addEventListener('click',()=>{
 });
 
 document.head.insertAdjacentHTML('beforeend','<style id="cpf-css">'+
-// icon trong hàng món: gọn hơn icon thường để hàng vẫn một dòng
-'.ml-it .cpf-ls{display:inline-flex;flex:none;align-items:center;gap:5px;margin-right:3px}'+
-'.cpf-ls .fc{padding:1px;border-radius:9px;border-width:1.5px}.cpf-ls img.face:not(.px){width:22px;height:22px}'+
-'.cpf-more{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:18px;padding:0 2px;font-size:11.5px;font-weight:800;color:var(--dim);cursor:default}'+
-'.fc.cpf-me{box-shadow:0 0 0 2px var(--gold)}'+
+// icon trong hàng món (bảng Cho ăn, Cho uống ở js/meal-ui.js): gọn để hàng vẫn một dòng
+'.ml-it .cpf-ls{display:inline-flex;flex:none;align-items:center;gap:var(--sp-1)}'+
+'.cpf-ls .fc{padding:1px;border-radius:var(--r-btn8);border-width:1.5px}.cpf-ls img.face:not(.px){width:24px;height:24px}'+
+'.cpf-more{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:20px;padding:0 2px;font-size:var(--fs-12);font-weight:800;color:var(--c-ink2);cursor:default}'+
+'.fc.cpf-me{box-shadow:0 0 0 2px var(--c-reward)}'+
 // món được gợi ý cho cả phòng: viền xanh, nhãn "Gợi ý"; dòng đầu danh sách ghi đang xếp theo phòng nào
-'.ml-it.cpf-rc{border-color:var(--cp2)}html[data-theme=dark] .ml-it.on.cpf-rc{border-color:var(--cp2)}.ml-it.cpf-rc:not(.on){background:var(--cp2b)}'+
-'.cpf-rb{flex:none;padding:0 6px;font-size:11.5px;line-height:1.45}'+
-'.cpf-head.cpf-rh{background:color-mix(in srgb,var(--cp2) 10%,var(--panel));border-color:color-mix(in srgb,var(--cp2) 55%,var(--line));padding:4px 8px}.cpf-hi{flex:none}'+
-// hàng món khi đang cho một bé: viền và nền theo mức, kèm dấu ♥ ✓ !
+'.ml-it.cpf-rc{border-color:var(--cp2)}.ml-it.cpf-rc:not(.is-sel){background:var(--cp2b)}'+
+'.cpf-rb{flex:none;padding:0 var(--sp-2);font-size:var(--fs-12);line-height:1.45}'+
+// hàng món khi đang cho một bé: viền và nền theo mức, kèm dấu
 '.ml-it.cpf-l2{border-color:var(--cp2)}.ml-it.cpf-l1{border-color:var(--cp1)}.ml-it.cpf-lx{border-color:var(--cpx)}'+
-'html[data-theme=dark] .ml-it.on.cpf-l2{border-color:var(--cp2)}html[data-theme=dark] .ml-it.on.cpf-l1{border-color:var(--cp1)}html[data-theme=dark] .ml-it.on.cpf-lx{border-color:var(--cpx)}'+
-'.ml-it.cpf-l2:not(.on){background:var(--cp2b)}.ml-it.cpf-l1:not(.on){background:var(--cp1b)}.ml-it.cpf-lx:not(.on){background:var(--cpxb)}'+
-'.cpf-mk{flex:none;order:-1;display:inline-flex;align-items:center;margin-right:-2px}.cpf-mk .cpm{position:static;display:block;border:0}'+
-// dòng "Hợp nhất với <bé>" ở đầu danh sách
-'.cpf-head{display:flex;align-items:center;gap:7px;flex:none;padding:3px 4px 3px 6px;margin:2px 0 1px 3px;border-radius:11px;font-size:13px;line-height:1.2;background:color-mix(in srgb,var(--gold) 16%,var(--panel));border:2px solid var(--gold)}'+
-'.cpf-head .fc{padding:1px;border-width:1.5px;border-radius:9px}.cpf-head img.face:not(.px){width:22px;height:22px}'+
+'.ml-it.cpf-l2:not(.is-sel){background:var(--cp2b)}.ml-it.cpf-l1:not(.is-sel){background:var(--cp1b)}.ml-it.cpf-lx:not(.is-sel){background:var(--cpxb)}'+
+'.cpf-mk{flex:none;order:-1;display:inline-flex;align-items:center}.cpf-mk .cpm{position:static;display:block;border:0}'+
+// dòng "Hợp nhất với <bé>" hoặc "Xếp theo <phòng>" ở đầu danh sách
+'.cpf-head{display:flex;align-items:center;gap:var(--sp-2);flex:none;padding:var(--sp-1) var(--sp-2);border-radius:var(--r-btn8);font-size:var(--fs-14);line-height:1.25;background:var(--c-reward-bg);border:2px solid var(--c-reward)}'+
+'.cpf-head.cpf-rh{background:var(--c-ok-bg);border-color:var(--c-ok)}.cpf-hi{flex:none;line-height:0}'+
+'.cpf-head .fc{padding:1px;border-width:1.5px;border-radius:var(--r-btn8)}.cpf-head img.face:not(.px){width:24px;height:24px}'+
 '.cpf-ht{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
-'button.cpf-x{flex:none;min-width:32px;min-height:32px;width:32px;padding:0;margin:0;border-radius:10px;font-size:13px;line-height:1}'+
+'button.cpf-x{flex:none;min-width:44px;width:44px;padding:0}'+
 // dưới món đang chọn
-'.cpf-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:4px}'+
-'.cpf-g{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}'+
-'.cpf-lb{font-size:12px;font-weight:700;color:var(--dim);margin-right:1px}.cpf-lb.cpf-bad{color:var(--cpx)}'+
-'.cpf-row .fc{padding:1px;border-radius:10px}'+
-'.cpf-why{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;min-width:0}.cpf-why .cpl{flex:none}.cpf-why>span:last-child{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;color:var(--dim)}'+
-// cột danh sách hẹp (điện thoại ngang nhỏ): icon xuống dòng thứ hai, tên món giữ nguyên chỗ
-'@media(max-width:760px){.ml-it{flex-wrap:wrap;row-gap:0}.ml-it .cpf-ls{order:9;flex:1 1 100%;margin:-2px 0 2px 30px}.cpf-ls .fc{padding:0}.cpf-ls img.face,.cpf-ls img.face:not(.px){width:20px;height:20px;image-rendering:auto}.cpf-ls .cpm{right:-5px;bottom:-3px;min-width:13px;height:13px;line-height:13px;font-size:9.5px}}'+
-'@media(max-height:520px){.cpf-why>span:last-child{-webkit-line-clamp:1}.cpf-row{margin-top:2px}.cpf-row .fc{padding:0;border-width:1.5px}.cpf-head{padding:2px 3px 2px 5px}button.cpf-x{min-height:30px;min-width:30px;width:30px}}'+
-// màn cảm ứng: nút bỏ chọn bé đủ to để chạm
-'@media(pointer:coarse){button.cpf-x{min-height:36px;min-width:40px;width:40px}}'+
+'.cpf-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-3);margin-top:var(--sp-2)}'+
+'.cpf-g{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1);min-width:0}'+
+'.cpf-lb{font-size:var(--fs-12);font-weight:700;color:var(--c-ink2)}.cpf-lb.cpf-bad{color:var(--c-alert)}'+
+'.cpf-row .fc{padding:1px;border-radius:var(--r-btn8)}'+
+'.cpf-why{display:flex;align-items:center;gap:var(--sp-2);margin-top:var(--sp-2);font-size:var(--fs-12);min-width:0}.cpf-why .cpl{flex:none}.cpf-why>span:last-child{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;color:var(--c-ink2)}'+
+// cột danh sách hẹp: icon xuống dòng thứ hai, tên món giữ nguyên chỗ
+'@media(max-width:760px){.ml-it .cpf-ls{order:9;flex:1 1 100%;margin-left:40px}.cpf-ls img.face,.cpf-ls img.face:not(.px){width:20px;height:20px;image-rendering:auto}}'+
 '</style>');

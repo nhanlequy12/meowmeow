@@ -78,7 +78,7 @@ function mascotMount(host,cpf,mode){
 }
 
 /* ---------- 2. thẻ chào mừng trở lại ---------- */
-const WEL={min:600000,ms:12000,maxWait:600000,lsKey:'meoxu_welc',snap:null,pend:null,held:[],ate:0,thx:0,el:null,tm:0,an:null,wt:0,inSet:0};
+const WEL={min:600000,ms:12000,maxWait:600000,lsKey:'meoxu_welc',snap:null,pend:null,held:[],ate:0,thx:0,el:null,tm:0,an:null,wt:0};
 const welOn=()=>!(S&&S.set&&S.set.welc===false);
 const welTutBusy=()=>!(S&&S.tut&&S.tut.done)||(typeof TUT!=='undefined'&&(TUT.active()||TUT.replaying()));
 const welFmt=ms=>{const m=Math.max(1,Math.round(ms/60000)),h=Math.floor(m/60),d=Math.floor(h/24);
@@ -293,7 +293,7 @@ function welTips(){
 function welPet(el){
   const box=el.closest('.wcs');if(!box)return;
   const L=welTips();let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===WEL.lastTip)i=(i+1)%L.length;WEL.lastTip=i;
-  const bub=box.querySelector('.wcs-bub');if(bub){bub.textContent='💡 '+L[i];bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop')}
+  const bub=box.querySelector('.wcs-bub');if(bub){bub.textContent=L[i];bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop')}
   const m=box.querySelector('.wcs-msc');
   if(m){m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop');
     for(let k=0;k<3;k++){const h=document.createElement('i');h.className='wcs-hrt';h.textContent='♥';h.style.setProperty('--dx',((k-1)*16+Math.random()*8-4)+'px');h.style.animationDelay=(k*90)+'ms';m.appendChild(h);setTimeout(()=>h.remove(),1300)}}
@@ -301,17 +301,12 @@ function welPet(el){
   const vol=typeof sfxOn==='function'?(sfxOn()?(typeof sfxVol==='function'?sfxVol():.5):0):.5;
   if(vol>0&&typeof meow==='function')try{meow({f:640+Math.random()*80,d:.5,v:.36*vol})}catch(e){}
 }
-function welSet(on){S.set.welc=!!on;save();if(!on){welHide();welDrop()}const mb=$('mbox');if(mb&&mb.querySelector('.wcs')){const y=mb.scrollTop;openSettings();$('mbox').scrollTop=y}}
+function welSet(on){S.set.welc=!!on;save();if(!on){welHide();welDrop()}stRe()}
+// Cài đặt › Chung: thẻ Linh vật (stAdd của js/settings-ui.js); after() gắn canvas linh vật sau mỗi lần vẽ (mở, đổi tab)
 function welCard(){
-  const on=welOn();
-  return '<div class="card wcs" style="flex-direction:column;align-items:stretch"><b>🐱 Linh vật Mèo Xu</b>'+
-    '<div class="wcs-row"><button type="button" class="wcs-msc" aria-label="Chạm vào Mèo Xu" onclick="welPet(this)"></button>'+
-      '<div class="wcs-bub" aria-live="polite">Chào bạn, mình là Mèo Xu! Chạm vào mình để nghe một mẹo nhé.</div></div>'+
-    '<span class="wcs-lb">Thẻ "Chào mừng trở lại"</span>'+
-    '<div class="row"><button style="flex:1" class="'+(on?'on':'')+'" onclick="welSet(1)">Hiện</button><button style="flex:1" class="'+(on?'':'on')+'" onclick="welSet(0)">Ẩn</button></div>'+
-    '<small>Khi bạn quay lại sau 10 phút trở lên, Mèo Xu tóm tắt những gì đã xảy ra lúc bạn vắng: xu, viễn chinh, bữa ăn, việc đang chờ.</small></div>';
+  return stCard({cls:'wcs',ic:'cat',t:'Linh vật Mèo Xu',d:'Thẻ "Chào mừng trở lại" tóm tắt xu, viễn chinh, bữa ăn lúc bạn vắng từ 10 phút.',
+    side:stSw(welOn(),'welSet(1)','welSet(0)','Thẻ Chào mừng trở lại'),
+    body:'<div class="wcs-row"><button type="button" class="wcs-msc" aria-label="Chạm vào Mèo Xu" onclick="welPet(this)"></button>'+
+      '<div class="wcs-bub" aria-live="polite">Chào bạn, mình là Mèo Xu! Chạm vào mình để nghe một mẹo nhé.</div></div>'});
 }
-{const O=openSettings;openSettings=function(){WEL.inSet++;let r;try{r=O.apply(this,arguments)}finally{WEL.inSet--}
-  try{const m=document.querySelector('#mbox .wcs .wcs-msc');if(m&&!m.querySelector('canvas'))mascotMount(m,1.5,'tail')}catch(e){}
-  return r}}
-if(typeof pwaCard==='function'){const P0=pwaCard;pwaCard=function(){return (WEL.inSet?welCard():'')+P0.apply(this,arguments)}}
+if(typeof stAdd==='function')stAdd({tab:'gen',at:70,html:welCard,after:()=>{const m=document.querySelector('#mbox .wcs .wcs-msc');if(m&&!m.querySelector('canvas'))mascotMount(m,1.5,'tail')}});

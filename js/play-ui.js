@@ -155,22 +155,31 @@ function plBtn(){
   const k='<button onclick="toggleEdit()">',i=h.indexOf(k);return i<0?h:h.slice(0,i)+b+h.slice(i);
 }}
 
-/* ---------- bảng chọn trò ---------- */
+/* ---------- bảng chọn trò (cửa sổ chung uwOpen, id 'play') ---------- */
+const PL_IC={feather:'bird',laser:'sparkle'}; // chưa có icon riêng cho lông vũ, đèn laser
+let PLV='feather'; // trò đang chọn trong bảng (nhớ lần chọn trước)
 function openPlay(){
   if(!playOpen()){toast('Chơi với bé mở khóa ở cấp '+PLAYC.lv+'.',{icon:'🔒'});return}
-  const r=playRoster(cur),can=r.ok.length+r.wait.length,R=ROOM[cur]||{n:''};
-  const nm=L=>L.map(o=>esc(o.c.name)).join(', ');
-  const card=k=>{const K=PLAY_KIND[k];return '<div class="card pl-card"><div class="pl-big">'+K.ic+'</div><div class="g"><b>'+K.n+'</b><br><small>'+K.d+' Vồ trúng: +'+PLAYC.hp[k]+' độ vui.</small></div>'+
-    '<button class="on" '+(can?'':'disabled ')+'onclick="closeModal();plStart(\''+k+'\')">▶ Chơi</button></div>'};
-  modal('<div class="pl"><h3>🧶 Chơi với bé · '+esc(R.n)+'</h3>'+
-    '<div class="dim pl-intro">Một lượt '+PLAYC.dur+' giây. Các bé ở gần đuổi theo và nhảy vồ. Mỗi bé được thưởng '+Math.round(PLAYC.cd/60000)+' phút một lần: thêm độ vui và '+PLAYC.xp+' kinh nghiệm, mất '+PLAYC.cost+' năng lượng.</div>'+
-    card('feather')+card('laser')+
+  const R=ROOM[cur]||{n:''};
+  const o={ic:'yarn',title:'Chơi với bé · '+esc(R.n),body:plBody};
+  if(uwIs('play')){Object.assign(UW.o,o);uwDraw();return}
+  uwOpen(Object.assign({id:'play'},o));
+}
+function plPick(k){PLV=k;if(uwIs('play'))uwDraw()}
+function plBody(){
+  const r=playRoster(cur),can=r.ok.length+r.wait.length;if(!PLAY_KIND[PLV])PLV='feather';
+  const card=k=>{const K=PLAY_KIND[k],on=k===PLV;
+    return '<button type="button" class="ucard is-tap pl-card'+(on?' is-sel':'')+'" role="radio" aria-checked="'+on+'" onclick="plPick(\''+k+'\')">'+uIc(PL_IC[k],48)+
+      '<span class="pl-g"><b class="u-h2">'+K.n+'</b><span class="u-sub u-2l" data-tip="'+esc(K.d)+'">'+K.d+'</span>'+uChip('Vồ trúng +'+PLAYC.hp[k]+' độ vui','ok')+'</span></button>'};
+  const grp=(t,k,L,f)=>L.length?'<div class="pl-grp"><b class="u-cap">'+t+' ('+L.length+')</b><div class="urow">'+L.map(f).join('')+'</div></div>':'';
+  return '<div class="pl"><p class="u-sub pl-intro" data-tip="Mỗi bé được thưởng '+Math.round(PLAYC.cd/60000)+' phút một lần: thêm độ vui và '+PLAYC.xp+' kinh nghiệm, mất '+PLAYC.cost+' năng lượng.">Một lượt '+PLAYC.dur+' giây. Các bé ở gần đuổi theo và nhảy vồ. Mỗi bé được thưởng '+Math.round(PLAYC.cd/60000)+' phút một lần.</p>'+
+    '<div class="pl-cards" role="radiogroup" aria-label="Chọn trò">'+card('feather')+card('laser')+'</div>'+
     '<div class="pl-ros">'+
-      (r.ok.length?'<div><b class="pl-g">✓ Sẵn sàng ('+r.ok.length+')</b> '+nm(r.ok)+'</div>':'')+
-      (r.wait.length?'<div><b>⏳ Vừa chơi, chưa được thưởng lại</b> '+r.wait.map(o=>esc(o.c.name)+' <small class="dim">'+Math.ceil(o.cd/60000)+' phút</small>').join(', ')+'</div>':'')+
-      (r.no.length?'<div><b class="pl-b">✕ Không chơi được</b> '+r.no.map(o=>esc(o.c.name)+' <small class="dim">('+esc(o.why)+')</small>').join(', ')+'</div>':'')+
-      (!can?'<div class="pl-none">Không bé nào trong phòng này chơi được lúc này. Bé mệt thì cho ngủ, bé đang ăn thì chờ ăn xong.</div>':'')+
-    '</div></div>');
+      grp('Sẵn sàng','ok',r.ok,o=>uChip(esc(o.c.name),'ok','Được thưởng khi vồ trúng'))+
+      grp('Vừa chơi, chưa được thưởng lại','wait',r.wait,o=>uChip(esc(o.c.name)+' · '+Math.ceil(o.cd/60000)+' phút','','Được thưởng lại sau '+Math.ceil(o.cd/60000)+' phút'))+
+      grp('Không chơi được','no',r.no,o=>uChip(esc(o.c.name),'lock',o.why))+
+      (!can?'<p class="u-sub pl-none">Không bé nào trong phòng này chơi được lúc này. Bé mệt thì cho ngủ, bé đang ăn thì chờ ăn xong.</p>':'')+
+    '</div><div class="pl-go">'+uBtn('Bắt đầu chơi',"closeModal();plStart('"+PLV+"')",'p',{dis:can?'':'Không bé nào chơi được lúc này'})+'</div></div>';
 }
 function plStart(k,force){
   if(!playOpen()&&!force)return;

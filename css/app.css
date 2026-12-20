@@ -1,4 +1,4 @@
-/* ============ BẢN APP WINDOWS (Electron): màn chào lần đầu và thẻ Cài đặt "Chế độ chơi" (js/app.js) ============
+/* ============ BẢN APP WINDOWS (Electron): màn chào lần đầu (js/app.js); thẻ Cài đặt "Chế độ chơi" ở css/settings.css ============
    #appwel z-index 70: trên hướng dẫn tân thủ (45), thông báo (50), lớp chào chuyển máy #xfwel (60); dưới màn nhắc xoay ngang (1000). */
 #appwel{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(60,36,20,.55);overflow:auto;overscroll-behavior:contain}
 #appwel .aw-box{background:var(--bg);color:var(--ink);border:4px solid var(--line);border-radius:18px;padding:14px 16px;max-width:560px;width:100%;max-height:calc(var(--vvh,100dvh) - 24px);overflow:auto;box-shadow:0 6px 0 rgba(60,36,20,.25);text-align:left;margin:auto}
@@ -27,8 +27,6 @@
 #appwel .app-legal{max-height:calc(var(--vvh,100dvh) - 210px);min-height:120px}
 .app-tabs{display:flex;gap:6px;margin:4px 0 8px}
 .app-tabs button{flex:1}
-#appcard code{font-family:inherit;background:var(--panel2);border-radius:6px;padding:0 5px;overflow-wrap:anywhere}
-#appcard a{color:inherit}
 /* màn thấp (laptop nhỏ, điện thoại ngang): gọn lại để không phải cuộn nhiều */
 @media (max-height:600px){
   #appwel{padding:6px}
@@ -49,4 +47,3 @@
   #appwel .aw-mode b{font-size:15px}
 }
 @media (max-width:520px){#appwel .aw-modes{grid-template-columns:1fr}}
-#appcard .app-msg:empty,#appcard .app-norm:empty{display:none}  /* thẻ Cài đặt có gap: dòng trống không chiếm chỗ */

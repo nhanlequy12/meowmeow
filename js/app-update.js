@@ -57,10 +57,10 @@ function auAsk(){
   if(typeof mxDialog!=='function'||AU.dl)return;
   AU.asked=AU.v;
   const cur=auEsc(MXAPP.version);
-  mxDialog({kind:'ask',mascot:'ask',title:'🎉 Có bản mới: v'+auEsc(AU.v),
+  mxDialog({kind:'ask',mascot:'ask',title:'Có bản mới: v'+auEsc(AU.v),
     body:'<p>Bạn đang dùng v'+cur+'.</p>'+auNotesHtml()+
       '<p>Mèo Xu sẽ lưu tiến độ, tải bản mới (vài MB), cài rồi tự mở lại. Tiến độ của bạn vẫn giữ nguyên.</p>'+auPortTxt(),
-    buttons:[{id:'go',label:'⬇️ Cập nhật ngay',kind:'primary'},{id:'later',label:'Để sau'}],
+    buttons:[{id:'go',label:'Cập nhật ngay',kind:'primary'},{id:'later',label:'Để sau'}],
     cancelId:'later',defaultId:'go'}).then(r=>{if(r.id==='go')auInstall()});
 }
 const auPortTxt=()=>AU.inst?'':'<p>Bạn đang dùng bản chạy luôn: sau khi cập nhật, Mèo Xu được cài như app thường. Lần sau mở từ lối tắt trên Desktop hoặc Start menu; file chạy luôn cũ xóa đi cũng được.</p>';
@@ -74,9 +74,8 @@ window.__mxUpd=function(d){AU.prog={n:+(d&&d.n)||0,t:+(d&&d.t)||0};if(AU.prog.t&
 async function auInstall(){
   if(AU.dl||!auNew())return;
   AU.dl=1;AU.prog=null;
-  modal('<h3>⬇️ Cập nhật Mèo Xu v'+auEsc(AU.v)+'</h3><p id="autx">Đang lưu tiến độ…</p>'+
-    '<div style="height:14px;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel2)"><div id="aubar" style="height:100%;width:0;background:var(--gold);transition:width .15s"></div></div>'+
-    '<small>Đừng tắt app trong lúc tải.</small>',true);
+  stBox({id:'upd',ic:'sparkle',title:'Cập nhật Mèo Xu v'+auEsc(AU.v),body:'<p id="autx" class="u-sub">Đang lưu tiến độ…</p>'+
+    '<div class="ubar au-bar"><i id="aubar" style="width:0"></i></div><p class="u-cap">Đừng tắt app trong lúc tải.</p>'},true);
   let r={ok:true};
   try{if(typeof dlgSaveAll==='function')r=await dlgSaveAll();else save()}catch(e){r={ok:false,err:String(e&&e.message||e)}}
   if(!r.ok){AU.dl=0;closeModal();auFail('Chưa lưu được tiến độ nên chưa cập nhật. '+(r.err||''));return}
@@ -87,20 +86,19 @@ async function auInstall(){
 function auFail(m){
   if(typeof mxDialog!=='function'){toast('❌ '+m);return}
   mxDialog({kind:'err',mascot:'err',title:'Chưa cập nhật được',body:'<p>'+auEsc(m)+'</p><p>Bạn có thể thử lại, hoặc tải bộ cài mới trên trang tải về.</p>',
-    buttons:[{id:'retry',label:'🔄 Thử lại',kind:'primary'},{id:'open',label:'🌐 Trang tải về'},{id:'no',label:'Đóng'}],cancelId:'no',defaultId:'retry'})
+    buttons:[{id:'retry',label:'Thử lại',kind:'primary'},{id:'open',label:'Trang tải về'},{id:'no',label:'Đóng'}],cancelId:'no',defaultId:'retry'})
     .then(x=>{if(x.id==='retry')auInstall();else if(x.id==='open')auOpen()});
 }
 function auAutoSet(on){if(typeof awSet==='function')awSet({updAuto:!!on},on?'Đã bật tự kiểm tra bản mới.':'Đã tắt tự kiểm tra bản mới.')}
+// thẻ "Bản cập nhật" trong Cài đặt › Ứng dụng (js/app-win.js gọi); auRe thay đúng thẻ #aucard
 function auSec(){
   const cur=auEsc(MXAPP.version);
-  const m=AU.dl?'Đang cập nhật…':AU.st==='...'?'Đang kiểm tra…':AU.st==='new'?'🔄 Có bản mới <b>v'+auEsc(AU.v)+'</b>. Bạn đang dùng v'+cur+'.':
-    AU.st==='ok'?'✅ Bạn đang dùng bản mới nhất (v'+cur+').':AU.st==='err'?'Không kiểm tra được'+(AU.err?': '+auEsc(AU.err):' (mất mạng hoặc GitHub chưa trả lời).'):'Bản hiện tại: v'+cur+'.';
-  const act=AU.st!=='new'?'':auNew()?'<button style="flex:1" class="on" onclick="auInstall()"'+(AU.dl?' disabled':'')+'>⬇️ Cập nhật lên v'+auEsc(AU.v)+'</button>'
-    :'<button style="flex:1" class="on" onclick="auOpen()">🌐 Mở trang tải về</button>';
-  return '<div id="aucard" class="aw-sec"><span class="aw-lb">Bản cập nhật</span><span class="aw-v">'+m+'</span><div class="row wrap">'+
-    '<button style="flex:1" onclick="auCheck()"'+(AU.busy||AU.dl?' disabled':'')+'>🔍 Kiểm tra ngay</button>'+act+'</div>'+
-    (auNew()?'<label class="aw-chk"><input type="checkbox"'+(auAutoOn()?' checked':'')+' onchange="auAutoSet(this.checked)"><span>Tự kiểm tra bản mới khi mở app</span></label>'+
-      '<small>App hỏi GitHub xem có bản mới không, không gửi thông tin của bạn. Bản mới được kiểm chữ ký trước khi cài, tiến độ được lưu trước.</small>'
-    :'<small>Chỉ kiểm tra khi bạn bấm nút, bằng một yêu cầu tới api.github.com (không gửi thông tin của bạn).</small>')+'</div>';
+  const m=AU.dl?'Đang cập nhật…':AU.st==='...'?'Đang kiểm tra…':AU.st==='new'?'Có bản mới <b>v'+auEsc(AU.v)+'</b>. Bạn đang dùng v'+cur+'.':
+    AU.st==='ok'?'Bạn đang dùng bản mới nhất (v'+cur+').':AU.st==='err'?'Không kiểm tra được'+(AU.err?': '+auEsc(AU.err):' (mất mạng hoặc GitHub chưa trả lời).'):'Bản hiện tại: v'+cur+'.';
+  const act=AU.st!=='new'?'':auNew()?uBtn('Cập nhật lên v'+auEsc(AU.v),'auInstall()','s',AU.dl?{dis:'Đang cập nhật'}:0):uBtn('Mở trang tải về','auOpen()','s');
+  return stCard({id:'aucard',cls:'aw-card',ic:'sparkle',t:'Bản cập nhật',d:m,side:AU.st==='new'?uChip('Có bản mới','alert'):AU.st==='ok'?uChip('Mới nhất','ok'):'',
+    tip:auNew()?'App hỏi GitHub xem có bản mới không, không gửi thông tin của bạn. Bản mới được kiểm chữ ký trước khi cài, tiến độ được lưu trước.':'Chỉ kiểm tra khi bạn bấm nút, bằng một yêu cầu tới api.github.com (không gửi thông tin của bạn).',
+    body:'<div class="urow">'+act+uBtn('Kiểm tra ngay','auCheck()','s',AU.busy||AU.dl?{dis:'Đang kiểm tra'}:0)+'</div>'+
+      (auNew()?'<div class="st-line"><span>Tự kiểm tra khi mở app</span>'+stSw(auAutoOn(),'auAutoSet(1)','auAutoSet(0)','Tự kiểm tra bản mới khi mở app')+'</div>':'')});
 }
 if(auNew()){setTimeout(auAuto,20000);setInterval(auAuto,6*3600*1000)}

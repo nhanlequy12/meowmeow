@@ -72,30 +72,27 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MH.G&&MH.
 
 function openHide(){
   if(!mgOpen('hide')){toast('🙈 Trốn tìm mở từ cấp '+MGHD.lv+'.',{icon:'🔒'});return}
-  mhStop();const s=mgSt('hide'),left=mgLeft('hide'),D=mgDaily('hide'),rid=cur,R=ROOM[rid];
+  mhStop();const s=mgSt('hide'),left=mgLeft('hide'),rid=cur,R=ROOM[rid];
   const nc=mghHome(rid).length,nv=mghCovers(S.items.filter(i=>i.room===rid)).length,n=Math.min(MGHD.max,nc,nv);
   const info=!nc?'Phòng này chưa có bé nào ở nhà.':!nv?'Phòng này chưa có món đồ nào đủ to để bé trốn sau. Hãy đặt thêm hộp, sofa, cây hay tháp mèo.':
     n+' bé sẽ trốn sau đồ trong phòng.';
-  mgModal(mgBackBtn()+'<h3>🙈 Trốn tìm</h3><p class="mh-how">Các bé trốn sau đồ trong phòng, chỉ lộ ra tai, đuôi hay chân. Chạm đúng chỗ lộ ra để tìm bé; chạm sai bị trừ '+MGHD.pen+' giây. Có '+MGHD.time+' giây.</p>'+
-    '<div class="mh-left'+(left?'':' none')+'">Ván có thưởng hôm nay: còn <b>'+left+' / '+D+'</b></div>'+
-    '<div class="mh-room"><b>🚪 '+esc(R?R.n:rid)+'</b> <span class="'+(n?'':'mh-bad')+'">'+info+'</span></div>'+
-    '<small class="mh-note">'+(left?'Tìm càng nhiều bé càng nhiều xu (tới 🪙 '+fN(mgCoin(MGHD.base,MGHD.per,1))+'). Mỗi bé tìm thấy được +'+MGHD.hp+' độ vui và thêm điểm thân thiết.':'Hết ván có thưởng hôm nay. Bạn vẫn chơi được nhưng không có thưởng; lượt mới lúc 0 giờ.')+
-    ' Muốn chơi ở phòng khác thì chuyển phòng rồi mở lại trò này.</small>'+
-    '<small class="mh-note">Kỷ lục tìm hết: <b>'+(s.b.t!=null?mhFmt(s.b.t):'chưa có')+'</b>'+(s.n?' · Đã chơi '+fN(s.n)+' ván, kiếm được 🪙 '+fN(s.xu):'')+'</small>'+
-    '<div class="row" style="justify-content:center;margin-top:10px"><button class="on" onclick="mghGo()">▶ Bắt đầu</button></div>');
+  mgLobby('hide',{how:'Các bé trốn sau đồ trong phòng, chỉ lộ ra tai, đuôi hay chân. Chạm đúng chỗ lộ ra để tìm bé; chạm sai bị trừ '+MGHD.pen+' giây. Có '+MGHD.time+' giây.',
+    best:s.b.t!=null?'Tìm hết '+mhFmt(s.b.t):null,stat:s.n?'Đã chơi '+fN(s.n)+' ván, kiếm được '+fN(s.xu)+' xu.':'',go:'mghGo()',dis:n?'':info,keys:[['Mũi tên','Dò'],['Enter','Chọn']],
+    body:'<div class="ucard mg-pick">'+uIc('door',32)+'<div class="mg-pk"><b>'+esc(R?R.n:rid)+'</b><span class="u-sub">'+info+'</span>'+
+      (left?'<div class="urow">'+uChip(uIc('coin',16)+'Tới '+uN(mgCoin(MGHD.base,MGHD.per,1))+' xu','rw')+uChip('+'+MGHD.hp+' độ vui mỗi bé','ok','Mỗi bé tìm thấy được +'+MGHD.hp+' độ vui và thêm điểm thân thiết.')+'</div>':'')+'</div></div>',
+    note:'Muốn chơi ở phòng khác thì chuyển phòng rồi mở lại trò này.'});
 }
 
 function mghGo(){
   const G=mghStart(cur);
   if(!G||G.err){toast(G&&G.err||'Chưa bắt đầu được ván này.',{icon:'🙈'});if(typeof sfx==='function')sfx('err');return}
   mhStop();Object.assign(MH,{G,el:0,pen:0,hs:[],fx:[],cur:{x:WORLD_W/2,y:130},kb:0,pause:0});
-  const vh=window.visualViewport?visualViewport.height:innerHeight,W=Math.min(innerWidth*.92,1100)-44,H=vh*.88-96;
+  const vh=window.visualViewport?visualViewport.height:innerHeight,W=Math.min(innerWidth*.92,1100)-44,H=vh-(matchMedia('(orientation:landscape) and (max-height:520px)').matches?90:175);
   MH.sc=Math.max(1.1,Math.min(W/WORLD_W,H/VH));   // nhỏ hơn mức này thì cho kéo ngang
   const dpr=window.devicePixelRatio||1,cw=Math.round(WORLD_W*MH.sc),ch=Math.round(VH*MH.sc);
-  mgModal('<div class="mh-hd"><b>🙈 Trốn tìm'+(G.rew?'':' · chơi vui')+'</b><span>Tìm <b id="mhgot">0</b>/'+G.hid.length+'</span><span id="mhtime">'+MGHD.time+' giây</span>'+
-    '<button class="sm" onclick="mghQuit()">Bỏ ván</button></div>'+
-    '<div class="mh-view" style="max-width:min('+(W|0)+'px,100%)"><canvas id="mhcv" class="px" tabindex="0" width="'+Math.round(cw*dpr)+'" height="'+Math.round(ch*dpr)+'" style="width:'+cw+'px;height:'+ch+'px" aria-label="Phòng đang có bé trốn. Chạm chỗ lộ ra, hoặc dùng phím mũi tên và Enter."></canvas></div>'+
-    '<small class="mh-tip">Chạm vào tai, đuôi, chân lộ ra sau đồ. Bàn phím: mũi tên để di chuyển, Enter để chọn.</small>');
+  mgPlay('hide','<div class="mh-view" style="max-width:min('+(W|0)+'px,100%)"><canvas id="mhcv" class="px" tabindex="0" width="'+Math.round(cw*dpr)+'" height="'+Math.round(ch*dpr)+'" style="width:'+cw+'px;height:'+ch+'px" aria-label="Phòng đang có bé trốn. Chạm chỗ lộ ra, hoặc dùng phím mũi tên và Enter."></canvas></div>'+
+    '<p class="u-cap mh-tip">Chạm vào tai, đuôi, chân lộ ra sau đồ.</p>',{rew:G.rew,quit:'mghQuit()',keys:[['Mũi tên','Dò'],['Enter','Chọn']],
+    hud:[uChip('Tìm <b id="mhgot" class="u-num">0</b>/'+G.hid.length,'ok'),'<span class="uchip" id="mhtime">'+MGHD.time+' giây</span>']});
   $('modal').classList.add('mhw');   // hộp rộng hơn để phòng không quá nhỏ (lõi tự gỡ lớp mgw; mhw gỡ khi về sảnh)
   const cv=$('mhcv');
   cv.addEventListener('pointerdown',e=>{MH.pt=e.pointerType||''});
@@ -211,13 +208,11 @@ function mhFinish(){
   const G=MH.G;if(!G)return;
   const ms=mhMs(),r=G.r||mghEnd(G,ms);mhStop();if(!r)return;
   if(typeof sfx==='function')sfx(r.coins?'coin':'ok');
-  const left=mgLeft('hide'),found=G.got.map(u=>catBy(u)).filter(Boolean);
-  mgModal('<h3>'+(r.all?'🎉 Tìm thấy cả '+r.total+' bé!':r.found?'⏰ Hết giờ!':'⏰ Hết giờ, chưa tìm thấy bé nào')+'</h3>'+
-    '<p>Tìm thấy <b>'+r.found+' / '+r.total+'</b> bé'+(r.all?' trong '+mhFmt(ms)+(r.best?' · <b>Kỷ lục mới!</b>':''):'')+(MH.pen?' · chạm sai '+MH.pen+' lần':'')+'.</p>'+
-    (found.length?'<div class="mh-cats">'+found.map(c=>faceTag(lk(c),{sz:'s'})).join('')+'</div>':'')+
-    (G.rew?'<div class="mh-win">+🪙 '+fN(r.coins)+'</div>'+(found.length?'<small class="mh-note">Mỗi bé được tìm thấy: +'+MGHD.hp+' độ vui, thêm điểm thân thiết.</small>':''):'<p class="dim">Ván chơi vui, không có thưởng.</p>')+
-    '<small class="mh-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mghGo()">🔁 Chơi lại</button><button onclick="openHide()">‹ Quay về</button></div>');
+  const found=G.got.map(u=>catBy(u)).filter(Boolean);
+  mgResult('hide',{t:r.all?'Tìm thấy cả '+r.total+' bé!':r.found?'Hết giờ!':'Hết giờ, chưa tìm thấy bé nào',
+    line:'Tìm thấy <b class="u-num">'+r.found+'/'+r.total+'</b> bé'+(r.all?' trong '+mhFmt(ms):'')+(MH.pen?' · chạm sai '+MH.pen+' lần':''),
+    coins:G.rew?r.coins:null,best:r.all&&r.best,extra:G.rew&&found.length?uChip('+'+MGHD.hp+' độ vui mỗi bé','ok','Mỗi bé được tìm thấy: +'+MGHD.hp+' độ vui, thêm điểm thân thiết.'):'',
+    body:found.length?'<div class="mh-cats">'+found.map(c=>faceTag(lk(c),{sz:'s'})).join('')+'</div>':'',again:'mghGo()',back:'openHide()'});
   if(typeof renderTop==='function')renderTop();
 }
 const mghQuit=()=>mgQuit('🙈',()=>MH.G,openHide,()=>{MH.hold=1},()=>{MH.hold=0});   // đồng hồ đứng yên trong lúc hỏi

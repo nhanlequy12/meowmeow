@@ -1,0 +1,64 @@
+/* Cửa sổ của js/ui.js (chi tiết mèo, chọn phòng, ổ ngủ, sưu tập loài, phóng sinh, kết quả 10 lượt) theo khung chung (2026-12-20). */
+
+/* ---- khung .cd-sec trong mọi hộp thoại (#mbox): kiểu thẻ của khung chung. Nhiều file chèn khung này vào màn chi tiết mèo
+   (wx-ui: Sức khỏe và thời tiết, care-life-ui: Tình trạng, contest-ui: Huy chương, compat-cat: Hợp với bé, bond-ui: Thân thiết…).
+   Thẻ kết quả gacha (#grev) không nằm trong #mbox nên không bị ảnh hưởng. ---- */
+#mbox .cd-sec{background:var(--c-surface);border:2px solid var(--c-line);border-radius:var(--r-card12);padding:var(--sp-3) var(--sp-4);
+  box-shadow:var(--sh-card);margin:0 0 var(--sp-3);text-align:left;font-size:var(--fs-14)}
+#mbox .cd-sec h4{margin:0 0 var(--sp-2);font-family:var(--ff-text)!important;font-size:var(--fs-16)!important;font-weight:900;line-height:1.35!important;
+  text-transform:none;letter-spacing:normal!important;text-shadow:none!important;color:var(--c-ink)}
+#mbox .cd-sec h4 .ico{width:16px;height:16px;vertical-align:-3px}
+#mbox .cd-sec p{margin:0 0 var(--sp-2)}
+#mbox .cd-sec>:last-child{margin-bottom:0}
+#mbox .cd-sec .dim,#mbox .cd-sec small{color:var(--c-ink2)}
+
+/* ---- màn chi tiết mèo (openCat) ---- */
+.uw .cd-back{margin:0 0 var(--sp-2)}
+.uw .cd-head{display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-3) var(--sp-4);margin:0 0 var(--sp-3);background:var(--c-surface2);
+  border-width:2px;border-style:solid;border-radius:var(--r-card12);text-align:left}
+.uw .cd-pic{flex:none;min-width:112px;display:flex;justify-content:center}
+.uw .cd-hi{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2)}
+.uw .cd-star{font-size:24px;line-height:1.15}
+.uw .cd-rank{margin:0;font-family:var(--ff-text)!important;font-size:var(--fs-14)!important;font-weight:900;letter-spacing:normal!important;text-shadow:none!important;line-height:1.35!important}
+.uw .cd-act:empty{display:none}
+.uw .cd-cols{columns:2 320px;column-gap:var(--sp-3)}
+.uw .cd-cols>*{break-inside:avoid}
+.uw .cd-grid{grid-template-columns:auto 1fr;gap:var(--sp-1) var(--sp-3);font-size:var(--fs-14)}
+.uw .cd-grid .k,.uw .cd-stats .k{color:var(--c-ink2);font-size:var(--fs-14);font-weight:700}
+.uw .cd-desc{margin:var(--sp-2) 0 0;padding-top:var(--sp-2);border-top:2px dotted var(--c-line);font-style:normal;font-size:var(--fs-14);color:var(--c-ink2)}
+.uw .cd-stats{grid-template-columns:auto 1fr 3em;gap:var(--sp-2) var(--sp-3);font-size:var(--fs-14)}
+.uw .cd-bar.is-low .ubar>i{background:var(--c-alert)}
+.uw .cd-note{margin:var(--sp-2) 0 0}
+.uw .cd-bed{margin-top:var(--sp-2);flex-wrap:nowrap}.uw .cd-bed .g{flex:1;min-width:0}
+.uw .cd-name input{flex:1 1 140px;min-width:0;min-height:44px;font-size:var(--fs-16)}
+.uw .cd-rooms{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.uw .cd-rooms .btn-s.is-sel{border-color:var(--c-accent-line);background:color-mix(in srgb,var(--c-accent) 22%,var(--c-surface))}
+.uw .cd-foot{display:flex;justify-content:center;margin-top:var(--sp-1)}
+.uw .u-danger:not([aria-disabled=true]){color:var(--c-alert)!important}
+@media (max-width:520px){.uw .cd-head{flex-direction:column;text-align:center}.uw .cd-hi{align-items:center}}
+
+/* ---- chọn mèo đi viễn chinh (drawPicker) ---- */
+.uw .pk-dinfo{margin:0 0 var(--sp-3)}
+.uw .pk-h{margin-top:var(--sp-4)}
+.uw .pk-best{gap:var(--sp-3);margin:0 0 var(--sp-3)}
+.uw .pk-cat{gap:var(--sp-3);margin:0 0 var(--sp-2)}
+.uw .pk-cat .u-cap .uchip{vertical-align:middle}
+.uw .pk-fx{margin:var(--sp-1) 0}
+
+/* ---- ổ ngủ (openBed), phóng sinh, kết quả 10 lượt, sưu tập loài ---- */
+.uw .bed-row,.uw .rl-c{display:flex;align-items:center;gap:var(--sp-3);margin:0 0 var(--sp-2)}
+.uw .bed-row .g,.uw .rl-c .g{flex:1;min-width:0}
+.uw .bed-row .ubar{margin-top:var(--sp-1)}
+.uw .bed-all{justify-content:flex-end;margin:0 0 var(--sp-2)}
+.uw h4+.ucard,.uw .u-sub+h4{margin-top:var(--sp-2)}
+.uw .rl-act{gap:var(--sp-2);margin:var(--sp-3) 0}
+.uw .rl-bye{overflow:hidden;white-space:nowrap;padding:var(--sp-4) 0}
+.uw .mu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--sp-2);margin:var(--sp-2) 0 var(--sp-3)}
+.uw .mu-c{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);text-align:center;padding:var(--sp-2)}
+.uw .mu-c b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uw .mu-ft,.uw .br-act,.uw .acc-ft{justify-content:center;gap:var(--sp-2)}
+.uw .br-d{margin:0 0 var(--sp-2)}
+.uw .br-h{margin-top:var(--sp-3)}
+.uw .br-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sp-2);margin:0 0 var(--sp-3)}
+.uw .br-c{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);text-align:center;padding:var(--sp-2)}
+.uw .br-c b{font-size:var(--fs-14)}

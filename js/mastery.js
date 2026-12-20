@@ -231,7 +231,6 @@
   for (let i = 0; i < MEDALS.length; i++) MEDAL_MAP[MEDALS[i].id] = MEDALS[i];
 
   let curGroup = 'all';
-  let ownModal = 0;
   let lastCheckAt = 0;
   let booted = false;
   let lastBadgeKey = '';
@@ -633,138 +632,112 @@
     renderMasteryModal(false);
   }
 
-  function renderMasteryHtml(ev) {
-    const pct = Math.round((ev.unlocked / ev.total) * 100);
-    const eqBlock = ev.equipped
-      ? '<div class="mxm-eq">' +
-          '<span class="mxm-eq-ic" aria-hidden="true">' + ev.equipped.ic + '</span>' +
-          '<div class="mxm-eq-bd"><small>Đang hiển thị cạnh tên nhà mèo</small><b>' + escHtml(ev.equipped.title) + '</b></div>' +
-          '<button type="button" class="sm mxm-uneq" data-mxm-act="equip" data-mxm-id="">Tháo</button>' +
-        '</div>'
-      : '<div class="mxm-eq idle">' +
-          '<span class="mxm-eq-ic" aria-hidden="true">🏅</span>' +
-          '<div class="mxm-eq-bd"><small>Chưa đeo danh hiệu nào</small><b>Chạm “Đeo danh hiệu” ở mốc đã mở để gắn lên đầu trang!</b></div>' +
-        '</div>';
+  /* ---------- Cửa sổ Huy chương & Danh hiệu: cửa sổ chung uwOpen (js/ui-kit.js) ---------- */
+  const GRP_IC = { story: 'book', heart: 'heart', contra: 'sword', kitchen: 'bowl', festival: 'party', care: 'house' };
+  let curPick = null;
 
-    const tabsHtml =
-      '<div class="mxm-tabs" role="tablist" aria-label="Nhóm huy chương">' +
-        '<button type="button" role="tab" aria-selected="' + (curGroup === 'all' ? 'true' : 'false') +
-          '" class="mxm-tab' + (curGroup === 'all' ? ' on' : '') + '" data-mxm-act="group" data-mxm-val="all">Tất cả (' + ev.unlocked + '/' + ev.total + ')</button>' +
-        GROUPS.map(function (gr) {
-          const list = ev.items.filter(function (x) { return x.group === gr.id; });
-          const u = list.filter(function (x) { return x.done; }).length;
-          const on = curGroup === gr.id;
-          return '<button type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') +
-            '" class="mxm-tab' + (on ? ' on' : '') + '" data-mxm-act="group" data-mxm-val="' + gr.id + '">' +
-            gr.ic + ' ' + escHtml(gr.name) + ' <span class="mxm-gcnt">' + u + '/' + list.length + '</span></button>';
-        }).join('') +
-      '</div>';
+  // icon pixel của mốc: emoji trong dữ liệu đổi qua bảng UK_EMO / EMO_IC, không có thì lấy icon của nhóm
+  function medIc(it, s) {
+    const e = String(it.ic || '').replace(/\uFE0F/g, '');
+    const n = (typeof UK_EMO !== 'undefined' && UK_EMO[e]) || (typeof EMO_IC !== 'undefined' && EMO_IC[e]) || GRP_IC[it.group] || 'medal';
+    return uIc(n, s);
+  }
 
-    const activeGroups = curGroup === 'all'
-      ? GROUPS
-      : GROUPS.filter(function (g) { return g.id === curGroup; });
+  function cardHtml(it, ev) {
+    const isEq = ev.equippedId === it.id;
+    const sel = it.id === curPick;
+    const st = it.done
+      ? uChip(isEq ? 'Đang đeo' : 'Đã mở', isEq ? 'acc' : 'ok')
+      : uBar(it.cur, it.max) + '<span class="u-cap u-num">' + escHtml(it.label) + '</span>';
+    return '<button type="button" class="ucard is-tap mxm-card' + (sel ? ' is-sel' : '') + (it.done ? '' : ' is-off') +
+      '" aria-pressed="' + sel + '" onclick="mxmPick(\'' + it.id + '\')">' +
+      '<span class="mxm-ic">' + medIc(it, 32) + '</span>' +
+      '<span class="mxm-cb"><b class="mxm-nm u-2l">' + escHtml(it.title) + '</b>' + st + '</span></button>';
+  }
 
-    const secsHtml = activeGroups.map(function (gr) {
-      const list = ev.items.filter(function (x) { return x.group === gr.id; });
-      const u = list.filter(function (x) { return x.done; }).length;
-      const cards = list.map(function (it) {
-        const isEq = ev.equippedId === it.id;
-        const p = it.max > 0 ? Math.max(0, Math.min(100, Math.round((it.cur / it.max) * 100))) : (it.done ? 100 : 0);
-        const btnHtml = it.done
-          ? '<button type="button" class="mxm-eqbtn' + (isEq ? ' active' : '') +
-            '" data-mxm-act="equip" data-mxm-id="' + it.id + '">' +
-            (isEq ? '✓ Đang đeo' : '🏅 Đeo danh hiệu') + '</button>'
-          : '<span class="mxm-lock">🔒 ' + escHtml(it.label) + '</span>';
+  function detailHtml(it, ev) {
+    const isEq = ev.equippedId === it.id;
+    const btn = !it.done
+      ? uBtn('Đeo danh hiệu', '', 'p', { lock: 'Chưa mở: ' + it.label })
+      : isEq
+        ? uBtn('Tháo danh hiệu', 'mxmEquip(\'' + it.id + '\')', 's')
+        : uBtn('Đeo danh hiệu', 'mxmEquip(\'' + it.id + '\')', 'p');
+    return '<aside class="ucard mxm-det">' +
+      '<div class="mxm-dh"><span class="mxm-ic">' + medIc(it, 48) + '</span>' +
+        '<div><h4 class="u-h2">' + escHtml(it.title) + '</h4>' +
+        '<span class="u-cap">' + escHtml((GROUPS.find(function (g) { return g.id === it.group; }) || {}).name || '') + '</span></div></div>' +
+      '<p class="u-sub u-2l mxm-desc" tabindex="0" data-tip="' + escHtml(it.desc) + '">' + escHtml(it.desc) + '</p>' +
+      (it.done
+        ? uChip(isEq ? 'Đang hiện cạnh tên nhà mèo' : 'Đã mở', isEq ? 'acc' : 'ok')
+        : '<div class="mxm-pr">' + uBar(it.cur, it.max) + '<span class="u-cap u-num">' + escHtml(it.label) + '</span></div>') +
+      '<div class="mxm-btns">' + btn + '</div>' +
+      '</aside>';
+  }
 
-        return (
-          '<article class="mxm-card' + (it.done ? ' done' : ' locked') + (isEq ? ' eq' : '') + '">' +
-            '<div class="mxm-card-top">' +
-              '<span class="mxm-ic" aria-hidden="true">' + it.ic + '</span>' +
-              '<div class="mxm-info">' +
-                '<b>' + escHtml(it.title) + '</b>' +
-                '<p>' + escHtml(it.desc) + '</p>' +
-              '</div>' +
-            '</div>' +
-            '<div class="mxm-bar-row">' +
-              '<div class="mxm-bar"><i style="width:' + p + '%"></i></div>' +
-              '<span class="mxm-plbl">' + escHtml(it.done ? 'Hoàn thành' : it.label) + '</span>' +
-            '</div>' +
-            '<div class="mxm-card-ft">' + btnHtml + '</div>' +
-          '</article>'
-        );
-      }).join('');
+  function bodyHtml(tab) {
+    const ev = evaluateAll();
+    const list = tab === 'all' ? ev.items : ev.items.filter(function (x) { return x.group === tab; });
+    let it = list.find(function (x) { return x.id === curPick; });
+    if (!it) it = list.find(function (x) { return x.id === ev.equippedId; }) || list.find(function (x) { return x.done; }) || list[0];
+    curPick = it.id;
+    const eq = ev.equipped
+      ? '<div class="mxm-eq">' + medIc(ev.equipped, 16) + '<span class="u-sub">Đang đeo</span><b>' + escHtml(ev.equipped.title) + '</b>' +
+          uBtn('Tháo', 'mxmEquip(\'\')', 't') + '</div>'
+      : '<div class="mxm-eq"><span class="u-sub">Chưa đeo danh hiệu nào. Chọn một danh hiệu đã mở rồi bấm Đeo.</span></div>';
+    const grid = function (L) { return '<div class="mxm-grid">' + L.map(function (x) { return cardHtml(x, ev); }).join('') + '</div>'; };
+    const secs = tab === 'all'
+      ? GROUPS.map(function (g) {
+          const L = ev.items.filter(function (x) { return x.group === g.id; });
+          return '<h4 class="u-h mxm-sttl">' + uIc(GRP_IC[g.id], 16) + ' ' + escHtml(g.name) + '</h4>' + grid(L);
+        }).join('')
+      : grid(list);
+    return '<div class="mxm-lay"><div class="mxm-list">' + eq + secs + '</div>' + detailHtml(it, ev) + '</div>';
+  }
 
-      return (
-        '<section class="mxm-sec">' +
-          '<h4 class="mxm-sttl">' + gr.ic + ' ' + escHtml(gr.name) + ' <span>' + u + '/' + list.length + '</span></h4>' +
-          '<div class="mxm-grid">' + cards + '</div>' +
-        '</section>'
-      );
-    }).join('');
-
-    return (
-      '<div class="mxm-wrap">' +
-        '<header class="mxm-hd">' +
-          '<div>' +
-            '<h3>🏅 Huy Chương & Danh Hiệu</h3>' +
-            '<p class="mxm-sub">Ghi dấu mọi cột mốc lớn của chủ nhà Ngõ Đèn Vàng.</p>' +
-          '</div>' +
-          '<div class="mxm-tot">' +
-            '<b>' + ev.unlocked + '/' + ev.total + '</b>' +
-            '<span>' + pct + '%</span>' +
-          '</div>' +
-        '</header>' +
-        '<div class="mxm-tot-bar"><i style="width:' + pct + '%"></i></div>' +
-        eqBlock +
-        tabsHtml +
-        '<div class="mxm-secs">' + secsHtml + '</div>' +
-        '<footer class="mxm-foot">' +
-          '<small>Phím tắt: nhấn <b>T</b> bất cứ lúc nào để mở bảng Huy chương & Danh hiệu.</small>' +
-          '<button type="button" class="sm" data-mxm-act="close">Đóng</button>' +
-        '</footer>' +
-      '</div>'
-    );
+  function tabsOf(ev) {
+    return [{ id: 'all', t: 'Tất cả', n: ev.unlocked + '/' + ev.total }].concat(GROUPS.map(function (g) {
+      const L = ev.items.filter(function (x) { return x.group === g.id; });
+      return { id: g.id, t: g.name, n: L.filter(function (x) { return x.done; }).length + '/' + L.length };
+    }));
   }
 
   function renderMasteryModal(markSeen) {
-    if (typeof G.modal !== 'function' || typeof document === 'undefined') return;
+    if (typeof document === 'undefined' || typeof uwOpen !== 'function') return;
     const ev = evaluateAll();
     if (markSeen) {
       markAllUnlockedSeen(ev);
       syncHeaderBadge(ev);
     }
-    const prevScroll = document.getElementById('mbox') ? document.getElementById('mbox').scrollTop : 0;
-    const wasOpen = !!document.querySelector('#mbox .mxm-wrap');
-    ownModal = 1;
-    try {
-      G.modal(renderMasteryHtml(ev));
-    } finally {
-      ownModal = 0;
+    if (uwIs('mastery')) {
+      const o = UW.o;
+      o.tabs = tabsOf(ev);
+      uwDraw();
+      return;
     }
-    const m = document.getElementById('modal');
-    if (m) m.classList.add('mxm-m');
-    const mbox = document.getElementById('mbox');
-    if (mbox && wasOpen) mbox.scrollTop = prevScroll;
-    const wrap = mbox && mbox.querySelector('.mxm-wrap');
-    if (wrap) {
-      wrap.addEventListener('click', function (e) {
-        const btn = e.target && e.target.closest ? e.target.closest('[data-mxm-act]') : null;
-        if (!btn) return;
-        const act = btn.getAttribute('data-mxm-act');
-        if (act === 'group') {
-          const val = btn.getAttribute('data-mxm-val') || 'all';
-          if (val !== curGroup) {
-            curGroup = val;
-            renderMasteryModal(false);
-          }
-        } else if (act === 'equip') {
-          equipTitle(btn.getAttribute('data-mxm-id') || '');
-        } else if (act === 'close') {
-          if (typeof G.closeModal === 'function') G.closeModal();
-        }
-      });
-    }
+    const o = {
+      id: 'mastery',
+      ic: 'medal',
+      title: 'Huy chương & Danh hiệu',
+      res: function () { const e = evaluateAll(); return uChip(uIc('medal', 16) + e.unlocked + '/' + e.total, 'rw', 'Số danh hiệu đã mở'); },
+      tabs: tabsOf(ev),
+      tab: curGroup,
+      body: bodyHtml,
+      keys: [['T', 'Mở nhanh']],
+      onTab: function (id) { curGroup = id; curPick = null; o.tabs = tabsOf(evaluateAll()); },
+    };
+    uwOpen(o);
   }
+
+  G.mxmPick = function (id) {
+    if (!uwIs('mastery')) return;
+    curPick = id;
+    uwDraw();
+    const bd = document.querySelector('#mbox .uw-bd');
+    if (bd && G.matchMedia && G.matchMedia('(max-width: 760px)').matches) bd.scrollTop = 0; // panel nằm trên danh sách
+    const c = document.querySelector('#mbox .mxm-card.is-sel');
+    if (c) try { c.focus({ preventScroll: true }); } catch (e) {}
+  };
+  G.mxmEquip = function (id) { if (uwIs('mastery')) equipTitle(id); };
 
   function openMastery() {
     renderMasteryModal(true);
@@ -791,32 +764,6 @@
       };
       wrappedRT._mxmWrapped = true;
       G.renderTop = wrappedRT;
-    }
-
-    if (typeof G.modal === 'function' && !G.modal._mxmWrapped) {
-      const origM = G.modal;
-      const wrappedM = function () {
-        if (!ownModal && typeof document !== 'undefined') {
-          const m = document.getElementById('modal');
-          if (m) m.classList.remove('mxm-m');
-        }
-        return origM.apply(this, arguments);
-      };
-      wrappedM._mxmWrapped = true;
-      G.modal = wrappedM;
-    }
-
-    if (typeof G.closeModal === 'function' && !G.closeModal._mxmWrapped) {
-      const origC = G.closeModal;
-      const wrappedC = function () {
-        if (typeof document !== 'undefined') {
-          const m = document.getElementById('modal');
-          if (m) m.classList.remove('mxm-m');
-        }
-        return origC.apply(this, arguments);
-      };
-      wrappedC._mxmWrapped = true;
-      G.closeModal = wrappedC;
     }
   }
 

@@ -122,30 +122,26 @@ function openFish(){
   mgfStop();
   const L=mgfCats().sort((a,b)=>mgfWet(b)-mgfWet(a)),c=L.find(x=>String(x.uid)===String(MF.sel))||L[0]||null;
   const s=mgSt('fish'),left=mgLeft('fish'),b=s.b,F=MGF.fish;
-  const opts=L.map(x=>'<option value="'+x.uid+'"'+(x===c?' selected':'')+'>'+esc(x.name)+(mgfWet(x)?' 💧':'')+'</option>').join('');
-  mgModal(mgBackBtn()+'<h3>🎣 Câu cá</h3><p class="mgf-how">Thả câu, chờ phao giật mạnh rồi mới bấm. Sau đó bé giữ chặt dây, bạn bấm đúng lúc kim chạy vào vùng xanh để kéo cá lên; cá càng hiếm vùng xanh càng nhỏ, kim càng nhanh.</p>'+
-    '<div class="mgf-left'+(left?'':' none')+'">Ván có thưởng hôm nay: còn <b>'+left+' / '+mgDaily('fish')+'</b></div>'+
-    '<div class="mgf-pick"><span id="mgfpv">'+faceTag(c?lk0(c):'muop',{sz:'m'})+'</span>'+
-      (L.length?'<label>Bé đi câu <select id="mgfsel" onchange="mgfSel(this.value)">'+opts+'</select></label>':'<span>Các bé đều vắng nhà, bé mèo hàng xóm đi câu cùng bạn.</span>')+
-      '<small id="mgfwet">'+(mgfWet(c)?'💧 Bé thích nước: vùng xanh rộng hơn 20%.':'Bé thích nước có vùng xanh rộng hơn 20%.')+'</small></div>'+
-    '<div class="mgf-list">'+F.map((f,i)=>'<span data-tip="'+esc(f.n+': '+mgfGain(i)+(left?'':' (ván có thưởng)'))+'">'+mgfIc(i)+'<small>'+f.n+'</small></span>').join('')+'</div>'+
-    '<small class="mgf-note">Kỷ lục: '+(b.n!=null?b.n+' con một ván':'chưa có')+(b.r!=null?' · hiếm nhất: '+F[b.r].n:'')+'.'+
-      (left?' Mỗi ván '+MGF.casts+' lần thả; bỏ giữa chừng thì mất lượt có thưởng.':' Hết ván có thưởng hôm nay, chơi vui không có thưởng; lượt mới lúc 0 giờ.')+'</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:8px"><button class="on" onclick="mgfGo()">🎣 Bắt đầu'+(left?'':' (chơi vui)')+'</button></div>');
+  const opts=L.map(x=>'<option value="'+x.uid+'"'+(x===c?' selected':'')+'>'+esc(x.name)+(mgfWet(x)?' · thích nước':'')+'</option>').join('');
+  mgLobby('fish',{how:'Thả câu, chờ phao giật mạnh rồi mới bấm. Sau đó bấm đúng lúc kim chạy vào vùng xanh để kéo cá lên; cá càng hiếm vùng xanh càng nhỏ, kim càng nhanh.',
+    best:b.n!=null?b.n+' con một ván':null,stat:(b.r!=null?'Cá hiếm nhất: '+F[b.r].n+'. ':'')+(s.n?'Đã chơi '+fN(s.n)+' ván, kiếm được '+fN(s.xu)+' xu.':''),go:'mgfGo()',keys:[['Space','Thả, giật, kéo']],
+    body:'<div class="ucard mg-pick"><span id="mgfpv">'+faceTag(c?lk0(c):'muop',{sz:'m'})+'</span><div class="mg-pk">'+
+      (L.length?'<label class="u-sub">Bé đi câu <select id="mgfsel" onchange="mgfSel(this.value)">'+opts+'</select></label>':'<span class="u-sub">Các bé đều vắng nhà, bé mèo hàng xóm đi câu cùng bạn.</span>')+
+      '<div class="urow" id="mgfwet">'+mgfWetChip(c)+uChip(MGF.casts+' lần thả')+'</div></div></div>'+
+      '<div class="mgf-list">'+F.map((f,i)=>'<span tabindex="0" data-tip="'+esc(f.n+': '+mgfGain(i)+(left?'':' (ván có thưởng)'))+'">'+mgfIc(i)+'<span class="u-cap">'+f.n+'</span></span>').join('')+'</div>'});
   MF.sel=c?c.uid:null;
 }
 function mgfSel(v){
   const c=mgfCats().find(x=>String(x.uid)===String(v));if(!c)return;MF.sel=c.uid;
   const pv=$('mgfpv'),w=$('mgfwet');if(pv)pv.innerHTML=faceTag(lk0(c),{sz:'m'});
-  if(w)w.innerHTML=emo(mgfWet(c)?'💧 Bé thích nước: vùng xanh rộng hơn 20%.':'Bé thích nước có vùng xanh rộng hơn 20%.');
+  if(w)w.innerHTML=mgfWetChip(c)+uChip(MGF.casts+' lần thả');
 }
+function mgfWetChip(c){return mgfWet(c)?uChip(uIc('drop',16)+'Vùng xanh +20%','ok','Bé thích nước: vùng xanh rộng hơn 20%.'):uChip('Vùng xanh thường','','Bé thích nước có vùng xanh rộng hơn 20%.')}
 function mgfGo(){
   const G=mgfStart(MF.sel);if(!G){toast('Chưa bắt đầu được ván này.',{icon:'🎣'});return}
   mgfClr();Object.assign(MF,{G,st:'idle',res:[],last:-1});MF.sel=G.uid;
   const cat=S.cats.find(x=>x.uid===G.uid);
-  mgModal('<div class="mgf-hd"><b>🎣 Câu cá'+(G.rew?'':' · chơi vui')+(G.wet?' · 💧':'')+'</b><span>Lần <b id="mgfk">1</b>/'+MGF.casts+'</span><span class="mgf-slots" id="mgfslots"></span>'+
-      '<button class="sm" onclick="mgfQuit()">Bỏ ván</button></div>'+
-    '<div class="mgf-sc" id="mgfsc" data-st="idle" onpointerdown="mgfTap(event)">'+
+  mgPlay('fish','<div class="mgf-sc" id="mgfsc" data-st="idle" onpointerdown="mgfTap(event)">'+
       '<div class="mgf-water"></div><div class="mgf-bank"></div>'+
       '<span class="mgf-fx" id="mgffx" aria-hidden="true"><span class="mgf-sh" id="mgfsh"></span><span class="mgf-rp"></span><span class="mgf-rp"></span><i></i><i></i><i></i></span>'+
       '<svg class="mgf-ln" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="mgf-rod" id="mgfrod" d="'+MGF_ROD+'"/><path class="mgf-str" id="mgfstr" d="'+MGF_STR+'"/></svg>'+
@@ -154,7 +150,9 @@ function mgfGo(){
     '</div>'+
     '<div class="mgf-bar" id="mgfbar"><span class="mgf-zone" id="mgfzone"></span><span class="mgf-ndl" id="mgfndl"></span></div>'+
     '<div class="mgf-msg" id="mgfmsg" aria-live="polite">Bấm Thả câu (hoặc phím Space) để bắt đầu.</div>'+
-    '<button class="on mgf-btn" id="mgfbtn" onpointerdown="mgfTap(event)" onclick="if(event.detail===0)mgfTap(event)"></button>');
+    '<div class="mg-go"><button type="button" class="btn-p mgf-btn" id="mgfbtn" onpointerdown="mgfTap(event)" onclick="if(event.detail===0)mgfTap(event)"></button></div>',
+    {rew:G.rew,quit:'mgfQuit()',keys:[['Space','Thả, giật, kéo']],
+    hud:[uChip('Lần <b id="mgfk" class="u-num">1</b>/'+MGF.casts),'<span class="mgf-slots" id="mgfslots"></span>'].concat(G.wet?[uChip(uIc('drop',16)+'+20%','ok','Bé thích nước: vùng xanh rộng hơn 20%.')]:[])});
   mgfUI();
 }
 function mgfUI(msg){
@@ -162,8 +160,8 @@ function mgfUI(msg){
   sc.dataset.st=MF.st;
   if(msg!=null)$('mgfmsg').textContent=msg;
   $('mgfk').textContent=Math.min(MGF.casts,G.k+(MF.st==='show'?0:1));
-  $('mgfbtn').innerHTML=emo({idle:'🎣 Thả câu',wait:'Giật cần',bite:'Giật cần!',reel:'Kéo!',show:'…'}[MF.st]||'');
-  let h='';for(let j=0;j<MGF.casts;j++){const r=MF.res[j];h+=r==null?'<span class="mgf-sl"></span>':r<0?'<span class="mgf-sl miss">✖</span>':'<span class="mgf-sl">'+mgfIc(r)+'</span>'}
+  $('mgfbtn').textContent={idle:'Thả câu',wait:'Giật cần',bite:'Giật cần!',reel:'Kéo!',show:'…'}[MF.st]||'';
+  let h='';for(let j=0;j<MGF.casts;j++){const r=MF.res[j];h+=r==null?'<span class="mgf-sl"></span>':r<0?'<span class="mgf-sl miss" aria-label="Hụt">✕</span>':'<span class="mgf-sl">'+mgfIc(r)+'</span>'}
   $('mgfslots').innerHTML=h;
   $('mgfgot').innerHTML=MF.st==='show'&&MF.last>=0?mgfIc(MF.last):'';
   $('mgfbar').classList.toggle('on',MF.st==='reel');
@@ -210,12 +208,10 @@ function mgfRes(i,msg){
 function mgfFin(){
   const G=MF.G;if(!G)return;mgfClr();const r=G.r;MF.G=null;MF.st='';if(!r)return;
   mgfSfx(r.coins?'coin':'ok');
-  const F=MGF.fish,food=Object.keys(r.food).map(k=>'+'+r.food[k]+' '+FOOD[k].ic+' '+FOOD[k].n).join(' · ');
-  mgModal('<h3>🎣 Hết lượt thả</h3><div class="mgf-catch">'+(r.n?G.got.map(mgfIc).join(''):'<span class="dim">Chưa câu được con nào.</span>')+'</div>'+
-    '<p>Câu được <b>'+r.n+' / '+MGF.casts+'</b> con'+(r.top>=0?' · hiếm nhất: '+F[r.top].n:'')+(r.bestN||r.bestR?' · <b>Kỷ lục mới!</b>':'')+'</p>'+
-    (G.rew?'<div class="mgf-win">+🪙 '+fN(r.coins)+(food?'<br>'+food:'')+'</div>'+(food?'<small class="mgf-note">Thức ăn đã vào kho thức ăn, dùng khi cho ăn.</small>':''):'<p class="dim">Ván chơi vui, không có thưởng.</p>')+
-    '<small class="mgf-note">Còn '+mgLeft('fish')+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mgfGo()">🔁 Chơi lại</button><button onclick="openFish()">‹ Quay về</button></div>');
+  const F=MGF.fish,food=Object.keys(r.food).map(k=>uChip('+'+r.food[k]+' '+FOOD[k].n,'ok','Thức ăn đã vào kho thức ăn, dùng khi cho ăn.')).join('');
+  mgResult('fish',{t:'Hết lượt thả',line:'Câu được <b class="u-num">'+r.n+'/'+MGF.casts+'</b> con'+(r.top>=0?' · hiếm nhất: '+F[r.top].n:''),
+    coins:G.rew?r.coins:null,extra:G.rew?food:'',best:r.bestN||r.bestR,
+    body:'<div class="mgf-catch">'+(r.n?G.got.map(mgfIc).join(''):'<span class="u-sub">Chưa câu được con nào.</span>')+'</div>',again:'mgfGo()',back:'openFish()'});
   if(r.coins&&typeof renderTop==='function')renderTop();
 }
 const mgfQuit=()=>mgQuit('🎣',()=>MF.G,openFish,mgfPause,()=>{if(MF.st==='reel'){MF.t=0;MF.raf=requestAnimationFrame(MF.step)}});

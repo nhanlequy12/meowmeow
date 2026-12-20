@@ -4,7 +4,7 @@
    - Nút 📷 (#photob) gắn vào cột nút phóng to (#zoomb) ở góc trên phải khung phòng, chỉ hiện từ cấp PHOTO_LV, tắt khi đang Sắp xếp đồ.
    - Bấm máy (photoShoot): chớp màn trập, vẽ lại phòng một lần không có mũi tên cuộn và viền sáng của bé đang theo dõi (phGrab),
      thu nhỏ theo hệ số nguyên, không làm mượt; ảnh chụp trạng thái các bé đang thấy trong khung (phSnap) để xét sticker (phMatch).
-   - Album (#phalb, openAlbum): lưới ảnh khung polaroid, lọc Yêu thích, xem lớn, ‹ ›, đặt yêu thích, tải về (PNG có khung, ngày giờ,
+   - Album (openAlbum, cửa sổ chung uwOpen id 'album' của js/ui-kit.js; closeAlbum đóng): lưới ảnh khung polaroid, lọc Yêu thích, xem lớn, ‹ ›, đặt yêu thích, tải về (PNG có khung, ngày giờ,
      tên phòng, tên các bé), xóa (bấm hai lần). Tab Sticker: sổ sticker theo trang, ô chưa có là bóng đen kèm gợi ý.
    - Sổ tay thêm chương "Chụp ảnh và sổ sticker"; mẹo lần đầu trỏ vào nút 📷; Admin có thẻ thử. */
 const PA={tab:'ph',f:'all',v:null,pg:'day',del:0,tmp:null};
@@ -108,60 +108,56 @@ function phThumb(rec,saved){
   w.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>{b.remove();if(!saved&&PA.tmp===rec&&!phOn()&&rec._u){try{URL.revokeObjectURL(rec._u)}catch(e){}rec._u=null;PA.tmp=null}},400)},PHC.thumbMs);
 }
 
-/* ---------- album ---------- */
-const phOn=()=>{const e=$('phalb');return !!(e&&e.classList.contains('on'))};
-function phRoot(){
-  let e=$('phalb');if(e)return e;
-  e=document.createElement('div');e.id='phalb';e.setAttribute('role','dialog');e.setAttribute('aria-label','Album ảnh');
-  e.innerHTML='<div class="ph-book"><div class="ph-hd"><div class="ph-tabs"></div><button class="ph-x" aria-label="Đóng album" onclick="closeAlbum()">✕</button></div><div class="ph-body"></div></div>';
-  e.addEventListener('pointerdown',ev=>{if(ev.target===e)closeAlbum()});
-  document.body.appendChild(e);return e;
+/* ---------- album: cửa sổ chung uwOpen (id 'album'), hai tab Ảnh và Sticker; xem lớn không có tab để phím ← → lật ảnh ---------- */
+const phOn=()=>typeof uwIs==='function'&&uwIs('album');
+// icon sticker: emoji đã có icon pixel thì để cửa sổ chung đổi; chưa có thì giữ hình qua thuộc tính (cửa sổ chung bỏ emoji trong chữ)
+const phIc=e=>{const k=String(e||'').replace(/\uFE0F/g,'');return EMO_IC[e]||EMO_IC[k]||UK_EMO[e]||UK_EMO[k]?e:'<i class="ph-em" data-e="'+esc(e)+'" aria-hidden="true"></i>'};
+function phOpts(){
+  if(PA.v&&!phCur())PA.v=null;
+  const c=phCount(),v=PA.tab==='ph'&&PA.v;
+  return {tabs:v?null:[{id:'ph',t:'Ảnh',n:PHDB.list().length+'/'+PHC.max},{id:'st',t:'Sticker',n:c.got+'/'+c.all}],tab:PA.tab,
+    keys:v&&PA.v!=='tmp'&&phShown().length>1?[['←/→','Ảnh trước, sau']]:null};
 }
 function openAlbum(v,tabk){
   if(!photoOpen()){toast('Album ảnh mở từ cấp '+PHOTO_LV+'.',{type:'warn'});return}
-  const e=phRoot();PA.tab=tabk||'ph';PA.v=v||null;PA.del=0;
-  e.classList.add('on');if(typeof hideTip==='function')hideTip();
-  PHDB.ready.then(phDraw);
+  PA.tab=tabk||'ph';PA.v=v||null;PA.del=0;if(typeof hideTip==='function')hideTip();
+  PHDB.ready.then(()=>uwOpen(Object.assign({id:'album',ic:'camera',title:'Album ảnh',cls:'phw',
+    body:()=>PA.tab==='st'?phBook():PA.v?phView():phGrid(),onTab:k=>{PA.tab=k;PA.v=null;PA.del=0},onClose:phClosed},phOpts())));
 }
-function closeAlbum(){const e=$('phalb');if(e)e.classList.remove('on');PA.v=null;PA.del=0;if(PA.tmp&&PA.tmp._u){URL.revokeObjectURL(PA.tmp._u)}PA.tmp=null}
-addEventListener('keydown',ev=>{if(!phOn()||$('modal').style.display==='flex')return;
-  if(ev.key==='Escape'){if(PA.v){PA.v=null;PA.del=0;phDraw()}else closeAlbum()}
-  else if(PA.v&&PA.v!=='tmp'&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight'))phNav(ev.key==='ArrowLeft'?-1:1)});
+function phClosed(){PA.v=null;PA.del=0;if(PA.tmp&&PA.tmp._u){try{URL.revokeObjectURL(PA.tmp._u)}catch(e){}}PA.tmp=null}
+function closeAlbum(){if(phOn())closeModal()}
+addEventListener('keydown',ev=>{if(!phOn()||PA.tab!=='ph'||!PA.v||PA.v==='tmp'||ev.ctrlKey||ev.altKey||ev.metaKey)return;
+  if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();phNav(ev.key==='ArrowLeft'?-1:1)}});
 const phShown=()=>PHDB.list().filter(r=>PA.f!=='fav'||r.fav);
-function phTabs(){
-  const c=phCount(),n=PHDB.list().length;
-  return '<button class="'+(PA.tab==='ph'?'on':'')+'" onclick="phTab(\'ph\')">📷 Ảnh <small>'+n+'</small></button>'+
-    '<button class="'+(PA.tab==='st'?'on':'')+'" onclick="phTab(\'st\')">🏷️ Sticker <small>'+c.got+'/'+c.all+'</small></button>';
-}
-function phTab(k){PA.tab=k;PA.v=null;PA.del=0;phDraw()}
-function phDraw(){
-  const e=phRoot();if(!phOn())return;
-  e.querySelector('.ph-tabs').innerHTML=emo(phTabs());
-  const b=e.querySelector('.ph-body');
-  b.innerHTML=emo(PA.tab==='st'?phBook():PA.v?phView():phGrid());
-  b.scrollTop=0;
-}
+function phDraw(){if(!phOn())return;Object.assign(UW.o,phOpts());uwDraw(1)}
+const phFil=k=>{PA.f=k;phDraw()},phBack=()=>{PA.v=null;PA.del=0;phDraw()},phPg=k=>{PA.pg=k;phDraw()};
+function phSnapNow(){if(tab!=='home'||edit)return;closeModal();photoShoot()}
 function phGrid(){
-  const L=PHDB.list(),S2=phShown(),by=PHDB.bytes(),fv=L.filter(r=>r.fav).length;
-  const head='<div class="ph-bar"><span class="ph-cap">'+L.length+'/'+PHC.max+' ảnh · '+phMB(by)+'/'+PHC.mb+' MB'+(PHDB.mem?' · <b class="ph-warn" data-tip="Máy này không cho lưu ảnh lâu dài: ảnh mất khi tắt game.">chỉ lưu tạm</b>':'')+'</span>'+
-    '<span class="ph-fil"><button class="sm'+(PA.f==='all'?' on':'')+'" onclick="PA.f=\'all\';phDraw()">Tất cả</button><button class="sm'+(PA.f==='fav'?' on':'')+'" onclick="PA.f=\'fav\';phDraw()">⭐ Yêu thích <small>'+fv+'</small></button></span></div>';
-  if(!S2.length)return head+'<div class="ph-empty">'+(L.length?'Chưa có ảnh yêu thích. Mở một ảnh rồi bấm ⭐ để đánh dấu.':'Chưa có ảnh nào.<br>Bấm 📷 ở góc khung phòng để chụp các bé. Chụp đúng khoảnh khắc đặc biệt thì nhận sticker!')+'</div>';
-  return head+'<div class="ph-grid">'+S2.map((r,i)=>'<button class="ph-pol" style="--r:'+((i%5)-2)*.6+'deg" onclick="phOpenV(\''+r.id+'\')" aria-label="Ảnh '+esc(r.rn)+' '+phDate(r.t)+'">'+
-    '<img alt="" loading="lazy" src="'+phUrl(r)+'"><span class="ph-pc">'+esc(r.rn)+'<small>'+phDate(r.t)+'</small></span>'+(r.fav?'<i class="ph-fv">⭐</i>':'')+(r.nw&&r.nw.length?'<i class="ph-sk">'+r.nw.map(k=>PH_STK_BY[k]?PH_STK_BY[k].ic:'').join('')+'</i>':'')+'</button>').join('')+'</div>';
+  const L=PHDB.list(),S2=phShown(),by=PHDB.bytes(),fv=L.filter(r=>r.fav).length,can=tab==='home'&&!edit;
+  const f=(k,t)=>'<button type="button" class="btn-t" aria-pressed="'+(PA.f===k)+'" onclick="phFil(\''+k+'\')">'+t+'</button>';
+  const head='<div class="ph-bar"><div class="urow">'+uChip('<span class="u-num">'+L.length+'/'+PHC.max+'</span> ảnh')+uChip('<span class="u-num">'+phMB(by)+'/'+PHC.mb+'</span> MB')+
+      (PHDB.mem?uChip('Chỉ lưu tạm','alert','Máy này không cho lưu ảnh lâu dài: ảnh mất khi tắt game.'):'')+'</div>'+
+    '<div class="urow ph-fil" role="group" aria-label="Lọc ảnh">'+f('all','Tất cả')+f('fav',uIc('star',16)+'Yêu thích <span class="u-num">'+fv+'</span>')+'</div>'+
+    uBtn(uIc('camera',16)+'Chụp ảnh','phSnapNow()','p',{dis:can?'':(edit?'Đang sắp xếp đồ: bấm Xong rồi chụp.':'Mở tab Phòng để chụp ảnh.')})+'</div>';
+  if(!S2.length)return head+'<p class="u-sub ph-empty">'+(L.length?'Chưa có ảnh yêu thích. Mở một ảnh rồi bấm Yêu thích để đánh dấu.':'Chưa có ảnh nào. Chụp các bé ở tab Phòng; chụp đúng khoảnh khắc đặc biệt thì nhận sticker.')+'</p>';
+  return head+'<div class="ph-grid">'+S2.map((r,i)=>'<button type="button" class="ph-pol" style="--r:'+((i%5)-2)*.6+'deg" onclick="phOpenV(\''+r.id+'\')" aria-label="Ảnh '+esc(r.rn)+' '+phDate(r.t)+'">'+
+    '<img alt="" loading="lazy" src="'+phUrl(r)+'"><span class="ph-pc">'+esc(r.rn)+'<span class="u-cap">'+phDate(r.t)+'</span></span>'+(r.fav?'<i class="ph-fv">'+uIc('star',16)+'</i>':'')+
+    (r.nw&&r.nw.length?'<i class="ph-sk">'+r.nw.map(k=>PH_STK_BY[k]?phIc(PH_STK_BY[k].ic):'').join('')+'</i>':'')+'</button>').join('')+'</div>';
 }
 function phOpenV(id){PA.v=id;PA.del=0;phDraw()}
 function phCur(){return PA.v==='tmp'?PA.tmp:PHDB.get(PA.v)}
 function phNav(d){const L=phShown(),i=L.findIndex(r=>r.id===PA.v);if(i<0||!L.length)return;PA.v=L[(i+d+L.length)%L.length].id;PA.del=0;phDraw()}
 function phView(){
   const r=phCur();if(!r){PA.v=null;return phGrid()}
-  const tmp=PA.v==='tmp',L=phShown(),i=L.findIndex(x=>x.id===r.id),u=tmp?r._u:phUrl(r);
-  const stk=(r.stk||[]).filter(k=>PH_STK_BY[k]).map(k=>'<span class="ph-chip'+((r.nw||[]).includes(k)?' nw':'')+'" data-tip="'+esc(PH_STK_BY[k].h)+'">'+PH_STK_BY[k].ic+' '+esc(PH_STK_BY[k].n)+((r.nw||[]).includes(k)?' <b>mới</b>':'')+'</span>').join('');
+  const tmp=PA.v==='tmp',L=phShown(),i=L.findIndex(x=>x.id===r.id),u=tmp?r._u:phUrl(r),nw=r.nw||[];
+  const stk=(r.stk||[]).filter(k=>PH_STK_BY[k]).map(k=>{const s=PH_STK_BY[k],n=nw.includes(k);return uChip(phIc(s.ic)+esc(s.n)+(n?' <b>mới</b>':''),n?'rw':'',s.h)}).join('');
   return '<div class="ph-view">'+
-    '<div class="ph-vbar"><button class="sm" onclick="PA.v=null;PA.del=0;phDraw()">‹ Quay về</button>'+(tmp?'<span class="ph-warn">Chưa lưu vào album</span>':L.length>1?'<span class="ph-nav"><button class="sm" aria-label="Ảnh trước" onclick="phNav(-1)">◀</button><small>'+(i+1)+'/'+L.length+'</small><button class="sm" aria-label="Ảnh sau" onclick="phNav(1)">▶</button></span>':'')+'</div>'+
-    '<figure class="ph-big"><img alt="Ảnh phòng '+esc(r.rn)+'" src="'+u+'" style="aspect-ratio:'+r.w+'/'+r.h+'"><figcaption><b>📷 '+esc(r.rn)+'</b><span>'+phDate(r.t)+'</span><span class="ph-nm">🐾 '+esc(phNames(r.names,6))+'</span></figcaption></figure>'+
-    (stk?'<div class="ph-chips">'+stk+'</div>':'')+
-    '<div class="ph-act">'+(tmp?'':'<button onclick="phFav()">'+(r.fav?'⭐ Bỏ yêu thích':'☆ Yêu thích')+'</button>')+
-      '<button onclick="phDown()">⬇ Tải về</button>'+(tmp?'':'<button class="'+(PA.del?'bad':'')+'" onclick="phDel()">'+(PA.del?'🗑 Bấm lần nữa để xóa':'🗑 Xóa')+'</button>')+'</div></div>';
+    '<div class="ph-vbar">'+uBtn('‹ Quay về','phBack()','t')+(tmp?uChip('Chưa lưu vào album','alert'):L.length>1?'<span class="ph-nav">'+
+      uBtn('‹','phNav(-1)','s',{attr:'aria-label="Ảnh trước"'})+'<span class="u-num">'+(i+1)+'/'+L.length+'</span>'+uBtn('›','phNav(1)','s',{attr:'aria-label="Ảnh sau"'})+'</span>':'')+'</div>'+
+    '<figure class="ph-big"><img alt="Ảnh phòng '+esc(r.rn)+'" src="'+u+'" style="aspect-ratio:'+r.w+'/'+r.h+'"><figcaption><b>'+esc(r.rn)+'</b><span>'+phDate(r.t)+'</span><span class="ph-nm">'+esc(phNames(r.names,6))+'</span></figcaption></figure>'+
+    (stk?'<div class="urow ph-chips">'+stk+'</div>':'')+
+    '<div class="urow ph-act">'+(tmp?'':uBtn(uIc('star',16)+(r.fav?'Bỏ yêu thích':'Yêu thích'),'phFav()','s',{attr:'aria-pressed="'+!!r.fav+'"'}))+
+      uBtn('Tải về','phDown()','p')+(tmp?'':uBtn(uIc('trash',16)+(PA.del?'Bấm lần nữa để xóa':'Xóa'),'phDel()','s',{cls:PA.del?'ph-armed':''}))+'</div></div>';
 }
 function phFav(){const r=phCur();if(!r||PA.v==='tmp')return;PHDB.patch(r.id,{fav:r.fav?0:1}).then(phDraw,phDraw)}
 function phDel(){
@@ -210,16 +206,18 @@ async function phDown(){
 /* ---------- sổ sticker ---------- */
 function phBook(){
   const p=phS(),c=phCount(),pg=PH_PAGES.find(x=>x.id===PA.pg)||PH_PAGES[0],pp=phPage(pg.id);
-  const tabs=PH_PAGES.map(x=>{const q=phPage(x.id);return '<button class="sm'+(x.id===pg.id?' on':'')+'" onclick="PA.pg=\''+x.id+'\';phDraw()">'+x.ic+' '+esc(x.n)+' <small>'+(q.done?'✓':q.got+'/'+q.all)+'</small></button>'}).join('');
+  const tabs=PH_PAGES.map(x=>{const q=phPage(x.id),on=x.id===pg.id;
+    return '<button type="button" class="btn-t'+(q.done?' is-done':'')+'" aria-pressed="'+on+'" onclick="phPg(\''+x.id+'\')">'+phIc(x.ic)+esc(x.n)+' <span class="u-num">'+q.got+'/'+q.all+'</span></button>'}).join('');
   const cells=PH_STK.filter(k=>k.pg===pg.id).map((k,i)=>{
     const g=p.st[k.id];
-    if(!g)return '<div class="ph-st no" tabindex="0" data-tip="'+esc(k.h)+'"><i class="ph-sic">'+k.ic+'</i><b>???</b><small>'+esc(k.h)+'</small></div>';
+    if(!g)return '<div class="ph-st no" tabindex="0" data-tip="'+esc(k.h)+'"><i class="ph-sic">'+phIc(k.ic)+'</i><b>???</b><span class="u-cap">'+esc(k.h)+'</span></div>';
     const has=g.p&&PHDB.get(g.p);
-    return '<button class="ph-st got" style="--r:'+(((i*7)%5)-2)*2+'deg" onclick="phStk(\''+k.id+'\')" data-tip="'+esc(k.h)+(has?' Bấm để xem ảnh.':'')+'"><i class="ph-sic">'+k.ic+'</i><b>'+esc(k.n)+'</b><small>'+phDate(g.t).slice(0,10)+(has?' · 📷':'')+'</small></button>';
+    return '<button type="button" class="ph-st got" style="--r:'+(((i*7)%5)-2)*2+'deg" onclick="phStk(\''+k.id+'\')" data-tip="'+esc(k.h)+(has?' Bấm để xem ảnh.':'')+'"><i class="ph-sic">'+phIc(k.ic)+'</i><b>'+esc(k.n)+'</b><span class="u-cap">'+phDate(g.t).slice(0,10)+(has?' · có ảnh':'')+'</span></button>';
   }).join('');
-  return '<div class="ph-bar"><span class="ph-cap">Sticker '+c.got+'/'+c.all+' · mỗi sticker mới +'+PHC.coin+' xu · đủ một trang +'+PHC.page+' vé · đủ cả sổ thêm +'+PHC.book+' vé'+(p.all?' ✓':'')+'</span></div>'+
-    '<div class="ph-pgs">'+tabs+'</div><div class="ph-stg">'+cells+'</div>'+
-    '<div class="ph-foot">'+(p.pg[pg.id]?'🎟 Đã nhận thưởng trang này':'🎟 Đủ '+pp.all+' sticker trang này: +'+PHC.page+' vé (còn '+(pp.all-pp.got)+')')+'</div>';
+  return '<div class="urow ph-bar">'+uChip('Sticker <span class="u-num">'+c.got+'/'+c.all+'</span>')+uChip(uIc('coin',16)+'+'+PHC.coin+' mỗi sticker mới','rw')+
+      uChip(uIc('ticket',16)+'+'+PHC.page+' vé mỗi trang','rw')+uChip(uIc('ticket',16)+'+'+PHC.book+' vé khi đủ sổ'+(p.all?' (đã nhận)':''),p.all?'ok':'rw')+'</div>'+
+    '<div class="urow ph-pgs" role="group" aria-label="Trang sticker">'+tabs+'</div><div class="ph-stg">'+cells+'</div>'+
+    '<p class="u-sub ph-foot">'+(p.pg[pg.id]?'Đã nhận thưởng trang này.':'Đủ '+pp.all+' sticker trang này: +'+PHC.page+' vé (còn '+(pp.all-pp.got)+').')+'</p>';
 }
 function phStk(id){const g=phS().st[id];if(g&&g.p&&PHDB.get(g.p)){PA.tab='ph';PA.f='all';PA.v=g.p;PA.del=0;phDraw()}else toast('Ảnh nhận sticker này đã bị xóa hoặc không được lưu. Sticker vẫn giữ.',{icon:'🏷️',title:'Sổ sticker',key:'phnop'})}
 

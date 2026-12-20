@@ -5,18 +5,20 @@
    server.py). Máy chủ đọc bản lưu hợp lệ nó đang giữ (đã qua trọng tài), giữ ngày thăm từng nhà và sổ tem, nên sửa máy mình cũng không
    cày được. Xu, vé thưởng đi qua hàng lệnh chờ như quà quản trị viên (lệnh coins/tickets có thêm src:'fr', text), máy người chơi nhận ở
    lần đồng bộ kế tiếp; trọng tài tính đó là phần biết trước nên không từ chối bản lưu.
-   File này chỉ là giao diện: ô 👥 Bạn bè trên cùng (bọc renderTop), hộp thoại bốn mục Thăm nhà, Việc chung (js/coop.js), Xếp hạng, Sổ tem; màn xem nhà bạn vẽ
-   trên canvas riêng bằng drawBg, furnCv, catCv có sẵn (không đụng S, ents, camera của nhà mình); chương Sổ tay (net:1), mẹo lần đầu,
-   thẻ Admin. Bọc netApply để quà thăm nhà có thông báo riêng thay cho "Quản trị viên". Nạp sau js/garden-ui.js, trước js/tutorial.js.
-   CSS: css/friend.css. */
-const FR={lv:3,tab:'home',list:null,board:null,bk:'lv',home:null,rid:null,zoom:0,ents:[],raf:0,t0:0,last:0,rew:null};
+   File này chỉ là giao diện: ô 👥 Bạn bè trên cùng (bọc renderTop), cửa sổ chung uwOpen (js/ui-kit.js) id 'friend' bốn tab Thăm nhà,
+   Việc chung (js/coop.js), Xếp hạng, Sổ tem; màn xem nhà bạn là cửa sổ id 'frvisit' (tab là các phòng), vẽ trên canvas riêng bằng drawBg,
+   furnCv, catCv có sẵn (không đụng S, ents, camera của nhà mình); chương Sổ tay (net:1), mẹo lần đầu, thẻ Admin. Bọc netApply để quà
+   thăm nhà có thông báo riêng thay cho "Quản trị viên". Nạp sau js/garden-ui.js, trước js/tutorial.js. CSS: css/friend.css.
+   Vẽ tách khỏi tải: dữ liệu nằm ở FR.list (friend/list), FR.board (friend/board), CO (friend/coop), FR.home/FR.rew (friend/visit);
+   frWin(tab) mở cửa sổ từ dữ liệu đang có, frRedraw() vẽ lại, frShow() mở màn xem nhà từ FR.home. openFriends(tab) = frWin + tải. */
+const FR={lv:3,tab:'home',list:null,board:null,bk:'lv',home:null,rid:null,zoom:0,ents:[],raf:0,t0:0,last:0,rew:null,err:{},o:null};
 const frOn=()=>typeof NET!=='undefined'&&NET.on&&!!NET.pl&&!NET.moved;
 const frOpen=()=>frOn()&&S.level>=FR.lv;
 const frApi=(ep,o)=>api('friend/'+ep,Object.assign({id:NET.pl.id,tok:NET.pl.tok},o||{}));
-const frN=n=>(+n||0).toLocaleString('vi-VN');
+const frMe=()=>typeof NET!=='undefined'&&NET.pl?NET.pl.id:'';
 // khóa ngoại hình từ giống và màu lông (như lk của game.js) cho dữ liệu nhà bạn; giống không có trong game thì null
 const frKey=(sp,coat)=>{const s=SP[sp];if(!s)return null;return s.coats?sp+'~'+(coat&&ALLCOAT[coat]?coat:s.coats[0]):sp};
-const frFace=(sp,coat,sz)=>{const k=frKey(sp,coat);try{return k?faceTag(k,{sz:sz||'m'}):'<span class="fr-noface">🐱</span>'}catch(e){return '<span class="fr-noface">🐱</span>'}};
+const frFace=(sp,coat,sz)=>{const k=frKey(sp,coat),no='<span class="fr-noface">'+uIc('cat',32)+'</span>';try{return k?faceTag(k,{sz:sz||'m'}):no}catch(e){return no}};
 const frAgo=t=>{const s=Math.max(0,Date.now()/1000-t);return s<90?'vừa xong':s<3600?Math.round(s/60)+' phút trước':s<86400?Math.round(s/3600)+' giờ trước':Math.round(s/86400)+' ngày trước'};
 
 // mở khóa: chỉ có trên máy chủ chung nên chỉ thêm vào lộ trình khi biết đang chơi qua máy chủ
@@ -40,86 +42,117 @@ const frAgo=t=>{const s=Math.max(0,Date.now()/1000-t);return s<90?'vừa xong':s
   else return A0.apply(this,arguments);
 }}
 
-/* ---------- hộp thoại ---------- */
-// hộp thoại rộng hơn hộp thường; hộp khác mở đè lên thì bỏ lớp rộng và dừng vẽ nhà bạn
-{const M0=modal;modal=function(){$('modal').classList.remove('frw');frStop();return M0.apply(this,arguments)}}
-{const C0=closeModal;closeModal=function(){$('modal').classList.remove('frw');frStop();return C0.apply(this,arguments)}}
-function frModal(h){modal(h);$('modal').classList.add('frw')}
-function frTabs(){
-  const B=(k,t)=>'<button class="sm'+(FR.tab===k?' on':'')+'" onclick="openFriends(\''+k+'\')">'+t+'</button>',cr=typeof coRdy==='function'?coRdy():0;
-  return '<div class="fr-tabs">'+B('home','🏠 Thăm nhà')+(typeof coPage==='function'?B('coop','🤝 Việc chung'+(cr?' <span class="qbadge">'+cr+'</span>':'')):'')+B('rank','🏆 Xếp hạng')+B('stamp','📮 Sổ tem')+'</div>';
-}
+/* ---------- cửa sổ Bạn bè ---------- */
+// hộp khác mở đè hoặc đóng hộp thì vòng vẽ nhà bạn tự dừng (frStart xét uwIs); đóng thì dừng ngay
+{const C0=closeModal;closeModal=function(){frStop();return C0.apply(this,arguments)}}
 function frErr(e,again){
-  if(e&&e.code===403&&e.j&&e.j.err==='lv')return 'Máy chủ chưa nhận cấp mới của bạn. Đợi vài giây rồi mở lại.';
-  if(e&&e.code===409)return 'Hồ sơ đã chuyển sang máy khác.';
-  return 'Không tải được: '+esc(e&&e.message||'lỗi mạng')+(again?' <button class="sm" onclick="'+again+'">Thử lại</button>':'');
+  const t=e&&e.code===403&&e.j&&e.j.err==='lv'?'Máy chủ chưa nhận cấp mới của bạn. Đợi vài giây rồi mở lại.':
+    e&&e.code===409?'Hồ sơ đã chuyển sang máy khác.':'Không tải được: '+esc(e&&e.message||'lỗi mạng');
+  return '<p>'+t+'</p>'+(again?uBtn('Thử lại',again,'p'):'');
 }
 // gọi API; máy chủ chưa biết mình đã lên cấp 3 (bản lưu chưa đồng bộ) thì đồng bộ một lần rồi thử lại
 function frCall(ep,o){
   return frApi(ep,o).catch(e=>{if(e.code===403&&e.j&&e.j.err==='lv'&&S.level>=FR.lv&&typeof netSync==='function')return netSync().then(()=>frApi(ep,o));throw e});
 }
+function frTabList(){
+  const L=FR.list&&FR.list.players,left=L?L.filter(p=>!p.vis).length:0,T=FR.list&&FR.list.stamps,cr=typeof coRdy==='function'?coRdy():0;
+  return [{id:'home',t:'Thăm nhà',n:L?(L.length-left)+'/'+L.length:'',dot:left>0}]
+    .concat(typeof coPage==='function'?[{id:'coop',t:'Việc chung',dot:cr>0}]:[])
+    .concat([{id:'rank',t:'Xếp hạng'},{id:'stamp',t:'Sổ tem',n:T?T.total:'',dot:!!T&&(T.total>=T.set||T.kinds>=T.set)}]);
+}
+const frRes=()=>uChip(uIc('coin',16)+uN(S.coins),'rw','Xu hiện có')+uChip(uIc('ticket',16)+uN(S.tickets),'','Vé gacha');
+const frWait=()=>'<p class="fr-wait u-sub">Đang tải…</p>';
+function frBody(tab){
+  if(FR.err[tab])return '<div class="fr-err">'+FR.err[tab]+'</div>';
+  if(tab==='coop')return typeof CO!=='undefined'&&CO?coPage():frWait();
+  if(tab==='rank')return FR.board?frRank():frWait();
+  return !FR.list?frWait():tab==='stamp'?frStamps():frHome();
+}
+// mở cửa sổ từ dữ liệu đang có, không gọi máy chủ (dùng được với dữ liệu giả khi thử)
+function frWin(t){
+  if(t)FR.tab=t;
+  if(FR.tab==='coop'&&typeof coPage!=='function')FR.tab='home';
+  FR.o={id:'friend',ic:'town',title:'Bạn bè',res:frRes,tabs:frTabList(),tab:FR.tab,body:frBody,
+    onTab:id=>{FR.tab=id;FR.o.tabs=frTabList();if(frOn())frLoad(id)}};
+  uwOpen(FR.o);FR.tab=FR.o.tab;
+}
+function frRedraw(){if(!uwIs('friend')||!FR.o)return;FR.o.tabs=frTabList();uwDraw()}
+function frLoad(T){
+  FR.err[T]=null;
+  const p=T==='coop'?coLoad():T==='rank'?frCall('board').then(j=>{FR.board=j}):frCall('list').then(j=>{FR.list=j;renderTop()});
+  p.then(frRedraw).catch(e=>{FR.err[T]=frErr(e,"openFriends('"+T+"')");frRedraw()});
+}
 function openFriends(t){
   if(!frOn())return;
-  if(t)FR.tab=t;
   if(S.level<FR.lv){toast('Thăm nhà bạn mở ở cấp '+FR.lv+'.',{icon:'🔒',title:'Bạn bè'});return}
-  const head=()=>'<h3>👥 Bạn bè</h3>'+frTabs();
-  frModal(head()+'<div class="dim fr-wait">Đang tải…</div>');
-  if(FR.tab==='coop'&&typeof coLoad!=='function')FR.tab='home';
-  const T=FR.tab,p=T==='coop'?coLoad():FR.tab==='rank'?frCall('board').then(j=>{FR.board=j}):frCall('list').then(j=>{FR.list=j;renderTop()});
-  p.then(()=>{if(FR.tab!==T||!$('modal').classList.contains('frw'))return;frModal(head()+(FR.tab==='coop'?coPage():FR.tab==='rank'?frRank():FR.tab==='stamp'?frStamps():frHome()))})
-   .catch(e=>{if(FR.tab===T&&$('modal').classList.contains('frw'))frModal(head()+'<div class="fr-err">'+frErr(e,"openFriends()")+'</div>')});
+  frWin(t);frLoad(FR.tab);
+}
+// một hàng trong bảng xếp hạng (dùng chung với js/coop.js): v là HTML giá trị, act là nút cuối hàng
+function frRow(r,i,v,act){const me=r.id===frMe();
+  return '<div class="fr-row'+(me?' is-me':'')+(i<3?' is-top':'')+'"><span class="fr-rk u-num">'+(i<3?uIc('medal',16):'')+(i+1)+'</span>'+
+    '<span class="fr-face">'+frFace(r.sp,r.coat,'s')+'</span><span class="fr-cb"><b>'+esc(r.name)+(me?' <span class="u-cap">(bạn)</span>':'')+'</b>'+
+    '<span class="u-cap">Cấp '+r.lv+'</span></span><b class="fr-v u-num">'+v+'</b>'+(act||'')+'</div>';
 }
 
-/* ---------- mục Thăm nhà ---------- */
+/* ---------- tab Thăm nhà ---------- */
 function frHome(){
-  const j=FR.list,L=j.players,h=j.host;
-  const card=p=>'<div class="card fr-pl'+(p.vis?' vis':'')+'">'+
-    '<div class="fr-face">'+frFace(p.sp,p.coat)+'</div>'+
-    '<div class="g"><b>'+(p.online?'🟢 ':'')+esc(p.name)+'</b> <small class="dim">· Cấp '+p.lv+'</small><br>'+
-      '<small>🐱 '+p.ncat+' mèo · 5★ '+p.n5+' · 🏠 '+p.nr+' phòng'+(p.st?' · 📮 '+p.st+' tem':'')+'</small><br>'+
-      '<small class="dim">'+(p.online?'Đang chơi':'Chơi lần cuối '+frAgo(p.last))+'</small></div>'+
-    '<button class="sm'+(p.vis?'':' on')+'" onclick="frVisit(\''+p.id+'\')">'+(p.vis?'✓ Xem lại':'🚪 Ghé thăm')+'</button></div>';
-  const left=L.filter(p=>!p.vis).length;
-  return '<div class="fr-note">Mỗi ngày ghé mỗi nhà một lần: <b>+'+j.guest+' xu</b> và <b>1 tem</b> của chủ nhà. Chủ nhà cũng được ít xu. '+
-      (L.length?(left?'Hôm nay còn <b>'+left+'</b> nhà chưa ghé.':'Hôm nay bạn đã ghé hết các nhà!'):'')+'</div>'+
-    '<div class="fr-host">🏡 Nhà bạn đã đón <b>'+frN(h.n)+'</b> lượt khách'+(h.today?' · hôm nay '+h.today+' lượt có xu (tối đa '+h.max+')':'')+
-      (h.who&&h.who.length?'<br><small class="dim">Khách gần đây: '+h.who.slice().reverse().slice(0,6).map(w=>esc(w.nm)+' ('+frAgo(w.t)+')').join(', ')+'</small>':'')+'</div>'+
-    (L.length?L.map(card).join(''):'<div class="dim fr-empty">Chưa có ai khác trên máy chủ. Rủ bạn bè vào chơi cùng nhé!</div>');
+  const j=FR.list,L=j.players,h=j.host,left=L.filter(p=>!p.vis).length;
+  const who=h.who&&h.who.length?'Khách gần đây: '+h.who.slice().reverse().slice(0,6).map(w=>w.nm+' ('+frAgo(w.t)+')').join(', '):'Chưa có khách nào.';
+  const card=p=>'<button type="button" class="ucard is-tap fr-pl'+(p.vis?' is-vis':'')+'" onclick="frVisit(\''+p.id+'\')" aria-label="'+(p.vis?'Xem lại':'Ghé thăm')+' nhà '+esc(p.name)+'">'+
+    '<span class="fr-face">'+frFace(p.sp,p.coat)+'</span>'+
+    '<span class="fr-cb"><b class="fr-nm">'+esc(p.name)+'</b><span class="u-cap">Cấp '+p.lv+' · '+(p.online?'Đang chơi':'Chơi '+frAgo(p.last))+'</span>'+
+      '<span class="fr-chips">'+uChip(uIc('cat',16)+uN(p.ncat)+' mèo')+(p.n5?uChip(uIc('star',16)+p.n5+' bé 5★','rw'):'')+uChip(uIc('door',16)+p.nr+' phòng')+
+      (p.st?uChip(p.st+' tem','acc','Bạn đang có '+p.st+' tem của nhà này'):'')+'</span></span>'+
+    (p.vis?uChip(uIc('check',16)+'Đã ghé','ok'):uChip(uIc('door',16)+'Ghé thăm','acc'))+'</button>';
+  return '<div class="fr-sum">'+
+      '<div class="ucard fr-host" tabindex="0" data-tip="'+esc(who)+'">'+uIc('house',32)+'<span class="fr-cb"><b>Nhà bạn đã đón '+uN(h.n)+' lượt khách</b>'+
+        '<span class="u-cap">'+(h.today?'Hôm nay '+h.today+'/'+h.max+' lượt có xu':'Hôm nay chưa có khách')+'</span></span></div>'+
+      '<span class="fr-chips">'+uChip(uIc('coin',16)+'+'+uN(j.guest)+' xu và 1 tem mỗi nhà','rw','Mỗi ngày ghé mỗi nhà một lần: +'+j.guest+' xu và 1 tem của chủ nhà. Chủ nhà cũng được ít xu.')+
+        (L.length?uChip(left?'Còn '+left+' nhà chưa ghé':'Đã ghé hết hôm nay',left?'acc':'ok'):'')+'</span></div>'+
+    (L.length?'<div class="fr-grid">'+L.map(card).join('')+'</div>':'<p class="fr-empty u-sub">Chưa có ai khác trên máy chủ. Rủ bạn bè vào chơi cùng nhé!</p>');
 }
 
-/* ---------- màn xem nhà bạn ---------- */
+/* ---------- màn xem nhà bạn (cửa sổ 'frvisit') ---------- */
 function frVisit(hid){
   if(!frOn())return;
-  frModal('<h3>🚪 Đang sang nhà bạn…</h3><div class="dim fr-wait">Gõ cửa…</div>');
+  uwOpen({id:'frvisit',ic:'door',title:'Đang sang nhà bạn',body:'<p class="fr-wait u-sub">Gõ cửa…</p>'});
   frCall('visit',{host:hid}).then(j=>{
-    FR.home=j.home;FR.rew=j.rew;FR.zoom=0;
+    FR.home=j.home;FR.rew=j.rew;FR.zoom=0;FR.rid=null;
     if(FR.list){const p=FR.list.players.find(x=>x.id===hid);if(p){p.vis=true;if(j.rew)p.st=j.rew.stamp}FR.list.stamps=j.stamps}
-    const rs=FR.home.rooms.filter(r=>ROOM[r]),cnt=r=>FR.home.cats.filter(c=>c.room===r&&!c.away).length;
-    FR.rid=rs.slice().sort((a,b)=>cnt(b)-cnt(a))[0]||null;   // vào phòng đông mèo nhất trước
     frShow();renderTop();
     if(j.rew){S.st=S.st||{};S.st.frv=(S.st.frv||0)+1;if(typeof netSync==='function')setTimeout(netSync,300)}   // quà nằm trong hàng lệnh chờ: đồng bộ ngay để nhận
-  }).catch(e=>frModal('<h3>🚪 Thăm nhà bạn</h3><div class="fr-err">'+frErr(e)+'</div><div class="row" style="justify-content:center"><button class="sm" onclick="openFriends(\'home\')">‹ Quay về</button></div>'));
+  }).catch(e=>uwOpen({id:'frvisit',ic:'door',title:'Thăm nhà bạn',body:'<div class="fr-err">'+frErr(e)+'</div><div class="urow fr-vbar">'+uBtn('‹ Quay về','frBack()','p')+'</div>'}));
 }
-function frShow(){
-  const H=FR.home,rs=H.rooms.filter(r=>ROOM[r]),cats=H.cats.filter(c=>SP[c.sp]),here=cats.filter(c=>c.room===FR.rid&&!c.away);
-  const rb=r=>{const n=cats.filter(c=>c.room===r&&!c.away).length;return '<button class="sm'+(r===FR.rid?' on':'')+'" onclick="frRoom(\''+r+'\')">'+esc(ROOM[r].n)+(n?' <small>· '+n+'🐱</small>':'')+'</button>'};
+const frBack=()=>frOn()?openFriends('home'):frWin('home');
+const frCnt=r=>FR.home.cats.filter(c=>c.room===r&&!c.away&&SP[c.sp]).length;
+function frVisitBody(){
+  const H=FR.home,cats=H.cats.filter(c=>SP[c.sp]),n=FR.rid?frCnt(FR.rid):0,R=FR.rew;
   const best=cats.slice().sort((a,b)=>b.star-a.star||frRb(b)-frRb(a)||a.uid-b.uid).slice(0,8);
   const chip=c=>'<span class="fr-cat" data-tip="'+esc(SP[c.sp].n+(c.away?' · đang vắng nhà':' · '+(ROOM[c.room]?ROOM[c.room].n:'')))+'" tabindex="0">'+catTag(frKey(c.sp,c.coat),1)+'<span><b>'+esc(c.name)+'</b><br>'+starsOf(c.star,frRb(c))+'</span></span>';
-  const R=FR.rew;
-  frModal('<div class="fr-vh"><button class="sm" onclick="openFriends(\'home\')">‹ Quay về</button><h3>🏠 Nhà của '+esc(H.name)+' <small class="dim">· Cấp '+H.lv+(H.online?' · 🟢 đang chơi':'')+'</small></h3></div>'+
-    (R?'<div class="fr-rew">📮 Bạn nhận <b>1 tem nhà '+esc(H.name)+'</b> (đang có '+R.stamp+') và <b>+'+R.xu+' xu</b>. Chủ nhà cũng được ít xu vì có khách.</div>':
-      '<div class="fr-note">Hôm nay bạn đã ghé nhà này rồi. Mai quay lại để nhận tem mới nhé.</div>')+
-    (rs.length>1?'<div class="fr-rooms">'+rs.map(rb).join('')+'</div>':'')+
-    (FR.rid?'<div class="fr-view'+(FR.zoom?' zoom':'')+'"><canvas id="frcv" class="px" width="'+WORLD_W*4+'" height="'+VH*4+'"></canvas></div>'+
-      '<div class="row fr-vbar"><small class="dim">👀 Chỉ xem: không chạm, không cho ăn được. '+(here.length?here.length+' bé đang ở '+esc(ROOM[FR.rid].n)+'.':'Phòng này đang vắng.')+'</small>'+
-      '<button class="sm" onclick="frZoom()">'+(FR.zoom?'🔍 Thu nhỏ':'🔍 Phóng to')+'</button></div>':'<div class="dim">Nhà này chưa có phòng nào.</div>')+
-    '<div class="fr-sec"><b>⭐ Mèo nổi bật</b> <small class="dim">· '+cats.length+' bé cả nhà</small><div class="fr-cats">'+(best.length?best.map(chip).join(''):'<span class="dim">Chưa có bé nào.</span>')+'</div></div>');
+  return (R?'<div class="ucard fr-rew">'+uIc('gift',32)+'<span>Nhận <b>1 tem nhà '+esc(H.name)+'</b> (đang có '+R.stamp+') và <b>+'+uN(R.xu)+' xu</b>.</span></div>':
+      '<p class="u-sub fr-seen">Hôm nay bạn đã ghé nhà này. Mai quay lại để nhận tem mới.</p>')+
+    (FR.rid?'<div class="fr-view'+(FR.zoom?' zoom':'')+'"><canvas id="frcv" class="px" width="'+WORLD_W*4+'" height="'+VH*4+'"></canvas></div>':'<p class="u-sub">Nhà này chưa có phòng nào.</p>')+
+    '<div class="urow fr-vbar"><span class="u-cap" tabindex="0" data-tip="Chỉ xem được: không chạm hay cho ăn được.">'+
+      (FR.rid?(n?n+' bé đang ở '+esc(ROOM[FR.rid].n):esc(ROOM[FR.rid].n)+' đang vắng'):'')+'</span>'+
+      (FR.rid?uBtn(FR.zoom?'Thu nhỏ':'Phóng to','frZoom()','s',{attr:'id="frzb"'}):'')+uBtn('‹ Quay về','frBack()','p')+'</div>'+
+    '<h4 class="u-h fr-h">Mèo nổi bật <span class="u-cap">· '+cats.length+' bé cả nhà</span></h4>'+
+    '<div class="fr-cats">'+(best.length?best.map(chip).join(''):'<span class="u-sub">Chưa có bé nào.</span>')+'</div>';
+}
+// dựng từ FR.home (và FR.rew); FR.rid không hợp lệ thì vào phòng đông mèo nhất
+function frShow(){
+  const H=FR.home,rs=H.rooms.filter(r=>ROOM[r]);
+  if(rs.indexOf(FR.rid)<0)FR.rid=rs.slice().sort((a,b)=>frCnt(b)-frCnt(a))[0]||null;
+  if(!uwIs('frvisit')||!FR.vo||FR.vo.home!==H)uwOpen(FR.vo={id:'frvisit',home:H,ic:'house',title:'Nhà của '+esc(H.name),
+    res:()=>uChip('Cấp '+H.lv)+(H.online?uChip('Đang chơi','ok'):''),
+    tabs:rs.length>1?rs.map(r=>({id:r,t:esc(ROOM[r].n),n:frCnt(r)||''})):null,tab:FR.rid,body:frVisitBody,
+    onTab:id=>{FR.rid=id;frPlace();frStart()}});
+  else{FR.vo.tab=FR.rid;uwDraw()}
   frPlace();frStart();
 }
 const frRb=c=>{const ct=ALLCOAT[c.coat]||{};return RARE[c.coat]||ct.jewel||ct.form?1:0};
-function frRoom(r){FR.rid=r;frShow()}
-function frZoom(){FR.zoom=!FR.zoom;const v=document.querySelector('.fr-view');if(!v){frShow();return}v.classList.toggle('zoom',!!FR.zoom);
-  const b=document.querySelector('.fr-vbar button');if(b)b.textContent=FR.zoom?'🔍 Thu nhỏ':'🔍 Phóng to';if(FR.zoom)v.scrollLeft=(v.scrollWidth-v.clientWidth)/2}
+function frRoom(r){if(uwIs('frvisit')&&FR.vo&&FR.vo.tabs)uwTab(r);else{FR.rid=r;frShow()}}
+function frZoom(){FR.zoom=!FR.zoom;const v=document.querySelector('#mbox .fr-view');if(!v){frShow();return}v.classList.toggle('zoom',!!FR.zoom);
+  const b=$('frzb');if(b)b.textContent=FR.zoom?'Thu nhỏ':'Phóng to';if(FR.zoom)v.scrollLeft=(v.scrollWidth-v.clientWidth)/2}
 // chỗ đứng và dáng của từng bé: xác định theo mã bé nên mở lại vẫn y như cũ; khoảng một phần ba số bé đi dạo qua lại
 function frPlace(){
   const H=FR.home,list=H.cats.filter(c=>c.room===FR.rid&&!c.away&&SP[c.sp]);
@@ -128,7 +161,7 @@ function frPlace(){
     return {c,key:frKey(c.sp,c.coat),x,x0:x,y:FLOOR_MIN+4+(h>>>12)%(FLOOR_MAX-FLOOR_MIN-4),mode,flip:!!(h&1),ph:(h>>>20)%1000/1000*6,d:0}}).sort((a,b)=>a.y-b.y);
 }
 function frStop(){if(FR.raf)cancelAnimationFrame(FR.raf);FR.raf=0}
-function frStart(){frStop();FR.last=performance.now();const run=t=>{const cv=$('frcv');if(!cv||!cv.isConnected){FR.raf=0;return}
+function frStart(){frStop();FR.last=performance.now();const run=t=>{const cv=$('frcv');if(!cv||!cv.isConnected||!uwIs('frvisit')){FR.raf=0;return}
   const dt=Math.min(.2,(t-FR.last)/1000);if(dt>=1/15){FR.last=t;frStep(dt);frDraw(cv,t/1000)}FR.raf=requestAnimationFrame(run)};FR.raf=requestAnimationFrame(run)}
 function frStep(dt){FR.ents.forEach(e=>{if(e.mode!=='walk')return;const v=9*dt;e.x+=e.flip?v:-v;e.d+=v;
   if(e.x>Math.min(WORLD_W-20,e.x0+48)){e.x=Math.min(WORLD_W-20,e.x0+48);e.flip=false}else if(e.x<Math.max(20,e.x0-48)){e.x=Math.max(20,e.x0-48);e.flip=true}})}
@@ -160,39 +193,38 @@ function frCat(g,e,t,s){
     g.fillStyle='#c9961c';g.fillRect(nx-1,ny-1,tw+2,8);g.fillStyle='#fff3c4';g.fillRect(nx,ny,tw,6);g.fillStyle='#5a3a04';g.textBaseline='top';g.fillText(nm,nx+2,ny+.4)}
 }
 
-/* ---------- mục Xếp hạng ---------- */
-const FR_BK=[['lv','⬆ Cấp','Cấp'],['seen','📖 Loài đã gặp','loài'],['n5','⭐ Mèo 5★','bé 5★'],['ach','🏆 Thành tựu','thành tựu'],['cup','🏅 Cuộc thi hôm nay','điểm']];
+/* ---------- tab Xếp hạng ---------- */
+// [khóa bảng, nhãn, đơn vị, icon]
+const FR_BK=[['lv','Cấp','Cấp','sparkle'],['seen','Loài đã gặp','loài','book'],['n5','Mèo 5★','bé 5★','star'],['ach','Thành tựu','thành tựu','trophy'],['cup','Cuộc thi hôm nay','điểm','medal']];
 function frRank(){
   const j=FR.board,bs=FR_BK.filter(b=>j.boards[b[0]]);if(!j.boards[FR.bk])FR.bk='lv';
-  const B=j.boards[FR.bk],u=FR_BK.find(b=>b[0]===FR.bk),me=NET.pl.id;
-  const med=i=>i<3?['🥇','🥈','🥉'][i]:'<b class="fr-rk">'+(i+1)+'</b>';
-  const row=(r,i)=>'<div class="card fr-row'+(r.id===me?' me':'')+'">'+med(i)+'<div class="fr-face">'+frFace(r.sp,r.coat)+'</div>'+
-    '<div class="g"><b>'+esc(r.name)+(r.id===me?' <small>(bạn)</small>':'')+'</b><br><small class="dim">Cấp '+r.lv+'</small></div>'+
-    '<b class="fr-v">'+(FR.bk==='lv'?'Cấp '+r.v:frN(r.v)+' <small>'+u[2]+'</small>')+'</b>'+
-    (r.id===me?'':'<button class="sm" onclick="frVisit(\''+r.id+'\')" aria-label="Ghé thăm '+esc(r.name)+'">🚪</button>')+'</div>';
-  return '<div class="fr-bk">'+bs.map(b=>'<button class="sm'+(FR.bk===b[0]?' on':'')+'" onclick="frBk(\''+b[0]+'\')">'+b[1]+'</button>').join('')+'</div>'+
-    '<div class="fr-note">'+(B.me?'Bạn đứng thứ <b>'+B.me+'</b> / '+B.n+' người chơi'+(FR.bk==='lv'?'.':' với <b>'+frN(B.mv)+'</b> '+u[2]+'.'):'Bạn chưa có tên trong bảng, đợi vài giây rồi mở lại.')+
-      ' <small class="dim">Cập nhật mỗi '+j.every+' giây.</small></div>'+
-    (B.top.length?B.top.map(row).join(''):'<div class="dim fr-empty">Chưa có ai.</div>');
+  const B=j.boards[FR.bk],u=FR_BK.find(b=>b[0]===FR.bk),me=frMe(),val=v=>FR.bk==='lv'?'Cấp '+v:uN(v)+' <span class="u-cap">'+u[2]+'</span>';
+  const act=r=>r.id===me?'':uBtn(uIc('door',16),"frVisit('"+r.id+"')",'t',{attr:'aria-label="Ghé thăm '+esc(r.name)+'" data-tip="Ghé thăm"'});
+  return '<div class="fr-seg" role="group" aria-label="Chọn bảng xếp hạng">'+bs.map(b=>uBtn(uIc(b[3],16)+b[1],"frBk('"+b[0]+"')",'s',{cls:FR.bk===b[0]?'is-on':'',attr:'aria-pressed="'+(FR.bk===b[0])+'"'})).join('')+'</div>'+
+    '<div class="ucard fr-mine">'+(B.me?'<span class="fr-cb"><span class="u-cap">Hạng của bạn</span><b class="u-h2 u-num">'+B.me+' <span class="u-sub">/ '+B.n+'</span></b></span>'+
+        (FR.bk==='lv'?'':'<b class="fr-v u-num">'+uN(B.mv)+' <span class="u-cap">'+u[2]+'</span></b>'):
+      '<span class="u-sub">Bạn chưa có tên trong bảng, đợi vài giây rồi mở lại.</span>')+
+      '<span class="u-cap fr-every">Cập nhật mỗi '+j.every+' giây</span></div>'+
+    (B.top.length?'<div class="fr-list">'+B.top.map((r,i)=>frRow(r,i,val(r.v),act(r))).join('')+'</div>':'<p class="fr-empty u-sub">Chưa có ai.</p>');
 }
+function frBk(k){FR.bk=k;frRedraw()}
 
-function frBk(k){FR.bk=k;frModal('<h3>👥 Bạn bè</h3>'+frTabs()+frRank())}
-
-/* ---------- mục Sổ tem ---------- */
+/* ---------- tab Sổ tem ---------- */
 function frStamps(){
-  const T=FR.list.stamps,L=T.list.filter(s=>s.n>0),R=T.rew;
-  const stamp=s=>'<div class="fr-stamp" data-tip="Tem nhà '+esc(s.nm)+'">'+frFace(s.sp,s.coat)+'<b>'+esc(s.nm)+'</b>'+(s.n>1?'<i>×'+s.n+'</i>':'')+'</div>';
-  const can1=T.total>=T.set,can2=T.kinds>=T.set;
-  return '<div class="fr-note">Mỗi lần ghé một nhà (mỗi nhà một lần mỗi ngày) bạn nhận một tem in hình bé đại diện của nhà đó. Gom đủ '+T.set+' tem thì đổi quà.</div>'+
-    '<div class="fr-stamps">'+(L.length?L.map(stamp).join(''):'<div class="dim fr-empty">Sổ tem còn trống. Sang thăm nhà bạn để nhận tem đầu tiên!</div>')+'</div>'+
-    '<div class="fr-sec"><b>🎁 Đổi tem</b> <small class="dim">· đang có '+T.total+' tem của '+T.kinds+' nhà · đã đổi '+T.swaps+' lần</small>'+
-    '<div class="fr-swap"><button class="sm'+(can1?' on':'')+'"'+(can1?'':' disabled')+' onclick="frSwap(\'mix\')">'+T.set+' tem bất kỳ → 🎟 '+R.mix.ve+' + 🪙 '+R.mix.xu+'</button>'+
-    '<button class="sm'+(can2?' on':'')+'"'+(can2?'':' disabled')+' onclick="frSwap(\'set\')">Bộ '+T.set+' nhà khác nhau → 🎟 '+R.set.ve+' + 🪙 '+R.set.xu+'</button></div>'+
-    '<small class="dim">Đổi 5 tem bất kỳ thì tem trùng nhiều nhất được dùng trước. Bộ 5 nhà khác nhau lấy mỗi nhà một tem.</small></div>';
+  const T=FR.list.stamps,L=T.list.filter(s=>s.n>0),R=T.rew,can={mix:T.total>=T.set,set:T.kinds>=T.set},pk=can.set?'set':'mix';
+  const stamp=s=>'<div class="fr-stamp" tabindex="0" data-tip="Tem nhà '+esc(s.nm)+'">'+frFace(s.sp,s.coat)+'<b>'+esc(s.nm)+'</b>'+(s.n>1?'<i class="u-num">×'+s.n+'</i>':'')+'</div>';
+  const sw=(k,v,r,t,tip,unit)=>'<div class="ucard fr-sw"><b data-tip="'+esc(tip)+'" tabindex="0">'+t+'</b><span class="u-cap u-num">'+Math.min(v,T.set)+'/'+T.set+' '+unit+'</span>'+uBar(v,T.set)+
+    '<span class="fr-chips">'+uChip(uIc('ticket',16)+'+'+r.ve+' vé','rw')+uChip(uIc('coin',16)+'+'+uN(r.xu)+' xu','rw')+'</span>'+
+    uBtn('Đổi tem',"frSwap('"+k+"')",k===pk?'p':'s',can[k]?{}:{dis:'Còn thiếu '+(T.set-v)+' '+unit,why:1})+'</div>';
+  return '<p class="u-sub fr-intro" tabindex="0" data-tip="Mỗi lần ghé một nhà (mỗi nhà một lần mỗi ngày) bạn nhận một tem in hình bé đại diện của nhà đó.">Gom đủ '+T.set+' tem thì đổi quà. '+
+      '<span class="u-cap">Đang có '+T.total+' tem của '+T.kinds+' nhà · đã đổi '+T.swaps+' lần</span></p>'+
+    '<div class="fr-swaps">'+sw('mix',T.total,R.mix,T.set+' tem bất kỳ','Tem trùng nhiều nhất được dùng trước.','tem')+
+      sw('set',T.kinds,R.set,'Bộ '+T.set+' nhà khác nhau','Lấy mỗi nhà một tem.','nhà')+'</div>'+
+    (L.length?'<div class="fr-stamps">'+L.map(stamp).join('')+'</div>':'<p class="fr-empty u-sub">Sổ tem còn trống. Sang thăm nhà bạn để nhận tem đầu tiên!</p>');
 }
 function frSwap(kind){
   frCall('swap',{kind}).then(j=>{FR.list.stamps=j.stamps;toast('Quà đổi tem sẽ tới sau ít giây: +'+j.rew.xu+' xu, +'+j.rew.ve+' vé.',{icon:'📮',title:'Sổ tem'});
-    if(typeof netSync==='function')setTimeout(netSync,300);frModal('<h3>👥 Bạn bè</h3>'+frTabs()+frStamps())})
+    if(typeof netSync==='function')setTimeout(netSync,300);frRedraw()})
    .catch(e=>toast(e.message||'Không đổi được',{type:'warn',title:'Sổ tem'}));
 }
 

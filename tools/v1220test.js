@@ -166,7 +166,7 @@ function makeEl(tag, ctxStats) {
     activeElement: null,
     createElement: tag => makeEl(tag, stats),
     getElementById: id => findById(body, id),
-    querySelector: sel => sel.startsWith('#') ? findById(body, sel.slice(1)) : null,
+    querySelector: sel => sel.startsWith('#mbox ') ? findById(body, 'mbox') : sel.startsWith('#') ? findById(body, sel.slice(1)) : null,
     querySelectorAll: () => [],
     addEventListener() {},
     removeEventListener() {},
@@ -189,6 +189,13 @@ function makeEl(tag, ctxStats) {
     festivalCompletedCount: () => 2,
     masterySummary: () => ({ unlocked: 8, total: 16, unseen: 1, equipped: { ic: '👑', title: 'Người Thắp Đèn' } }),
     uxCanHotkey: () => true,
+    uIc: n => '<i data-ic="' + n + '"></i>', uChip: t => '<span>' + t + '</span>', uN: n => String(n), uKbd: (k, t) => k + (t || ''),
+    uBtn: (l, on) => '<button onclick="' + on + '">' + l + '</button>', uLock: (t, c) => t + c, uBar: () => '', esc: x => String(x),
+    uwOpen(o) { if (sb._uw && sb._uw !== o && sb._uw.onClose) sb._uw.onClose(); sb._uw = o; let m = findById(body, 'mbox'); if (!m) { m = makeEl('div', stats); m.id = 'mbox'; body.appendChild(m); }
+      m.innerHTML = (typeof o.res === 'function' ? o.res() : o.res || '') + (typeof o.body === 'function' ? o.body(o.tab) : o.body || ''); },
+    uwDraw() { const o = sb._uw; if (o) { sb._uw = null; sb.uwOpen(o); } },
+    uwIs: id => !!(sb._uw && sb._uw.id === id && findById(body, 'mbox')),
+    closeModal() { const o = sb._uw; sb._uw = null; const m = findById(body, 'mbox'); if (m) body.removeChild(m); if (o && o.onClose) o.onClose(); },
   };
   sb.window = sb;
   vm.createContext(sb);
@@ -224,7 +231,7 @@ function makeEl(tag, ctxStats) {
   ok('Desktop #mxu-town khởi tạo không ReferenceError và có biểu tượng', !!(ub && ub.innerHTML.includes('🗺️')), ub && ub.innerHTML);
   ok('Đang hướng dẫn tân thủ: ẩn nút Khu Phố & chặn openTownMap()', ub.hidden === true && db.hidden === true && (() => {
     sb.openTownMap();
-    return !findById(body, 'town-ov') && toasts.length === 1;
+    return !sb.uwIs('town') && toasts.length === 1;
   })());
   const tmCss = rd('css/town-map.css');
   ok('CSS town-map ép ẩn button[hidden] (không bị display:inline-flex đè) & scope :has(:not([hidden]))',
@@ -239,24 +246,23 @@ function makeEl(tag, ctxStats) {
   ok('kitchenStats() trả freeLeft/freeMax', ks && ks.freeLeft === 2 && ks.freeMax === 2, JSON.stringify({ freeLeft: ks.freeLeft, freeMax: ks.freeMax }));
 
   sb.openTownMap();
-  const townOv = findById(body, 'town-ov');
-  ok('Mở #town-ov thành công, có Nhật ký Trang 1 & Boss gộp 3/9', !!(townOv && townOv.innerHTML.includes('Nhật ký · Trang 1') && townOv.innerHTML.includes('Boss 3/9') && townOv.innerHTML.includes('2/2 phiếu miễn phí')));
+  const townOv = sb.uwIs('town') && findById(body, 'mbox');
+  ok('Mở cửa sổ Khu Phố thành công, có Nhật ký Trang 1 & Boss gộp 3/9', !!(townOv && townOv.innerHTML.includes('Nhật ký · Trang 1') && townOv.innerHTML.includes('Boss 3/9') && townOv.innerHTML.includes('2/2 phiếu miễn phí')));
   ok('Nền Canvas Bản đồ Khu Phố vẽ 0 NaN & saveDepth=0 (sau emoEl)', stats.calls > 20 && stats.nans === 0 && stats.depth === 0, `calls=${stats.calls} nans=${stats.nans} depth=${stats.depth}`);
   sb.closeTownMap();
-  ok('Đóng #town-ov dọn sạch DOM', !findById(body, 'town-ov'));
+  ok('Đóng Khu Phố dọn sạch DOM', !findById(body, 'mbox') && !sb.uwIs('town'));
 
   // Kiểm tra Studio Ảnh Gia Đình dùng chung _mxH, lexical S & xuất .PNG (review #8)
   ok('town-map.js xuất helper dùng chung _mxH', !!(sb._mxH && typeof sb._mxH.getS === 'function' && typeof sb._mxH.detectSeason === 'function'));
   stats.calls = 0; stats.nans = 0; stats.depth = 0;
   sb.openFamilyPhoto();
-  const fpOv = findById(body, 'fphoto-ov');
-  ok('Mở #fphoto-ov HD 1200×720 render 0 NaN & saveDepth=0', !!(fpOv && stats.calls > 80 && stats.nans === 0 && stats.depth === 0), `calls=${stats.calls} nans=${stats.nans} depth=${stats.depth}`);
+  const fpOv = sb.uwIs('fphoto') && findById(body, 'mbox');
+  ok('Mở Studio ảnh HD 1200×720 render 0 NaN & saveDepth=0', !!(fpOv && stats.calls > 80 && stats.nans === 0 && stats.depth === 0), `calls=${stats.calls} nans=${stats.nans} depth=${stats.depth}`);
   // Kích hoạt nút tải ảnh PNG
-  const clickListeners = fpOv._listeners.click || [];
-  clickListeners.forEach(fn => fn({ target: { closest: s => s === '#fp-save-btn' ? {} : null } }));
+  sb.fpAct('save');
   ok('Xuất ảnh PNG tạo tệp MeoXu-KyNiem-YYYYMMDD.png', stats.downloads.length === 1 && /^MeoXu-KyNiem-\d{8}\.png$/.test(stats.downloads[0]), stats.downloads[0]);
   sb.closeFamilyPhoto();
-  ok('Đóng #fphoto-ov dọn sạch DOM', !findById(body, 'fphoto-ov'));
+  ok('Đóng Studio ảnh dọn sạch DOM', !findById(body, 'mbox') && !sb.uwIs('fphoto'));
 }
 
 /* ---------- 2. Kiểm thử Boss #9 Omega-Eclipse 3 Phase + drawBossDeath bung vòng nổ ---------- */

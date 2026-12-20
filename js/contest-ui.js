@@ -30,45 +30,61 @@ function ctCard(){
 {const A0=PANEL.ach;PANEL.ach=function(){const h=A0.apply(this,arguments),k=ctCard();if(!k)return h;const i=h.indexOf('</div>');return i<0?k+h:h.slice(0,i+6)+k+h.slice(i+6)}}
 {const R0=renderTop;renderTop=function(){R0.apply(this,arguments);if(!ctReady())return;const b=document.querySelector('#tabs button[onclick="setTab(\'ach\')"]');if(b&&!b.dataset.ct){b.dataset.ct=1;b.insertAdjacentHTML('beforeend',' ❗');emoEl(b)}}}
 
-// bảng cuộc thi
-function openContest(pick){
-  if(!ctOpen()){toast('Cuộc thi mèo mở ở cấp '+CT.lv+'.',{type:'warn'});return}
-  ctSyncUI();const c=ctS(),T=CT_T[c.th],cl=ctClosed(),e=c.e;
-  if(pick!=null)CTP.pick=pick;if(cl)CTP.pick=false;
-  if(!e&&!cl)CTP.pick=true;
-  const head='<h3>'+T.ic+' '+esc(T.n)+'</h3><div class="ct-d">'+esc(T.d)+' <span class="dim">'+esc(T.tip)+'</span></div>'+
-    '<div class="ct-time">'+(cl?'⏰ Đã chốt bài lúc '+CT.close+' giờ.':'⏰ Nhận bài tới <b>'+CT.close+' giờ</b> hôm nay (còn '+ctLeft()+'). Điểm tính lúc gửi; sau giờ chốt cộng may rủi ±'+Math.round(CT.luck*100)+'% rồi so với '+CT.rivals+' nhà khác.')+'</div>';
+// bảng cuộc thi: cửa sổ chung (js/ui-kit.js), id 'contest'
+const ctSc=v=>String(v).replace('.',',');
+const CT_MK={g:'rw',s:'',b:'acc',k:'lock'};
+const ctMedChip=(m,x)=>uChip(uIc('medal',16)+CT_MEDAL[m].n+(x||''),CT_MK[m]);
+function ctBody(t){
+  const c=ctS(),T=CT_T[c.th],cl=ctClosed(),e=c.e;
+  if(t==='hist')return c.h.length?'<div class="urow" style="margin-bottom:var(--sp-3)">'+['g','s','b','k'].map(m=>ctMedChip(m,' × '+(c.n[m]||0))).join('')+'</div><div class="ugrid" style="gap:var(--sp-2)">'+
+    c.h.slice(0,7).map(h=>'<div class="ucard" style="display:flex;align-items:center;gap:var(--sp-3)">'+ctMedChip(h.m)+'<div style="flex:1;min-width:0"><b>'+esc(CT_T[h.th]?CT_T[h.th].n:'Cuộc thi')+'</b>'+
+      '<div class="u-cap u-2l">'+h.d.split('-').reverse().slice(0,2).join('/')+' · '+h.nm.map(esc).join(', ')+' · '+ctSc(h.sc)+' điểm</div></div>'+qRewChip(h.coins,h.tickets)+'</div>').join('')+'</div>'
+    :'<p class="u-sub">Chưa có ngày thi nào. Kết quả các ngày trước sẽ hiện ở đây.</p>';
+  const head='<div class="ucard ct-hd"><p class="u-sub u-2l" style="margin:0" tabindex="0" data-tip="'+esc(T.tip)+'">'+esc(T.d)+'</p><div class="urow">'+
+    (T.team>1?uChip(uIc('cat',16)+'Đội '+T.team+' bé'):uChip(uIc('cat',16)+'1 bé'))+
+    uChip(uIc('hourglass',16)+(cl?'Đã chốt lúc '+CT.close+' giờ':'Nhận bài tới '+CT.close+' giờ · còn '+ctLeft()),cl?'lock':'acc','Điểm tính lúc gửi. Sau giờ chốt cộng may rủi ±'+Math.round(CT.luck*100)+'% rồi so với '+CT.rivals+' nhà khác.')+'</div></div>';
   let body='';
   if(cl&&e){
     const R=ctResult(c.d,c.th,e),got=c.r&&c.r.got,w=ctRew(R.m);
-    body='<div class="ct-res m-'+R.m+'"><div class="ct-medal">'+CT_MEDAL[R.m].ic+'</div><div><b>'+CT_MEDAL[R.m].n+'</b> · hạng '+R.rank+'/'+(CT.rivals+1)+'<br><small>Điểm lúc gửi '+String(e.b).replace('.',',')+' × may rủi '+String(R.luck).replace('.',',')+' = <b>'+String(R.sc).replace('.',',')+'</b></small></div></div>'+
-      '<ol class="ct-board">'+R.board.map((x,i)=>'<li class="'+(x.me?'me':'')+'"><span class="rk">'+(i<3?CT_MEDAL['gsb'[i]].ic:i+1)+'</span><span class="nm">'+(x.me?'🏠 Nhà bạn: '+e.nm.map(esc).join(', '):esc(x.nm))+'</span><b>'+String(x.sc).replace('.',',')+'</b></li>').join('')+'</ol>'+
-      (got?'<div class="ct-got">✅ Đã nhận '+c.r.coins+' xu'+(c.r.tickets?' và '+c.r.tickets+' vé':'')+'.</div>':'<button class="go ct-claim" onclick="doCtClaim()">🎁 Nhận thưởng: '+w.coins+' xu'+(w.tickets?' + '+w.tickets+' vé':'')+'</button>');
-  }else if(cl)body='<div class="ct-none">Hôm nay bạn không gửi bé dự thi. Ngày mai nhớ ghé tab Thành tựu nhé!</div>';
+    body='<div class="ucard is-sel ct-res"><span>'+uIc('medal',48)+'</span><div style="flex:1;min-width:0"><b class="u-h2">'+CT_MEDAL[R.m].n+' · hạng '+R.rank+'/'+(CT.rivals+1)+'</b>'+
+      '<div class="u-sub u-num">Điểm '+ctSc(e.b)+' × may rủi '+ctSc(R.luck)+' = <b>'+ctSc(R.sc)+'</b></div><div class="urow">'+qRewChip(w.coins,w.tickets)+'</div></div>'+
+      (got?uChip(uIc('check',16)+'Đã nhận','ok'):uBtn(uIc('gift',16)+'Nhận thưởng','doCtClaim()','p',{cls:'ct-claim'}))+'</div>'+
+      '<ol class="ct-board">'+R.board.map((x,i)=>'<li class="'+(x.me?'me':'')+'"><span class="rk u-num">'+(i<3?uIc('medal',16):i+1)+'</span><span class="nm">'+(x.me?'<b>Nhà bạn</b> · '+e.nm.map(esc).join(', '):esc(x.nm))+'</span><b class="u-num">'+ctSc(x.sc)+'</b></li>').join('')+'</ol>';
+  }else if(cl)body='<p class="u-sub">Hôm nay bạn không gửi bé dự thi. Ngày mai nhớ ghé tab Thành tựu nhé!</p>';
   else if(!CTP.pick&&e){
-    body='<div class="ct-entry"><div class="ct-faces">'+e.u.map(u=>{const x=catBy(u);return x?'<div class="ct-f">'+ctFace(x,'m')+'<small>'+esc(x.name)+'</small></div>':''}).join('')+'</div>'+
-      '<div>Bài đã gửi: <b>'+String(e.b).replace('.',',')+' điểm</b></div></div>'+
-      '<div class="row wrap ct-act"><button class="sm" onclick="CTP.sel=[];openContest(true)">✎ Đổi bài</button><button class="sm" onclick="ctWithdraw();render();openContest(true)">Rút bài</button></div>';
+    body='<div class="ucard ct-res"><div class="ct-faces">'+e.u.map(u=>{const x=catBy(u);return x?'<div class="ct-f">'+ctFace(x,'m')+'<span class="u-cap">'+esc(x.name)+'</span></div>':''}).join('')+'</div>'+
+      '<div style="flex:1;min-width:0"><span class="u-cap">Bài đã gửi</span><b class="u-h2 u-num">'+ctSc(e.b)+' điểm</b></div>'+
+      '<div class="urow">'+uBtn(uIc('pencil',16)+'Đổi bài','CTP.sel=[];openContest(true)','p')+uBtn('Rút bài','ctWithdraw();render();openContest(true)','t')+'</div></div>';
   }else body=ctPicker(c.th);
-  const tally=['g','s','b','k'].map(m=>CT_MEDAL[m].ic+' '+(c.n[m]||0)).join(' · ');
-  const hist=c.h.length?'<details class="ct-hist"><summary>📜 Các ngày trước · '+tally+'</summary>'+c.h.slice(0,7).map(h=>'<div class="ct-hr">'+CT_MEDAL[h.m].ic+' <b>'+esc(CT_T[h.th]?CT_T[h.th].n:'Cuộc thi')+'</b> <small class="dim">'+h.d.split('-').reverse().slice(0,2).join('/')+' · '+h.nm.map(esc).join(', ')+' · '+String(h.sc).replace('.',',')+' điểm · +'+h.coins+' xu'+(h.tickets?' +'+h.tickets+' vé':'')+'</small></div>').join('')+'</details>':'';
-  modal('<div class="ct">'+head+body+hist+'</div>');
+  return head+body;
+}
+function openContest(pick){
+  if(!ctOpen()){toast('Cuộc thi mèo mở ở cấp '+CT.lv+'.',{type:'warn'});return}
+  ctSyncUI();const c=ctS(),cl=ctClosed(),e=c.e;
+  if(pick!=null)CTP.pick=pick;if(cl)CTP.pick=false;
+  if(!e&&!cl)CTP.pick=true;
+  if(uwIs('contest')){uwDraw();return}
+  uwOpen({id:'contest',ic:'trophy',title:esc(CT_T[c.th].n),
+    res:()=>{const r=ctS().r;return r&&r.got?ctMedChip(r.m):''},
+    get tabs(){return [{id:'today',t:'Hôm nay',dot:ctReady()?1:0},{id:'hist',t:'Các ngày trước',n:ctS().h.length}]},
+    tab:'today',body:ctBody});
 }
 // danh sách chọn bé
 function ctPicker(th){
   const T=CT_T[th],P=ctPool().map(c=>({c,s:ctCatSc(th,c)})).sort((a,b)=>b.s-a.s);
   CTP.sel=CTP.sel.filter(u=>P.some(x=>x.c.uid===u)).slice(0,T.team);
   const L=CTP.sel.map(catBy),sc=L.length?ctScore(th,L):0,full=L.length===T.team;
-  if(P.length<T.team)return '<div class="ct-none">Chủ đề này cần '+T.team+' bé đang ở nhà. Hiện chỉ có '+P.length+' bé ở nhà.</div>';
+  if(P.length<T.team)return '<p class="u-sub">Chủ đề này cần '+T.team+' bé đang ở nhà. Hiện chỉ có '+P.length+' bé ở nhà.</p>';
   const ext=th==='coat'?c=>' · '+esc(ctCoatN(ctCoat(c))):th==='room'?c=>' · '+esc((ROOM[c.room]||{}).n||''):()=>'';
-  return '<div class="ct-pk"><div class="ct-sum">Đã chọn <b>'+L.length+'/'+T.team+'</b>'+(L.length?' · điểm dự kiến <b>'+String(sc).replace('.',',')+'</b>':'')+'</div>'+
-    '<div class="row wrap ct-act"><button class="sm" onclick="CTP.sel=ctBest(\''+th+'\').map(c=>c.uid);openContest(true)">✨ Chọn giúp</button>'+
-    '<button class="go ct-send" '+(full?'':'disabled ')+'onclick="doCtEnter()">📨 Gửi bài'+(full?' · '+String(sc).replace('.',',')+' điểm':'')+'</button>'+
-    (S.ct.e?'<button class="sm" onclick="CTP.sel=[];openContest(false)">Giữ bài cũ</button>':'')+'</div>'+
-    '<div class="ct-list">'+P.slice(0,40).map(({c,s})=>{const on=CTP.sel.includes(c.uid);return '<button class="ct-c'+(on?' on':'')+'" onclick="ctTog('+c.uid+')" aria-pressed="'+on+'">'+ctFace(c)+'<span class="g"><b>'+esc(c.name)+'</b> <small>'+c.star+'★'+ext(c)+'</small><br><small class="dim">'+s.toFixed(1).replace('.',',')+' điểm</small></span>'+(on?'<i>✓</i>':'')+'</button>'}).join('')+'</div>'+
-    (P.length>40?'<div class="dim">… và '+(P.length-40)+' bé điểm thấp hơn.</div>':'')+'</div>';
+  return '<div class="urow ct-act"><span class="u-sub">Đã chọn <b class="u-num">'+L.length+'/'+T.team+'</b>'+(L.length?' · dự kiến <b class="u-num">'+ctSc(sc)+'</b> điểm':'')+'</span>'+
+    uBtn(uIc('sparkle',16)+'Chọn giúp',"CTP.sel=ctBest('"+th+"').map(c=>c.uid);openContest(true)",'s')+
+    uBtn(uIc('letter',16)+'Gửi bài'+(full?' · '+ctSc(sc)+' điểm':''),'doCtEnter()','p',{cls:'ct-send',dis:full?'':'Chọn đủ '+T.team+' bé trước'})+
+    (S.ct.e?uBtn('Giữ bài cũ','CTP.sel=[];openContest(false)','t'):'')+'</div>'+
+    '<div class="ct-list">'+P.slice(0,40).map(({c,s})=>{const on=CTP.sel.includes(c.uid);return '<button type="button" class="ucard is-tap ct-c'+(on?' is-sel':'')+'" onclick="ctTog('+c.uid+')" aria-pressed="'+on+'">'+ctFace(c)+
+      '<span class="g"><b>'+esc(c.name)+'</b><span class="u-cap">'+c.star+'★'+ext(c)+'</span><span class="u-sub u-num">'+s.toFixed(1).replace('.',',')+' điểm</span></span>'+(on?uIc('check',16):'')+'</button>'}).join('')+'</div>'+
+    (P.length>40?'<p class="u-cap">… và '+(P.length-40)+' bé điểm thấp hơn.</p>':'');
 }
-function ctTog(uid){const T=CT_T[ctS().th],i=CTP.sel.indexOf(uid);if(i>=0)CTP.sel.splice(i,1);else{if(CTP.sel.length>=T.team)CTP.sel.shift();CTP.sel.push(uid)}const y=$('mbox').scrollTop;openContest(true);$('mbox').scrollTop=y}
+function ctTog(uid){const T=CT_T[ctS().th],i=CTP.sel.indexOf(uid);if(i>=0)CTP.sel.splice(i,1);else{if(CTP.sel.length>=T.team)CTP.sel.shift();CTP.sel.push(uid)}openContest(true)}
 function doCtEnter(){const r=ctEnter(CTP.sel);if(r.err){toast(r.err,{type:'warn'});return}CTP.sel=[];CTP.pick=false;
   toast('Đã gửi bài: '+String(r.sc).replace('.',',')+' điểm. Kết quả có lúc '+CT.close+' giờ.',{icon:'📨',title:'Cuộc thi mèo',key:'ctin'});render();openContest(false)}
 function doCtClaim(){const r=ctClaim();if(r.err){toast(r.err,{type:'warn'});return}
@@ -79,8 +95,8 @@ function doCtClaim(){const r=ctClaim();if(r.err){toast(r.err,{type:'warn'});retu
 const ctTag=c=>{const B=ctBadges(c.uid);return B.length?'<span class="tag ct-tag" tabindex="0" data-tip="Huy chương cuộc thi mèo: '+B.map(b=>b.n+' '+CT_MEDAL[b.m].n).join(', ')+'.">'+B.map(b=>CT_MEDAL[b.m].ic+(b.n>1?b.n:'')).join('')+'</span> ':''};
 if(typeof wxBadges==='function'){const W0=wxBadges;wxBadges=function(c){return ctTag(c)+W0.apply(this,arguments)}}
 {const O0=openCat;openCat=function(uid){O0.apply(this,arguments);const c=catBy(uid),mb=$('mbox'),B=c&&ctBadges(uid);if(!B||!B.length||!mb)return;
-  const d=document.createElement('div');d.innerHTML=emo('<div class="cd-sec ct-cd"><h4>🏅 Huy chương cuộc thi</h4>'+B.map(b=>CT_MEDAL[b.m].ic+' '+CT_MEDAL[b.m].n+' × '+b.n).join(' · ')+'</div>');
-  const ref=mb.querySelector('.cd-tags'),sec=ref&&ref.closest('.cd-sec');if(sec&&sec.parentElement)sec.after(d.firstElementChild);else mb.appendChild(d.firstElementChild)}}
+  const d=document.createElement('div');d.innerHTML=uEmo('<div class="cd-sec ct-cd"><h4>Huy chương cuộc thi</h4><div class="urow">'+B.map(b=>uChip(uIc('medal',16)+CT_MEDAL[b.m].n+' × '+b.n,'rw')).join('')+'</div></div>');
+  const ref=mb.querySelector('.cd-tags'),sec=ref&&ref.closest('.cd-sec');if(sec&&sec.parentElement)sec.after(d.firstElementChild);else(mb.querySelector('.uw-bd')||mb).appendChild(d.firstElementChild)}}
 
 // sang ngày lúc đang mở game; giờ chốt thì vẽ lại ❗
 setInterval(()=>{if(!S||!ctOpen())return;const d=S.ct&&S.ct.d;ctSyncUI();if((S.ct&&S.ct.d)!==d||ctReady())renderTop()},20000);

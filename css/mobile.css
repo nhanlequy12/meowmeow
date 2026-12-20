@@ -27,7 +27,7 @@ html.need-land #app,html.need-land .tabs,html.need-land #toast,html.need-land #t
 
 /* các lớp phủ toàn màn hình chừa vùng tai thỏ, bo góc */
 #modal{padding:max(14px,var(--st)) max(14px,var(--sr)) max(14px,var(--sb)) max(14px,var(--sl))}
-#wxbook,#pwbook,#medbook{padding:max(10px,var(--st)) max(10px,var(--sr)) max(10px,var(--sb)) max(10px,var(--sl))}
+#medbook{padding:max(10px,var(--st)) max(10px,var(--sr)) max(10px,var(--sb)) max(10px,var(--sl))}
 #toast{left:var(--sl);right:var(--sr);top:calc(10px + var(--st))}
 
 /* điện thoại ngang (cùng điều kiện bố cục ngang trong index.html): thanh menu bên trái rộng thêm phần tai thỏ */
@@ -35,7 +35,7 @@ html.need-land #app,html.need-land .tabs,html.need-land #toast,html.need-land #t
   .tabs{width:calc(76px + var(--sl));padding-left:max(6px,var(--sl));padding-bottom:max(6px,var(--sb))}
   #app{margin-left:calc(76px + var(--sl));padding-right:max(10px,var(--sr))}
   .hdr{right:max(10px,var(--sr))}
-  #wxbook,#pwbook,#medbook{padding:max(5px,var(--st)) max(6px,var(--sr)) max(5px,var(--sb)) max(6px,var(--sl))}
+  #medbook{padding:max(5px,var(--st)) max(6px,var(--sr)) max(5px,var(--sb)) max(6px,var(--sl))}
   #modal{padding:max(6px,var(--st)) max(10px,var(--sr)) max(6px,var(--sb)) max(10px,var(--sl))}
   #modal .box{max-height:calc(var(--vvh,100dvh) - 14px);padding:10px 12px}
   #mx{top:6px;right:6px}  /* nằm trong hộp, không đè viền chấm */
@@ -58,14 +58,6 @@ html.need-land #app,html.need-land .tabs,html.need-land #toast,html.need-land #t
   .gv-row{margin:8px 0 6px}.gv-btn{min-width:80%}
 }
 
-/* sách khí hậu, sách điện trên điện thoại ngang: nút "⚡ Sách điện" dời xuống góc dưới trái (trang trái tự cuộn nên không che chữ),
-   nhường góc dưới phải cho nút chuyển trang; nút Giải thích chỉ còn biểu tượng */
-@media (orientation:landscape) and (max-height:520px){
-  .pw-tab{bottom:-9px;right:auto;left:18px;min-height:30px;padding:2px 10px;font-size:12.5px}
-  .wb-book .wb-l{padding-bottom:26px}
-  .wb-help span{display:none}
-  .wb-nav{gap:6px}.wb-nav .pg{min-width:0}
-}
 /* thẻ gacha hai cột: ô đặt tên và nút Đón về nằm chung một hàng */
 @media (orientation:landscape) and (max-height:560px){
   .gv-bd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center}
@@ -88,8 +80,8 @@ html.need-land #app,html.need-land .tabs,html.need-land #toast,html.need-land #t
 html,body{overscroll-behavior:none}
 html{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 /* lớp phủ và vùng cuộn bên trong: cuộn tới cuối không kéo trang phía sau cuộn theo */
-#modal,#wxbook,#pwbook,#medbook,#phalb,#fest-ov,#htev,#town-ov,#fphoto-ov,#stcontra.on,#ct-arm-ov.on{overscroll-behavior:contain}
-#modal .box,#grev,.tut-card,.md-body,.wb-l,.wb-fc,.wb-det,.ml-ls,.ml-r{overscroll-behavior:contain}
+#modal,#medbook,#phalb,#fest-ov,#htev,#town-ov,#fphoto-ov,#stcontra.on,#ct-arm-ov.on{overscroll-behavior:contain}
+#modal .box,#grev,.tut-card,.md-body,.ml-ls,.ml-r{overscroll-behavior:contain}
 /* nhấn giữ nút, chip, thẻ không bôi đen chữ, không bật menu ảnh (ô mã chuyển máy giữ user-select:all trong style riêng) */
 button,.tap,.chip,.tabs,.card[onclick],.rchip,#roomwrap,#zoomb,#photobar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button img,.tap img,.card img,img.px{-webkit-touch-callout:none;-webkit-user-drag:none}
@@ -97,7 +89,7 @@ button img,.tap img,.card img,img.px{-webkit-touch-callout:none;-webkit-user-dra
   /* ô nhập 16px: Safari iOS không tự phóng to trang khi chạm vào ô */
   input,select,textarea{font-size:16px}
   /* khóa cuộn trang khi đang mở hộp thoại hoặc sách (chỉ màn cảm ứng: thanh cuộn ở đây nổi nên không làm xô bố cục) */
-  html:has(#modal[style*="flex"]),html:has(#wxbook.on),html:has(#pwbook.on),html:has(#medbook.on),html:has(#phalb.on),html:has(#fest-ov),html:has(#htev),html:has(#town-ov),html:has(#fphoto-ov),html:has(#stcontra.on),html:has(#ct-arm-ov.on){overflow:hidden}
+  html:has(#modal[style*="flex"]),html:has(#medbook.on),html:has(#phalb.on),html:has(#fest-ov),html:has(#htev),html:has(#town-ov),html:has(#fphoto-ov),html:has(#stcontra.on),html:has(#ct-arm-ov.on){overflow:hidden}
   /* vùng chạm tối thiểu 40px */
   button.sm,.hdr button{min-height:40px}
   #top>.chip:not(.xp){min-height:40px;display:flex;align-items:center;column-gap:.3em}

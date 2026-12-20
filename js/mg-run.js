@@ -154,33 +154,31 @@ const mrM=()=>Math.floor(R.dist/MGR.cellM);
 
 function openRun(){
   if(!mgOpen('run')){toast('🏃 Theo dấu viễn chinh mở từ cấp '+MGR.lv+'.',{icon:'🔒'});return}
-  mrStop();const s=mgSt('run'),left=mgLeft('run'),D=mgDaily('run');
+  mrStop();const s=mgSt('run'),left=mgLeft('run');
   const p=(S.trips||[]).find(t=>t&&DEST[t.dest]&&catBy(t.uid)),c=p&&catBy(p.uid);
-  mgModal(mgBackBtn()+'<h3>🏃 Theo dấu viễn chinh</h3>'+
-    '<p class="mr-how">Bé tự chạy, mỗi lúc một nhanh; chạm, bấm chuột hoặc phím Space (↑) để nhảy qua chướng ngại. Vật cao thì giữ lâu để nhảy cao; bướm bay ngang tầm đầu thì cứ chạy dưới đất để luồn qua. Nhặt xu trên đường, va ba lần là hết ván.</p>'+
-    '<div class="mr-left'+(left?'':' none')+'">Ván có thưởng hôm nay: còn <b>'+left+' / '+D+'</b></div>'+
-    '<p class="mr-sc">'+(c?'Bé '+esc(c.name)+' đang tới '+DEST[p.dest].n+': chạy theo dấu bé!':'Chưa có bé nào đang viễn chinh: bé của bạn sẽ chạy ở một nơi ngẫu nhiên.')+'</p>'+
-    '<button class="on mr-go" onclick="mrGo()">▶ Bắt đầu'+(left?' · tới 🪙 '+fN(mrCoins(MGR.need,0)):' · chơi vui')+'</button>'+
-    '<small class="mr-note">'+(s.b.m!=null?'Kỷ lục: '+fN(s.b.m)+' m. ':'')+
-    (left?'Ván dài '+MGR.dur+' giây. Đôi khi có 🎟 vé trên đường. Bắt đầu ván có thưởng là dùng một lượt.':'Hết ván có thưởng hôm nay, vẫn chơi vui được; lượt mới lúc 0 giờ.')+'</small>');
+  mgLobby('run',{how:'Bé tự chạy, mỗi lúc một nhanh; chạm, bấm chuột hoặc Space để nhảy qua chướng ngại, nhặt xu trên đường. Va '+MGR.lives+' lần là hết ván.',
+    best:s.b.m!=null?uN(s.b.m)+' m':null,stat:s.n?'Đã chơi '+fN(s.n)+' ván, kiếm được '+fN(s.xu)+' xu.':'',go:'mrGo()',keys:[['Space','Nhảy']],
+    body:'<div class="ucard mg-pick"><span class="u-sub">'+(c?'Bé <b>'+esc(c.name)+'</b> đang tới '+DEST[p.dest].n+': chạy theo dấu bé!':'Chưa có bé nào đang viễn chinh: bé của bạn sẽ chạy ở một nơi ngẫu nhiên.')+'</span></div>'+
+      '<div class="urow mg-rw">'+(left?uChip(uIc('coin',16)+'Tới '+uN(mrCoins(MGR.need,0))+' xu','rw'):'')+uChip(uIc('hourglass',16)+MGR.dur+' giây')+
+      uChip(uIc('ticket',16)+'Có khi có vé','','Đôi khi có một vé trên đường: nhặt được trong ván có thưởng thì nhận thêm 1 vé.')+'</div>',
+    note:'Vật cao thì giữ lâu để nhảy cao; bướm bay ngang tầm đầu thì cứ chạy dưới đất để luồn qua.'});
 }
 
 function mrGo(){
   mrStop();const G=mrStart();if(!G){toast('Chưa bắt đầu được ván này.',{icon:'🏃'});return}
   const sc=G.sc,dn=DEST[sc.did]?DEST[sc.did].n:'';
-  mgModal('<div class="mr-hd" id="mrhd"><b>🏃'+(G.rew?'':' Chơi vui')+'</b>'+
-    '<span class="mr-lv" id="mrlv">'+'<i>❤️</i>'.repeat(MGR.lives)+'</span>'+
-    '<span>🪙 <b id="mrc">0</b></span><span><b id="mrm">0</b> m</span><span>⏱ <b id="mrt">'+MGR.dur+'</b></span>'+
-    '<button class="sm" onclick="mrQuit()">Bỏ ván</button></div>'+
-    '<div class="mr-w" id="mrw"><canvas id="mrcv"></canvas>'+
+  mgPlay('run','<div class="mr-w" id="mrw"><canvas id="mrcv"></canvas>'+
     '<span class="mr-cap">'+(sc.trip?'Đang theo dấu bé ':'Bé ')+esc(sc.name)+(sc.trip?' tới ':' dạo ')+dn+'</span>'+
-    '<div class="mr-ov" id="mrov"><span>Chạm, bấm chuột hoặc Space để nhảy · giữ lâu nhảy cao hơn · bướm ngang đầu thì đừng nhảy</span></div></div>');
-  // cỡ canvas vừa hộp, không để hộp phải cuộn
-  const box=$('mbox'),cs=getComputedStyle(box),px=v=>parseFloat(v)||0;
-  const small=matchMedia('(orientation:landscape) and (max-height:520px)').matches,vh=window.visualViewport?visualViewport.height:innerHeight;
-  let mh=px(cs.maxHeight);if(!mh||mh>vh)mh=small?vh-14:vh*.88;
-  const avH=mh-px(cs.paddingTop)-px(cs.paddingBottom)-px(cs.borderTopWidth)-px(cs.borderBottomWidth)-$('mrhd').offsetHeight-6-6-4;
-  const W=Math.floor(box.clientWidth-px(cs.paddingLeft)-px(cs.paddingRight)-6),H=Math.max(130,Math.min(Math.floor(avH),Math.round(W*.5)));
+    '<div class="mr-ov" id="mrov"><span>Chạm, bấm chuột hoặc Space để nhảy · giữ lâu nhảy cao hơn · bướm ngang đầu thì đừng nhảy</span></div></div>',
+    {rew:G.rew,quit:'mrQuit()',keys:[['Space','Nhảy'],['Giữ','Nhảy cao']],
+    hud:['<span class="uchip mr-lv" id="mrlv" aria-label="Mạng">'+('<i>'+uIc('heart',16)+'</i>').repeat(MGR.lives)+'</span>',uChip(uIc('coin',16)+'<b id="mrc" class="u-num">0</b>','rw'),
+      uChip('<b id="mrm" class="u-num">0</b> m'),uChip(uIc('hourglass',16)+'<b id="mrt" class="u-num">'+MGR.dur+'</b>')]});
+  // cỡ canvas vừa thân cửa sổ (header, footer của cửa sổ chung đã trừ), không để thân phải cuộn
+  const box=$('mbox'),bd=box.querySelector('.uw-bd'),bs=getComputedStyle(bd),px=v=>parseFloat(v)||0;
+  const vh=window.visualViewport?visualViewport.height:innerHeight,oh=s=>{const e=box.querySelector(s);return e?e.offsetHeight:0};
+  let mh=px(getComputedStyle(box).maxHeight);if(!mh||mh>vh)mh=vh-28;
+  const avH=mh-4-oh('.uw-hd')-oh('.uw-ft')-px(bs.paddingTop)-px(bs.paddingBottom)-6-4;
+  const W=Math.floor(bd.clientWidth-px(bs.paddingLeft)-px(bs.paddingRight)-6),H=Math.max(130,Math.min(Math.floor(avH),Math.round(W*.5)));
   const cv=$('mrcv'),dpr=window.devicePixelRatio||1;
   cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   const fp=Math.max(1,Math.round(cv.height/176)),u=2*fp;
@@ -220,7 +218,7 @@ function mrOv(t){const o=$('mrov');if(!o)return;if(t){o.innerHTML='<span>'+t+'</
 function mrStop(){R.on=0;if(R.raf)cancelAnimationFrame(R.raf);R.raf=0;R.G=null;R.pause=0;
   if(R.keys){document.removeEventListener('keydown',R.keys[0],true);document.removeEventListener('keyup',R.keys[1],true);R.keys=null}}
 // lõi gọi khi hộp đóng (bỏ ván, mất lượt) hoặc trang bị ẩn (f=1: tạm dừng, chạm để chơi tiếp)
-mgOnStop(f=>{if(!R.on)return;if(f===1){if(!R.pause){mrPause(2);mrOv('⏸ Tạm dừng · chạm hoặc bấm Space để chơi tiếp')}}else mrStop()});
+mgOnStop(f=>{if(!R.on)return;if(f===1){if(!R.pause){mrPause(2);mrOv('Tạm dừng · chạm hoặc bấm Space để chơi tiếp')}}else mrStop()});
 
 // sinh chướng ngại, xu, vé phía trước
 function mrSpawn(){
@@ -309,12 +307,8 @@ function mrFin(full){
   const G=R.G,m=mrM(),n=R.n,tk=R.tk,lv=R.lives;mrStop();if(!G)return;
   const r=mrEnd(G,{n,m,tk});if(!r)return;
   mrSfx(r.coins||r.tk?'coin':'ok');
-  const left=mgLeft('run');
-  mgModal('<h3>'+(full?'🏁 Về đích!':'💫 Hết mạng!')+'</h3>'+
-    '<p>'+fN(m)+' m · nhặt '+fN(n)+' xu'+(full?' · còn '+lv+' mạng':'')+(r.best?' · <b>Kỷ lục mới!</b>':'')+'</p>'+
-    (G.rew?'<div class="mr-win">+🪙 '+fN(r.coins)+(r.tk?' · +🎟 1 vé':'')+'</div>':'<p class="dim">Ván chơi vui, không có thưởng'+(tk?' (vé nhặt được không tính)':'')+'.</p>')+
-    '<small class="mr-note">Còn '+left+' ván có thưởng hôm nay.</small>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="on" onclick="mrGo()">🔁 Chơi lại</button><button onclick="openRun()">‹ Quay về</button></div>');
+  mgResult('run',{t:full?'Về đích!':'Hết mạng!',line:fN(m)+' m · nhặt '+fN(n)+' xu'+(full?' · còn '+lv+' mạng':'')+(!G.rew&&tk?' · vé nhặt được không tính':''),
+    coins:G.rew?r.coins:null,extra:G.rew&&r.tk?uChip(uIc('ticket',16)+'+1 vé','rw'):'',best:r.best,again:'mrGo()',back:'openRun()'});
   if((r.coins||r.tk)&&typeof renderTop==='function')renderTop();
 }
 const mrQuit=()=>mgQuit('🏃',()=>R.G,openRun,()=>mrPause(1),mrResume);

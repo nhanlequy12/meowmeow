@@ -1,0 +1,162 @@
+/* Cửa sổ Cài đặt và các thẻ con, hộp chuyển máy, Sổ tay theo khung chung (2026-12-20).
+   Dựng bằng js/settings-ui.js (stCard, stSw, stSeg, stVol, stBox), chỉ dùng token của css/ui-kit.css. */
+
+/* ---- cửa sổ Cài đặt: lưới thẻ ---- */
+.st-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--sp-3);align-items:start}
+.st-list>.st-wide{grid-column:1/-1}
+.st-card{display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+.st-hd{display:flex;align-items:flex-start;gap:var(--sp-3)}
+.st-ic{flex:none;line-height:0}
+.st-tt{flex:1 1 auto;min-width:0}
+.uw .st-tt h4{margin:0}
+.st-tt p{margin:var(--sp-1) 0 0}
+.st-hd>.st-sw,.st-hd>.uchip{flex:none;margin-left:auto}
+.st-line{display:flex;align-items:center;gap:var(--sp-2) var(--sp-3);flex-wrap:wrap;font-size:var(--fs-14);color:var(--c-ink)}
+.st-line>span:first-child{flex:1 1 160px;min-width:0}
+.st-sub{display:flex;flex-direction:column;gap:var(--sp-2)}
+.st-card p{margin:0}
+.st-foot{justify-content:flex-end;margin-top:var(--sp-3)}
+.st-foot.st-top{justify-content:flex-start;margin:0 0 var(--sp-3)}
+.st-c{text-align:center}
+
+/* công tắc Bật/Tắt */
+.uw .st-sw{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:44px;padding:0 var(--sp-2);border:0;background:transparent;color:var(--c-ink);cursor:pointer;border-radius:var(--r-btn8)}
+.st-sw-tk{position:relative;width:44px;height:24px;border-radius:12px;background:var(--c-lock-bg);border:2px solid var(--c-line);transition:background var(--t-fast) var(--ease)}
+.st-sw-tk i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--c-surface);border:2px solid var(--c-line);transition:transform var(--t-fast) var(--ease)}
+.st-sw[aria-checked=true] .st-sw-tk{background:var(--c-ok)}
+.st-sw[aria-checked=true] .st-sw-tk i{transform:translateX(20px)}
+.st-sw-t{min-width:30px;text-align:left}
+.uw .st-sw:hover:not(:disabled) .st-sw-tk{border-color:var(--c-accent-line)}
+.uw .st-sw:disabled{cursor:not-allowed;color:var(--c-lock)}
+.st-sw:focus-visible{outline:3px solid var(--c-accent-line);outline-offset:2px}
+
+/* nhóm nút chọn một (chủ đề, cỡ hạt, cách đóng) */
+.st-seg{display:flex;flex-wrap:wrap;gap:var(--sp-1);padding:var(--sp-1);border:2px solid var(--c-line);border-radius:var(--r-btn8);background:var(--c-surface2)}
+.uw .st-seg button{flex:1 1 auto;min-height:40px;padding:var(--sp-1) var(--sp-3);border:2px solid transparent;border-radius:6px;background:transparent;color:var(--c-ink2);cursor:pointer;
+  transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.uw .st-seg button:hover:not(:disabled){color:var(--c-ink)}
+.uw .st-seg button[aria-pressed=true]{background:color-mix(in srgb,var(--c-accent) 30%,var(--c-surface));border-color:var(--c-accent-line);color:var(--c-ink)}
+.uw .st-seg button:disabled{color:var(--c-lock);cursor:not-allowed}
+
+/* thanh âm lượng, độ tối */
+.st-vol{display:flex;align-items:center;gap:var(--sp-3);font-size:var(--fs-14)}
+.st-vol input{flex:1 1 auto;min-width:0;accent-color:var(--c-accent-line);height:28px}
+.st-vol b{min-width:44px;text-align:right}
+
+/* chữ thông báo trong thẻ, nút nguy hiểm */
+.st-danger{border-color:color-mix(in srgb,var(--c-alert) 45%,var(--c-line))}
+.uw .st-bad{color:var(--c-alert)!important;border-color:color-mix(in srgb,var(--c-alert) 50%,var(--c-line))!important}
+.st-warn{margin:var(--sp-2) 0;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-btn8);background:var(--c-alert-bg);color:var(--c-ink);font-size:var(--fs-14)}
+.st-chk{display:flex;gap:var(--sp-2);align-items:flex-start;font-size:var(--fs-14);font-weight:600;color:var(--c-ink);margin:var(--sp-2) 0;cursor:pointer}
+.st-chk input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--c-accent-line)}
+.st-chk a{color:inherit}
+.st-in{flex-wrap:nowrap}
+.st-in input{flex:1 1 auto;min-width:0}
+
+/* ô nhập dùng chung (địa chỉ máy chủ, tên, mã chuyển máy): kiểu của khung chung */
+.uw .app-in{width:100%;box-sizing:border-box;min-height:44px;padding:var(--sp-2) var(--sp-3);font:600 var(--fs-16)/1.4 var(--ff-text);color:var(--c-ink);
+  background:var(--c-surface);border:2px solid var(--c-line);border-radius:var(--r-btn8)}
+.uw .app-in:focus{outline:3px solid var(--c-accent-line);outline-offset:1px}
+.uw .app-msg{font-size:var(--fs-14);font-weight:700;color:var(--c-ink2)}
+.uw .app-msg.ok{color:var(--c-ok)}
+.uw .app-msg.bad{color:var(--c-alert)}
+.uw .app-msg:empty,.uw .app-norm:empty{display:none}
+.uw .app-norm{font-size:var(--fs-12);color:var(--c-ink2)}
+.uw code{font-family:inherit;background:var(--c-surface2);border-radius:6px;padding:0 var(--sp-1);overflow-wrap:anywhere}
+.uw .st-card a{color:inherit}
+
+/* mã chuyển máy, mã khôi phục */
+.st-code{margin:var(--sp-3) 0;padding:var(--sp-3);border:3px dashed var(--c-line);border-radius:var(--r-card12);background:var(--c-surface2);
+  font:800 var(--fs-24)/1.3 ui-monospace,Consolas,monospace;letter-spacing:3px;text-align:center;user-select:all;word-break:break-all;color:var(--c-ink)}
+.uw .st-codein{font-family:ui-monospace,Consolas,monospace;letter-spacing:2px;text-transform:uppercase}
+.st-sum{margin:var(--sp-3) 0}
+.st-sum b{display:block;margin-bottom:var(--sp-2)}
+
+/* hộp nhỏ: chuyển máy, cập nhật, khôi phục; st-lbox là bản khóa (không có nút đóng, không có dòng phím) */
+#modal.st-box .mwrap,#modal.st-lbox .mwrap{max-width:min(560px,100%)}
+#modal.st-lbox .uw-ft{display:none}
+.au-bar{height:14px;margin:var(--sp-3) 0}
+
+/* lớp chào "đã chơi trên máy khác chưa" (js/net.js xfWelcome) nằm trên cả hướng dẫn tân thủ */
+#xfwel.st-ov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:var(--sp-4);background:rgba(40,26,16,.5)}
+#xfwel .st-ovbox{width:min(480px,100%);max-height:100%;flex:none;background:var(--c-surface);border:2px solid var(--c-line);border-radius:var(--r-win);box-shadow:var(--sh-win);overflow:hidden}
+#xfwel .uw-hd{padding-right:var(--sp-4)}
+
+/* ---- thẻ con ---- */
+/* app.js (Chế độ chơi), app-win.js (Cửa sổ, Thông báo Windows), app-update.js (Bản cập nhật) */
+.aw-keys{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px}
+.aw-plus{margin:0 2px;color:var(--c-ink2)}
+.aw-cap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border:2px dashed var(--c-accent-line);border-radius:var(--r-btn8);background:var(--c-surface2);font-size:var(--fs-14)}
+.aw-cap small{flex-basis:100%;font-size:var(--fs-12);color:var(--c-ink2)}
+.aw-acts{padding-top:var(--sp-2);border-top:2px solid var(--c-line)}
+.aw-hint{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
+
+/* bgm.js: lựa chọn nguồn nhạc */
+.bgm-ol{display:flex;flex-direction:column;gap:var(--sp-2)}
+.uw .bgm-o{display:flex;align-items:center;gap:var(--sp-3);min-height:48px;padding:var(--sp-2) var(--sp-3);box-shadow:none}
+.bgm-o .ico{flex:none}
+.bgm-on{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+
+/* điều khoản (app.js), toàn văn giấy phép (credits.js): một vùng cuộn duy nhất là .uw-bd */
+.uw .app-legal{max-height:none;overflow:visible;white-space:pre-wrap;font:500 var(--fs-14)/1.55 var(--ff-text);color:var(--c-ink);
+  background:var(--c-surface2);border:2px solid var(--c-line);border-radius:var(--r-card12);padding:var(--sp-3) var(--sp-4);overflow-wrap:anywhere}
+
+/* credits.js: danh sách ghi công */
+.cr-list{display:flex;flex-direction:column;gap:var(--sp-4)}
+.cr-grp{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-2)}
+.uw .cr-grp>h4{grid-column:1/-1;display:flex;align-items:center;gap:var(--sp-2);margin:0}
+.cr-it{display:flex;flex-direction:column;gap:var(--sp-1);box-shadow:none}
+.cr-it p{margin:0}
+.cr-it .btn-t{align-self:flex-start;padding-left:0}
+
+/* ---- Sổ tay (js/tut-hints.js THB_BOOK, js/hb-key.js) ---- */
+#modal.hb-w .mwrap{max-width:min(860px,100%)}
+.thb-book{font-size:var(--fs-14);line-height:1.5;color:var(--c-ink)}
+.thb-sub{margin:0 0 var(--sp-3)}
+.hb-qw{display:flex;align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-3);padding:0 var(--sp-3);border:2px solid var(--c-line);border-radius:var(--r-btn8);background:var(--c-surface)}
+.hb-qw:focus-within{outline:3px solid var(--c-accent-line);outline-offset:1px}
+.hb-q{flex:1 1 auto;min-width:0;min-height:44px;border:0;background:transparent;font:600 var(--fs-16)/1.4 var(--ff-text);color:var(--c-ink);outline:0}
+.hb-grp+.hb-grp{margin-top:var(--sp-4)}
+.uw .hb-sec{display:flex;align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-2)}
+.thb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--sp-2)}
+.uw .thb-chapter{display:flex;align-items:center;gap:var(--sp-2);min-width:0;min-height:52px;padding:var(--sp-2) var(--sp-3);text-align:left;color:var(--c-ink);
+  background:var(--c-surface);border:2px solid var(--c-line);border-radius:var(--r-card12);cursor:pointer;transition:border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.uw .thb-chapter:hover{border-color:var(--c-accent-line)}
+.uw .thb-chapter:active{transform:scale(.98)}
+.thb-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;line-height:0}
+.thb-label{overflow-wrap:anywhere}
+.thb-chapter .hb-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.thb-chapter .hb-h{font-size:var(--fs-12);font-weight:600;color:var(--c-ink2);overflow-wrap:anywhere}
+.hb-new{display:inline-block;margin-left:var(--sp-1);vertical-align:1px;font-size:var(--fs-12);font-weight:900;line-height:1;padding:2px var(--sp-1);border-radius:6px;background:var(--c-alert);color:var(--c-surface)}
+.hb-none{margin:var(--sp-3) 0;text-align:center}
+.thb-more{margin-top:var(--sp-5);padding-top:var(--sp-3);border-top:2px solid var(--c-line)}
+.thb-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+/* nút "Xem lại hướng dẫn" do tut-wx, tut-pw, tut-med chèn vào .thb-actions: kiểu nút phụ */
+.uw .thb-actions button:not(.btn-p,.btn-t){min-height:44px;padding:var(--sp-2) var(--sp-3);border:2px solid var(--c-line);border-bottom-width:4px;border-radius:var(--r-btn8);
+  background:var(--c-surface);color:var(--c-ink);cursor:pointer}
+.uw .thb-actions button:disabled{background:var(--c-lock-bg);color:var(--c-lock);border-color:var(--c-lock-bg);cursor:not-allowed}
+.thb-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:2px solid var(--c-line)}
+.thb-nav{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-left:auto}
+.uw .thb-nav button{max-width:280px;overflow-wrap:anywhere}
+.thb-page{overflow-wrap:anywhere}
+.thb-page>p{margin:var(--sp-2) 0;padding:var(--sp-1) 0 var(--sp-1) var(--sp-3);border-left:3px solid var(--c-line)}
+.thb-page .hb-lead{display:block;margin-bottom:2px}
+.hb-key{margin:0 0 var(--sp-3);padding:var(--sp-3) var(--sp-4);border:2px solid var(--c-line);border-left:6px solid var(--c-reward);border-radius:var(--r-card12);background:var(--c-reward-bg)}
+.uw .hb-key h4{display:flex;align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-1)}
+.hb-key ul{margin:0;padding-left:var(--sp-5)}
+.hb-key li{margin:var(--sp-1) 0}
+.hb-key b,.thb-page .hb-n{color:var(--c-reward)}
+.hb-more>summary{display:flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:44px;cursor:pointer;list-style:none;padding:var(--sp-2) var(--sp-3);
+  border:2px dashed var(--c-line);border-radius:var(--r-btn8);font-weight:800}
+.hb-more>summary:hover{border-color:var(--c-accent-line)}
+.hb-more>summary::-webkit-details-marker{display:none}
+.hb-more[open]>summary{margin-bottom:var(--sp-2)}
+
+@media (max-height:520px) and (orientation:landscape){
+  .st-list{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-2)}
+  .hb-key{padding:var(--sp-2) var(--sp-3)}
+  .hb-key li{margin:1px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  .st-sw-tk,.st-sw-tk i,.uw .st-seg button,.uw .thb-chapter{transition:none}
+}

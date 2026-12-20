@@ -1,20 +1,52 @@
-/* ============ MINIGAME: SẢNH CHUNG (js/mini.js) ============ */
-#modal.mgw .mwrap,#modal.mgw .box{max-width:min(680px,100%)}
-.mg-how{font-size:13px;margin:4px 0 10px}
-.mg-back{float:left;margin:0 8px 4px 0}
-.mg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.mg-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:10px 6px;min-height:128px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);font:inherit;color:inherit}
-button.mg-card{cursor:pointer}
-button.mg-card:hover{border-color:var(--gold)}
-.mg-card.lock{opacity:.55}
-.mg-ic{font-size:28px;line-height:1.1}
-.mg-card b{font-size:14px}
-.mg-card small{font-size:12px;color:var(--dim);line-height:1.35}
-.mg-left{margin-top:auto;font-size:12px;padding:2px 8px;border-radius:10px;border:2px solid var(--gold)}
-.mg-left.none{border-color:var(--soft);color:var(--dim)}
+/* ============ MINIGAME: SẢNH, SẢNH TỪNG TRÒ, MÀN CHƠI, KẾT QUẢ (js/mini.js) ============
+   Cửa sổ chung uwOpen (css/ui-kit.css) + lớp mgw. Màu, chữ, khoảng cách lấy từ token của kit. */
+#modal.uw-m.mgw .mwrap{max-width:min(860px,100%)}
+#modal.uw-m.mgw .box{max-height:calc(var(--vvh,100vh) - 28px)}
+.mg-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:var(--sp-3)}
+.mg-bar .urow{justify-content:flex-end}
+.mg-back{margin-left:calc(-1 * var(--sp-2))}
+.uw .mg-how{margin:0 0 var(--sp-3)}
+.mg-go{display:flex;flex-direction:column;align-items:center;margin-top:var(--sp-4)}
+.mg-go .btn-p{min-width:180px}
+.uw .mg-note{margin:var(--sp-3) 0 0;text-align:center}
+/* sảnh chung: lưới thẻ trò */
+.mg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--sp-3)}
+.uw button.mg-card{display:flex;align-items:center;gap:var(--sp-3);min-height:72px;font-size:var(--fs-14)!important;font-weight:700}
+.mg-card .mg-cn{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;line-height:1.3}
+.mg-card .mg-cn b{font-size:var(--fs-16)}
+.mg-card .ico.i32{flex:none}
+.mg-card .uchip{flex:none}
+/* chọn mức (Ghép đôi, Nhịp meo, Xếp hạt cườm): thẻ chọn, nút Bắt đầu riêng */
+.mg-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--sp-3)}
+.uw button.mg-mode{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);text-align:center;font-size:var(--fs-14)!important;font-weight:700}
+.mg-mode b{font-size:var(--fs-16)}
+/* chọn bé chơi cùng (Hứng đồ ăn, Theo dấu, Câu cá…) */
+.mg-pick{display:flex;align-items:center;gap:var(--sp-3);max-width:520px;margin:0 auto}
+.mg-pick>img{flex:none}
+.mg-pk{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
+.mg-pk select{margin-left:var(--sp-2);max-width:220px;min-height:36px}
+/* màn chơi: thanh thông tin ở header, thân gọn */
+.mg-cv{display:block;width:100%;border-radius:var(--r-card12);border:2px solid var(--c-line);image-rendering:pixelated;outline:none}
+.mg-cv:focus-visible{border-color:var(--c-accent-line)}
+.uw-bd:has(.mg-play){padding:var(--sp-2) var(--sp-3)}
+.uw-res .mg-quit{min-height:40px;padding:var(--sp-1) var(--sp-3)}
+.uw-res .ico{width:16px;height:16px;vertical-align:-3px}
+.uw-res .off{opacity:.25;filter:grayscale(1)}
+.uw .mg-off{opacity:.25;filter:grayscale(1)}
+/* kết quả */
+.mg-res{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);text-align:center;padding:var(--sp-2) 0}
+.uw .mg-res p{margin:0}
+.mg-stars{display:flex;gap:var(--sp-1)}
+.mg-stars .off{opacity:.25;filter:grayscale(1)}
+.mg-rw{justify-content:center}
+.mg-rw .uchip.is-rw{font-size:var(--fs-16);min-height:32px;padding:var(--sp-1) var(--sp-3)}
+.mg-acts{justify-content:center;margin-top:var(--sp-2)}
 @media(orientation:landscape) and (max-height:520px){
-  .mg-how{display:none}
-  .mg-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
-  .mg-card{min-height:0;padding:6px 4px}.mg-ic{font-size:22px}
+  .uw .mg-how{display:none}
+  .mg-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--sp-2)}
+  .uw button.mg-card{min-height:56px;padding:var(--sp-2)}
+  .mg-card .u-2l{display:none}
+  .mg-stars .ico.i32{width:24px;height:24px}
+  .uw-bd:has(.mg-play){padding:var(--sp-1) var(--sp-2)}
   .mgchip b{display:none}
 }

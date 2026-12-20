@@ -7,7 +7,7 @@
    Cờ: S.tut.med = 1 khi xong hoặc bỏ qua; S.tut.got.medgift (quà một lần: 1 Thuốc cơ bản, 1 Thuốc hỗ trợ đường hô hấp, 5 Nước lọc, tổng 95 xu);
    S.tut.medN = 1 (đã thấy lúc còn khóa). Xem lại: Sổ tay › "▶ Xem lại hướng dẫn Nhà thuốc" (không phát quà).
    File này cũng thêm ba chương Sổ tay (Nước uống, Bệnh và chấn thương, Nhà thuốc & Bệnh viện thú y; số liệu sinh từ js/med-data.js)
-   và thẻ Admin "🏥 Nước, bệnh tật, bệnh viện" (chỉ để thử). Giao diện Nhà thuốc ở js/med-ui.js (openMed, closeMed, medOn, #medchip, #mt-*). */
+   và thẻ Admin "🏥 Nước, bệnh tật, bệnh viện" (chỉ để thử). Giao diện Nhà thuốc ở js/med-ui.js (openMed, closeMed, medOn, #medchip; tab là #mbox .uw-tab[data-uwt="<tab>"]). */
 (()=>{
   const TX=TUT_TEXT,st=()=>S.tut||(S.tut={done:1,hints:{}}),got=k=>!!(st().got&&st().got[k]),live=()=>!TUT.replaying();
   const GIFT=[['t_basic',1],['m_resp',1],['w_plain',5]];   // tổng 95 xu, đã khai với trọng tài máy chủ: đừng đổi
@@ -19,7 +19,7 @@
     offerYes:'Xem ngay',offerNo:'Để sau',
     giftTitle:'🎁 Túi thuốc đầu tiên',giftBtn:'Nhận quà',giftGot:'Đã nhận quà này',
     skip:'Bạn vẫn nhận đủ quà. Xem lại trong Sổ tay ở ⚙ Cài đặt.',
-    replay:'▶ Xem lại hướng dẫn Nhà thuốc',
+    replay:'Xem lại hướng dẫn Nhà thuốc',
     locked:'🔒 Chương bệnh tật và Nhà thuốc mở ở cấp ',
     note:'Đây là luật chơi của game, không phải hướng dẫn thú y ngoài đời.'
   };
@@ -61,9 +61,9 @@
   const shut=()=>{if(TUT.modalOn())closeModal();if(on()&&typeof closeMed==='function')closeMed()};
   const chip=()=>{const e=$('medchip');return e&&(e.offsetParent!==null||getComputedStyle(e).position==='fixed')?e:null};
   // mở đúng mục của Nhà thuốc; khoanh nút tab cùng phần nội dung bên dưới (không có thì khoanh cả sách)
-  const show=t=>()=>{if(!has())return;if(TUT.modalOn())closeModal();openMed(t)};
-  const body=()=>$('md-body');
-  const tgt=t=>()=>{if(!on())return null;const b=$('mt-'+t),p=body();if(!b||!p)return b||$('medbook');
+  const show=t=>()=>{if(!has())return;if(TUT.modalOn()&&!on())closeModal();openMed(t)};
+  const body=()=>document.querySelector('#mbox .uw-bd');
+  const tgt=t=>()=>{if(!on())return null;const b=document.querySelector('#mbox .uw-tab[data-uwt="'+t+'"]'),p=body();if(!b||!p)return b||$('mbox');
     // hàm đích phải trả một khung chữ nhật (engine không gộp mảng do hàm trả về): gộp nút mục với phần nội dung
     const A=b.getBoundingClientRect(),B=p.getBoundingClientRect(),l=Math.min(A.left,B.left),tp=Math.min(A.top,B.top);
     return {left:l,top:tp,width:Math.max(A.right,B.right)-l,height:Math.max(A.bottom,B.bottom)-tp}};

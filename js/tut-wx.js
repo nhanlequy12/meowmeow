@@ -22,7 +22,7 @@
     devBtn:'Nhận và đặt vào phòng',devGot:'Đã nhận thiết bị này',
     rwTitle:'🎉 Hoàn thành hướng dẫn thời tiết',rwBtn:'Nhận thưởng',rwGot:'Đã nhận thưởng',
     skip:'Bạn vẫn nhận đủ quà. Xem lại trong Sổ tay ở ⚙ Cài đặt.',
-    replay:'▶ Xem lại hướng dẫn thời tiết',
+    replay:'Xem lại hướng dẫn thời tiết',
     locked:'🔒 Các chương về thời tiết mở ở cấp '
   };
   Object.assign(TX.steps,{
@@ -30,8 +30,8 @@
     wx_hi:['Lên cấp '+WX_LV+' rồi! Từ giờ ngoài trời có nắng, mưa, gió, tuyết, và mỗi phòng có khí hậu riêng.','Tớ chỉ nhanh cách xem thời tiết và giữ cho các bé dễ chịu nhé.'],
     wx_chip:['Ô này là thời tiết ngoài trời. Trời sắp xấu thì có dấu ⚠.'],
     wx_open:['Bấm vào ô thời tiết để mở Sách khí hậu.'],
-    wx_left:['Trang trái là dự báo: trời bây giờ và các đợt sắp tới.'],
-    wx_right:['Trang phải là các phòng của bạn: nóng hay lạnh, có dễ chịu không.','Bấm vào một phòng để xem kỹ hơn.'],
+    wx_left:['Tab Thời tiết là dự báo: trời bây giờ và các đợt sắp tới.'],
+    wx_right:['Tab Các phòng là các phòng của bạn: nóng hay lạnh, có dễ chịu không.','Bấm vào một phòng để xem kỹ hơn.'],
     wx_fx:['Trời khó chịu thì các bé kém vui, mau mệt, mau đói.'],
     wx_stab:['Ghé Cửa hàng xem đồ giữ ấm, làm mát nhé. Bấm tab Cửa hàng.'],
     wx_cat:['Máy sưởi làm phòng ấm lên, quạt và điều hòa làm phòng mát đi.'],
@@ -84,14 +84,14 @@
     {id:'wx_hi',say:'wx_hi',guide:1,enter:shut},
     {id:'wx_chip',say:'wx_chip',tab:'home',target:'#top .wxchip',enter:shut},
     {id:'wx_open',say:'wx_open',tab:'home',target:'#top .wxchip',act:'openBook',done:()=>bookOn(),enter:shut},
-    {id:'wx_left',say:'wx_left',target:'#wxbook .wb-l',enter(){if(!bookOn())openBook();else if(WB.rid)bookRoom(null)}},
-    {id:'wx_right',say:'wx_right',target:'#wxbook .wb-r',enter(){if(!bookOn())openBook();else if(WB.rid)bookRoom(null)}},
+    {id:'wx_left',say:'wx_left',target:'#mbox .wb-now',enter(){openBook()}},
+    {id:'wx_right',say:'wx_right',target:'#mbox .wb-rooms',enter(){bookRoom(null)}},
     {id:'wx_fx',say:'wx_fx',card:fxCard,enter:shut},
     {id:'wx_stab',say:'wx_stab',target:TUT.tabBtn('shop'),act:'setTab',done:()=>tab==='shop',enter:shut},
     {id:'wx_cat',say:'wx_cat',tab:'shop',target:'#panel > .row.wrap',enter(){shut();shopT='warm';shopSel=null;renderPanel()}},
     {id:'wx_gift',say:'wx_gift',tab:'home',card:devCard,btn:1,enter:shut,tap(){giveDev()},skip:()=>live()&&got('wxdev')},
     {id:'wx_dev',say:'wx_dev',tab:'home',target:()=>devRect()||$('roomwrap'),enter(){shut();showDev()},skip:()=>!devItem()},
-    {id:'wx_room',say:'wx_room',target:'#wxbook .wb-r',enter(){const it=devItem();openClimate(it?it.room:homeRoom())}},
+    {id:'wx_room',say:'wx_room',target:'#mbox .wg-sts',enter(){const it=devItem();openClimate(it?it.room:homeRoom())}},
     {id:'wx_done',say:'wx_done',tab:'home',card:rwCard,btn:1,enter:shut,tap(){giveRw()},skip:()=>live()&&got('wxrw')},
     {id:'wx_bye',say:'wx_bye',guide:1,enter:shut}
   ];

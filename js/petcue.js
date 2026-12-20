@@ -4,7 +4,7 @@
    để người chơi biết chạm vào bé lúc này sẽ được xu. Nối vào critDraw, vẽ sau bong bóng ước muốn của js/wish.js.
    - Chỉ là hình, không đổi luật. Không vẽ cho: khách lạ (e.ghost), phân thân (e.clone), bé đang chào tạm biệt,
      bé đang có bong bóng ước muốn (bong bóng đó đã nói bé muốn gì), lúc Sắp xếp đồ, lúc đang chơi với bé.
-   - Nạp sau js/play-ui.js (đọc PL) và js/pwa.js (bọc pwaCard), trước js/bgm.js.
+   - Nạp sau js/play-ui.js (đọc PL) , trước js/bgm.js; thẻ Cài đặt thêm bằng stAdd (js/settings-ui.js).
    - Bong bóng hiện dần khi bé vừa hết thời gian chờ, nhún nhẹ; vuốt ve xong thì tắt ngay (petAt đổi).
    - Tắt được trong Cài đặt (S.set.pcue === false). */
 const PCUE={a:{},sz:12};   // a: độ hiện dần theo uid (0..1); sz: cỡ bong bóng theo ô thế giới
@@ -33,9 +33,7 @@ function pcueCv(){
     g.save();g.globalAlpha=a*.95;g.drawImage(cv,x,y,sz,sz);g.restore();
   }
 }}
-// Cài đặt: thẻ "Gợi ý vuốt ve" (bọc pwaCard như bgm.js; nạp trước bgm.js nên nằm sau thẻ Nhạc nền, trước thẻ Ứng dụng)
-function pcueSet(on){S.set.pcue=!!on;save();const mb=$('mbox');if(mb){const y=mb.scrollTop;openSettings();$('mbox').scrollTop=y}}
-if(typeof pwaCard==='function'){const P0=pwaCard;pwaCard=function(){const on=pcueOn();
-  return '<div class="card" style="flex-direction:column;align-items:stretch"><b>🤚 Gợi ý vuốt ve</b>'+
-    '<div class="row"><button style="flex:1" class="'+(on?'on':'')+'" onclick="pcueSet(1)">Hiện</button><button style="flex:1" class="'+(on?'':'on')+'" onclick="pcueSet(0)">Ẩn</button></div>'+
-    '<small>Bé nào vuốt ve được (đã qua 10 phút chờ) sẽ có bong bóng hồng hình bàn chân trên đầu. Chạm vào bé để nhận xu.</small></div>'+P0.apply(this,arguments)}}
+// Cài đặt › Chung: thẻ "Gợi ý vuốt ve" (stAdd của js/settings-ui.js)
+function pcueSet(on){S.set.pcue=!!on;save();stRe()}
+if(typeof stAdd==='function')stAdd({tab:'gen',at:60,html:()=>stCard({ic:'paw',t:'Gợi ý vuốt ve',d:'Bong bóng hình bàn chân trên đầu bé vuốt ve được. Chạm vào bé để nhận xu.',
+  tip:'Bé đã qua 10 phút chờ thì có bong bóng hồng.',side:stSw(pcueOn(),'pcueSet(1)','pcueSet(0)','Gợi ý vuốt ve')})});

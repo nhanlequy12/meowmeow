@@ -37,10 +37,11 @@ addEventListener('online',()=>{if(!NET.on)netInit(0);else netSync()});
 const PRIV_VER=3; // số bản của desktop/legal/privacy_vi.txt; máy chủ lưu lại bản người chơi đã đồng ý
 function netAskName(){
   if($('modal').style.display==='flex'||$('gz').className||(typeof TUT!=='undefined'&&TUT.active())){setTimeout(netAskName,3000);return} // đang bận hộp thoại khác, đang quay gacha hoặc đang hướng dẫn tân thủ: hỏi sau
-  modal('<h3>👋 Chào mừng tới Mèo Xu</h3><div class="dim">Game đang chạy trên máy chủ chung. Đặt một cái tên để quản trị viên nhận ra bạn (đổi sau được, nhờ quản trị viên).</div>'+
-    '<div class="row" style="margin-top:8px"><input id="npname" maxlength="20" autocapitalize="words" enterkeyhint="done" placeholder="Tên của bạn" style="flex:1" onkeydown="if(event.key===\'Enter\')netJoin()"><button class="sm on" onclick="netJoin()">Vào chơi</button></div><div id="nperr" class="dim" style="color:var(--bad)"></div>'+
-    '<label class="row" style="gap:6px;margin-top:8px;align-items:flex-start;text-align:left"><input type="checkbox" id="npok" style="flex:none;width:20px;margin:2px 0 0"><small>Tôi đã đọc và đồng ý với <a href="https://github.com/nhanlequy12/meowmeow/blob/main/desktop/legal/privacy_vi.txt" target="_blank" rel="noopener">Chính sách quyền riêng tư</a>: máy chủ này lưu tên, bản lưu, địa chỉ IP và nhật ký trong game của tôi. Dưới 16 tuổi thì cần cha mẹ đồng ý.</small></label>'+
-    '<div class="row" style="justify-content:center;margin-top:6px"><button class="sm" onclick="xferEnter()">🔑 Đã chơi trên máy khác? Nhập mã chuyển máy</button></div>',true);
+  stBox({id:'join',ic:'paw',title:'Chào mừng tới Mèo Xu',body:'<p class="u-sub">Game đang chạy trên máy chủ chung. Đặt một cái tên để quản trị viên nhận ra bạn (đổi sau được, nhờ quản trị viên).</p>'+
+    '<div class="urow st-in"><input id="npname" class="app-in" maxlength="20" autocapitalize="words" enterkeyhint="done" placeholder="Tên của bạn" aria-label="Tên của bạn" onkeydown="if(event.key===\'Enter\')netJoin()">'+uBtn('Vào chơi','netJoin()','p')+'</div>'+
+    '<div id="nperr" class="app-msg bad" role="alert"></div>'+
+    '<label class="st-chk"><input type="checkbox" id="npok"><span>Tôi đã đọc và đồng ý với <a href="https://github.com/nhanlequy12/meowmeow/blob/main/desktop/legal/privacy_vi.txt" target="_blank" rel="noopener">Chính sách quyền riêng tư</a>: máy chủ này lưu tên, bản lưu, địa chỉ IP và nhật ký trong game của tôi. Dưới 16 tuổi thì cần cha mẹ đồng ý.</span></label>'+
+    '<div class="urow st-foot">'+uBtn('Đã chơi trên máy khác? Nhập mã chuyển máy','xferEnter()','t')+'</div>'},true);
   setTimeout(()=>{const i=$('npname');if(i)i.focus()},50);
 }
 function netJoin(){
@@ -79,7 +80,8 @@ function netRestore(raw,why){
   SAVE_OFF=true;try{const old=localStorage.getItem(KEY),bk=localStorage.getItem(KEY+'_bak'),nid=s=>{try{return JSON.parse(s).nid|0}catch(e){return 0}};
     if(old&&(!bk||nid(old)>=nid(bk)))localStorage.setItem(KEY+'_bak',old); // giữ bản tiến xa nhất phòng khi máy chủ mất hồ sơ
     raw?localStorage.setItem(KEY,raw):localStorage.removeItem(KEY)}catch(e){}
-  modal('<h3>🛡 Máy chủ đã khôi phục tiến độ</h3><div class="dim">'+(raw?'Tiến độ trên máy này không khớp với máy chủ nên được trả về lần lưu hợp lệ gần nhất.':'Tiến độ trên máy này không dùng được trên máy chủ nên bạn sẽ bắt đầu ván mới.')+(why?'<br>Lý do: '+esc(why):'')+'</div><div class="dim" style="margin-top:8px">Đang tải lại…</div>',true);
+  stBox({id:'restore',ic:'shield',title:'Máy chủ đã khôi phục tiến độ',body:'<p class="u-sub">'+(raw?'Tiến độ trên máy này không khớp với máy chủ nên được trả về lần lưu hợp lệ gần nhất.':'Tiến độ trên máy này không dùng được trên máy chủ nên bạn sẽ bắt đầu ván mới.')+'</p>'+
+    (why?'<p class="u-cap">Lý do: '+esc(why)+'</p>':'')+'<p class="u-cap">Đang tải lại…</p>'},true);
   setTimeout(()=>location.reload(),2600);
 }
 // áp dụng một lệnh của quản trị viên lên bản lưu đang chơi
@@ -196,39 +198,40 @@ function netDelete(id){askYes('Xóa người chơi này khỏi máy chủ? Bản
 const XF={t:0,exp:0,poll:0};
 const xfNew=()=>!(S.tut&&S.tut.done)&&S.level<=1;   // ván trên máy này còn mới (chưa xong hướng dẫn tân thủ)
 const xfClock=t=>{const d=new Date(t*1000),p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())+' ngày '+p(d.getDate())+'/'+p(d.getMonth()+1)};
-const xfBig=c=>'<div style="font:800 30px/1.2 ui-monospace,Consolas,monospace;letter-spacing:3px;text-align:center;padding:10px 6px;margin:8px 0;border:3px dashed var(--line);border-radius:14px;background:var(--panel2);user-select:all;word-break:break-all">'+esc(c)+'</div>';
+const xfBig=c=>'<div class="st-code">'+esc(c)+'</div>';   // css/settings.css
+// thẻ Cài đặt › Tài khoản & dữ liệu (stAdd của js/settings-ui.js)
 function xferCard(){
-  const box=h=>'<div class="card" id="xfcard" style="flex-direction:column;align-items:stretch"><b>📱💻 Chơi tiếp trên máy khác</b>'+h+'</div>';
-  if(!NET.on)return box('<small>Chuyển tiến độ sang máy khác chỉ dùng được khi chơi cùng bạn bè qua máy chủ. Khi chơi một mình, tiến độ chỉ nằm trên máy này; dùng 💾 Sao lưu bản lưu để chép sang máy khác.</small>');
-  if(!NET.pl)return box('<div class="row wrap"><button style="flex:1" onclick="xferEnter()">📥 Nhận tiến độ từ máy khác</button></div>');
-  return box('<div class="row wrap"><button style="flex:1" class="on" onclick="xferNew()">📤 Chuyển sang máy khác</button><button style="flex:1" onclick="xferEnter()">📥 Nhận tiến độ từ máy khác</button></div>'+
-    '<div class="row wrap"><button style="flex:1" onclick="xferRec()">🗝️ '+(NET.rcAt?'Tạo lại mã khôi phục':'Tạo mã khôi phục')+'</button></div>'+
-    '<small>Máy chủ giữ tiến độ của bạn. Xin mã ở máy này rồi nhập vào máy kia là chơi tiếp, đủ mèo, xu, đồ. Mỗi lúc chỉ một máy chơi được. '+
-    (NET.rcAt?'Bạn đã có mã khôi phục (tạo lúc '+xfClock(NET.rcAt)+').':'<b>Chưa có mã khôi phục</b>: tạo một mã và ghi lại, phòng khi mất máy này.')+'</small>');
+  const box=(b,d,tip)=>stCard({id:'xfcard',ic:'door',t:'Chơi tiếp trên máy khác',d,tip,body:b||''});
+  if(!NET.on)return box('','Chỉ dùng được khi chơi cùng bạn bè qua máy chủ. Chơi một mình thì dùng Sao lưu bản lưu để chép sang máy khác.');
+  if(!NET.pl)return box('<div class="urow">'+uBtn('Nhận tiến độ từ máy khác','xferEnter()','p')+'</div>','Đã chơi trên máy khác? Nhập mã để lấy tiến độ về máy này.');
+  return box('<div class="urow">'+uBtn('Chuyển sang máy khác','xferNew()','p')+uBtn('Nhận tiến độ từ máy khác','xferEnter()','s')+'</div>'+
+    '<div class="st-line"><span>'+(NET.rcAt?'Đã có mã khôi phục (tạo lúc '+xfClock(NET.rcAt)+')':'<b>Chưa có mã khôi phục</b>: tạo một mã, ghi lại phòng khi mất máy.')+'</span>'+uBtn(NET.rcAt?'Tạo lại mã khôi phục':'Tạo mã khôi phục','xferRec()','s')+'</div>',
+    'Xin mã ở máy này rồi nhập vào máy kia là chơi tiếp, đủ mèo, xu, đồ. Mỗi lúc chỉ một máy chơi được.','Máy chủ giữ tiến độ của bạn. Mã chuyển máy dùng một lần, hết hạn sau 10 phút.');
 }
+if(typeof stAdd==='function')stAdd({tab:'data',at:10,html:xferCard});
 // máy cũ: đồng bộ lần cuối rồi xin mã
 function xferNew(){
   if(!NET.on||!NET.pl)return;
-  modal('<h3>📤 Chuyển sang máy khác</h3><div class="dim">Đang gửi tiến độ mới nhất lên máy chủ…</div>');
+  stBox({id:'xfer',ic:'door',title:'Chuyển sang máy khác',body:'<p class="u-sub">Đang gửi tiến độ mới nhất lên máy chủ…</p>'});
   const go=()=>netSync().then(j=>{
     if(!j){if(SAVE_OFF||NET.moved)return;throw new Error('Không kết nối được máy chủ, thử lại sau ít giây')}   // máy chủ đang khôi phục bản lưu hoặc hồ sơ đã chuyển đi thì đã có màn riêng
     if(j.busy)throw new Error('Máy chủ đang bận kiểm tra tiến độ, thử lại sau ít giây');
     return api('xfer/new',{id:NET.pl.id,tok:NET.pl.tok}).then(xfShow)});
   const wait=k=>NET.busy&&k<40?new Promise(r=>setTimeout(r,250)).then(()=>wait(k+1)):go();   // đang có lần đồng bộ khác thì chờ nó xong (tối đa 10 giây)
-  wait(0).catch(e=>{if(!NET.moved)modal('<h3>📤 Chuyển sang máy khác</h3><div style="color:var(--bad)">Không tạo được mã: '+esc(e.message)+'</div><div class="row" style="justify-content:center;margin-top:8px"><button class="sm on" onclick="xferNew()">Thử lại</button></div>')});
+  wait(0).catch(e=>{if(!NET.moved)stBox({id:'xfer',ic:'door',title:'Chuyển sang máy khác',body:'<p class="app-msg bad">Không tạo được mã: '+esc(e.message)+'</p><div class="urow st-foot">'+uBtn('Thử lại','xferNew()','p')+'</div>'})});
 }
 function xfShow(j){
   XF.exp=Date.now()+(j.exp-j.now)*1000;const s=j.sum||{};
-  modal('<h3>📤 Mã chuyển máy</h3><div>Trên máy mới, mở Mèo Xu cùng địa chỉ máy chủ, chọn <b>Cài đặt › Nhận tiến độ từ máy khác</b> (máy mới tinh thì game tự hỏi) rồi nhập mã:</div>'+xfBig(j.code)+
-    '<div class="dim" id="xfleft" style="text-align:center"></div>'+
-    '<div class="card" style="flex-direction:column;align-items:stretch;margin-top:8px"><b>Máy mới sẽ nhận</b><div>Cấp '+(s.level||1)+' · 🪙 '+nfmt(s.coins)+' xu · 🎟 '+nfmt(s.tickets)+' vé · 🐱 '+nfmt(s.ncat)+' mèo, cùng phòng, đồ đạc, nhiệm vụ.</div></div>'+
-    '<div class="dim" style="margin-top:6px">Mã dùng được một lần, hết hạn sau 10 phút. Máy mới nhận xong thì máy này thôi lưu tiến độ; những gì chơi thêm ở đây sau đó sẽ không được giữ. Đừng đưa mã cho người khác: ai có mã là lấy được tiến độ của bạn.</div>'+
-    '<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="xferCancel()">Hủy mã</button></div>');
+  stBox({id:'xfer',ic:'door',title:'Mã chuyển máy',body:'<p class="u-sub">Trên máy mới, mở Mèo Xu cùng địa chỉ máy chủ, chọn <b>Cài đặt › Nhận tiến độ từ máy khác</b> (máy mới tinh thì game tự hỏi) rồi nhập mã:</p>'+xfBig(j.code)+
+    '<p class="u-cap st-c" id="xfleft" aria-live="polite"></p>'+
+    '<div class="ucard st-sum"><b>Máy mới sẽ nhận</b><div class="urow">'+uChip('Cấp '+(s.level||1))+uChip(uIc('coin',16)+uN(s.coins)+' xu','rw')+uChip(uIc('ticket',16)+uN(s.tickets)+' vé','rw')+uChip(uIc('cat',16)+uN(s.ncat)+' mèo')+'</div><p class="u-cap">Cùng phòng, đồ đạc, nhiệm vụ.</p></div>'+
+    '<p class="u-cap">Mã dùng được một lần, hết hạn sau 10 phút. Máy mới nhận xong thì máy này thôi lưu tiến độ. <b>Đừng đưa mã cho người khác</b>: ai có mã là lấy được tiến độ của bạn.</p>'+
+    '<div class="urow st-foot">'+uBtn('Chép mã',"xfCopy('"+esc(j.code)+"')",'p')+uBtn('Hủy mã','xferCancel()','s')+'</div>'});
   clearInterval(XF.poll);let k=0;
   XF.poll=setInterval(()=>{
     const el=$('xfleft');if(!el||NET.moved){clearInterval(XF.poll);return}
     const left=Math.max(0,Math.round((XF.exp-Date.now())/1000));
-    el.innerHTML=left?'Còn '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' · đang chờ máy mới nhập mã…':'<b>Mã đã hết hạn.</b> <button class="sm" onclick="xferNew()">Tạo mã mới</button>';
+    el.innerHTML=left?'Còn '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' · đang chờ máy mới nhập mã…':'<b>Mã đã hết hạn.</b> '+uBtn('Tạo mã mới','xferNew()','s');
     if(left&&++k%5===0)netSync();   // 5 giây hỏi máy chủ một lần: máy mới nhận xong thì máy này biết ngay
     if(!left)clearInterval(XF.poll);
   },1000);
@@ -237,17 +240,16 @@ function xferCancel(){clearInterval(XF.poll);api('xfer/cancel',{id:NET.pl.id,tok
 // máy mới: nhập mã
 function xfForm(){
   const has=S.level>1||S.cats.length>1||(S.tut&&S.tut.done);
-  return '<div class="row" style="margin-top:8px"><input id="xfcode" maxlength="16" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="ABCD-EFGH" style="flex:1;font:700 20px ui-monospace,Consolas,monospace;letter-spacing:2px;text-transform:uppercase" onkeydown="if(event.key===\'Enter\')xferUse()"><button class="sm on" onclick="xferUse()">Nhận tiến độ</button></div>'+
-    '<div id="xferr" class="dim" style="color:var(--bad);min-height:1.2em"></div>'+
-    (has?'<div class="dim">⚠ Tiến độ đang có trên máy này (cấp '+S.level+', '+S.cats.length+' mèo) sẽ bị thay bằng tiến độ của mã.</div>':'')+
-    '<div class="dim" style="margin-top:4px">Mất máy cũ? Nhập mã khôi phục 12 ký tự bạn đã ghi lại, hoặc nhờ quản trị viên tạo mã.</div>';
+  return '<div class="urow st-in"><input id="xfcode" class="app-in st-codein" maxlength="16" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="ABCD-EFGH" aria-label="Mã chuyển máy" onkeydown="if(event.key===\'Enter\')xferUse()">'+uBtn('Nhận tiến độ','xferUse()','p')+'</div>'+
+    '<div id="xferr" class="app-msg bad" role="alert"></div>'+
+    (has?'<p class="st-warn">'+uIc('warn',16)+' Tiến độ đang có trên máy này (cấp '+S.level+', '+S.cats.length+' mèo) sẽ bị thay bằng tiến độ của mã.</p>':'')+
+    '<p class="u-cap">Mất máy cũ? Nhập mã khôi phục 12 ký tự bạn đã ghi lại, hoặc nhờ quản trị viên tạo mã.</p>';
 }
 function xferEnter(){
   if(!NET.on){toast('Chỉ dùng được khi chơi cùng bạn bè qua máy chủ',{type:'warn',title:'Chuyển máy'});return}
   XF.mv=1;
-  modal('<h3>📥 Nhận tiến độ từ máy khác</h3><div class="dim">Trên máy cũ, chọn <b>Cài đặt › Chuyển sang máy khác</b> để lấy mã 8 ký tự rồi nhập vào đây.</div>'+xfForm()+
-    (NET.moved||!NET.pl?'<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="'+(NET.moved?'netMoved()':'netAskName()')+'">‹ Quay về</button></div>':''),!!NET.moved||!NET.pl);
-  XF.mv=0;
+  try{stBox({id:'xfin',ic:'door',title:'Nhận tiến độ từ máy khác',body:'<p class="u-sub">Trên máy cũ, chọn <b>Cài đặt › Chuyển sang máy khác</b> để lấy mã 8 ký tự rồi nhập vào đây.</p>'+xfForm()+
+    (NET.moved||!NET.pl?'<div class="urow st-foot">'+uBtn('‹ Quay về',NET.moved?'netMoved()':'closeModal();netAskName()','s')+'</div>':'')},!!NET.moved||!NET.pl)}finally{XF.mv=0}
   setTimeout(()=>{const i=$('xfcode');if(i)i.focus()},50);
 }
 function xferUse(){
@@ -260,19 +262,19 @@ function xferUse(){
     NET.on=false;SAVE_OFF=true;           // trang này thôi đồng bộ và thôi ghi bản lưu, để không ghi đè bản vừa nhận
     lsSet(PKEY,JSON.stringify({id:j.id,tok:j.tok,name:j.name}));
     const w=$('xfwel');if(w)w.remove();
-    XF.mv=1;modal('<h3>✅ Đã nhận tiến độ của '+esc(j.name)+'</h3><div>Máy này giờ là máy chơi chính. Máy cũ đã thôi lưu tiến độ.</div>'+
-      (j.rc?'<div style="margin-top:6px"><b>Mã khôi phục vừa dùng đã hết hiệu lực.</b> Vào Cài đặt tạo mã mới và ghi lại nhé.</div>':'')+'<div class="dim" style="margin-top:8px">Đang tải lại…</div>',true);XF.mv=0;
+    XF.mv=1;try{stBox({id:'xfok',ic:'check',title:'Đã nhận tiến độ của '+esc(j.name),body:'<p class="u-sub">Máy này giờ là máy chơi chính. Máy cũ đã thôi lưu tiến độ.</p>'+
+      (j.rc?'<p class="st-warn"><b>Mã khôi phục vừa dùng đã hết hiệu lực.</b> Vào Cài đặt tạo mã mới và ghi lại nhé.</p>':'')+'<p class="u-cap">Đang tải lại…</p>'},true)}finally{XF.mv=0}
     setTimeout(()=>location.reload(),1800);
   }).catch(e=>{er.textContent=e.message||'Không kết nối được máy chủ'});
 }
 // mã khôi phục: hiện đúng một lần
 function xferRec(sure){
-  if(NET.rcAt&&!sure){modal('<h3>🗝️ Tạo lại mã khôi phục</h3><div>Bạn đã có mã khôi phục. Tạo mã mới thì mã cũ hết hiệu lực ngay.</div><div class="row" style="justify-content:center;margin-top:8px"><button class="sm on" onclick="xferRec(1)">Tạo mã mới</button><button class="sm" onclick="openSettings()">Thôi</button></div>');return}
+  if(NET.rcAt&&!sure){mxConfirm('Bạn đã có mã khôi phục. Tạo mã mới thì mã cũ hết hiệu lực ngay.',{title:'Tạo lại mã khôi phục?',ok:'Tạo mã mới',cancel:'Thôi'}).then(ok=>{if(ok)xferRec(1)});return}
   api('xfer/rec',{id:NET.pl.id,tok:NET.pl.tok}).then(j=>{
     NET.rcAt=j.t;
-    modal('<h3>🗝️ Mã khôi phục</h3><div>Ghi lại mã này ở nơi an toàn (giấy, ghi chú riêng). Mất máy thì nhập mã ở máy mới để lấy lại tiến độ.</div>'+xfBig(j.code)+
-      '<div class="dim">Mã chỉ hiện một lần, không xem lại được (chỉ tạo mã mới được). Mã dùng được một lần; ai có mã là lấy được tiến độ của bạn, đừng gửi cho ai.</div>'+
-      '<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="xfCopy(\''+j.code+'\')">📋 Chép mã</button><button class="sm on" onclick="openSettings()">Tôi đã ghi lại</button></div>');
+    stBox({id:'xfrec',ic:'lock',title:'Mã khôi phục',body:'<p class="u-sub">Ghi lại mã này ở nơi an toàn (giấy, ghi chú riêng). Mất máy thì nhập mã ở máy mới để lấy lại tiến độ.</p>'+xfBig(j.code)+
+      '<p class="u-cap">Mã chỉ hiện một lần, không xem lại được (chỉ tạo mã mới được). Mã dùng được một lần; ai có mã là lấy được tiến độ của bạn, đừng gửi cho ai.</p>'+
+      '<div class="urow st-foot">'+uBtn('Tôi đã ghi lại','openSettings()','p')+uBtn('Chép mã',"xfCopy('"+esc(j.code)+"')",'s')+'</div>'});
   }).catch(e=>{if(!NET.moved)toast('Không tạo được mã khôi phục: '+e.message,{type:'warn',title:'Chuyển máy'})});
 }
 function xfCopy(c){try{navigator.clipboard.writeText(c).then(()=>toast('Đã chép mã',{icon:'📋',title:'Chuyển máy'}),()=>{})}catch(e){toast('Không chép được, hãy ghi tay',{type:'warn',title:'Chuyển máy'})}}
@@ -281,23 +283,25 @@ function netMoved(j){
   if(j)NET.moved=j;else j=NET.moved||{};
   if(!NET.moved)NET.moved=j;
   SAVE_OFF=true;clearInterval(XF.poll);
-  XF.mv=1;modal('<h3>📤 Hồ sơ đã chuyển sang máy khác</h3><div>Hồ sơ <b>'+esc(j.name||(NET.pl&&NET.pl.name)||'')+'</b> đang được chơi trên một máy khác'+(j.at?' (từ '+xfClock(j.at)+')':'')+'. Máy này không còn lưu tiến độ, nên chơi tiếp ở đây sẽ không được giữ.</div>'+
-    '<div class="dim" style="margin-top:6px">Nếu không phải bạn chuyển, hãy báo quản trị viên ngay.</div>'+
-    '<div class="row wrap" style="justify-content:center;margin-top:10px"><button class="sm on" onclick="xferEnter()">🔑 Nhập mã để chơi tiếp trên máy này</button><button class="sm" onclick="xfFresh()">🆕 Tạo hồ sơ mới trên máy này</button></div>',true);XF.mv=0;
+  XF.mv=1;try{stBox({id:'moved',ic:'door',title:'Hồ sơ đã chuyển sang máy khác',body:'<p class="u-sub">Hồ sơ <b>'+esc(j.name||(NET.pl&&NET.pl.name)||'')+'</b> đang được chơi trên một máy khác'+(j.at?' (từ '+xfClock(j.at)+')':'')+'. Máy này không còn lưu tiến độ, nên chơi tiếp ở đây sẽ không được giữ.</p>'+
+    '<p class="st-warn">'+uIc('warn',16)+' Nếu không phải bạn chuyển, hãy báo quản trị viên ngay.</p>'+
+    '<div class="urow st-foot">'+uBtn('Nhập mã để chơi tiếp trên máy này','xferEnter()','p')+uBtn('Tạo hồ sơ mới trên máy này','xfFresh()','s')+'</div>'},true)}finally{XF.mv=0}
 }
+// hỏi bằng hộp thoại pixel nằm trên màn khóa: Thôi thì màn khóa còn nguyên
 function xfFresh(sure){
-  if(!sure){XF.mv=1;modal('<h3>🆕 Tạo hồ sơ mới</h3><div>Máy này sẽ bắt đầu một ván mới từ đầu với một hồ sơ mới. Hồ sơ cũ vẫn ở máy kia, không mất gì.</div><div class="row" style="justify-content:center;margin-top:8px"><button class="sm on" onclick="xfFresh(1)">Bắt đầu ván mới</button><button class="sm" onclick="netMoved()">Thôi</button></div>',true);XF.mv=0;return}
+  if(!sure){mxConfirm('Máy này sẽ bắt đầu một ván mới từ đầu với một hồ sơ mới. Hồ sơ cũ vẫn ở máy kia, không mất gì.',{title:'Tạo hồ sơ mới?',ok:'Bắt đầu ván mới',cancel:'Thôi'}).then(ok=>{if(ok)xfFresh(1)});return}
   try{localStorage.removeItem(KEY)}catch(e){}lsSet(PKEY,null);location.reload();
 }
 // máy chưa có hồ sơ, ván còn mới: lớp chào riêng nằm trên cả hướng dẫn tân thủ
 function xfWelcome(form){
   if(NET.pl||!xfNew())return;
   let w=$('xfwel');
-  if(!w){w=document.createElement('div');w.id='xfwel';w.style.cssText='position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(60,36,20,.5)';document.body.appendChild(w)}
-  w.innerHTML='<div style="background:var(--bg);color:var(--ink);border:4px solid var(--line);border-radius:18px;padding:14px 16px;max-width:420px;width:100%;box-shadow:0 6px 0 rgba(60,36,20,.25)">'+
-    (form?'<h3 style="margin:0 0 4px">📥 Nhận tiến độ từ máy khác</h3><div class="dim">Trên máy cũ, chọn <b>Cài đặt › Chuyển sang máy khác</b> để lấy mã rồi nhập vào đây.</div>'+xfForm()+'<div class="row" style="justify-content:center;margin-top:8px"><button class="sm" onclick="xfWelcome()">‹ Quay về</button></div>'
-      :'<h3 style="margin:0 0 6px">👋 Chào mừng tới Mèo Xu</h3><div>Bạn đã chơi Mèo Xu trên máy khác (điện thoại, máy tính) chưa?</div>'+
-       '<div class="row wrap" style="margin-top:10px"><button style="flex:1" class="on" onclick="xfWelcome(1)">🔑 Rồi, tôi có mã chuyển máy</button><button style="flex:1" onclick="xfWelClose()">Chưa, tôi mới chơi</button></div>')+'</div>';
+  if(!w){w=document.createElement('div');w.id='xfwel';w.className='st-ov';document.body.appendChild(w)}
+  const hd=(ic,t)=>'<header class="uw-hd"><span class="uw-ic">'+uIc(ic,32)+'</span><h3 class="uw-title">'+t+'</h3></header>';
+  w.innerHTML='<div class="uw st-ovbox" role="dialog" aria-modal="true">'+
+    (form?hd('door','Nhận tiến độ từ máy khác')+'<div class="uw-bd"><p class="u-sub">Trên máy cũ, chọn <b>Cài đặt › Chuyển sang máy khác</b> để lấy mã rồi nhập vào đây.</p>'+xfForm()+'<div class="urow st-foot">'+uBtn('‹ Quay về','xfWelcome()','s')+'</div></div>'
+      :hd('paw','Chào mừng tới Mèo Xu')+'<div class="uw-bd"><p class="u-sub">Bạn đã chơi Mèo Xu trên máy khác (điện thoại, máy tính) chưa?</p>'+
+       '<div class="urow st-foot">'+uBtn('Rồi, tôi có mã chuyển máy','xfWelcome(1)','p')+uBtn('Chưa, tôi mới chơi','xfWelClose()','s')+'</div></div>')+'</div>';
   if(form)setTimeout(()=>{const i=$('xfcode');if(i)i.focus()},50);
 }
 function xfWelClose(){const w=$('xfwel');if(w)w.remove();setTimeout(netAskName,700)}

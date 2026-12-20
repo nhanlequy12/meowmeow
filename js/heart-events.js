@@ -846,17 +846,17 @@ function heartDoneCount(charId, store) {
 
 function heartTier(charId, store) {
   const n = heartDoneCount(charId, store);
-  if (n >= 3) return { ic: '💍', label: '💍 Trọn Đời', cls: 't-eternal' };
+  if (n >= 3) return { ic: '💍', label: '💍 Trọn Đời', cls: 't-eternal', t: 'Trọn Đời', k: 'rw' };
   if (n >= 2) {
     const ss = heartStoryState();
     const got = Array.isArray(ss.got) ? ss.got : [];
     if (heartLevel() >= 24 || got.includes(23)) {
-      return { ic: '👑', label: '👑 Gia đình', cls: 't-fam' };
+      return { ic: '👑', label: '👑 Gia đình', cls: 't-fam', t: 'Gia đình', k: 'acc' };
     }
-    return { ic: '💖', label: '💖 Tri kỷ', cls: 't-soul' };
+    return { ic: '💖', label: '💖 Tri kỷ', cls: 't-soul', t: 'Tri kỷ', k: 'acc' };
   }
-  if (n === 1) return { ic: '💛', label: '💛 Bạn thân', cls: 't-close' };
-  return { ic: '🤍', label: '🤍 Sơ giao', cls: 't-new' };
+  if (n === 1) return { ic: '💛', label: '💛 Bạn thân', cls: 't-close', t: 'Bạn thân', k: 'ok' };
+  return { ic: '🤍', label: '🤍 Sơ giao', cls: 't-new', t: 'Sơ giao', k: '' };
 }
 
 function heartWhoObj(charId) {
@@ -926,81 +926,62 @@ function heartEternalCount(store) {
   return n;
 }
 
+// HTML thân cửa sổ Tâm sự (dùng ở cửa sổ 'hearts' và tab Tâm sự của Sổ truyện): thẻ nhân vật, tập dạng hàng, một nút chính "Nghe tập mới"
+function heartEpHtml(c, ep, idx, store) {
+  const open = heartEpUnlocked(ep);
+  if (!open) return uLock('Tập ' + (idx + 1) + ' · ???', 'Đạt cấp ' + ep.lv + ' hoặc xong Chương ' + (ep.ch + 1));
+  const rec = store.done[heartKey(c.id, idx)];
+  const chips = rec
+    ? uChip(uIc('check', 16) + 'Đã nghe', 'ok') +
+      (ep.keepsake ? uChip(uIc('letter', 16) + 'Kỷ vật', 'rw', ep.keepsake.title + ': ' + ep.keepsake.quote) : '') +
+      (ep.pledge ? uChip(uIc('ring', 16) + 'Lời Hứa', 'rw', ep.pledge) : '')
+    : uChip('Mới', 'alert');
+  return '<div class="htev-ep">' +
+    '<div class="htev-ep-t"><b class="u-2l" tabindex="0" data-tip="' + heartEsc(ep.sub) + '">Tập ' + (idx + 1) + ': ' + heartEsc(ep.title) + '</b>' +
+      '<span class="htev-chips">' + chips + '</span></div>' +
+    uBtn(rec ? 'Nghe lại' : 'Nghe', 'heartPlay(\'' + c.id + '\',' + idx + ')', rec ? 't' : 's') +
+  '</div>';
+}
+
 function heartEventsTabHtml() {
   const store = heartLoad();
   const totalEps = HEART_EVENTS.reduce((sum, ch) => sum + ch.eps.length, 0);
   const doneTot = heartCompletedTotal(store);
   const eternalTot = heartEternalCount(store);
-  const unread = heartUnreadCount();
-  const pct = Math.min(100, Math.round((doneTot / Math.max(1, totalEps)) * 100));
+  let unread = 0, first = null;
+  HEART_EVENTS.forEach(c => c.eps.forEach((ep, j) => {
+    if (heartEpUnlocked(ep) && !store.done[heartKey(c.id, j)]) { unread++; if (!first) first = [c.id, j]; }
+  }));
+
+  const cta = first
+    ? uBtn(uIc('letter', 16) + 'Nghe tập mới (' + unread + ')', 'heartPlay(\'' + first[0] + '\',' + first[1] + ')', 'p')
+    : uBtn('Nghe tập mới', '', 'p', { dis: doneTot >= totalEps ? 'Đã nghe trọn ' + totalEps + ' tập' : 'Lên cấp hoặc đọc tiếp truyện để mở tập mới' });
 
   const cards = HEART_EVENTS.map(c => {
     const W = heartWhoObj(c.id);
     const tier = heartTier(c.id, store);
     const doneN = heartDoneCount(c.id, store);
     const epTot = c.eps.length;
-    const isEternal = doneN >= epTot;
-    const hearts = '♥'.repeat(doneN) + '♡'.repeat(Math.max(0, epTot - doneN));
-    const epBtns = c.eps.map((ep, idx) => {
-      const open = heartEpUnlocked(ep);
-      const rec = store.done[heartKey(c.id, idx)];
-      const isNew = open && !rec;
-      const stateCls = rec ? ' done' : (open ? ' ready' : ' lock');
-      const statusBadge = rec ? '<span class="htev-ep-st ok">✓ Đã xem</span>'
-        : (open ? '<span class="htev-ep-st new">✨ Mới!</span>'
-          : '<span class="htev-ep-st lk">🔒 Cấp ' + ep.lv + ' · Ch.' + (ep.ch + 1) + '</span>');
-      const btnLabel = rec ? '🔄 Xem lại' : (open ? '💌 Mở tâm sự' : '🔒 Chưa mở');
-      const btnHtml = open
-        ? '<button type="button" class="sm htev-btn' + (isNew ? ' htev-btn-new' : '') + '" onclick="heartPlay(\'' + c.id + '\',' + idx + ')">' + btnLabel + '</button>'
-        : '<button type="button" class="sm htev-btn htev-btn-lk" disabled aria-disabled="true">' + btnLabel + '</button>';
-      const pledgeHtml = rec && ep.pledge
-        ? '<div class="htev-pledge">💍 ' + heartEsc(ep.pledge) + '</div>'
-        : '';
-      const ksHtml = rec && ep.keepsake
-        ? '<div class="htev-ks-mini' + (ep.pledge ? ' is-eternal' : '') + '">' + pledgeHtml + '<span>🔖 ' + heartEsc(ep.keepsake.title) + ':</span> <em>' + heartEsc(ep.keepsake.quote) + '</em></div>'
-        : '';
-      return '<div class="htev-ep' + stateCls + (idx === 2 ? ' ep-eternal' : '') + '">' +
-        '<div class="htev-ep-top">' +
-          '<div class="htev-ep-meta">' +
-            '<div class="htev-ep-row"><b>Tập ' + (idx + 1) + ': ' + heartEsc(ep.title) + '</b> ' + statusBadge + '</div>' +
-            '<p class="htev-ep-sub">' + heartEsc(open ? ep.sub : 'Đạt Cấp ' + ep.lv + ' hoặc hoàn thành Chương ' + (ep.ch + 1) + ' để lắng nghe tâm sự này.') + '</p>' +
-          '</div>' +
-          btnHtml +
-        '</div>' +
-        ksHtml +
-      '</div>';
-    }).join('');
-
-    return '<article class="htev-card' + (isEternal ? ' is-eternal' : '') + '" style="--hc:' + heartEsc(W.col || c.col) + '">' +
+    return '<article class="ucard htev-card">' +
       '<div class="htev-head">' +
         '<div class="htev-ava">' + heartPortrait(c.id, 1.35) + '</div>' +
         '<div class="htev-info">' +
-          '<div class="htev-name-row">' +
-            '<b class="htev-name">' + heartEsc(W.n || c.name) + '</b>' +
-            '<span class="htev-tier ' + tier.cls + '">' + heartEsc(tier.label) + '</span>' +
-          '</div>' +
-          '<div class="htev-tag">' + heartEsc(c.tag) + ' · <span class="htev-hearts" aria-label="Đã hoàn thành ' + doneN + ' trên ' + epTot + ' tập">' + hearts + '</span> (' + doneN + '/' + epTot + ')</div>' +
+          '<div class="htev-name-row"><b class="htev-name">' + heartEsc(W.n || c.name) + '</b>' + uChip(heartEsc(tier.t), tier.k, 'Bậc thân thiết') + '</div>' +
+          '<span class="u-cap u-2l">' + heartEsc(c.tag) + '</span>' +
+          '<div class="htev-pr">' + uBar(doneN, epTot) + '<span class="u-cap u-num">' + doneN + '/' + epTot + '</span></div>' +
         '</div>' +
       '</div>' +
-      '<div class="htev-eps">' + epBtns + '</div>' +
+      '<div class="htev-eps">' + c.eps.map((ep, idx) => heartEpHtml(c, ep, idx, store)).join('') + '</div>' +
     '</article>';
   }).join('');
 
   return '<div class="htev-wrap">' +
-    '<header class="htev-banner">' +
-      '<div class="htev-banner-top">' +
-        '<div>' +
-          '<h4 class="htev-h">💌 Tâm sự riêng · Góc thư tay đèn vàng</h4>' +
-          '<p class="htev-lead">Những khoảnh khắc trò chuyện riêng tư cùng 9 thành viên thân thương — hoàn thành cả 3 tập để mở khóa Huy hiệu <b>💍 Lời Hứa Trọn Đời</b>.</p>' +
-        '</div>' +
-        '<div class="htev-stat">' +
-          '<b>' + doneTot + '/' + totalEps + '</b>' +
-          '<small>' + (unread ? unread + ' tập mới chờ mở' : (doneTot === totalEps ? 'Trọn vẹn kỷ niệm ✨' : 'Tiếp tục đồng hành')) + '</small>' +
-          (eternalTot > 0 ? '<small class="htev-stat-et">💍 ' + eternalTot + '/' + HEART_EVENTS.length + ' Trọn Đời</small>' : '') +
-        '</div>' +
-      '</div>' +
-      '<div class="htev-prog" aria-label="Tiến độ tâm sự ' + doneTot + '/' + totalEps + '"><i style="width:' + pct + '%"></i></div>' +
-    '</header>' +
+    '<div class="htev-sum">' +
+      uChip(uIc('heart', 16) + 'Đã nghe ' + doneTot + '/' + totalEps, 'ok', 'Trò chuyện riêng với 9 thành viên trong nhà') +
+      uChip(uIc('ring', 16) + 'Trọn Đời ' + eternalTot + '/' + HEART_EVENTS.length, 'rw', 'Nghe đủ 3 tập của một nhân vật để nhận Huy hiệu Lời Hứa Trọn Đời') +
+      '<span class="htev-cta">' + cta + '</span>' +
+    '</div>' +
+    uBar(doneTot, totalEps) +
     '<div class="htev-grid">' + cards + '</div>' +
   '</div>';
 }
@@ -1010,9 +991,9 @@ function openHeartEvents() {
     openStory('heart');
     return;
   }
-  if (typeof modal === 'function') {
-    modal('<div class="htev-modal-wrap">' + heartEventsTabHtml() + '</div>');
-  }
+  if (typeof uwOpen !== 'function') return;
+  if (uwIs('hearts')) { uwDraw(); return; }
+  uwOpen({ id: 'hearts', ic: 'letter', title: 'Tâm sự riêng', body: heartEventsTabHtml });
 }
 
 /* ---------- Trình diễn tiểu thuyết trực quan (#htev) ---------- */
@@ -1343,18 +1324,9 @@ function heartClose(silentRefresh) {
   if (!silentRefresh && typeof document !== 'undefined') {
     const modalEl = document.getElementById('modal');
     if (modalEl && modalEl.style.display === 'flex' && modalEl.querySelector('.htev-wrap')) {
-      const mb = document.getElementById('mbox'), y = mb ? mb.scrollTop : 0;
-      if (typeof openStory === 'function' && typeof stTab !== 'undefined' && stTab === 'heart') {
-        openStory('heart');
-        const mb2 = document.getElementById('mbox');
-        if (mb2) mb2.scrollTop = y;
-      } else {
-        const wrap = modalEl.querySelector('.htev-modal-wrap');
-        if (wrap) {
-          wrap.innerHTML = heartEventsTabHtml();
-          if (typeof emoEl === 'function') emoEl(wrap);
-        }
-      }
+      // uwDraw() và openStory() (cùng tab) giữ vị trí cuộn của #mbox .uw-bd
+      if (typeof uwIs === 'function' && uwIs('hearts')) uwDraw();
+      else if (typeof openStory === 'function' && typeof stTab !== 'undefined' && stTab === 'heart') openStory('heart');
     }
     if (typeof shellSyncHomeBars === 'function') try { shellSyncHomeBars(); } catch (e) {}
   }
