@@ -41,851 +41,138 @@ html[data-theme=dark] .mxd-fest-cnt {
   background: rgba(255, 230, 238, .18);
 }
 
-/* ============ LỚP PHỦ LỄ HỘI (#fest-ov, z-index: 33) ============ */
-#fest-ov {
-  --fe-bg: #fcf6ea;
-  --fe-card: #fffdf8;
-  --fe-soft: #f4ead6;
-  --fe-ink: #321f13;
-  --fe-dim: #5e4430;
-  --fe-rule: #c5a175;
-  --fe-acc: #a13358;
-  --fe-acc-bg: #fce3ec;
-  --fe-gold: #7d4a06;
-  --fe-gold-bg: #f8e5b6;
-  --fe-ok: #1b6637;
-  --fe-ok-bg: #dcf3e4;
-  --fe-btn-bg: #efe0c4;
-  --fe-btn-ink: #321f13;
-  --fe-btn-bd: #b58c5d;
-  --fe-cta-bg: #9f2f54;
-  --fe-cta-ink: #fff9fb;
-  --fe-cta-bd: #771f3c;
-  position: fixed;
-  inset: 0;
-  z-index: 33;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-  outline: none;
-  color: var(--fe-ink);
+/* ============ CỬA SỔ LỄ HỘI (uwOpen id 'fest' trong js/festivals.js) ============
+   Khung, tab, chân do css/ui-kit.css lo; ở đây chỉ bố cục bên trong, màu lấy từ token của kit.
+   Sân chơi (.fest-stage) có overflow:hidden nên hạt (cánh đào, đèn) không tràn khỏi thân cửa sổ. */
+.fest-root { display: flex; flex-direction: column; gap: var(--sp-4); }
+.fest-hero-hd, .fest-sec-hd, .fest-game-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap;
 }
+.uw .fest-hero .u-h2, .uw .fest-sec-hd .u-h, .uw .fest-game-hd .u-h { margin: 0; }
+.fest-hero p { margin: var(--sp-1) 0 0; }
+.fest-sec-hd { margin-bottom: var(--sp-3); }
+.fest-game-hd { margin-bottom: var(--sp-2); }
 
-html[data-theme=dark] #fest-ov {
-  --fe-bg: #201915;
-  --fe-card: #2a211c;
-  --fe-soft: #362a23;
-  --fe-ink: #f8eedc;
-  --fe-dim: #d4c0a4;
-  --fe-rule: #7c5e44;
-  --fe-acc: #ff9eb8;
-  --fe-acc-bg: #4f2334;
-  --fe-gold: #f5c969;
-  --fe-gold-bg: #4b3818;
-  --fe-ok: #86dda3;
-  --fe-ok-bg: #1c3a27;
-  --fe-btn-bg: #443429;
-  --fe-btn-ink: #fbf1e2;
-  --fe-btn-bd: #8a6b4e;
-  --fe-cta-bg: #b83d64;
-  --fe-cta-ink: #fff8fa;
-  --fe-cta-bd: #ea7ea0;
+/* lời chúc: bong bóng thoại, đuôi chỉ xuống bé đang chọn */
+.fest-say { margin-bottom: var(--sp-4); }
+.fest-say::after { left: calc(var(--ti, 0) * 25% + 12.5% - 9px); }
+.fest-say-who { display: block; margin-bottom: var(--sp-1); font-size: var(--fs-14); color: var(--c-reward); }
+.fest-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); }
+.uw button.ucard.fest-cat {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
+  min-height: 44px; padding: var(--sp-2); text-align: center;
 }
-
-/* sắc thái nhấn theo 4 mùa (vẫn đảm bảo tương phản >= 4.5:1) */
-#fest-ov[data-season=spring] {
-  --fe-acc: #9f2d56;
-  --fe-cta-bg: #a32e58;
-  --fe-cta-bd: #781d3e;
-}
-
-#fest-ov[data-season=summer] {
-  --fe-acc: #185585;
-  --fe-cta-bg: #1d5d8f;
-  --fe-cta-bd: #123e61;
-}
-
-#fest-ov[data-season=autumn] {
-  --fe-acc: #98460b;
-  --fe-cta-bg: #a4490a;
-  --fe-cta-bd: #743205;
-}
-
-#fest-ov[data-season=winter] {
-  --fe-acc: #244f82;
-  --fe-cta-bg: #255387;
-  --fe-cta-bd: #17385d;
-}
-
-html[data-theme=dark] #fest-ov[data-season=spring] {
-  --fe-acc: #ffa3c0;
-  --fe-cta-bg: #b83d68;
-  --fe-cta-bd: #f089ab;
-}
-
-html[data-theme=dark] #fest-ov[data-season=summer] {
-  --fe-acc: #7fc7ff;
-  --fe-cta-bg: #266ea6;
-  --fe-cta-bd: #74bdf6;
-}
-
-html[data-theme=dark] #fest-ov[data-season=autumn] {
-  --fe-acc: #ffb86c;
-  --fe-cta-bg: #b85614;
-  --fe-cta-bd: #f09c57;
-}
-
-html[data-theme=dark] #fest-ov[data-season=winter] {
-  --fe-acc: #9fd0ff;
-  --fe-cta-bg: #2d629c;
-  --fe-cta-bd: #88bef5;
-}
-
-.fest-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(20, 12, 8, .72);
-  backdrop-filter: blur(4px);
-}
-
-.fest-shell {
-  position: relative;
-  z-index: 1;
-  width: min(740px, 100%);
-  max-height: min(92vh, 720px);
-  display: flex;
-  flex-direction: column;
-  background: var(--fe-bg);
-  color: var(--fe-ink);
-  border: 2.5px solid var(--fe-rule);
-  border-radius: 18px;
-  box-shadow: 0 22px 54px rgba(14, 7, 3, .48), inset 0 0 0 3px color-mix(in srgb, var(--fe-rule) 20%, transparent);
-  overflow: hidden;
-  animation: festPop .22s ease-out both;
-}
-
-@keyframes festPop {
-  from { opacity: 0; transform: translateY(10px) scale(.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-/* ---- thanh tiêu đề & 4 tab mùa ---- */
-.fest-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 11px 15px;
-  background: var(--fe-soft);
-  border-bottom: 1.5px solid var(--fe-rule);
-}
-
-.fest-title-box {
-  min-width: 0;
-}
-
-.fest-title {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 900;
-  color: var(--fe-ink);
-  line-height: 1.25;
-}
-
-.fest-sub {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--fe-dim);
-}
-
-.fest-top-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.fest-prog-pill {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--fe-gold-bg);
-  border: 1.5px solid color-mix(in srgb, var(--fe-gold) 45%, var(--fe-rule));
-  color: var(--fe-gold);
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.fest-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  padding: 8px 12px;
-  background: color-mix(in srgb, var(--fe-soft) 72%, var(--fe-card));
-  border-bottom: 1.5px solid var(--fe-rule);
-}
-
-button.fest-tab,
-html[data-theme=dark] button.fest-tab {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 7px 6px;
-  min-height: 46px;
-  border-radius: 11px;
-  border: 1.5px solid var(--fe-rule);
-  background: var(--fe-card);
-  color: var(--fe-ink);
-  font-size: 12.5px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform .12s ease, border-color .15s ease, background .15s ease;
-}
-
-button.fest-tab:hover,
-html[data-theme=dark] button.fest-tab:hover {
-  transform: translateY(-1px);
-  border-color: var(--fe-acc);
-}
-
-button.fest-tab.on,
-html[data-theme=dark] button.fest-tab.on {
-  background: var(--fe-cta-bg);
-  color: var(--fe-cta-ink);
-  border-color: var(--fe-cta-bd);
-  box-shadow: 0 3px 10px rgba(35, 16, 8, .22);
-}
-
-.fest-tab-tag {
-  font-size: 10px;
-  font-weight: 800;
-  opacity: .92;
-  line-height: 1.1;
-}
-
-/* ---- thân cuộn ---- */
-.fest-body {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  min-height: 0;
-  padding: 13px 15px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  text-align: left;
-}
-
-/* ---- banner giới thiệu lễ hội ---- */
-.fest-hero {
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 2px solid color-mix(in srgb, var(--fe-acc) 45%, var(--fe-rule));
-  background: linear-gradient(135deg, color-mix(in srgb, var(--fe-acc) 12%, var(--fe-card)), var(--fe-soft));
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.fest-hero h4 {
-  margin: 0 0 4px;
-  font-size: 16px;
-  font-weight: 900;
-  color: var(--fe-ink);
-}
-
-.fest-hero p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.48;
-  color: var(--fe-dim);
-  max-width: 520px;
-}
-
-.fest-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 800;
-  border: 1.5px solid var(--fe-rule);
-  background: var(--fe-card);
-  color: var(--fe-ink);
-  white-space: nowrap;
-}
-
-.fest-badge.ok {
-  background: var(--fe-ok-bg);
-  border-color: color-mix(in srgb, var(--fe-ok) 50%, var(--fe-rule));
-  color: var(--fe-ok);
-}
-
-.fest-badge.now {
-  background: var(--fe-gold-bg);
-  border-color: color-mix(in srgb, var(--fe-gold) 50%, var(--fe-rule));
-  color: var(--fe-gold);
-}
-
-.fest-hero-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-/* ---- 4 bé mèo trò chuyện theo mùa ---- */
-.fest-sec-h {
-  margin: 0 0 7px;
-  font-size: 13.5px;
-  font-weight: 900;
-  color: var(--fe-ink);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.fest-sec-h small {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--fe-dim);
-}
-
-.fest-cats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
-}
-
-button.fest-cat,
-html[data-theme=dark] button.fest-cat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 6px;
-  border-radius: 12px;
-  border: 1.5px solid var(--fe-rule);
-  background: var(--fe-card);
-  color: var(--fe-ink);
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform .12s ease, border-color .15s ease, background .15s ease;
-}
-
-button.fest-cat:hover,
-html[data-theme=dark] button.fest-cat:hover {
-  transform: translateY(-1px);
-  border-color: var(--fe-acc);
-}
-
-button.fest-cat.on,
-html[data-theme=dark] button.fest-cat.on {
-  background: color-mix(in srgb, var(--fe-acc) 16%, var(--fe-card));
-  border-color: var(--fe-acc);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--fe-acc) 22%, transparent);
-}
-
 .fest-cat-ic {
-  width: 46px;
-  height: 46px;
-  border-radius: 10px;
-  background: var(--fe-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-btn8); background: var(--c-surface2); overflow: hidden;
 }
 
-.fest-chat {
-  margin-top: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--fe-card);
-  border: 1.5px solid var(--fe-rule);
-  border-left: 4px solid var(--fe-acc);
-}
-
-.fest-chat-who {
-  font-size: 12.5px;
-  font-weight: 900;
-  color: var(--fe-acc);
-  margin-bottom: 3px;
-}
-
-.fest-chat-tx {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.52;
-  color: var(--fe-ink);
-}
-
-/* ---- khu vực Mini-game lễ hội ---- */
-.fest-game {
-  padding: 12px 13px;
-  border-radius: 14px;
-  background: var(--fe-card);
-  border: 2px solid var(--fe-rule);
-}
-
-.fest-game-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-
-.fest-game-ttl {
-  font-size: 14.5px;
-  font-weight: 900;
-  color: var(--fe-ink);
-}
-
-.fest-game-hud {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: var(--fe-acc);
-}
-
+/* thanh bước và sân chơi */
+.fest-steps { gap: var(--sp-1); margin-bottom: var(--sp-3); }
+.fest-steps .uchip, .fest-game-hd .uchip { font-size: var(--fs-14); min-height: 28px; }
+.fest-sep { color: var(--c-ink2); }
 .fest-stage {
-  position: relative;
-  width: 100%;
-  min-height: 190px;
-  border-radius: 13px;
-  overflow: hidden;
-  border: 2px solid var(--fe-rule);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  user-select: none;
-  -webkit-user-select: none;
+  position: relative; min-height: 220px; overflow: hidden; contain: paint;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3);
+  padding: var(--sp-4); border: 2px solid var(--c-line); border-radius: var(--r-card12);
+  text-align: center; user-select: none; -webkit-user-select: none; background: var(--c-surface2);
 }
+.fest-stage.st-spring { background: color-mix(in srgb, var(--c-alert-bg) 55%, var(--c-surface)); }
+.fest-stage.st-summer { background: color-mix(in srgb, var(--c-lock-bg) 70%, var(--c-surface)); cursor: pointer; }
+.fest-stage.st-autumn { background: color-mix(in srgb, var(--c-reward-bg) 60%, var(--c-surface)); }
+.fest-stage.st-winter { background: color-mix(in srgb, var(--c-ok-bg) 35%, var(--c-surface2)); }
+.fest-stage.is-gift { align-items: stretch; text-align: left; }
+.fest-stage > :not(.fest-petal):not(.fest-pop):not(.fest-lantern):not(.fest-moon) { position: relative; z-index: 1; }
+.uw .fest-tip { margin: 0; max-width: 56ch; color: var(--c-ink); }
+.fest-fb { min-height: 22px; margin: 0; font-size: var(--fs-14); font-weight: 800; color: var(--c-ink); }
 
-/* nền từng mùa cho sân chơi mini-game */
-.fest-stage.st-spring {
-  background: linear-gradient(180deg, #ffeaf2 0%, #fff7e8 60%, #e7f3df 100%);
-  color: #4c1a2d;
+/* Xuân: cánh đào */
+.uw button.fest-petal {
+  position: absolute; left: 0; top: 0; z-index: 2; width: 44px; height: 44px; min-height: 44px; min-width: 0;
+  padding: 0; border: 0; background: transparent; box-shadow: none; cursor: pointer; touch-action: manipulation;
 }
-
-html[data-theme=dark] .fest-stage.st-spring {
-  background: linear-gradient(180deg, #3c1f2e 0%, #2d2029 65%, #1e2d24 100%);
-  color: #ffe9f1;
+.fest-petal::before {
+  content: ""; position: absolute; inset: 9px; border-radius: 60% 0 60% 0; transform: rotate(-20deg);
+  background: color-mix(in srgb, var(--c-alert) 30%, var(--c-alert-bg)); border: 2px solid var(--c-alert);
+  transition: transform var(--t-fast) var(--ease);
 }
-
-.fest-stage.st-summer {
-  background: linear-gradient(180deg, #10203d 0%, #16335c 52%, #0e2444 100%);
-  color: #f4f7ff;
-  cursor: pointer;
-}
-
-.fest-stage.st-autumn {
-  background: linear-gradient(180deg, #2a183c 0%, #4b2538 56%, #592e1d 100%);
-  color: #fff3dc;
-}
-
-.fest-stage.st-winter {
-  background: linear-gradient(180deg, #162a47 0%, #244067 58%, #2e4a6d 100%);
-  color: #f2f8ff;
-}
-
-/* nút bấm chuẩn tương phản cao trong lễ hội */
-button.fest-btn,
-button.fest-btn.on,
-html[data-theme=dark] button.fest-btn,
-html[data-theme=dark] button.fest-btn.on {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 7px 14px;
-  border-radius: 10px;
-  border: 1.5px solid var(--fe-btn-bd);
-  background: var(--fe-btn-bg);
-  color: var(--fe-btn-ink);
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform .12s ease, filter .15s ease;
-}
-
-button.fest-btn.pri,
-html[data-theme=dark] button.fest-btn.pri {
-  background: var(--fe-cta-bg);
-  color: var(--fe-cta-ink);
-  border-color: var(--fe-cta-bd);
-}
-
-button.fest-btn:hover:not(:disabled) {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-}
-
-button.fest-btn:active:not(:disabled) {
-  transform: scale(.97);
-}
-
-/* ---- Mini-game 1: Cánh đào bay ---- */
-.fest-petal {
-  position: absolute;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(201, 74, 118, .45);
-  background: radial-gradient(circle at 35% 35%, #fff5f8, #ff9fbe 72%, #e66491 100%);
-  color: #5c132b;
-  font-size: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 3px 10px rgba(176, 48, 96, .28);
-  padding: 0;
-  touch-action: manipulation;
-}
-
-.fest-petal:active {
-  transform: scale(.86);
-}
-
+.fest-petal:active::before { transform: rotate(-20deg) scale(.86); }
 .fest-pop {
-  position: absolute;
-  font-size: 14px;
-  font-weight: 900;
-  color: #b52458;
-  pointer-events: none;
-  animation: festFloatUp .55s ease-out forwards;
+  position: absolute; z-index: 3; font-size: var(--fs-14); font-weight: 900; color: var(--c-alert);
+  pointer-events: none; animation: festFloatUp .5s ease-out forwards;
 }
-
-html[data-theme=dark] .fest-pop {
-  color: #ffc2d8;
-}
-
 @keyframes festFloatUp {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(-28px) scale(1.15); }
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-28px); }
 }
 
-/* ---- Mini-game 2: Đèn hoa đăng ---- */
-.fest-wishes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 9px;
+/* Hạ: lời chúc và đèn hoa đăng */
+.fest-wishes { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.uw .btn-s.fest-wish[aria-pressed=true] {
+  background: color-mix(in srgb, var(--c-accent) 30%, var(--c-surface)); border-color: var(--c-accent-line);
 }
-
-button.fest-wish,
-html[data-theme=dark] button.fest-wish {
-  padding: 6px 10px;
-  border-radius: 999px;
-  border: 1.5px solid var(--fe-rule);
-  background: var(--fe-soft);
-  color: var(--fe-ink);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-button.fest-wish.on,
-html[data-theme=dark] button.fest-wish.on {
-  background: var(--fe-cta-bg);
-  color: var(--fe-cta-ink);
-  border-color: var(--fe-cta-bd);
-}
-
-.fest-moon {
-  position: absolute;
-  top: 14px;
-  right: 22px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fffbe2, #ffd97a 75%);
-  box-shadow: 0 0 24px rgba(255, 224, 130, .65);
-  pointer-events: none;
-}
-
+.fest-moon { position: absolute; top: var(--sp-3); right: var(--sp-4); pointer-events: none; }
 .fest-lantern {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  pointer-events: none;
-  animation: festBob 2.6s ease-in-out infinite;
+  position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  pointer-events: none; animation: festBob 2.6s ease-in-out infinite;
 }
-
 .fest-lantern-glow {
-  font-size: 24px;
-  filter: drop-shadow(0 0 10px rgba(255, 198, 86, .95));
+  width: 22px; height: 28px; border-radius: 8px 8px 10px 10px;
+  background: var(--c-accent); border: 2px solid var(--c-accent-line); box-shadow: 0 0 12px var(--c-accent);
 }
-
 .fest-lantern-txt {
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(14, 24, 48, .78);
-  color: #ffefc4;
-  font-size: 10.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  max-width: 180px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: 180px; padding: 2px var(--sp-2); border-radius: 999px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: var(--c-surface); border: 1px solid var(--c-line); color: var(--c-ink); font-size: var(--fs-12); font-weight: 700;
 }
-
 @keyframes festBob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
 }
 
-/* ---- Mini-game 3: Trống lân Trung thu ---- */
-.fest-lion {
-  font-size: 40px;
-  line-height: 1;
-  margin-bottom: 6px;
-  transition: transform .15s ease;
+/* Thu: trống lân */
+.fest-lion { line-height: 1; transition: transform var(--t-fast) var(--ease); }
+.fest-lion.jump { transform: translateY(-10px) scale(1.12); }
+.fest-rhythm {
+  position: relative; width: min(320px, 92%); height: 20px; border-radius: 999px; overflow: hidden;
+  background: var(--c-surface); border: 2px solid var(--c-line);
 }
-
-.fest-lion.jump {
-  transform: translateY(-10px) scale(1.12);
-}
-
-.fest-rhythm-bar {
-  position: relative;
-  width: min(320px, 92%);
-  height: 20px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .18);
-  border: 1.5px solid rgba(255, 226, 152, .55);
-  margin: 8px 0 12px;
-  overflow: hidden;
-}
-
 .fest-rhythm-zone {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 34%;
-  width: 32%;
-  background: rgba(255, 211, 86, .48);
-  border-left: 2px solid #ffe488;
-  border-right: 2px solid #ffe488;
+  position: absolute; top: 0; bottom: 0; left: 34%; width: 32%;
+  background: var(--c-reward-bg); border-left: 2px solid var(--c-reward); border-right: 2px solid var(--c-reward);
 }
-
 .fest-rhythm-dot {
-  position: absolute;
-  top: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #fff5cc;
-  box-shadow: 0 0 10px #ffd254;
-  transform: translateX(-50%);
+  position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--c-accent); border: 2px solid var(--c-accent-line); transform: translate(-50%, -50%);
 }
 
-button.fest-drum,
-html[data-theme=dark] button.fest-drum {
-  min-width: 156px;
-  min-height: 48px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: 2.5px solid #ffd56b;
-  background: linear-gradient(180deg, #d93b3b, #9c1e24);
-  color: #fff8e6;
-  font-size: 15px;
-  font-weight: 900;
-  cursor: pointer;
-  box-shadow: 0 5px 16px rgba(156, 30, 36, .45);
-}
-
-button.fest-drum:active {
-  transform: scale(.94);
-}
-
-.fest-fb {
-  min-height: 20px;
-  margin-top: 7px;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #ffe8a3;
-  text-align: center;
-}
-
-/* ---- Mini-game 4: Chuông vàng & Quà bí mật ---- */
-button.fest-bell,
-html[data-theme=dark] button.fest-bell {
-  width: 82px;
-  height: 82px;
-  border-radius: 50%;
-  border: 3px solid #ffe48a;
-  background: radial-gradient(circle at 35% 30%, #fff6c8, #e6a92e 72%, #a86b0d 100%);
-  color: #472604;
-  font-size: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 0 24px rgba(255, 214, 96, .55);
-  transition: transform .14s ease;
-}
-
-button.fest-bell.ring {
-  animation: festRing .35s ease;
-}
-
+/* Đông: chuông vàng và quà */
+.uw button.btn-p.fest-bell { width: 96px; height: 96px; border-radius: 50%; flex-direction: column; gap: 2px; padding: 0; }
+.uw button.btn-p.fest-bell.ring { animation: festRing .35s ease; }
 @keyframes festRing {
   0% { transform: rotate(0); }
   25% { transform: rotate(-16deg) scale(1.08); }
   60% { transform: rotate(14deg) scale(1.06); }
   100% { transform: rotate(0); }
 }
-
-.fest-gift-grid {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: 7px;
-  margin-top: 6px;
+.fest-gifts { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--sp-2); }
+.uw button.ucard.fest-gift {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: var(--sp-2) var(--sp-3);
 }
+.fest-reply { margin-bottom: var(--sp-2); }
 
-button.fest-gift-btn,
-html[data-theme=dark] button.fest-gift-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 7px 6px;
-  border-radius: 11px;
-  border: 1.5px solid rgba(255, 232, 168, .55);
-  background: rgba(18, 34, 62, .72);
-  color: #f6f9ff;
-  font-size: 11.5px;
-  font-weight: 800;
-  cursor: pointer;
-}
+/* kỷ niệm đã nhận */
+.ucard.fest-ks { display: flex; align-items: flex-start; gap: var(--sp-3); background: var(--c-reward-bg); border-color: var(--c-reward); }
+.uw .fest-ks .u-h { margin: 0; }
+.uw .fest-ks-q { margin: var(--sp-1) 0 0; font-style: italic; color: var(--c-ink); }
 
-button.fest-gift-btn:hover,
-button.fest-gift-btn.on,
-html[data-theme=dark] button.fest-gift-btn:hover,
-html[data-theme=dark] button.fest-gift-btn.on {
-  background: rgba(236, 178, 56, .28);
-  border-color: #ffe285;
-}
-
-.fest-gift-reply {
-  width: 100%;
-  margin-top: 8px;
-  padding: 10px 12px;
-  border-radius: 11px;
-  background: rgba(13, 25, 48, .86);
-  border: 1.5px solid #f7cf6c;
-  color: #fff6dc;
-  font-size: 13px;
-  line-height: 1.5;
-  text-align: left;
-}
-
-/* ---- thẻ kỷ niệm lễ hội ---- */
-.fest-ks {
-  padding: 11px 13px;
-  border-radius: 13px;
-  background: linear-gradient(135deg, var(--fe-gold-bg), var(--fe-acc-bg));
-  border: 2px solid color-mix(in srgb, var(--fe-gold) 65%, var(--fe-rule));
-  color: var(--fe-ink);
-}
-
-.fest-ks-hd {
-  font-size: 11.5px;
-  font-weight: 900;
-  color: var(--fe-acc);
-  text-transform: uppercase;
-  letter-spacing: .3px;
-}
-
-.fest-ks-ttl {
-  margin: 3px 0 4px;
-  font-size: 15px;
-  font-weight: 900;
-  color: var(--fe-ink);
-}
-
-.fest-ks-q {
-  margin: 0;
-  font-size: 13px;
-  font-style: italic;
-  line-height: 1.48;
-  color: var(--fe-ink);
-}
-
-/* ---- chân hộp thoại ---- */
-.fest-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 9px 14px;
-  background: var(--fe-soft);
-  border-top: 1.5px solid var(--fe-rule);
-  font-size: 12px;
-  color: var(--fe-dim);
-}
-
-/* ---- đáp ứng di động & màn thấp ---- */
 @media (max-width: 640px) {
-  #fest-ov {
-    padding: 8px;
-  }
-  .fest-tabs {
-    grid-template-columns: repeat(2, 1fr);
-    padding: 7px 10px;
-  }
-  .fest-cats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .fest-body {
-    padding: 10px 11px 13px;
-  }
-  .fest-foot-hint {
-    display: none;
-  }
+  .fest-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fest-say::after { left: 24px; }
 }
-
 @media (max-height: 520px) {
-  #fest-ov {
-    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  }
-  .fest-shell {
-    max-height: 96dvh;
-  }
-  .fest-stage {
-    min-height: 150px;
-  }
+  .fest-stage { min-height: 170px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .fest-shell,
-  .fest-lantern,
-  .fest-pop,
-  button.fest-bell.ring {
-    animation: none !important;
-  }
-  button.fest-tab,
-  button.fest-cat,
-  button.fest-btn,
-  .fest-lion {
-    transition: none !important;
-  }
+  .fest-lantern, .fest-pop, .uw button.btn-p.fest-bell.ring { animation: none !important; }
+  .fest-lion, .fest-petal::before { transition: none !important; }
 }

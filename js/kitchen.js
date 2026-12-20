@@ -7,7 +7,8 @@
      - 2 Phiếu Bếp Ấm miễn phí mỗi ngày (theo giờ Việt Nam UTC+7).
      - Hoạt ảnh nồi đất nấu ăn 1,6 giây + chip đếm ngược #mxk-buff trên #top.
      - Bọc an toàn tick, mgPay, renderTop, shellSyncHomeBars; phím tắt K.
-     - Xuất API: openKitchen, kitchenContraBonus, kitchenPetBonus, kitchenStats. */
+     - Xuất API: openKitchen, kitchenContraBonus, kitchenPetBonus, kitchenStats.
+     - Giao diện: cửa sổ chung uwOpen (id 'kitchen'); thẻ món gọi mxkPick(id), nút nấu gọi mxkCook(id, phiếu). */
 
   const G = typeof window !== 'undefined' ? window : globalThis;
   const STORE_KEY = 'meoxu_kitchen_v1';
@@ -19,6 +20,7 @@
   const DISHES = [
     {
       id: 'chao_ca_hoi',
+      ui: 'salmon',
       ic: '🥣',
       name: 'Cháo Cá Hồi Gừng Ấm',
       short: 'Cháo Cá Hồi',
@@ -70,6 +72,7 @@
     },
     {
       id: 'sup_bi_do',
+      ui: 'bowl',
       ic: '🎃',
       name: 'Súp Bí Đỏ Kem Sữa',
       short: 'Súp Bí Đỏ',
@@ -87,6 +90,7 @@
     },
     {
       id: 'banh_trung_thu',
+      ui: 'fish',
       ic: '🥮',
       name: 'Bánh Trung Thu Cá Thu',
       short: 'Bánh Cá Thu',
@@ -104,6 +108,7 @@
     },
     {
       id: 'lau_hoi_am',
+      ui: 'bowl',
       ic: '🍲',
       name: 'Lẩu Hơi Ấm Đêm Mưa',
       short: 'Lẩu Hơi Ấm',
@@ -138,6 +143,7 @@
     },
     {
       id: 'pho_ga_xe',
+      ui: 'bowl',
       ic: '🍜',
       name: 'Phở Gà Xé Nóng Hổi',
       short: 'Phở Gà Xé',
@@ -155,6 +161,7 @@
     },
     {
       id: 'xoi_gac_ca_nuc',
+      ui: 'rice',
       ic: '🍙',
       name: 'Xôi Gấc Cá Nục Nướng',
       short: 'Xôi Gấc Cá Nục',
@@ -189,6 +196,7 @@
     },
     {
       id: 'che_sen_mat_ong',
+      ui: 'bowl',
       ic: '🍵',
       name: 'Chè Sen Mật Ong Hoa Cúc',
       short: 'Chè Sen Cúc',
@@ -206,6 +214,7 @@
     },
     {
       id: 'mam_co_den_vang',
+      ui: 'bento',
       ic: '🍱',
       name: 'Mâm Cỗ Đèn Vàng Đặc Biệt',
       short: 'Mâm Cỗ Đèn Vàng',
@@ -228,13 +237,12 @@
 
   const CATS = [
     { id: 'all', label: 'Tất cả' },
-    { id: 'care', label: '🐾 Chăm sóc' },
-    { id: 'mini', label: '🎮 Minigame & Vuốt ve' },
-    { id: 'contra', label: '⚔️ Contra 2D' },
+    { id: 'care', label: 'Chăm sóc' },
+    { id: 'mini', label: 'Minigame' },
+    { id: 'contra', label: 'Contra' },
   ];
 
   let curFilter = 'all';
-  let ownModal = 0;
   let cooking = null; // { dish, timer, stepTimer, startAt }
 
   function getS() {
@@ -539,7 +547,7 @@
       try { G.shellSyncHomeBars(); } catch (e) {}
     }
     // nếu bảng Bếp vẫn đang mở thì cập nhật lại ngay
-    if (typeof document !== 'undefined' && document.querySelector('#mbox .mxk-wrap')) {
+    if (kitchenIsOpen()) {
       renderKitchenModal();
     }
   }
@@ -606,191 +614,142 @@
     }, dur);
   }
 
-  /* ---------- Giao diện Bếp Nhà Mèo ---------- */
-  function buildBuffTags(d) {
-    const out = [];
-    if (d.careSlow > 0) out.push('<span class="mxk-tag care">🍲 −' + Math.round(d.careSlow * 100) + '% tụt no</span>');
-    if (d.petAura > 1) out.push('<span class="mxk-tag pet">✨ Vuốt ve ×' + d.petAura + '</span>');
-    if (d.happyInstant > 0) out.push('<span class="mxk-tag happy">😊 +' + d.happyInstant + ' vui</span>');
-    if (d.happyBoost > 0) out.push('<span class="mxk-tag happy">💛 Hồi tâm trạng</span>');
-    if (d.miniMul > 1) out.push('<span class="mxk-tag mini">🎮 +' + Math.round((d.miniMul - 1) * 100) + '% xu Mini</span>');
-    if (d.contra) {
-      if (d.contra.shield > 0) out.push('<span class="mxk-tag contra">🛡️ +' + d.contra.shield + ' Khiên</span>');
-      if (d.contra.spStart > 0) out.push('<span class="mxk-tag contra">⚡ ' + Math.round(d.contra.spStart * 100) + '% SP đầu</span>');
-      if (d.contra.spMul > 1) out.push('<span class="mxk-tag contra">🔥 +' + Math.round((d.contra.spMul - 1) * 100) + '% nạp SP</span>');
-    }
-    return out.join('');
+  /* ---------- Giao diện Bếp Nhà Mèo: cửa sổ chung uwOpen (js/ui-kit.js) ---------- */
+  let curPick = null;
+  const NARROW_Q = '(max-width: 760px)';
+
+  function hasKit() { return typeof uwOpen === 'function' && typeof uIc === 'function'; }
+  function kitchenIsOpen() { return typeof uwIs === 'function' && uwIs('kitchen'); }
+  function dishIc(d, s) { return d && d.ui && typeof uIc === 'function' ? uIc(d.ui, s) : ''; }
+  function listFor(tab) {
+    return tab === 'all' ? DISHES : DISHES.filter(function (d) { return d.tags.indexOf(tab) !== -1; });
   }
 
-  function renderKitchenHtml() {
+  // [chữ, kiểu chip (khớp màu tab: care ok, mini acc, contra alert), giải thích, nhóm]
+  function dishFx(d) {
+    const o = [];
+    const pct = function (v) { return Math.round(v * 100); };
+    if (d.careSlow > 0) o.push(['−' + pct(d.careSlow) + '% tụt no', 'ok', 'No, năng lượng và độ vui của cả đàn tụt chậm hơn ' + pct(d.careSlow) + '%', 'care']);
+    if (d.happyInstant > 0) o.push(['+' + d.happyInstant + ' vui', 'ok', 'Cả đàn đang ở nhà được +' + d.happyInstant + ' độ vui ngay khi nấu xong', 'care']);
+    if (d.happyBoost > 0) o.push(['Hồi vui', 'ok', 'Độ vui của cả đàn hồi dần trong lúc món còn hiệu lực', 'care']);
+    if (d.petAura > 1) o.push(['Vuốt ve ×' + d.petAura, 'acc', 'Vuốt ve có thêm hào quang vàng lấp lánh', 'mini']);
+    if (d.miniMul > 1) o.push(['+' + pct(d.miniMul - 1) + '% xu minigame', 'acc', 'Thưởng xu minigame tăng ' + pct(d.miniMul - 1) + '%', 'mini']);
+    if (d.contra) {
+      if (d.contra.shield > 0) o.push(['+' + d.contra.shield + ' khiên', 'alert', 'Thêm ' + d.contra.shield + ' khiên xanh đầu mỗi trận Contra', 'contra']);
+      if (d.contra.spStart > 0) o.push([pct(d.contra.spStart) + '% SP đầu trận', 'alert', 'Vào trận Contra với sẵn ' + pct(d.contra.spStart) + '% SP', 'contra']);
+      if (d.contra.spMul > 1) o.push(['+' + pct(d.contra.spMul - 1) + '% nạp SP', 'alert', 'SP trong Contra nạp nhanh hơn ' + pct(d.contra.spMul - 1) + '%', 'contra']);
+    }
+    return o;
+  }
+
+  function resHtml() {
     const st = loadState();
-    const active = getActiveBuff(st);
     const freeLeft = Math.max(0, DAILY_FREE_MAX - st.freeUsed);
     const Sref = getS();
     const coins = (Sref && typeof Sref.coins === 'number') ? Sref.coins : 0;
+    return uChip(uIc('coin', 16) + uN(coins), 'rw', 'Xu hiện có') +
+      uChip('Phiếu ' + freeLeft + '/' + DAILY_FREE_MAX, freeLeft > 0 ? 'ok' : 'lock',
+        'Mỗi ngày ' + DAILY_FREE_MAX + ' phiếu nấu miễn phí, làm mới lúc 0 giờ (giờ Việt Nam)');
+  }
+
+  function cardHtml(d, tab, st, active) {
+    const fx = dishFx(d).sort(function (a, b) { return (a[3] === tab ? 0 : 1) - (b[3] === tab ? 0 : 1); }).slice(0, 2);
+    const sel = d.id === curPick;
+    const ic = dishIc(d, 32);
+    return '<button type="button" class="ucard is-tap mxk-card' + (sel ? ' is-sel' : '') + '" aria-pressed="' + sel +
+      '" onclick="mxkPick(\'' + d.id + '\')">' +
+      (ic ? '<span class="mxk-ic">' + ic + '</span>' : '') +
+      '<span class="mxk-cb">' +
+        '<b class="mxk-nm u-2l">' + escHtml(d.name) + '</b>' +
+        '<span class="u-cap">' + d.durMin + ' phút' + (active && active.id === d.id ? ' · Đang dùng' : '') + '</span>' +
+        '<span class="mxk-chips">' + fx.map(function (f) { return uChip(escHtml(f[0]), f[1]); }).join('') + '</span>' +
+      '</span></button>';
+  }
+
+  function cookingHtml() {
+    const d = cooking.dish;
+    const p = clampNum((Date.now() - cooking.startAt) / cooking.dur, 0, 1);
+    return '<aside class="ucard mxk-det" aria-live="polite">' +
+      '<div class="mxk-pot" aria-hidden="true">' + (dishIc(d, 48) || uIc('bowl', 48)) + '<i></i><i></i><i></i></div>' +
+      '<h4 class="u-h2">Đang nấu ' + escHtml(d.name) + '</h4>' +
+      '<p class="u-sub" id="mxk-cook-lbl">Đang bắc nồi đất lên bếp lửa ấm…</p>' +
+      '<div class="ubar mxk-prog"><i id="mxk-prog-fill" style="width:' + Math.round(p * 100) + '%"></i></div>' +
+      '</aside>';
+  }
+
+  function detailHtml(d, st, active) {
+    if (cooking) return cookingHtml();
+    const freeLeft = Math.max(0, DAILY_FREE_MAX - st.freeUsed);
+    const Sref = getS();
+    const coins = (Sref && typeof Sref.coins === 'number') ? Sref.coins : 0;
+    const n = st.cooked[d.id] || 0;
+    const ic = dishIc(d, 48);
+    let btn;
+    if (freeLeft > 0) {
+      btn = uBtn('Nấu miễn phí (còn ' + freeLeft + ' phiếu)', 'mxkCook(\'' + d.id + '\',1)', 'p');
+      if (coins >= d.cost) btn += uBtn('Trả ' + uN(d.cost) + ' xu, giữ phiếu', 'mxkCook(\'' + d.id + '\',0)', 't', { cls: 'mxk-alt' });
+    } else if (coins >= d.cost) {
+      btn = uBtn('Nấu · ' + uN(d.cost) + ' xu', 'mxkCook(\'' + d.id + '\',0)', 'p');
+    } else {
+      btn = uBtn('Nấu · ' + uN(d.cost) + ' xu', '', 'p', { dis: 'Thiếu ' + uN(d.cost - coins) + ' xu, phiếu hôm nay đã hết', why: 1 });
+    }
+    const now = active
+      ? '<div class="mxk-now"><span class="u-cap">Đang có hiệu lực</span>' +
+          '<b>' + escHtml(active.name) + ' <span class="u-num" id="mxk-act-tm">' + formatMmSs(active.remMs) + '</span></b>' +
+          '<span class="u-cap">' + (active.id === d.id ? 'Nấu lại sẽ tính lại thời gian từ đầu.' : 'Nấu món này sẽ thay món đang dùng.') + '</span></div>'
+      : '';
+    return '<aside class="ucard mxk-det">' +
+      '<div class="mxk-dh">' + (ic ? '<span class="mxk-ic">' + ic + '</span>' : '') +
+        '<div><h4 class="u-h2">' + escHtml(d.name) + '</h4>' +
+        '<span class="u-cap">' + d.durMin + ' phút · ' + (n > 0 ? 'Đã nấu ' + uN(n) + ' lần' : 'Chưa nấu lần nào') + '</span></div></div>' +
+      '<p class="u-sub u-2l mxk-desc" tabindex="0" data-tip="' + escHtml(d.desc) + '">' + escHtml(d.desc) + '</p>' +
+      '<div class="mxk-chips">' + dishFx(d).map(function (f) { return uChip(escHtml(f[0]), f[1], f[2]); }).join('') + '</div>' +
+      now + '<div class="mxk-btns">' + btn + '</div>' +
+      '</aside>';
+  }
+
+  function bodyHtml(tab) {
+    const st = loadState();
+    const active = getActiveBuff(st);
+    const list = listFor(tab);
+    let d = DISH_MAP[curPick];
+    if (!d || list.indexOf(d) < 0) d = list[0];
+    curPick = d.id;
     let unique = 0;
     for (let i = 0; i < DISHES.length; i++) if ((st.cooked[DISHES[i].id] || 0) > 0) unique++;
-
-    let stageHtml = '';
-    if (cooking) {
-      const d = cooking.dish;
-      stageHtml =
-        '<div class="mxk-stage is-cooking" aria-live="polite">' +
-          '<div class="mxk-pot-scene" aria-hidden="true">' +
-            '<span class="mxk-steam s1">☁</span>' +
-            '<span class="mxk-steam s2">☁</span>' +
-            '<span class="mxk-steam s3">☁</span>' +
-            '<span class="mxk-dish-pop">' + d.ic + '</span>' +
-            '<div class="mxk-pot">🍲</div>' +
-            '<div class="mxk-bubbles"><i></i><i></i><i></i></div>' +
-            '<div class="mxk-hearth"></div>' +
-          '</div>' +
-          '<div class="mxk-cook-info">' +
-            '<div class="mxk-cook-ttl">Đang nấu ' + escHtml(d.name) + '</div>' +
-            '<div class="mxk-cook-lbl" id="mxk-cook-lbl">Đang bắc nồi đất lên bếp lửa ấm…</div>' +
-            '<div class="mxk-prog"><i id="mxk-prog-fill" style="width:12%"></i></div>' +
-          '</div>' +
-        '</div>';
-    } else if (active) {
-      stageHtml =
-        '<div class="mxk-stage is-active">' +
-          '<div class="mxk-act-ic" aria-hidden="true">' + active.ic + '</div>' +
-          '<div class="mxk-act-bd">' +
-            '<div class="mxk-act-kicker">🔥 ĐANG TỎA HƯƠNG TRONG PHÒNG</div>' +
-            '<div class="mxk-act-name">' + escHtml(active.name) + ' <span class="mxk-act-tm" id="mxk-act-tm">' + formatMmSs(active.remMs) + '</span></div>' +
-            '<div class="mxk-act-desc">' + escHtml(active.buffText) + '</div>' +
-          '</div>' +
-        '</div>';
-    } else {
-      stageHtml =
-        '<div class="mxk-stage is-idle">' +
-          '<div class="mxk-act-ic" aria-hidden="true">🍳</div>' +
-          '<div class="mxk-act-bd">' +
-            '<div class="mxk-act-kicker">BẾP LỬA ẤM NGÕ ĐÈN VÀNG</div>' +
-            '<div class="mxk-act-name">Chọn một món thơm ngon đãi cả đàn mèo!</div>' +
-            '<div class="mxk-act-desc">Mỗi ngày có <b>2 Phiếu Bếp Ấm miễn phí</b> (đổi lúc 0h giờ VN) để nấu bất kỳ món nào không tốn xu.</div>' +
-          '</div>' +
-        '</div>';
-    }
-
-    const filterHtml =
-      '<div class="mxk-tabs" role="tablist" aria-label="Nhóm món ăn">' +
-        CATS.map(function (c) {
-          const cnt = c.id === 'all'
-            ? DISHES.length
-            : DISHES.filter(function (d) { return d.tags.indexOf(c.id) !== -1; }).length;
-          const on = curFilter === c.id;
-          return '<button type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') +
-            '" class="mxk-tab' + (on ? ' on' : '') + '" data-mxk-act="filter" data-mxk-val="' + c.id + '">' +
-            c.label + ' <span class="mxk-cnt">' + cnt + '</span></button>';
-        }).join('') +
+    return '<div class="mxk-lay">' +
+      '<div class="mxk-list"><p class="u-cap mxk-stat">Đã nấu ' + unique + '/' + DISHES.length + ' món · ' + uN(st.total) + ' nồi</p>' +
+        '<div class="mxk-grid">' + list.map(function (x) { return cardHtml(x, tab, st, active); }).join('') + '</div></div>' +
+      detailHtml(d, st, active) +
       '</div>';
-
-    const list = curFilter === 'all'
-      ? DISHES
-      : DISHES.filter(function (d) { return d.tags.indexOf(curFilter) !== -1; });
-
-    const cardsHtml = list.map(function (d) {
-      const count = st.cooked[d.id] || 0;
-      const isCur = active && active.id === d.id;
-      const canCoins = coins >= d.cost;
-      const dis = cooking ? ' disabled' : '';
-      let actions = '';
-      if (canCoins) {
-        actions +=
-          '<button type="button" class="mxk-btn pay"' + dis +
-          ' data-mxk-act="cook" data-mxk-id="' + d.id + '" data-mxk-free="0">🍳 ' + d.cost + ' 🪙</button>';
-        if (freeLeft > 0) {
-          actions +=
-            '<button type="button" class="mxk-btn free"' + dis +
-            ' title="Dùng 1 Phiếu Bếp Ấm miễn phí" data-mxk-act="cook" data-mxk-id="' + d.id + '" data-mxk-free="1">🎟️ Miễn phí</button>';
-        }
-      } else if (freeLeft > 0) {
-        actions +=
-          '<button type="button" class="mxk-btn free full"' + dis +
-          ' data-mxk-act="cook" data-mxk-id="' + d.id + '" data-mxk-free="1">🎟️ Nấu miễn phí (còn ' + freeLeft + '/2)</button>';
-      } else {
-        actions +=
-          '<button type="button" class="mxk-btn lock" disabled>🪙 Thiếu xu (' + d.cost + ')</button>';
-      }
-
-      return (
-        '<article class="mxk-card' + (isCur ? ' active' : '') + (count > 0 ? ' cooked' : '') + '">' +
-          '<div class="mxk-card-hd">' +
-            '<span class="mxk-ic" aria-hidden="true">' + d.ic + '</span>' +
-            '<div class="mxk-card-ttl">' +
-              '<b>' + escHtml(d.name) + '</b>' +
-              '<span class="mxk-meta">⏱ ' + d.durMin + ' phút' +
-                (count > 0 ? ' · <span class="mxk-done">✓ ×' + count + '</span>' : ' · <span class="mxk-new">Món mới</span>') +
-              '</span>' +
-            '</div>' +
-          '</div>' +
-          '<p class="mxk-desc">' + escHtml(d.desc) + '</p>' +
-          '<div class="mxk-tags">' + buildBuffTags(d) + '</div>' +
-          '<div class="mxk-act">' + actions + '</div>' +
-        '</article>'
-      );
-    }).join('');
-
-    return (
-      '<div class="mxk-wrap">' +
-        '<header class="mxk-hd">' +
-          '<div class="mxk-hd-l">' +
-            '<h3>🍳 Bếp Nhà Mèo</h3>' +
-            '<span class="mxk-sub">Thực đơn ' + unique + '/' + DISHES.length + ' món đã nấu · Tổng ' + st.total + ' nồi</span>' +
-          '</div>' +
-          '<div class="mxk-hd-r">' +
-            '<span class="mxk-pill coins" title="Xu hiện có">🪙 <b>' + coins.toLocaleString('vi-VN') + '</b></span>' +
-            '<span class="mxk-pill free' + (freeLeft > 0 ? ' has' : '') + '" title="Làm mới 2 phiếu lúc 0h giờ VN">🎟️ Phiếu ấm: <b>' + freeLeft + '/' + DAILY_FREE_MAX + '</b></span>' +
-          '</div>' +
-        '</header>' +
-        stageHtml +
-        filterHtml +
-        '<div class="mxk-grid">' + cardsHtml + '</div>' +
-        '<footer class="mxk-foot">' +
-          '<small>Mẹo: Bấm phím <b>K</b> bất cứ lúc nào để mở nhanh Bếp Nhà Mèo. Nấu món mới sẽ thay thế hiệu lực món hiện tại.</small>' +
-          '<button type="button" class="sm" data-mxk-act="close">Đóng bếp</button>' +
-        '</footer>' +
-      '</div>'
-    );
   }
 
   function renderKitchenModal() {
-    if (typeof G.modal !== 'function' || typeof document === 'undefined') return;
-    const prevScroll = document.getElementById('mbox') ? document.getElementById('mbox').scrollTop : 0;
-    const wasOpen = !!document.querySelector('#mbox .mxk-wrap');
-    ownModal = 1;
-    try {
-      G.modal(renderKitchenHtml());
-    } finally {
-      ownModal = 0;
-    }
-    const m = document.getElementById('modal');
-    if (m) m.classList.add('mxk-m');
-    const mbox = document.getElementById('mbox');
-    if (mbox && wasOpen) mbox.scrollTop = prevScroll;
-    const wrap = mbox && mbox.querySelector('.mxk-wrap');
-    if (wrap) {
-      wrap.addEventListener('click', function (ev) {
-        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-mxk-act]') : null;
-        if (!btn || btn.disabled) return;
-        const act = btn.getAttribute('data-mxk-act');
-        if (act === 'filter') {
-          const val = btn.getAttribute('data-mxk-val') || 'all';
-          if (val !== curFilter) {
-            curFilter = val;
-            renderKitchenModal();
-          }
-        } else if (act === 'cook') {
-          const id = btn.getAttribute('data-mxk-id');
-          const free = btn.getAttribute('data-mxk-free') === '1';
-          startCook(id, free);
-        } else if (act === 'close') {
-          if (typeof G.closeModal === 'function') G.closeModal();
-        }
-      });
-    }
+    if (typeof document === 'undefined' || !hasKit()) return;
+    if (kitchenIsOpen()) { uwDraw(); return; }
+    uwOpen({
+      id: 'kitchen',
+      ic: 'bowl',
+      title: 'Bếp Nhà Mèo',
+      res: resHtml,
+      tabs: CATS.map(function (c) { return { id: c.id, t: c.label, n: listFor(c.id).length }; }),
+      tab: curFilter,
+      body: bodyHtml,
+      keys: [['K', 'Mở bếp nhanh']],
+      onTab: function (id) { curFilter = id; curPick = null; },
+    });
   }
+
+  G.mxkPick = function (id) {
+    if (!DISH_MAP[id] || !kitchenIsOpen()) return;
+    curPick = id;
+    uwDraw();
+    const bd = document.querySelector('#mbox .uw-bd');
+    if (bd && G.matchMedia && G.matchMedia(NARROW_Q).matches) bd.scrollTop = 0; // panel nằm trên danh sách
+    const c = document.querySelector('#mbox .mxk-card.is-sel');
+    if (c) try { c.focus({ preventScroll: true }); } catch (e) {}
+  };
+  G.mxkCook = function (id, free) { if (kitchenIsOpen()) startCook(id, !!free); };
 
   function openKitchen() {
     renderKitchenModal();
@@ -809,7 +768,7 @@
     const modalTm = document.getElementById('mxk-act-tm');
     if (modalTm) {
       if (b) modalTm.textContent = formatMmSs(b.remMs);
-      else if (document.querySelector('#mbox .mxk-wrap') && !cooking) renderKitchenModal();
+      else if (kitchenIsOpen() && !cooking) renderKitchenModal();
     }
 
     if (!b) {
@@ -832,7 +791,7 @@
     btn.setAttribute('aria-label', 'Bếp Nhà Mèo: ' + b.name + ' còn ' + mmss);
     btn.title = b.name + ' · ' + b.buffText;
     btn.innerHTML =
-      '<span class="mxk-bi" aria-hidden="true">' + b.ic + '</span>' +
+      '<span class="mxk-bi" aria-hidden="true">' + (dishIc(DISH_MAP[b.id], 16) || (typeof uIc === 'function' ? uIc('bowl', 16) : '')) + '</span>' +
       '<b class="mxk-bn">' + escHtml(b.short) + '</b>' +
       '<span class="mxk-bt">' + mmss + '</span>';
     if (!prev) {
@@ -860,9 +819,8 @@
       dock.insertBefore(btn, editBtn || null);
     }
     btn.classList.toggle('on-buff', !!b);
-    const html = b
-      ? '🍳 Bếp <span class="mxd-kdot" aria-hidden="true"></span>'
-      : '🍳 Bếp';
+    const ic = typeof uIc === 'function' ? uIc('bowl') + ' ' : '';
+    const html = ic + 'Bếp' + (b ? ' <span class="mxd-kdot" aria-hidden="true"></span>' : '');
     if (btn._mxkHtml !== html) {
       btn._mxkHtml = html;
       btn.innerHTML = html;
@@ -872,7 +830,7 @@
     }
   }
 
-  /* ---------- Bọc an toàn tick, mgPay, renderTop, shellSyncHomeBars, modal ---------- */
+  /* ---------- Bọc an toàn tick, mgPay, renderTop, shellSyncHomeBars ---------- */
   function installHooks() {
     if (typeof G.tick === 'function' && !G.tick._mxkWrapped) {
       const origTick = G.tick;
@@ -950,32 +908,6 @@
       };
       wrappedDock._mxkWrapped = true;
       G.shellSyncHomeBars = wrappedDock;
-    }
-
-    if (typeof G.modal === 'function' && !G.modal._mxkWrapped) {
-      const origM = G.modal;
-      const wrappedM = function () {
-        if (!ownModal && typeof document !== 'undefined') {
-          const m = document.getElementById('modal');
-          if (m) m.classList.remove('mxk-m');
-        }
-        return origM.apply(this, arguments);
-      };
-      wrappedM._mxkWrapped = true;
-      G.modal = wrappedM;
-    }
-
-    if (typeof G.closeModal === 'function' && !G.closeModal._mxkWrapped) {
-      const origC = G.closeModal;
-      const wrappedC = function () {
-        if (typeof document !== 'undefined') {
-          const m = document.getElementById('modal');
-          if (m) m.classList.remove('mxk-m');
-        }
-        return origC.apply(this, arguments);
-      };
-      wrappedC._mxkWrapped = true;
-      G.closeModal = wrappedC;
     }
   }
 

@@ -1,6 +1,14 @@
-## Mèo Xu cho Windows, bản 1.2.24 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.25 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.25
+
+- **Giao diện gọn, dễ đọc hơn:** Sổ truyện, Bản tin con ngõ, Bếp Nhà Mèo, Lễ Hội Bốn Mùa và Kho vũ khí dùng chung một kiểu cửa sổ: tiêu đề và nút đóng ở cùng một hàng, các tab ngay bên dưới, gợi ý phím ở chân cửa sổ. Mỗi màn chỉ có một nút chính, chữ to và đậm hơn, không còn emoji lẫn với icon hạt cườm.
+- **Sổ truyện:** thẻ "Chương đang đọc" cho biết ngay việc tiếp theo; các hồi gập lại, hồi chưa mở chỉ hiện "Hồi N · ???" kèm điều kiện mở. Tab Trận chiến chia ba phần: chọn chiến binh, chọn màn, chế độ khác. Bảng phím nằm sau nút "? Điều khiển" và hiện lại trước mỗi trận.
+- **Bản tin con ngõ** tự mở một lần mỗi ngày với ba thẻ: lời dặn, món may mắn, việc nên làm hôm nay.
+- **Bếp Nhà Mèo:** chạm một món để xem chi tiết; nút nấu tự ghi "Nấu miễn phí", "Nấu · N xu", hoặc cho biết vì sao chưa nấu được.
+- **Nút đóng ✕** của mọi hộp thoại nay nằm gọn trong khung.
 
 ### Có gì mới ở 1.2.24
 

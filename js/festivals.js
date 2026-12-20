@@ -6,6 +6,7 @@
      3. Thu  — Hội Trăng Rằm Ngõ Đèn Vàng (Phá cỗ & gõ 6 nhịp trống lân)
      4. Đông — Đêm Tuyết Chuông Vàng (Rung chuông vàng & tặng quà bí mật cho 1 bé mèo)
    Lưu độc lập trong localStorage['meoxu_festivals_v1'] — TUYỆT ĐỐI không ghi vào S.
+   Giao diện: cửa sổ chung uwOpen (js/ui-kit.js, id 'fest'), 4 mùa là 4 tab; Esc đóng do ui.js, Space tương tác với trò chơi.
    API công khai: window.openFestival, window.festivalBgmActive, window.festivalCompletedCount. */
 
 (function () {
@@ -111,9 +112,6 @@
     open: false,
     season: 'spring',
     chatIdx: 0,
-    el: null,
-    foc: null,
-    keyFn: null,
     raf: 0,
     timer: 0,
     game: null,
@@ -166,7 +164,7 @@
         if (h) return h;
       } catch (e) {}
     }
-    return '<span aria-hidden="true">' + (id === 'cao' ? '🦊' : '🐱') + '</span>';
+    return uIc('cat', 32);
   }
 
   /* ---------- lưu trữ độc lập & chống hỏng dữ liệu ---------- */
@@ -218,7 +216,7 @@
     festInjectDock();
     if (typeof toast === 'function') {
       const f = FEST_MAP[seasonId];
-      if (f) toast('Mở khóa kỷ niệm lễ hội: ' + f.keepsake.title + '!', { type: 'level', icon: f.ic, title: f.name, key: 'festdone' });
+      if (f) toast('Mở khóa kỷ niệm lễ hội: ' + f.keepsake.title + '!', { type: 'level', title: f.name, key: 'festdone' });
     }
   }
 
@@ -268,122 +266,105 @@
     FEST_STATE.game = null;
   }
 
-  /* ---------- dựng nội dung từng mùa ---------- */
-  function festRenderView() {
-    const ov = FEST_STATE.el;
-    if (!ov) return;
-    festStopGame();
+  // nút của trò chơi bấm theo nhịp: bắt bằng pointerdown, vì ui.js bỏ cú bấm thứ 2 liền nhau trong hộp thoại;
+  // click không có detail là bấm bằng bàn phím (Enter)
+  function festTap(el, fn) {
+    if (!el) return;
+    el.addEventListener('pointerdown', e => { if (!e.button && !el.disabled) fn(); });
+    el.addEventListener('click', e => { if (!e.detail && !el.disabled) fn(); });
+  }
 
-    const seasonId = FEST_IDS.includes(FEST_STATE.season) ? FEST_STATE.season : 'spring';
-    const curReal = festDetectSeason();
-    const F = FEST_MAP[seasonId];
-    const store = festLoad();
-    const rec = store.done[seasonId] || null;
-    const doneTot = festivalCompletedCount();
-    const chatIdx = Math.max(0, Math.min(F.cats.length - 1, FEST_STATE.chatIdx | 0));
-    const activeCat = F.cats[chatIdx];
-    const activeWho = festWho(activeCat.id);
+  /* ---------- dựng nội dung cửa sổ (uwOpen id 'fest') ---------- */
+  function festSteps(names, cur, done) {
+    return '<div class="fest-steps urow">' + names.map((n, i) => {
+      const ok = done || i < cur;
+      return (i ? '<span class="fest-sep" aria-hidden="true">›</span>' : '') +
+        uChip((ok ? uIc('check', 16) : '') + 'Bước ' + (i + 1) + '/' + names.length + ' · ' + festEsc(n), ok ? 'ok' : i === cur ? 'acc' : '');
+    }).join('') + '</div>';
+  }
 
-    ov.setAttribute('data-season', seasonId);
+  function festGameHd(title, hud) {
+    return '<div class="fest-game-hd"><h4 class="u-h">' + festEsc(title) + '</h4><div class="urow" id="fest-hud">' + hud + '</div></div>';
+  }
 
-    const tabsHtml = FEST_DATA.map(d => {
-      const isOn = d.id === seasonId;
-      const isDone = !!store.done[d.id];
-      const isNow = d.id === curReal;
-      const tag = isDone ? '✓ Đã dự' : (isNow ? '✨ Mùa này' : 'Ghé thăm');
-      return '<button type="button" class="fest-tab' + (isOn ? ' on' : '') + '" data-fseason="' + d.id + '" aria-pressed="' + (isOn ? 'true' : 'false') + '">' +
-        '<span>' + d.ic + ' ' + festEsc(d.seasonName) + '</span>' +
-        '<span class="fest-tab-tag">' + festEsc(tag) + '</span>' +
-      '</button>';
-    }).join('');
+  function festTabs() {
+    const st = festLoad();
+    const cur = festDetectSeason();
+    return FEST_DATA.map(d => ({
+      id: d.id,
+      t: 'Mùa ' + festEsc(d.seasonName),
+      n: st.done[d.id] ? uIc('check', 16) : '',
+      dot: d.id === cur && !st.done[d.id] ? 1 : 0,
+    }));
+  }
 
-    const catsHtml = F.cats.map((c, idx) => {
-      const W = festWho(c.id);
-      const on = idx === chatIdx;
-      return '<button type="button" class="fest-cat' + (on ? ' on' : '') + '" data-fcat="' + idx + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-        '<span class="fest-cat-ic">' + festPortrait(c.id, 1.0) + '</span>' +
-        '<span>' + festEsc(W.n) + '</span>' +
-      '</button>';
-    }).join('');
+  function festRes() {
+    return uChip(uIc('trophy', 16) + uN(festivalCompletedCount()) + '/4 kỷ niệm', 'rw',
+      'Kỷ niệm đã nhận ở bốn mùa. Nhạc lễ hội phát khi cửa sổ này mở.');
+  }
 
-    const ksHtml = rec
-      ? '<div class="fest-ks">' +
-          '<div class="fest-ks-hd">' + F.keepsake.ic + ' Kỷ niệm lễ hội đã lưu giữ</div>' +
-          '<div class="fest-ks-ttl">🔖 ' + festEsc(F.keepsake.title) + '</div>' +
-          '<p class="fest-ks-q">' + festEsc(F.keepsake.quote) + '</p>' +
-        '</div>'
+  function festSay(F, i) {
+    const c = F.cats[i];
+    return '<b class="fest-say-who">' + festEsc(festWho(c.id).n) + '</b>' + festEsc(c.line);
+  }
+
+  function festBody(seasonId) {
+    const F = FEST_MAP[seasonId] || FEST_DATA[0];
+    const rec = festLoad().done[F.id] || null;
+    const ci = Math.max(0, Math.min(F.cats.length - 1, FEST_STATE.chatIdx | 0));
+    const chips = (F.id === festDetectSeason() ? uChip(uIc('sparkle', 16) + 'Đang diễn ra', 'acc') : '') +
+      (rec ? uChip(uIc('check', 16) + 'Đã nhận kỷ niệm', 'ok') : uChip(uIc('gift', 16) + 'Chưa nhận kỷ niệm', 'rw'));
+    const cats = F.cats.map((c, i) =>
+      '<button type="button" class="ucard is-tap fest-cat' + (i === ci ? ' is-sel' : '') + '" data-fcat="' + i + '" aria-pressed="' + (i === ci) + '">' +
+        '<span class="fest-cat-ic">' + festPortrait(c.id, 1.0) + '</span><span>' + festEsc(festWho(c.id).n) + '</span></button>'
+    ).join('');
+    const ks = rec
+      ? '<section class="ucard fest-ks">' + uIc('gift', 32) + '<div><div class="u-cap">Kỷ niệm lễ hội</div>' +
+          '<h4 class="u-h">' + festEsc(F.keepsake.title) + '</h4><p class="u-sub fest-ks-q">' + festEsc(F.keepsake.quote) + '</p></div></section>'
       : '';
+    return '<div class="fest-root">' +
+      '<section class="ucard fest-hero"><div class="fest-hero-hd"><h4 class="u-h2">' + festEsc(F.name) + '</h4><div class="urow">' + chips + '</div></div>' +
+        '<p class="u-sub u-2l" tabindex="0" data-tip="' + festEsc(F.desc) + '">' + festEsc(F.desc) + '</p></section>' +
+      '<section><div class="fest-sec-hd"><h4 class="u-h">Lời chúc của các bé</h4><span class="u-cap">Chạm một bé để nghe</span></div>' +
+        '<div class="usay fest-say" aria-live="polite" style="--ti:' + ci + '">' + festSay(F, ci) + '</div>' +
+        '<div class="ugrid fest-cats">' + cats + '</div></section>' +
+      '<section class="ucard fest-game" id="fest-game-box"></section>' +
+      ks + '</div>';
+  }
 
-    const shell = ov.querySelector('.fest-shell');
-    if (!shell) return;
-    shell.innerHTML =
-      '<div class="fest-top">' +
-        '<div class="fest-title-box">' +
-          '<h3 class="fest-title">🏮 Lễ Hội Bốn Mùa · Ngõ Đèn Vàng</h3>' +
-          '<p class="fest-sub">Mùa hiện tại: ' + FEST_MAP[curReal].ic + ' Mùa ' + festEsc(FEST_MAP[curReal].seasonName) + ' · Chuyển tự do cả 4 mùa bất cứ lúc nào</p>' +
-        '</div>' +
-        '<div class="fest-top-right">' +
-          '<span class="fest-prog-pill">🏆 ' + doneTot + '/4 Kỷ niệm</span>' +
-          '<button type="button" class="fest-btn" id="fest-close-btn" aria-label="Đóng lễ hội">✕ Đóng</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="fest-tabs" role="tablist" aria-label="Chọn mùa lễ hội">' + tabsHtml + '</div>' +
-      '<div class="fest-body">' +
-        '<section class="fest-hero">' +
-          '<div>' +
-            '<h4>' + F.ic + ' ' + festEsc(F.name) + ' (Mùa ' + festEsc(F.seasonName) + ')</h4>' +
-            '<p>' + festEsc(F.desc) + '</p>' +
-          '</div>' +
-          '<div class="fest-hero-badges">' +
-            (seasonId === curReal ? '<span class="fest-badge now">✨ Đang diễn ra</span>' : '') +
-            (rec ? '<span class="fest-badge ok">✓ Đã mở kỷ niệm</span>' : '<span class="fest-badge">🎁 Chưa nhận kỷ niệm</span>') +
-          '</div>' +
-        '</section>' +
-        '<section>' +
-          '<div class="fest-sec-h"><span>🐾 Không khí lễ hội · Trò chuyện cùng các bé</span><small>Bấm vào từng bé để nghe lời chúc</small></div>' +
-          '<div class="fest-cats">' + catsHtml + '</div>' +
-          '<div class="fest-chat">' +
-            '<div class="fest-chat-who">' + festEsc(activeWho.n) + '</div>' +
-            '<p class="fest-chat-tx">' + festEsc(activeCat.line) + '</p>' +
-          '</div>' +
-        '</section>' +
-        '<section class="fest-game" id="fest-game-box"></section>' +
-        ksHtml +
-      '</div>' +
-      '<div class="fest-foot">' +
-        '<span>🎵 Nhạc lễ hội đang phát cùng không khí bốn mùa</span>' +
-        '<span class="fest-foot-hint">Phím Space: Tương tác · Esc: Đóng</span>' +
-      '</div>';
+  function festRender() {
+    if (typeof uwIs !== 'function' || !uwIs('fest')) return;
+    festStopGame();
+    UW.o.tabs = festTabs();
+    uwDraw();
+    festMount();
+  }
 
-    if (typeof emoEl === 'function') {
-      try { emoEl(shell); } catch (e) {}
-    }
+  // gắn sự kiện sau mỗi lần vẽ (uwDraw thay toàn bộ HTML của hộp thoại)
+  function festMount() {
+    festStopGame();
+    const root = document.querySelector('#mbox .fest-root');
+    if (!root) return;
+    const seasonId = FEST_IDS.includes(FEST_STATE.season) ? FEST_STATE.season : 'spring';
+    const F = FEST_MAP[seasonId];
+    const rec = festLoad().done[seasonId] || null;
 
-    const closeBtn = shell.querySelector('#fest-close-btn');
-    if (closeBtn) closeBtn.addEventListener('click', closeFestival);
-
-    shell.querySelectorAll('[data-fseason]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const next = btn.getAttribute('data-fseason');
-        if (!FEST_IDS.includes(next) || next === FEST_STATE.season) return;
-        FEST_STATE.season = next;
-        FEST_STATE.chatIdx = 0;
-        festSfx('click');
-        festRenderView();
-      });
-    });
-
-    shell.querySelectorAll('[data-fcat]').forEach(btn => {
+    root.querySelectorAll('[data-fcat]').forEach(btn => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.getAttribute('data-fcat'));
         if (!Number.isInteger(idx) || idx < 0 || idx >= F.cats.length) return;
         FEST_STATE.chatIdx = idx;
+        root.querySelectorAll('[data-fcat]').forEach((b, i) => {
+          b.classList.toggle('is-sel', i === idx);
+          b.setAttribute('aria-pressed', String(i === idx));
+        });
+        const say = root.querySelector('.fest-say');
+        if (say) { say.innerHTML = festSay(F, idx); say.style.setProperty('--ti', idx); }
         festVoice(F.cats[idx].id);
-        festRenderView();
       });
     });
 
-    const box = shell.querySelector('#fest-game-box');
+    const box = root.querySelector('#fest-game-box');
     if (box) {
       if (seasonId === 'spring') festMountSpring(box, F, rec);
       else if (seasonId === 'summer') festMountSummer(box, F, rec);
@@ -396,20 +377,19 @@
   function festMountSpring(box, F, rec) {
     const TARGET = 8;
     const DURATION = 12;
+    const STEPS = ['Bắt cánh đào', 'Nhận kỷ niệm'];
     box.innerHTML =
-      '<div class="fest-game-top">' +
-        '<div class="fest-game-ttl">🌸 Trò chơi: Bắt ' + TARGET + ' Cánh Đào Cầu Duyên</div>' +
-        '<div class="fest-game-hud"><span id="fs-cnt">0/' + TARGET + ' cánh</span> · <span id="fs-tm">' + DURATION + '.0s</span></div>' +
-      '</div>' +
+      festGameHd('Bắt ' + TARGET + ' cánh đào cầu duyên',
+        uChip('<span id="fs-cnt">0/' + TARGET + ' cánh</span>', 'acc') + uChip(uIc('hourglass', 16) + '<span id="fs-tm">' + DURATION + '.0s</span>')) +
+      festSteps(STEPS, rec ? 1 : 0, !!rec) +
       '<div class="fest-stage st-spring" id="fs-stage">' +
-        '<p style="margin:0 0 10px;font-size:13.5px;font-weight:700;text-align:center">Chạm vào các cánh đào bay trong khung (hoặc bấm phím Space) đủ ' + TARGET + ' cánh trong ' + DURATION + ' giây!</p>' +
-        '<button type="button" class="fest-btn pri" id="fs-start">' + (rec ? '🌸 Chơi lại bắt cánh đào' : '🌸 Bắt đầu bắt cánh đào') + '</button>' +
+        '<p class="u-sub fest-tip">Chạm cánh đào đang rơi hoặc nhấn ' + uKbd('Space') + ' để bắt đủ ' + TARGET + ' cánh trong ' + DURATION + ' giây.</p>' +
+        uBtn(rec ? 'Chơi lại' : 'Bắt đầu', '', 'p', { attr: 'id="fs-start"' }) +
       '</div>';
 
     const stage = box.querySelector('#fs-stage');
     const cntEl = box.querySelector('#fs-cnt');
     const tmEl = box.querySelector('#fs-tm');
-    const startBtn = box.querySelector('#fs-start');
 
     function startSpring() {
       festStopGame();
@@ -429,7 +409,6 @@
         pEl.type = 'button';
         pEl.className = 'fest-petal';
         pEl.setAttribute('aria-label', 'Bắt cánh đào');
-        pEl.textContent = '🌸';
         const p = {
           el: pEl,
           x: 24 + Math.random() * Math.max(40, w - 72),
@@ -445,7 +424,7 @@
           p.alive = false;
           const pop = document.createElement('span');
           pop.className = 'fest-pop';
-          pop.textContent = '+1 🌸';
+          pop.textContent = '+1';
           pop.style.left = Math.round(p.x + 8) + 'px';
           pop.style.top = Math.round(Math.max(8, p.y)) + 'px';
           stage.appendChild(pop);
@@ -469,13 +448,13 @@
         festStopGame();
         if (win) {
           festMarkDone('spring');
-          festRenderView();
+          festRender();
         } else {
           stage.innerHTML =
-            '<p style="margin:0 0 10px;font-size:13.5px;font-weight:800;text-align:center">Hết giờ mất rồi — bạn đã bắt được ' + caught + '/' + TARGET + ' cánh đào! Thử lại lần nữa nhé!</p>' +
-            '<button type="button" class="fest-btn pri" id="fs-retry">🔄 Thử lại ngay</button>';
-          const rb = stage.querySelector('#fs-retry');
-          if (rb) rb.addEventListener('click', startSpring);
+            '<p class="u-sub fest-tip">Hết giờ: bạn bắt được ' + caught + '/' + TARGET + ' cánh đào. Thử lại nhé!</p>' +
+            uBtn('Thử lại', '', 'p', { attr: 'id="fs-retry"' });
+          festTap(stage.querySelector('#fs-retry'), startSpring);
+          FEST_STATE.game = { kind: 'spring', onSpace: startSpring };
         }
       }
 
@@ -528,41 +507,42 @@
       FEST_STATE.raf = requestAnimationFrame(tick);
     }
 
-    if (startBtn) startBtn.addEventListener('click', startSpring);
+    festTap(box.querySelector('#fs-start'), startSpring);
+    FEST_STATE.game = { kind: 'spring', onSpace: startSpring };
   }
 
   /* ---------- MINI-GAME 2 (HẠ): Chọn Lời Chúc & Thả 5 Đèn Hoa Đăng ---------- */
   function festMountSummer(box, F, rec) {
     const TARGET = 5;
+    const STEPS = ['Chọn lời chúc', 'Thả đèn hoa đăng'];
     let wishIdx = 0;
     let released = 0;
     let doneNow = false;
 
     const wishesHtml = F.wishes.map((w, idx) =>
-      '<button type="button" class="fest-wish' + (idx === 0 ? ' on' : '') + '" data-fwish="' + idx + '">✨ ' + festEsc(w) + '</button>'
+      '<button type="button" class="btn-s fest-wish" data-fwish="' + idx + '" aria-pressed="' + (idx === 0) + '">' + festEsc(w) + '</button>'
     ).join('');
 
     box.innerHTML =
-      '<div class="fest-game-top">' +
-        '<div class="fest-game-ttl">🏮 Trò chơi: Chọn Lời Chúc & Thả ' + TARGET + ' Đèn Hoa Đăng</div>' +
-        '<div class="fest-game-hud"><span id="fsu-cnt">0/' + TARGET + ' đèn</span></div>' +
-      '</div>' +
+      festGameHd('Thả ' + TARGET + ' đèn hoa đăng', uChip('<span id="fsu-cnt">0/' + TARGET + ' đèn</span>', 'acc')) +
+      '<div id="fsu-steps">' + festSteps(STEPS, 0, false) + '</div>' +
       '<div class="fest-wishes" role="group" aria-label="Chọn lời chúc">' + wishesHtml + '</div>' +
       '<div class="fest-stage st-summer" id="fsu-stage">' +
-        '<div class="fest-moon" aria-hidden="true"></div>' +
-        '<p id="fsu-tip" style="margin:0 0 10px;font-size:13px;font-weight:700;text-align:center;color:#e6f1ff;position:relative;z-index:2">Chạm lên mặt biển đêm (hoặc bấm nút bên dưới) để thả đèn hoa đăng mang lời chúc của bạn!</p>' +
-        '<button type="button" class="fest-btn pri" id="fsu-drop" style="position:relative;z-index:2">' + (rec ? '🏮 Thả thêm hoa đăng' : '🏮 Thả đèn hoa đăng (1/5)') + '</button>' +
+        '<span class="fest-moon" aria-hidden="true">' + uIc('moon', 32) + '</span>' +
+        '<p class="u-sub fest-tip" id="fsu-tip">Chạm mặt biển, nhấn ' + uKbd('Space') + ' hoặc bấm nút để thả đèn mang lời chúc.</p>' +
+        uBtn(rec ? 'Thả thêm đèn' : 'Thả đèn (1/' + TARGET + ')', '', 'p', { attr: 'id="fsu-drop"' }) +
       '</div>';
 
     const stage = box.querySelector('#fsu-stage');
     const cntEl = box.querySelector('#fsu-cnt');
     const dropBtn = box.querySelector('#fsu-drop');
     const tipEl = box.querySelector('#fsu-tip');
+    const stepsEl = box.querySelector('#fsu-steps');
 
     box.querySelectorAll('[data-fwish]').forEach(btn => {
       btn.addEventListener('click', () => {
         wishIdx = Number(btn.getAttribute('data-fwish')) || 0;
-        box.querySelectorAll('[data-fwish]').forEach((b, i) => b.classList.toggle('on', i === wishIdx));
+        box.querySelectorAll('[data-fwish]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === wishIdx)));
         festSfx('click');
       });
     });
@@ -580,25 +560,27 @@
       lt.className = 'fest-lantern';
       lt.style.left = Math.round(x) + 'px';
       lt.style.top = Math.round(y) + 'px';
-      lt.innerHTML = '<span class="fest-lantern-glow">🏮</span><span class="fest-lantern-txt">' + festEsc(wish) + '</span>';
+      lt.innerHTML = '<i class="fest-lantern-glow"></i><span class="fest-lantern-txt">' + festEsc(wish) + '</span>';
       stage.appendChild(lt);
 
       cntEl.textContent = released + '/' + TARGET + ' đèn';
+      if (released === 1 && stepsEl) stepsEl.innerHTML = festSteps(STEPS, 1, false);
       festSfx('choice');
       if (tipEl) tipEl.style.opacity = '.35';
 
       if (released >= TARGET) {
         doneNow = true;
         if (dropBtn) dropBtn.disabled = true;
+        if (stepsEl) stepsEl.innerHTML = festSteps(STEPS, 2, true);
         if (FEST_STATE.endTimer) clearTimeout(FEST_STATE.endTimer);
         FEST_STATE.endTimer = setTimeout(() => {
           FEST_STATE.endTimer = 0;
           if (!FEST_STATE.open || FEST_STATE.season !== 'summer') return;
           festMarkDone('summer', { wish });
-          festRenderView();
+          festRender();
         }, 700);
       } else if (dropBtn) {
-        dropBtn.textContent = '🏮 Thả đèn hoa đăng (' + (released + 1) + '/' + TARGET + ')';
+        dropBtn.textContent = 'Thả đèn (' + (released + 1) + '/' + TARGET + ')';
       }
     }
 
@@ -607,7 +589,7 @@
       const r = stage.getBoundingClientRect();
       dropLantern(ev.clientX - r.left, ev.clientY - r.top);
     });
-    if (dropBtn) dropBtn.addEventListener('click', () => dropLantern(null, null));
+    festTap(dropBtn, () => dropLantern(null, null));
 
     FEST_STATE.game = {
       kind: 'summer',
@@ -619,16 +601,14 @@
   function festMountAutumn(box, F, rec) {
     const TARGET = 6;
     box.innerHTML =
-      '<div class="fest-game-top">' +
-        '<div class="fest-game-ttl">🌕 Trò chơi: Phá Cỗ & Gõ ' + TARGET + ' Nhịp Trống Lân</div>' +
-        '<div class="fest-game-hud"><span id="fau-cnt">0/' + TARGET + ' nhịp</span></div>' +
-      '</div>' +
+      festGameHd('Gõ ' + TARGET + ' nhịp trống lân', uChip('<span id="fau-cnt">0/' + TARGET + ' nhịp</span>', 'acc')) +
+      festSteps(['Gõ trống lân', 'Nhận kỷ niệm'], rec ? 1 : 0, !!rec) +
       '<div class="fest-stage st-autumn" id="fau-stage">' +
-        '<div class="fest-lion" id="fau-lion" aria-hidden="true">🦁🥮</div>' +
-        '<p style="margin:0 0 8px;font-size:13px;font-weight:700;text-align:center">Phá cỗ Trung thu cùng đàn mèo! Gõ trống khi chấm sáng đi vào vùng vàng ở giữa (hoặc bấm phím Space).</p>' +
-        '<div class="fest-rhythm-bar" aria-hidden="true"><div class="fest-rhythm-zone"></div><div class="fest-rhythm-dot" id="fau-dot" style="left:50%"></div></div>' +
-        '<button type="button" class="fest-drum" id="fau-drum">' + (rec ? '🥁 Gõ Trống Lân (Chơi lại)' : '🥁 Gõ Trống Lân!') + '</button>' +
-        '<div class="fest-fb" id="fau-fb">Sẵn sàng — canh nhịp sáng vàng rồi gõ TÙNG CẮC!</div>' +
+        '<span class="fest-lion" id="fau-lion" aria-hidden="true">' + uIc('cat', 48) + '</span>' +
+        '<p class="u-sub fest-tip">Gõ trống khi chấm sáng vào vùng vàng ở giữa, hoặc nhấn ' + uKbd('Space') + '.</p>' +
+        '<div class="fest-rhythm" aria-hidden="true"><div class="fest-rhythm-zone"></div><div class="fest-rhythm-dot" id="fau-dot" style="left:50%"></div></div>' +
+        uBtn(rec ? 'Gõ trống (chơi lại)' : 'Gõ trống', '', 'p', { attr: 'id="fau-drum"' }) +
+        '<p class="fest-fb" id="fau-fb" aria-live="polite">Sẵn sàng: canh nhịp rồi gõ.</p>' +
       '</div>';
 
     const dotEl = box.querySelector('#fau-dot');
@@ -649,7 +629,7 @@
       if (pct >= 30 && pct <= 70) {
         hits++;
         cntEl.textContent = hits + '/' + TARGET + ' nhịp';
-        fbEl.textContent = hits < TARGET ? 'TÙNG! CẮC! ✨ Tuyệt vời (' + hits + '/' + TARGET + ')' : 'TÙNG TÙNG CẮC!! 🎉 Điệu múa lân hoàn hảo!';
+        fbEl.textContent = hits < TARGET ? 'TÙNG! CẮC! Trúng nhịp (' + hits + '/' + TARGET + ')' : 'TÙNG TÙNG CẮC! Điệu múa lân hoàn hảo!';
         festSfx('choice');
         if (lionEl) {
           lionEl.classList.remove('jump');
@@ -664,16 +644,16 @@
             FEST_STATE.endTimer = 0;
             if (!FEST_STATE.open || FEST_STATE.season !== 'autumn') return;
             festMarkDone('autumn');
-            festRenderView();
+            festRender();
           }, 520);
         }
       } else {
         festSfx('click');
-        fbEl.textContent = 'Suýt trúng rồi! Chờ chấm sáng vào vùng vàng ở giữa nhé 🥁';
+        fbEl.textContent = 'Suýt trúng! Chờ chấm sáng vào vùng vàng ở giữa.';
       }
     }
 
-    if (drumBtn) drumBtn.addEventListener('click', hitDrum);
+    festTap(drumBtn, hitDrum);
     FEST_STATE.game = {
       kind: 'autumn',
       onSpace() { hitDrum(); },
@@ -704,34 +684,28 @@
       let stageInner = '';
       if (!doneStep1) {
         stageInner =
-          '<p style="margin:0 0 10px;font-size:13.5px;font-weight:700;text-align:center">Bước 1/2: Chạm chiếc chuông vàng 3 lần để khai hội Đêm Tuyết Đầu Tiên!</p>' +
-          '<button type="button" class="fest-bell" id="fw-bell" aria-label="Rung chuông vàng">🔔</button>' +
-          '<div class="fest-fb" id="fw-fb">' + (rings ? 'Kính coong! ✨ Đã rung ' + rings + '/' + RINGS_NEED + ' hồi' : 'Chạm chuông hoặc bấm Space để rung chuông vàng') + '</div>';
+          '<p class="u-sub fest-tip">Chạm chuông vàng hoặc nhấn ' + uKbd('Space') + ' đủ ' + RINGS_NEED + ' lần để khai hội.</p>' +
+          '<button type="button" class="btn-p fest-bell" id="fw-bell" aria-label="Rung chuông vàng">' + uIc('sparkle', 32) + 'Rung</button>' +
+          '<p class="fest-fb" aria-live="polite">' + (rings ? 'Kính coong! Đã rung ' + rings + '/' + RINGS_NEED + ' hồi' : 'Chưa rung hồi nào') + '</p>';
       } else {
         const giftBtns = F.gifts.map(g => {
-          const W = festWho(g.id);
           const on = pickedId === g.id;
-          return '<button type="button" class="fest-gift-btn' + (on ? ' on' : '') + '" data-fgift="' + g.id + '">' +
-            '<span>🎁 ' + festEsc(W.n) + '</span>' +
-            '<small style="opacity:.85;font-size:10.5px;font-weight:600">' + festEsc(g.gift) + '</small>' +
-          '</button>';
+          return '<button type="button" class="ucard is-tap fest-gift' + (on ? ' is-sel' : '') + '" data-fgift="' + g.id + '" aria-pressed="' + on + '">' +
+            '<span>' + uIc('gift', 16) + ' ' + festEsc(festWho(g.id).n) + '</span><span class="u-cap">' + festEsc(g.gift) + '</span></button>';
         }).join('');
         const replyHtml = chosenObj
-          ? '<div class="fest-gift-reply"><b>🎁 Đã tặng ' + festEsc(festWho(chosenObj.id).n) + ' (' + festEsc(chosenObj.gift) + '):</b><br>“' + festEsc(chosenObj.reply) + '”</div>'
-          : '<div class="fest-fb">Chọn 1 bé mèo bên trên để trao hộp quà bí mật đêm tuyết!</div>';
+          ? '<div class="usay fest-reply"><b class="fest-say-who">' + festEsc(festWho(chosenObj.id).n) + ' nhận ' + festEsc(chosenObj.gift) + '</b>' + festEsc(chosenObj.reply) + '</div>'
+          : '<p class="u-sub fest-tip">Chọn một bé để trao hộp quà bí mật.</p>';
         stageInner =
-          '<p style="margin:0 0 4px;font-size:13px;font-weight:800;text-align:center;color:#ffeab0">🔔 Chuông vàng đã ngân vang! Bước 2/2: Chọn 1 bé mèo để tặng quà bí mật</p>' +
-          '<div class="fest-gift-grid">' + giftBtns + '</div>' +
-          replyHtml +
-          '<div style="margin-top:8px"><button type="button" class="fest-btn" id="fw-rebell">🔔 Rung lại chuông vàng</button></div>';
+          '<div class="ugrid fest-gifts">' + giftBtns + '</div>' + replyHtml +
+          '<div class="urow">' + uBtn('Rung lại chuông', '', 's', { attr: 'id="fw-rebell"' }) + '</div>';
       }
 
       box.innerHTML =
-        '<div class="fest-game-top">' +
-          '<div class="fest-game-ttl">🔔 Trò chơi: Rung Chuông Vàng & Quà Bí Mật Mùa Đông</div>' +
-          '<div class="fest-game-hud"><span>' + (doneStep1 ? (pickedId ? '✓ Đã trao quà' : 'Bước 2/2: Chọn quà') : 'Chuông ' + rings + '/' + RINGS_NEED) + '</span></div>' +
-        '</div>' +
-        '<div class="fest-stage st-winter">' + stageInner + '</div>';
+        festGameHd('Rung chuông vàng, tặng quà bí mật',
+          uChip(doneStep1 ? (pickedId ? uIc('check', 16) + 'Đã trao quà' : 'Chọn quà') : 'Chuông ' + rings + '/' + RINGS_NEED, doneStep1 && pickedId ? 'ok' : 'acc')) +
+        festSteps(['Rung chuông', 'Chọn quà'], doneStep1 ? 1 : 0, !!(doneStep1 && pickedId)) +
+        '<div class="fest-stage st-winter' + (doneStep1 ? ' is-gift' : '') + '">' + stageInner + '</div>';
 
       const bellBtn = box.querySelector('#fw-bell');
       if (bellBtn) {
@@ -751,7 +725,7 @@
             renderWinterInner();
           }, rings >= RINGS_NEED ? 280 : 180);
         };
-        bellBtn.addEventListener('click', doRing);
+        festTap(bellBtn, doRing);
         FEST_STATE.game = { kind: 'winter_bell', onSpace: doRing };
       } else {
         FEST_STATE.game = { kind: 'winter_gift' };
@@ -772,7 +746,7 @@
             const already = !!festLoad().done.winter;
             festMarkDone('winter', { gift: cid });
             if (!already) {
-              festRenderView();
+              festRender();
             } else {
               renderWinterInner();
             }
@@ -784,61 +758,48 @@
     renderWinterInner();
   }
 
-  /* ---------- mở / đóng overlay lễ hội (#fest-ov) ---------- */
-  function festOnKey(ev) {
-    if (!FEST_STATE.open) return;
-    if (typeof document !== 'undefined' && document.querySelector('.mxd-ov')) return;
-    const k = ev.key;
-    if (k === 'Escape') {
-      ev.preventDefault();
-      if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation();
-      closeFestival();
-      return;
+  /* ---------- mở / đóng cửa sổ lễ hội ---------- */
+  function festOnTab(id) {
+    festStopGame();
+    FEST_STATE.season = FEST_IDS.includes(id) ? id : 'spring';
+    FEST_STATE.chatIdx = 0;
+    festSfx('click');
+    UW.o.tabs = festTabs();
+    queueMicrotask(festMount); // uwTab gọi onTab TRƯỚC khi vẽ lại
+  }
+
+  function festOnClose() {
+    festStopGame();
+    FEST_STATE.open = false;
+    if (typeof bgmCheck === 'function') {
+      try { bgmCheck(); } catch (e) {}
     }
-    if (k === ' ' || k === 'Spacebar') {
-      if (FEST_STATE.game && typeof FEST_STATE.game.onSpace === 'function') {
-        if (ev.repeat) return;
-        ev.preventDefault();
-        if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation();
-        FEST_STATE.game.onSpace();
-        return;
-      }
-    }
-    if (k !== 'Tab' && k !== 'Enter') {
-      // Chặn phím tắt nền (1..7, S, J, B, M, H...) khi đang mở lễ hội
-      if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation();
-    }
+    festInjectDock();
   }
 
   function openFestival(seasonId) {
-    if (typeof document === 'undefined' || !document.body) return false;
-    FEST_STATE.season = FEST_IDS.includes(seasonId) ? seasonId : festDetectSeason();
-    FEST_STATE.chatIdx = 0;
-
-    if (FEST_STATE.open && FEST_STATE.el) {
-      festRenderView();
+    if (typeof document === 'undefined' || !document.body || typeof uwOpen !== 'function') return false;
+    const sid = FEST_IDS.includes(seasonId) ? seasonId : festDetectSeason();
+    if (uwIs('fest')) {
+      if (UW.o.tab !== sid) uwTab(sid);
       return true;
     }
-
-    const el = document.createElement('div');
-    el.id = 'fest-ov';
-    el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', 'Lễ Hội Bốn Mùa');
-    el.tabIndex = -1;
-    el.innerHTML = '<div class="fest-backdrop"></div><div class="fest-shell"></div>';
-    el.querySelector('.fest-backdrop').addEventListener('click', closeFestival);
-
-    FEST_STATE.foc = document.activeElement;
-    FEST_STATE.el = el;
+    FEST_STATE.season = sid;
+    FEST_STATE.chatIdx = 0;
     FEST_STATE.open = true;
-    document.body.appendChild(el);
-
-    FEST_STATE.keyFn = festOnKey;
-    if (typeof addEventListener === 'function') addEventListener('keydown', FEST_STATE.keyFn, true);
-
-    festRenderView();
-    el.focus();
+    uwOpen({
+      id: 'fest',
+      ic: 'party',
+      title: 'Lễ Hội Bốn Mùa',
+      res: festRes,
+      tabs: festTabs(),
+      tab: sid,
+      body: festBody,
+      keys: [['Space', 'Tương tác']],
+      onTab: festOnTab,
+      onClose: festOnClose,
+    });
+    festMount();
     festSfx('story_chime');
     if (typeof bgmCheck === 'function') {
       try { bgmCheck(); } catch (e) {}
@@ -846,26 +807,20 @@
     return true;
   }
 
-  function closeFestival() {
-    if (!FEST_STATE.open) return;
-    festStopGame();
-    FEST_STATE.open = false;
-    if (FEST_STATE.keyFn && typeof removeEventListener === 'function') {
-      removeEventListener('keydown', FEST_STATE.keyFn, true);
-    }
-    FEST_STATE.keyFn = null;
-    if (FEST_STATE.el && FEST_STATE.el.parentNode) {
-      FEST_STATE.el.parentNode.removeChild(FEST_STATE.el);
-    }
-    FEST_STATE.el = null;
-    if (typeof bgmCheck === 'function') {
-      try { bgmCheck(); } catch (e) {}
-    }
-    festInjectDock();
-    if (FEST_STATE.foc && FEST_STATE.foc.isConnected && typeof FEST_STATE.foc.focus === 'function') {
-      try { FEST_STATE.foc.focus(); } catch (e) {}
-    }
-    FEST_STATE.foc = null;
+  // Space: tương tác với trò chơi đang mở, chỉ khi cửa sổ lễ hội đang hiện
+  if (typeof addEventListener === 'function') {
+    addEventListener('keydown', ev => {
+      if (ev.key !== ' ' && ev.key !== 'Spacebar') return;
+      if (ev.ctrlKey || ev.altKey || ev.metaKey || typeof uwIs !== 'function' || !uwIs('fest')) return;
+      if (document.querySelector('.mxd-ov')) return;
+      const a = document.activeElement;
+      if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+      const g = FEST_STATE.game;
+      if (!g || typeof g.onSpace !== 'function') return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (!ev.repeat) g.onSpace();
+    }, true);
   }
 
   /* ---------- tích hợp nút #mxd-fest vào #mxdock & phím tắt H ---------- */

@@ -95,18 +95,18 @@ const STCT_STAGES_FALLBACK=[
 ];
 
 const STCT_ARM_CFG=[
-  {key:'armor',ic:'🛡️',name:'Giáp Vàng',costs:[20,45,80],
-   desc:'Cộng +1 tim khiên xanh đầu mỗi màn ở mỗi cấp (đỡ đòn không mất tim hay tụt cấp súng).',
-   stat:lv=>lv>0?('+'+lv+' 🛡️ khiên khởi đầu'):'Chưa trang bị'},
-  {key:'spRate',ic:'⚡',name:'Lõi Nạp SP',costs:[18,40,75],
-   desc:'Tăng tốc độ nạp thanh Tuyệt chiêu [Q] (+15% / +30% / +45%).',
-   stat:lv=>lv>0?('+'+(lv*15)+'% tốc nạp SP'):'Mặc định 100%'},
-  {key:'parryRange',ic:'🐾',name:'Móng Vuốt Pha Lê',costs:[18,40,75],
-   desc:'Mở rộng tầm chém & sát thương Parry phản đạn [X] (+20% / +40% / +60%).',
-   stat:lv=>lv>0?('+'+(lv*20)+'% tầm & sát thương Parry'):'Tầm chém tiêu chuẩn'},
-  {key:'startWpn',ic:'🔫',name:'Trang Bị Khởi Đầu',costs:[25,55,95],
-   desc:'Vào trận có sẵn vũ khí nâng cấp: Lv.1 [R] Siêu tốc · Lv.2 [S] 5 Tia · Lv.3 [H] Cá Đuổi.',
-   stat:lv=>lv===3?'Khởi đầu với 🚀 [H] Cá Đuổi':lv===2?'Khởi đầu với 🔥 [S] 5 Tia':lv===1?'Khởi đầu với ⚡ [R] Siêu Tốc':'Khởi đầu với 🔫 [N] Cá Khô'},
+  {key:'armor',ic:'heart',name:'Giáp Vàng',costs:[20,45,80],
+   desc:'Mỗi cấp thêm 1 khiên đầu mỗi màn. Khiên đỡ đòn mà không mất tim hay tụt cấp súng.',
+   stat:lv=>lv>0?('+'+lv+' khiên khởi đầu'):'Chưa trang bị'},
+  {key:'spRate',ic:'bolt',name:'Lõi Nạp SP',costs:[18,40,75],
+   desc:'Thanh Tuyệt chiêu nạp nhanh hơn 15% mỗi cấp.',
+   stat:lv=>lv>0?('Nạp nhanh hơn '+(lv*15)+'%'):'Tốc độ nạp thường'},
+  {key:'parryRange',ic:'paw',name:'Móng Vuốt Pha Lê',costs:[18,40,75],
+   desc:'Chém phản đạn xa hơn và mạnh hơn 20% mỗi cấp.',
+   stat:lv=>lv>0?('Tầm và sát thương chém +'+(lv*20)+'%'):'Tầm chém thường'},
+  {key:'startWpn',ic:'fish',name:'Trang Bị Khởi Đầu',costs:[25,55,95],
+   desc:'Vào trận cầm sẵn súng tốt: cấp 1 Siêu tốc (R), cấp 2 Năm tia (S), cấp 3 Cá đuổi (H).',
+   stat:lv=>lv===3?'Khởi đầu với Cá đuổi (H)':lv===2?'Khởi đầu với Năm tia (S)':lv===1?'Khởi đầu với Siêu tốc (R)':'Khởi đầu với Cá khô'},
 ];
 
 function ctArmoryClean(raw){
@@ -164,8 +164,10 @@ let ctArmLockUntil=0;
 function ctCloseArmory(){
   const ov=document.getElementById('ct-arm-ov');
   if(ov)ov.classList.remove('on');
-  STCT.paused=false;
+  STCT.paused=!!STCT.intro;
   STCT.lastT=performance.now();
+  // mua ở màn chờ: dựng lại màn để giáp, súng khởi đầu mới có hiệu lực ngay trận này
+  if(STCT.on&&STCT.intro&&STCT.armDirty){STCT.armDirty=0;ctRestart()}
   if(!STCT.on&&typeof openStory==='function'&&document.querySelector('#mbox .sy-armory')){
     const mb=document.getElementById('mbox');
     const st=mb?mb.scrollTop:0;
@@ -186,52 +188,51 @@ function ctArmoryBuy(key){
   st.tokens-=cost;
   st[key]=lv+1;
   ctArmorySave(st);
+  STCT.armDirty=1;
   ctSfx('wpn_up');
-  ctArmoryRender();
+  ctArmoryRender(key);
   ctUpdateHud();
   return true;
 }
-function ctArmoryRender(){
+// Khung kiểu cửa sổ chung (uwHtml của js/ui-kit.js). Lưu ý: tooltip data-tip (#tip, z-index 70) nằm dưới #stcontra (85), nên ở đây dùng title.
+const ctK=(...a)=>a.map(k=>'<span class="kbd">'+k+'</span>').join('');
+function ctArmoryRender(focusKey){
   const box=document.getElementById('ct-arm-box');
   if(!box)return;
   const st=ctArmoryLoad();
-  box.innerHTML=
-    '<div class="ct-arm-hd">'+
-      '<h3>🎖️ Kho Vũ Khí Contra (Armory)</h3>'+
-      '<span class="ct-arm-tok">🎖️ '+st.tokens.toLocaleString('vi-VN')+' Xu Chiến Công</span>'+
-    '</div>'+
-    '<p class="ct-arm-sub">Dùng <b>Xu Chiến Công 🎖️</b> thưởng sau mỗi trận Contra để nâng cấp vĩnh viễn trang bị cho cả 6 Chiến binh (độc lập hoàn toàn với xu nhà mèo).</p>'+
-    '<div class="ct-arm-list">'+
-      STCT_ARM_CFG.map(c=>{
-        const lv=st[c.key]||0;
-        const max=lv>=3;
-        const cost=max?0:c.costs[lv];
-        const can=!max&&st.tokens>=cost;
-        const pips=[0,1,2].map(i=>'<span class="ct-arm-pip'+(i<lv?' on':'')+'"></span>').join('');
-        return '<div class="ct-arm-card">'+
-          '<div class="ct-arm-info">'+
-            '<b>'+c.ic+' '+c.name+' · Lv.'+lv+'/3</b>'+
-            '<small>'+c.desc+'<br><span style="color:#ffe48a">Hiện tại: '+c.stat(lv)+'</span></small>'+
-            '<div class="ct-arm-pips">'+pips+'</div>'+
-          '</div>'+
-          '<button type="button" class="ct-arm-buy" data-arm="'+c.key+'"'+(can?'':' disabled')+'>'+
-            (max?'✓ TỐI ĐA':('Nâng · '+cost+' 🎖️'))+
-          '</button>'+
-        '</div>';
-      }).join('')+
-    '</div>'+
-    '<div class="ct-arm-ft"><button type="button" id="ct-arm-close">✕ Đóng Kho</button></div>';
-  box.querySelectorAll('button[data-arm]').forEach(btn=>{
+  const cards=STCT_ARM_CFG.map(c=>{
+    const lv=st[c.key]||0;
+    const max=lv>=3;
+    const cost=max?0:c.costs[lv];
+    const btn=max?uBtn('Đã tối đa','','p',{dis:'Đã nâng tới cấp 3'})
+      :uBtn('Nâng cấp · '+uN(cost),'','p',{dis:st.tokens<cost?'Thiếu '+uN(cost-st.tokens)+' xu chiến công':'',why:1,attr:'data-arm="'+c.key+'"'});
+    return '<div class="ucard ct-arm-card">'+
+      '<div class="ct-arm-top">'+uIc(c.ic,32)+'<div><b>'+c.name+'</b><span class="u-cap">Cấp '+lv+'/3</span></div></div>'+
+      uBar(lv,3)+
+      '<p class="u-sub u-2l" title="'+esc(c.desc)+'">'+c.desc+'</p>'+
+      '<p class="u-cap">Hiện tại: '+c.stat(lv)+'</p>'+
+      '<div class="ct-arm-act">'+btn+'</div>'+
+    '</div>';
+  }).join('');
+  box.innerHTML='<button type="button" class="ct-x" id="ct-arm-close" aria-label="Đóng kho vũ khí" title="Đóng (Esc)">✕</button>'+
+    uwHtml({ic:'wrench',title:'Kho vũ khí',
+      res:uChip(uIc('trophy',16)+' '+uN(st.tokens)+' xu chiến công','rw'),
+      body:'<p class="u-sub">Nâng cấp dùng chung cho cả 6 chiến binh và giữ mãi. Xu chiến công nhận sau mỗi trận, tách riêng với xu nhà mèo.</p>'+
+        '<div class="ugrid ct-arm-list">'+cards+'</div>'});
+  box.querySelectorAll('button[data-arm]:not(:disabled)').forEach(btn=>{
     btn.addEventListener('click',ev=>{if(ev&&ev.detail>1)return;ctArmoryBuy(btn.dataset.arm)});
   });
   const cl=box.querySelector('#ct-arm-close');
   if(cl)cl.addEventListener('click',()=>ctCloseArmory());
+  const f=(focusKey&&box.querySelector('button[data-arm="'+focusKey+'"]:not(:disabled)'))||box.querySelector('button[data-arm]:not(:disabled)')||cl;
+  if(f)try{f.focus({preventScroll:true})}catch(_){}
 }
 function contraOpenArmory(){
   const ov=ctArmoryEnsureDom();
   if(STCT.on){STCT.paused=true;ctClearPad();}
-  ctArmoryRender();
+  STCT.armDirty=0;
   ov.classList.add('on');
+  ctArmoryRender();
   ctSfx('open');
 }
 window.contraOpenArmory=contraOpenArmory;
@@ -399,7 +400,7 @@ function ctEnsureDom(){
           '<button type="button" class="ct-arm-btn" id="ct-armory" title="Kho Vũ Khí Contra — nâng cấp bằng Xu Chiến Công 🎖️">🎖️ Kho</button>'+
           '<button type="button" id="ct-easy" title="Đổi giữa Thường (3 tim) và Dễ (5 tim)">🛡️ Thường</button>'+
           '<button type="button" id="ct-retry">🔄 Chơi lại</button>'+
-          '<button type="button" id="ct-exit">✕ Thoát</button>'+
+          '<button type="button" id="ct-exit" class="ct-x" aria-label="Thoát trận" title="Thoát trận (Esc)">✕</button>'+
         '</div>'+
       '</div>'+
       '<div class="ct-stage">'+
@@ -408,7 +409,7 @@ function ctEnsureDom(){
       '</div>'+
       '<div class="ct-help">'+
         '<span>Di chuyển: <kbd>WASD</kbd>/<kbd>←↑↓→</kbd> · Nhảy kép: <kbd>Space</kbd>/<kbd>K</kbd> · Bắn: <kbd>J</kbd>/<kbd>Z</kbd> · Chém/Parry: <kbd>X</kbd>/<kbd>V</kbd> · Gọi đồng đội: <kbd>C</kbd> · Lướt: <kbd>Shift</kbd>/<kbd>L</kbd> · Ult: <kbd>Q</kbd>/<kbd>E</kbd></span>'+
-        '<span>Nhặt trùng súng lên <b style="color:#ffe470">Lv.2 → Lv.3 OVERDRIVE</b>! · Chém <b style="color:#5ef2ff">[X]</b> phản đạn địch!</span>'+
+        '<span>Nhặt trùng súng để lên cấp 3 · Chém <kbd>X</kbd> để phản đạn</span>'+
       '</div>'+
       '<div class="ct-pad" id="ct-pad">'+
         '<div class="ct-dpad">'+
@@ -433,17 +434,13 @@ function ctEnsureDom(){
   el.querySelector('#ct-exit').addEventListener('click',()=>contraClose());
   el.querySelector('#ct-retry').addEventListener('click',e=>{
     e.currentTarget.blur();
-    if(STCT.endless)contraOpenEndless({hero:STCT.hero});
-    else if(STCT.rush)contraOpenRush({hero:STCT.hero});
-    else ctStartStage(STCT.stage);
+    ctRestart();
   });
   el.querySelector('#ct-easy').addEventListener('click',e=>{
     e.currentTarget.blur();
     STCT.easy=!STCT.easy;
     ctSyncEasyBtn();
-    if(STCT.endless)contraOpenEndless({hero:STCT.hero});
-    else if(STCT.rush)contraOpenRush({hero:STCT.hero});
-    else ctStartStage(STCT.stage);
+    ctRestart();
   });
   el.querySelector('#ct-sp').addEventListener('click',e=>{
     e.currentTarget.blur();
@@ -456,9 +453,7 @@ function ctEnsureDom(){
     const next=list[(cur+1)%list.length]||STCT_HEROES[0];
     STCT.hero=next.id;
     ctSaveHero(next.id);
-    if(STCT.endless)contraOpenEndless({hero:STCT.hero});
-    else if(STCT.rush)contraOpenRush({hero:STCT.hero});
-    else ctStartStage(STCT.stage);
+    ctRestart();
   });
   // Gắn nút cảm ứng / chuột
   el.querySelectorAll('#ct-pad button[data-k]').forEach(btn=>{
@@ -477,6 +472,15 @@ function ctEnsureDom(){
     btn.addEventListener('lostpointercapture',()=>set(false));
   });
   return el;
+}
+
+// Chơi lại màn hiện tại; nếu đang ở màn chờ trước trận thì giữ màn chờ (đổi chiến binh, mức Dễ không tự vào trận)
+function ctRestart(){
+  const wi=STCT.intro;
+  if(STCT.endless)contraOpenEndless({hero:STCT.hero});
+  else if(STCT.rush)contraOpenRush({hero:STCT.hero});
+  else ctStartStage(STCT.stage);
+  if(wi&&!STCT.intro)ctShowIntro();
 }
 
 function ctSyncEasyBtn(){
@@ -2708,136 +2712,123 @@ function ctLoop(nowT){
 function ctHideOv(){
   const o=document.getElementById('ct-ov');
   if(o)o.classList.remove('on');
+  if(STCT.intro){STCT.intro=0;STCT.paused=false;STCT.keys={};ctClearPad();STCT.lastT=performance.now()}
+}
+
+// Hiện bảng kết quả / màn chờ trong #ct-ov theo khung cửa sổ chung; acts=[[id, nhãn, kiểu 'p'|'s', hàm]], nút đầu được focus để Enter bấm luôn
+function ctOvShow(o){
+  const ov=document.getElementById('ct-ov'),b=document.getElementById('ct-ov-box');
+  if(!ov||!b)return;
+  b.innerHTML=uwHtml({ic:o.ic,title:o.title,res:o.res||'',keys:o.keys,
+    body:o.body+'<div class="ct-ov-act">'+o.acts.map(a=>uBtn(a[1],'',a[2],{attr:'id="'+a[0]+'"'})).join('')+'</div>'});
+  ov.classList.add('on');
+  o.acts.forEach(a=>{const el=b.querySelector('#'+a[0]);if(el)el.addEventListener('click',ev=>{if(ev&&ev.detail>1)return;a[3]()})});
+  const f=b.querySelector('#'+o.acts[0][0]);
+  if(f)try{f.focus({preventScroll:true})}catch(_){}
+}
+const ctRankHtml=r=>'<span class="ct-rank r'+r+'" title="Hạng '+r+'">'+r+'</span>';
+const ctTokChip=tok=>tok>0?uChip(uIc('trophy',16)+' +'+uN(tok)+' xu chiến công','rw'):'';
+const ctBestChip=on=>on?uChip(uIc('sparkle',16)+' Kỷ lục mới','rw'):'';
+
+// Màn chờ trước trận: bảng phím, chiến binh, nút Vào trận. Game đứng yên tới khi bấm.
+function ctShowIntro(){
+  const G=STCT.G;if(!G)return;
+  STCT.intro=1;STCT.paused=true;STCT.keys={};ctClearPad();
+  const title=STCT.endless?'Sinh tồn vô tận':STCT.rush?'Boss Rush · 9 trùm liền':'Màn '+(G.cfg.id+1)+': '+G.cfg.name;
+  const sub=STCT.endless?'Trụ qua càng nhiều sóng địch càng tốt.':STCT.rush?'Hạ 9 trùm liên tiếp, máu giữ nguyên qua từng trận.':'Trùm: '+G.cfg.boss;
+  const rows=[
+    ['Di chuyển',ctK('←','→')+' / '+ctK('A','D')],
+    ['Ngắm lên, ngồi',ctK('↑','↓')+' / '+ctK('W','S')],
+    ['Nhảy, bấm 2 lần để nhảy kép',ctK('Space')+' / '+ctK('K')],
+    ['Bắn',ctK('J')+' / '+ctK('Z')+' / '+ctK('Enter')],
+    ['Lướt',ctK('Shift')+' / '+ctK('L')],
+    ['Tuyệt chiêu khi thanh đầy',ctK('Q')+' / '+ctK('E')],
+    ['Chém phản đạn',ctK('X')+' / '+ctK('V')],
+    ['Gọi đồng đội',ctK('C')],
+  ];
+  ctOvShow({ic:'paw',title:esc(title),keys:[['Enter','Vào trận']],
+    body:'<p class="u-sub">'+esc(sub)+'</p>'+
+      '<div class="urow">'+uChip(uIc('cat',16)+' '+esc(G.hero.name)+' · '+esc(G.hero.role),'acc')+
+        uChip(uIc('heart',16)+' '+(STCT.easy?'Mức Dễ: 5 tim':'Mức Thường: 3 tim'),STCT.easy?'ok':'')+'</div>'+
+      '<div class="ct-keys">'+rows.map(r=>'<div class="ct-krow"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join('')+'</div>'+
+      '<p class="u-cap">S, R, L, H trên hộp đạn là loại súng; nhặt trùng loại để lên cấp 3. Đổi chiến binh và mức Dễ ở thanh trên cùng.</p>',
+    acts:[['ct-go','Vào trận','p',ctHideOv],['ct-go-arm','Mở kho vũ khí','s',contraOpenArmory]]});
 }
 
 function ctShowWin(G){
-  const o=document.getElementById('ct-ov'),b=document.getElementById('ct-ov-box');
-  if(!o||!b)return;
   const rank=G.winRank||'B';
-  const isBest=!!(G.winMeta&&G.winMeta.isBest);
-  const tok=G.awardedTokens|0;
-  b.innerHTML=
-    '<h2>🏆 CHIẾN THẮNG!</h2>'+
-    '<div class="ct-rank r'+rank+'">'+rank+'</div>'+
-    '<p><b>'+G.hero.name+'</b> và đàn mèo đã đánh bại <b>'+G.cfg.boss+'</b>!'+(isBest?' <b style="color:#ffe468">✨ KỶ LỤC MỚI!</b>':'')+'</p>'+
-    '<div class="ct-stats">'+
-      '<span class="ct-stat">⭐ '+G.score.toLocaleString('vi-VN')+' điểm</span>'+
-      '<span class="ct-stat">🔥 Max Combo '+G.maxCombo+'</span>'+
-      '<span class="ct-stat">⏱ '+Math.round(G.t)+' giây</span>'+
-      '<span class="ct-stat">❤️ Còn '+G.p.hp+'/'+G.p.maxHp+'</span>'+
-      (tok>0?'<span class="ct-stat" style="border-color:#ffd257;color:#ffe69a">+'+tok+' 🎖️ Xu Chiến Công</span>':'')+
-    '</div>'+
-    '<div class="ct-ov-act">'+
-      '<button type="button" class="p" id="ct-win-go">▶ Tiếp tục</button>'+
-      '<button type="button" id="ct-win-arm">🎖️ Kho Vũ Khí</button>'+
-      '<button type="button" id="ct-win-re">🔄 Chơi lại màn này</button>'+
-    '</div>';
-  o.classList.add('on');
-  b.querySelector('#ct-win-go').addEventListener('click',()=>{
-    const cb=STCT.cb;
-    contraClose();
-    if(typeof render==='function')render();
-    if(typeof cb==='function')cb(true);
-    else if(typeof storyPhase==='function'&&storyPhase()==='end'&&typeof storyPlay==='function'){
-      storyPlay(storyS().ch,'z');
-    }
-  });
-  b.querySelector('#ct-win-arm').addEventListener('click',()=>contraOpenArmory());
-  b.querySelector('#ct-win-re').addEventListener('click',()=>ctStartStage(STCT.stage));
+  ctOvShow({ic:'trophy',title:'Chiến thắng!',res:ctRankHtml(rank),keys:[['Enter','Tiếp tục']],
+    body:'<p><b>'+esc(G.hero.name)+'</b> và đàn mèo đã đánh bại <b>'+esc(G.cfg.boss)+'</b>.</p>'+
+      '<div class="ct-stats">'+ctBestChip(G.winMeta&&G.winMeta.isBest)+
+        uChip(uIc('star',16)+' '+uN(G.score)+' điểm')+
+        uChip('Combo cao nhất '+uN(G.maxCombo))+
+        uChip(uIc('hourglass',16)+' '+uN(G.t)+' giây')+
+        uChip(uIc('heart',16)+' Còn '+G.p.hp+'/'+G.p.maxHp)+
+        ctTokChip(G.awardedTokens|0)+'</div>',
+    acts:[
+      ['ct-win-go','Tiếp tục','p',()=>{
+        const cb=STCT.cb;
+        contraClose();
+        if(typeof render==='function')render();
+        if(typeof cb==='function')cb(true);
+        else if(typeof storyPhase==='function'&&storyPhase()==='end'&&typeof storyPlay==='function'){
+          storyPlay(storyS().ch,'z');
+        }
+      }],
+      ['ct-win-re','Đánh lại','s',()=>ctStartStage(STCT.stage)],
+      ['ct-win-arm','Mở kho','s',contraOpenArmory],
+    ]});
 }
 
 function ctShowRushWin(G){
-  const o=document.getElementById('ct-ov'),b=document.getElementById('ct-ov-box');
-  if(!o||!b)return;
   const rank=G.winRank||'S';
-  const isBest=!!(G.winMeta&&G.winMeta.isBest);
-  const tok=G.awardedTokens|0;
-  const ic=G.hero.icon||(G.hero.id==='cao'?'🦊':G.hero.id==='muop'?'🔧':'🐱');
-  b.innerHTML=
-    '<h2>👑 CHINH PHỤC BOSS RUSH 9/9!</h2>'+
-    '<div class="ct-rank r'+rank+'">'+rank+'</div>'+
-    '<p><b>'+G.hero.name+'</b> đã hạ gục toàn bộ 9 Đại Ác Nhân từ Đầu Ngõ tới <b>Omega-Eclipse</b>!'+(isBest?' <b style="color:#ffe468">✨ KỶ LỤC BOSS RUSH MỚI!</b>':'')+'</p>'+
-    '<div class="ct-stats">'+
-      '<span class="ct-stat">⭐ '+G.score.toLocaleString('vi-VN')+' điểm</span>'+
-      '<span class="ct-stat">⏱ '+Math.round(STCT.rushTime)+' giây</span>'+
-      '<span class="ct-stat">🔥 Max Combo '+STCT.rushMaxCombo+'</span>'+
-      '<span class="ct-stat">'+ic+' '+G.hero.name+'</span>'+
-      (tok>0?'<span class="ct-stat" style="border-color:#ffd257;color:#ffe69a">+'+tok+' 🎖️ Xu Chiến Công</span>':'')+
-    '</div>'+
-    '<div class="ct-ov-act">'+
-      '<button type="button" class="p" id="ct-rush-re">🔥 Đấu Boss Rush lần nữa</button>'+
-      '<button type="button" id="ct-rush-arm">🎖️ Kho Vũ Khí</button>'+
-      '<button type="button" id="ct-rush-ex">✕ Về nhà mèo</button>'+
-    '</div>';
-  o.classList.add('on');
-  b.querySelector('#ct-rush-re').addEventListener('click',()=>contraOpenRush({hero:STCT.hero}));
-  b.querySelector('#ct-rush-arm').addEventListener('click',()=>contraOpenArmory());
-  b.querySelector('#ct-rush-ex').addEventListener('click',()=>contraClose());
+  ctOvShow({ic:'crown',title:'Hạ đủ 9 trùm!',res:ctRankHtml(rank),keys:[['Enter','Đánh lại']],
+    body:'<p><b>'+esc(G.hero.name)+'</b> đã hạ cả 9 trùm, từ đầu ngõ tới <b>Omega-Eclipse</b>.</p>'+
+      '<div class="ct-stats">'+ctBestChip(G.winMeta&&G.winMeta.isBest)+
+        uChip(uIc('star',16)+' '+uN(G.score)+' điểm')+
+        uChip(uIc('hourglass',16)+' '+uN(STCT.rushTime)+' giây')+
+        uChip('Combo cao nhất '+uN(STCT.rushMaxCombo))+
+        uChip(uIc('cat',16)+' '+esc(G.hero.name))+
+        ctTokChip(G.awardedTokens|0)+'</div>',
+    acts:[
+      ['ct-rush-re','Đánh lại','p',()=>contraOpenRush({hero:STCT.hero})],
+      ['ct-rush-arm','Mở kho','s',contraOpenArmory],
+      ['ct-rush-ex','Về nhà','s',contraClose],
+    ]});
 }
 
 function ctShowEndlessEnd(G){
-  const o=document.getElementById('ct-ov'),b=document.getElementById('ct-ov-box');
-  if(!o||!b)return;
   const rank=G.winRank||'C';
-  const isBest=!!(G.winMeta&&G.winMeta.isBest);
-  const tok=G.awardedTokens|0;
-  const ic=G.hero.icon||(G.hero.id==='cao'?'🦊':G.hero.id==='muop'?'🔧':'🐱');
-  b.innerHTML=
-    '<h2>♾️ KẾT THÚC SINH TỒN VÔ TẬN</h2>'+
-    '<div class="ct-rank r'+rank+'">'+rank+'</div>'+
-    '<p><b>'+G.hero.name+'</b> đã trụ vững tới <b>Sóng '+G.wave+'</b> giữa tầng mây!'+(isBest?' <b style="color:#ffe468">✨ KỶ LỤC SINH TỒN MỚI!</b>':'')+'</p>'+
-    '<div class="ct-stats">'+
-      '<span class="ct-stat">♾️ Sóng '+G.wave+'</span>'+
-      '<span class="ct-stat">⭐ '+G.score.toLocaleString('vi-VN')+' điểm</span>'+
-      '<span class="ct-stat">🔥 Max Combo '+G.maxCombo+'</span>'+
-      '<span class="ct-stat">'+ic+' '+G.hero.name+'</span>'+
-      (tok>0?'<span class="ct-stat" style="border-color:#ffd257;color:#ffe69a">+'+tok+' 🎖️ Xu Chiến Công</span>':'')+
-    '</div>'+
-    '<div class="ct-ov-act">'+
-      '<button type="button" class="p" id="ct-end-re">♾️ Chơi lại Sinh Tồn</button>'+
-      '<button type="button" id="ct-end-arm">🎖️ Kho Vũ Khí</button>'+
-      '<button type="button" id="ct-end-ex">✕ Về nhà mèo</button>'+
-    '</div>';
-  o.classList.add('on');
-  b.querySelector('#ct-end-re').addEventListener('click',()=>contraOpenEndless({hero:STCT.hero}));
-  b.querySelector('#ct-end-arm').addEventListener('click',()=>contraOpenArmory());
-  b.querySelector('#ct-end-ex').addEventListener('click',()=>contraClose());
+  ctOvShow({ic:'hourglass',title:'Hết lượt sinh tồn',res:ctRankHtml(rank),keys:[['Enter','Chơi lại']],
+    body:'<p><b>'+esc(G.hero.name)+'</b> đã trụ tới <b>sóng '+G.wave+'</b> giữa tầng mây.</p>'+
+      '<div class="ct-stats">'+ctBestChip(G.winMeta&&G.winMeta.isBest)+
+        uChip('Sóng '+G.wave)+
+        uChip(uIc('star',16)+' '+uN(G.score)+' điểm')+
+        uChip('Combo cao nhất '+uN(G.maxCombo))+
+        uChip(uIc('cat',16)+' '+esc(G.hero.name))+
+        ctTokChip(G.awardedTokens|0)+'</div>',
+    acts:[
+      ['ct-end-re','Chơi lại','p',()=>contraOpenEndless({hero:STCT.hero})],
+      ['ct-end-arm','Mở kho','s',contraOpenArmory],
+      ['ct-end-ex','Về nhà','s',contraClose],
+    ]});
 }
 
 function ctShowLose(G){
-  const o=document.getElementById('ct-ov'),b=document.getElementById('ct-ov-box');
-  if(!o||!b)return;
   const tok=G.awardedTokens|0;
-  b.innerHTML=
-    '<h2>💥 HẾT MÁU RỒI!</h2>'+
-    '<p>“Không sao đâu chủ nhà! Nhớ chém <b>[X]</b> phản đạn địch, gọi đồng đội <b>[C]</b>, nhặt trùng súng lên <b>Lv.3 OVERDRIVE</b> và nâng cấp trong <b>🎖️ Kho Vũ Khí</b> nhé!” — '+G.hero.name+'</p>'+
-    (tok>0?'<div class="ct-stats"><span class="ct-stat" style="border-color:#ffd257;color:#ffe69a">+'+tok+' 🎖️ Xu Chiến Công</span></div>':'')+
-    '<div class="ct-ov-act">'+
-      '<button type="button" class="p" id="ct-lose-re">🔄 Thử lại ngay</button>'+
-      '<button type="button" id="ct-lose-arm">🎖️ Kho Vũ Khí</button>'+
-      (!STCT.easy?'<button type="button" class="go" id="ct-lose-ez">🛡️ Đổi sang Dễ (5 tim)</button>':'')+
-      '<button type="button" id="ct-lose-ex">✕ Về nhà mèo</button>'+
-    '</div>';
-  o.classList.add('on');
-  b.querySelector('#ct-lose-re').addEventListener('click',()=>{
-    if(STCT.endless)contraOpenEndless({hero:STCT.hero});
-    else if(STCT.rush)contraOpenRush({hero:STCT.hero});
-    else ctStartStage(STCT.stage);
-  });
-  b.querySelector('#ct-lose-arm').addEventListener('click',()=>contraOpenArmory());
-  const ez=b.querySelector('#ct-lose-ez');
-  if(ez)ez.addEventListener('click',()=>{
-    STCT.easy=true;ctSyncEasyBtn();
-    if(STCT.endless)contraOpenEndless({hero:STCT.hero});
-    else if(STCT.rush)contraOpenRush({hero:STCT.hero});
-    else ctStartStage(STCT.stage);
-  });
-  b.querySelector('#ct-lose-ex').addEventListener('click',()=>contraClose());
+  ctOvShow({ic:'heart',title:'Hết máu rồi!',keys:[['Enter','Thử lại']],
+    body:'<p class="usay">Không sao đâu chủ nhà! Chém '+ctK('X')+' để phản đạn, gọi đồng đội bằng '+ctK('C')+', nhặt trùng súng để lên cấp 3 và nâng cấp trong Kho vũ khí nhé!</p>'+
+      '<p class="u-cap ct-who">'+esc(G.hero.name)+'</p>'+
+      (tok>0?'<div class="ct-stats">'+ctTokChip(tok)+'</div>':''),
+    acts:[['ct-lose-re','Thử lại','p',ctRestart]]
+      .concat(!STCT.easy?[['ct-lose-ez','Chơi mức Dễ','s',()=>{STCT.easy=true;ctSyncEasyBtn();ctRestart()}]]:[])
+      .concat([['ct-lose-arm','Mở kho','s',contraOpenArmory],['ct-lose-ex','Về nhà','s',contraClose]])});
 }
 
 /* ---------- Mở & Đóng chế độ Contra / Boss Rush / Sinh Tồn Vô Tận ---------- */
 function contraOpen(stageIdx,onWin,opts){
   opts=opts||{};
+  const fresh=!STCT.on;
   const el=ctEnsureDom();
   if(typeof closeModal==='function')closeModal();
   const cfg=ctStageCfg(stageIdx|0);
@@ -2858,10 +2849,12 @@ function contraOpen(stageIdx,onWin,opts){
   else if(typeof bgmTick==='function')try{bgmTick()}catch(_){}
   cancelAnimationFrame(STCT.raf);
   STCT.raf=requestAnimationFrame(ctLoop);
+  if(fresh)ctShowIntro();
 }
 
 function contraOpenRush(opts){
   opts=opts||{};
+  const fresh=!STCT.on;
   const el=ctEnsureDom();
   if(typeof closeModal==='function')closeModal();
   const resolved=ctResolveHero(opts.hero||ctSavedHero()||STCT.hero||'xoai');
@@ -2885,11 +2878,13 @@ function contraOpenRush(opts){
   else if(typeof bgmTick==='function')try{bgmTick()}catch(_){}
   cancelAnimationFrame(STCT.raf);
   STCT.raf=requestAnimationFrame(ctLoop);
+  if(fresh)ctShowIntro();
 }
 window.contraOpenRush=contraOpenRush;
 
 function contraOpenEndless(opts){
   opts=opts||{};
+  const fresh=!STCT.on;
   const el=ctEnsureDom();
   if(typeof closeModal==='function')closeModal();
   const resolved=ctResolveHero(opts.hero||ctSavedHero()||STCT.hero||'xoai');
@@ -2909,14 +2904,17 @@ function contraOpenEndless(opts){
   else if(typeof bgmTick==='function')try{bgmTick()}catch(_){}
   cancelAnimationFrame(STCT.raf);
   STCT.raf=requestAnimationFrame(ctLoop);
+  if(fresh)ctShowIntro();
 }
 window.contraOpenEndless=contraOpenEndless;
 
 function contraClose(){
+  STCT.armDirty=0;
   ctCloseArmory();
   if(!STCT.on)return;
   const wasWin=!!(STCT.G&&STCT.G.state==='win');
   STCT.on=false;
+  STCT.intro=0;
   STCT.paused=false;
   STCT.rush=false;
   STCT.endless=false;
@@ -2941,6 +2939,8 @@ window.addEventListener('keydown',e=>{
   }
   if(!STCT.on)return;
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();contraClose();return}
+  // màn chờ: Enter vào trận cả khi focus không nằm trên nút (focus trên nút thì nút tự nhận Enter)
+  if(STCT.intro&&(e.code==='Enter'||e.code==='NumpadEnter')&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ct-ov-box button'))){e.preventDefault();ctHideOv();return}
   const ov=document.getElementById('ct-ov'),ovOn=!!(ov&&ov.classList.contains('on'));
   if(!ovOn&&(e.code==='Enter'||e.code==='NumpadEnter'))e.preventDefault();
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD','KeyJ','KeyK','KeyL','KeyQ','KeyE','KeyZ','KeyX','KeyC','KeyV','ShiftLeft','ShiftRight'].includes(e.code)){

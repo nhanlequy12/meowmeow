@@ -2,8 +2,8 @@
 /* ============ THẾ GIỚI SỐNG ĐỘNG: BONG BÓNG THOẠI & BẢN TIN CON NGÕ (v1.2.17) ============
    - Bong bóng thoại tự nhiên trong phòng (lvWorldDrawBubbles, bọc sau drawParts).
    - Tiêu đề nhật báo theo ngày Việt Nam (lvWorldHeadline, thuần túy, an toàn trước khi DOM sẵn sàng).
-   - Báo tường cổ điển "📰 Bản tin con ngõ" (openBulletin): Tâm trạng ngõ, Lời dặn của Xoài,
-     Tin hành lang của Cô Ba Tam Thể, Tiêu điểm Cốt truyện, Bảng vàng Contra 2D và công tắc bong bóng. */
+   - Bản tin con ngõ (openBulletin): cửa sổ chung uwOpen, tóm tắt trong ngày (Lời dặn, Món may mắn, Việc nên làm),
+     nút tắt sang Sổ truyện, Trận chiến, Tâm sự; tự hiện một lần mỗi ngày (giờ Việt Nam) khi game rảnh. */
 
 const LVW_BUB_KEY = 'meoxu_lwbub_v1';
 const LVW = {
@@ -250,7 +250,7 @@ function lvWorldSetBubbles(on) {
   if (btn) {
     btn.classList.toggle('on', LVW.bubOn);
     btn.setAttribute('aria-pressed', LVW.bubOn ? 'true' : 'false');
-    btn.textContent = LVW.bubOn ? '💬 Bong bóng phòng: ĐANG BẬT' : '🔇 Bong bóng phòng: ĐANG TẮT';
+    btn.textContent = lvWorldBubLabel();
   }
   return LVW.bubOn;
 }
@@ -478,34 +478,37 @@ function lvWorldDrawBubbles(g) {
 }
 
 /* ---------- 3. BẢN TIN CON NGÕ (openBulletin) ---------- */
-let lvWorldOwn = 0;
-{
-  if (typeof modal === 'function') {
-    const LVW_M0 = modal;
-    modal = function () {
-      if (!lvWorldOwn && typeof $ === 'function' && $('modal')) $('modal').classList.remove('lvw-m');
-      return LVW_M0.apply(this, arguments);
-    };
-  }
-  if (typeof closeModal === 'function') {
-    const LVW_C0 = closeModal;
-    closeModal = function () {
-      if (typeof $ === 'function' && $('modal')) $('modal').classList.remove('lvw-m');
-      return LVW_C0.apply(this, arguments);
-    };
-  }
+const LVW_SEEN_KEY = 'meoxu_bulletin_seen_v1';
+// icon pixel cho LVW_SNACKS (cùng thứ tự)
+const LVW_SNACK_IC = ['fish', 'salmon', 'churu', 'leaf', 'rice', 'bottle', 'fish', 'bowl', 'kibble', 'bowl'];
+const LVW_WEEKDAY = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+function lvWorldBubLabel() {
+  return 'Bong bóng thoại: ' + (LVW.bubOn ? 'Bật' : 'Tắt');
 }
 
 function lvWorldXoaiTip(wxObj) {
   const ty = wxObj && wxObj.type;
   if (ty === 'storm') return 'Ngoài trời đang mưa giông sấm sét đó chủ nhà! Tớ dặn rồi nhé: nhớ kiểm tra cửa nẻo, giữ ấm cho mấy bé nhỏ và tạm hoãn viễn chinh xa kẻo ướt lông!';
   if (ty === 'drizzle') return 'Mưa lất phất mát trời nhưng phòng ngoài hiên dễ bị tạt nước lắm. Tớ vừa kiểm tra tấm chăn vá rồi, chủ nhà nhớ để ý độ khô ráo cho các bé nhé!';
-  if (ty === 'blizzard' || ty === 'snow') return 'Lạnh cắt da luôn ấy chủ nhà ơi! Tớ cuộn tròn sát bếp sưởi nãy giờ rồi — nhớ bật máy sưởi đủ phòng và trữ thêm chút thuốc phòng cảm nhé!';
+  if (ty === 'blizzard' || ty === 'snow') return 'Lạnh cắt da luôn ấy chủ nhà ơi! Tớ cuộn tròn sát bếp sưởi nãy giờ rồi, nhớ bật máy sưởi đủ phòng và trữ thêm chút thuốc phòng cảm nhé!';
   if (ty === 'cold') return 'Gió lạnh tràn về đầu ngõ rồi. Tớ khuyên chủ nhà đặt thêm đệm ấm hoặc máy sưởi để tụi nhỏ ngủ ngon không bị rét râu!';
   if (ty === 'heatwave' || ty === 'hot') return 'Nắng gắt quá làm tớ phải nằm bẹp xuống sàn gạch mát luôn nè! Chủ nhà nhớ châm đầy bát nước và bật máy làm mát cho cả nhà giải nhiệt nhé!';
   if (ty === 'wind' || ty === 'fog') return 'Gió lớn kèm sương mù dễ làm lệch hướng khi đi xa. Tớ dặn mấy bé mang đủ đồ sinh tồn trước khi ra khỏi cổng rồi đấy!';
   if (ty === 'ideal') return 'Hôm nay thời tiết lý tưởng số một luôn! Tớ chấm ngay đây là ngày vàng để đi viễn chinh kiếm xu và chụp vài tấm ảnh kỷ niệm ngoài sân!';
-  return 'Trời đẹp êm dịu quá chủ nhà ơi! Tớ trực gác thảm chùi chân từ sáng rồi — nhớ vuốt ve các bé, tưới vườn cỏ mèo và kiểm tra ước muốn 💭 hôm nay nhé!';
+  return 'Trời đẹp êm dịu quá chủ nhà ơi! Tớ trực gác thảm chùi chân từ sáng rồi, nhớ vuốt ve các bé, tưới vườn cỏ mèo và xem ước muốn của các bé hôm nay nhé!';
+}
+
+// việc ngắn rút từ lời dặn của Xoài ở trên (cùng nhánh thời tiết)
+function lvWorldWxTodo(wxObj) {
+  const ty = wxObj && wxObj.type;
+  if (ty === 'storm') return 'Tạm hoãn viễn chinh xa';
+  if (ty === 'drizzle') return 'Giữ khô ráo phòng ngoài hiên';
+  if (ty === 'blizzard' || ty === 'snow' || ty === 'cold') return 'Bật máy sưởi cho các phòng';
+  if (ty === 'heatwave' || ty === 'hot') return 'Châm đầy bát nước';
+  if (ty === 'wind' || ty === 'fog') return 'Mang đồ sinh tồn khi đi xa';
+  if (ty === 'ideal') return 'Đi viễn chinh kiếm xu';
+  return 'Vuốt ve các bé';
 }
 
 function lvWorldEsc(s) {
@@ -513,197 +516,110 @@ function lvWorldEsc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 }
 
-function lvWorldStoryBlock() {
-  if (typeof STORY === 'undefined' || typeof storyS !== 'function') {
-    return '<p class="lvw-dim">Sổ truyện đang sẵn sàng cập nhật.</p>';
-  }
-  const actsN = typeof STORY_ACTS !== 'undefined' ? STORY_ACTS.length : 8;
-  const tot = STORY.length;
-  const on = typeof storyOn === 'function' ? storyOn() : true;
-  if (!on) {
-    return '<p class="lvw-p">Hoàn thành phần hướng dẫn tân thủ để mở <b>Ngôi nhà có đèn vàng</b> (' + actsN + ' hồi · ' + tot + ' chương).</p>';
-  }
-  const s = storyS();
-  const done = Array.isArray(s.got) ? s.got.filter(i => i >= 0 && i < tot).length : 0;
-  const pct = Math.min(100, Math.round((done / Math.max(1, tot)) * 100));
-  let badge = 'Nhật ký Mèo Xu';
-  let title = '';
-  let sub = '';
-
-  if (s.ch < tot) {
-    const C = STORY[s.ch];
-    const act = typeof STORY_ACTS !== 'undefined' ? STORY_ACTS.find(a => a.id === C.act) : null;
-    badge = act ? act.n : 'Hồi truyện';
-    title = 'Chương ' + (s.ch + 1) + '/' + tot + ' · ' + C.n;
-    const ph = typeof storyPhase === 'function' ? storyPhase() : s.st;
-    sub = ph === 'lock' ? '🔒 Mở khóa ở Cấp ' + C.lv
-      : ph === 'intro' ? '✨ Có cảnh mở đầu mới đang chờ đọc!'
-      : ph === 'end' ? '🎉 Đủ 3/3 mục tiêu — sẵn sàng xem cảnh kết!'
-      : '📌 Đang thực hiện mục tiêu chương hiện tại';
-  } else {
-    const pg = s.ch - tot + 1;
-    badge = '✨ Hoàn thành ' + actsN + ' hồi · ' + tot + ' chương';
-    title = 'Nhật ký Mèo Xu · Trang ' + pg;
-    sub = 'Mỗi ngày một mẩu chuyện ấm áp mới bên đàn mèo.';
-  }
-
-  return '<div class="lvw-badge">' + lvWorldEsc(badge) + '</div>' +
-    '<div class="lvw-st-ttl">' + lvWorldEsc(title) + '</div>' +
-    '<div class="lvw-dim">' + lvWorldEsc(sub) + '</div>' +
-    '<div class="lvw-bar" aria-label="Tiến độ cốt truyện ' + done + '/' + tot + '"><i style="width:' + pct + '%"></i></div>' +
-    '<div class="lvw-row-sp"><small class="lvw-dim">Đã hoàn thành: <b>' + done + '/' + tot + '</b> chương</small>' +
-    '<button type="button" class="sm go" onclick="closeModal();if(typeof openStory===\'function\')openStory(\'story\')">📖 Mở Sổ truyện</button></div>';
-}
-
-function lvWorldHeartBlock() {
-  const unread = typeof heartUnreadCount === 'function' ? heartUnreadCount() : 0;
-  const total = typeof HEART_EVENTS !== 'undefined' ? HEART_EVENTS.length * 2 : 18;
-  let done = typeof heartCompletedTotal === 'function' ? heartCompletedTotal() : 0;
-  if (!done && typeof heartCompletedTotal !== 'function') {
-    try {
-      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('meoxu_hearts_v1') : null;
-      const parsed = raw ? JSON.parse(raw) : null;
-      if (parsed && parsed.done && typeof parsed.done === 'object') {
-        done = Object.keys(parsed.done).filter(k => !!parsed.done[k]).length;
+// tối đa 3 việc: chương truyện đang chờ, tâm sự mới, việc theo thời tiết; thiếu thì lấy việc chăm sóc thường ngày
+function lvWorldTodos(wxObj) {
+  const L = [];
+  try {
+    if (typeof STORY !== 'undefined' && typeof storyS === 'function' && typeof storyOn === 'function' && storyOn()) {
+      const s = storyS(), tot = STORY.length;
+      if (s.ch >= tot) L.push('Đọc trang Nhật ký mới');
+      else {
+        const n = s.ch + 1, ph = typeof storyPhase === 'function' ? storyPhase() : s.st;
+        L.push(ph === 'lock' ? 'Lên cấp ' + STORY[s.ch].lv + ' để mở chương ' + n
+          : ph === 'intro' ? 'Đọc cảnh mở đầu chương ' + n
+          : ph === 'end' ? 'Xem cảnh kết chương ' + n
+          : 'Làm mục tiêu chương ' + n);
       }
-    } catch (e) {}
+    }
+  } catch (e) {}
+  const unread = typeof heartUnreadCount === 'function' ? heartUnreadCount() : 0;
+  if (unread > 0) L.push('Nghe ' + unread + ' tập tâm sự mới');
+  for (const t of [lvWorldWxTodo(wxObj), 'Vuốt ve các bé', 'Xem ước muốn của các bé']) {
+    if (L.length < 3 && !L.includes(t)) L.push(t);
   }
-  const msg = unread > 0
-    ? 'Có <b>' + unread + '</b> tập tâm sự mới đang chờ bạn lắng nghe và chọn câu đáp!'
-    : (done >= total
-      ? 'Bạn đã lưu giữ trọn vẹn <b>' + total + '/' + total + '</b> kỷ niệm chữ viết cùng cả đại gia đình ✨'
-      : 'Đã lưu giữ <b>' + done + '/' + total + '</b> tập tâm sự riêng — tiếp tục lên cấp và mở chương để nghe thêm bí mật nhé!');
-  return '<section class="lvw-sec" style="margin-bottom:12px">' +
-    '<h4>💌 Tâm sự riêng</h4>' +
-    '<div class="lvw-row-sp">' +
-      '<span class="lvw-dim">' + msg + '</span>' +
-      '<button type="button" class="sm go" onclick="closeModal();if(typeof openHeartEvents===\'function\')openHeartEvents()">💌 Mở Tâm sự</button>' +
-    '</div>' +
-  '</section>';
+  return L.slice(0, 3);
 }
 
-function lvWorldContraBlock() {
-  const rec = typeof contraRecords === 'function' ? contraRecords() : null;
-  const bosses = typeof STORY_BOSSES !== 'undefined' ? STORY_BOSSES : [];
-  const beaten = (typeof S !== 'undefined' && S && S.story && S.story.boss) ? S.story.boss : {};
-  const clearedCount = bosses.filter(b => {
-    const st = rec && rec.stages && rec.stages[b.id];
-    return !!beaten[b.id] || !!(st && (st.cleared || st.rank || st.bestRank));
-  }).length;
+function lvWorldToday() {
+  return typeof vnDayN === 'function' ? vnDayN(lvWorldClock()) : lvWorldDayNum();
+}
 
-  const chips = bosses.map(b => {
-    const st = rec && rec.stages && rec.stages[b.id];
-    const ok = !!beaten[b.id] || !!(st && (st.cleared || st.rank || st.bestRank));
-    const rkVal = st && (st.rank || st.bestRank);
-    const rk = rkVal ? ' · ' + rkVal : '';
-    return '<span class="lvw-chip' + (ok ? ' ok' : '') + '">' + (ok ? '🏆 ' : '⬜ ') + 'Màn ' + (b.id + 1) + ': ' + lvWorldEsc(b.boss) + (rk ? ' <b>' + lvWorldEsc(rk) + '</b>' : '') + '</span>';
-  }).join('');
+function lvWorldMarkSeen() {
+  try { localStorage.setItem(LVW_SEEN_KEY, String(lvWorldToday())); } catch (e) {}
+}
 
-  let rushText = 'Chưa có kỷ lục Boss Rush — vào đấu trường thử sức ngay!';
-  if (rec) {
-    const rush = rec.rush || rec.bossRush || null;
-    const rank = (rush && (rush.bestRank || rush.rank)) || rec.rushRank || rec.bestRank || '';
-    const score = (rush && (rush.bestScore || rush.score)) || rec.rushScore || rec.bestScore || 0;
-    const time = (rush && (rush.bestTime || rush.time)) || rec.rushTime || 0;
-    if (rank || score || time) {
-      const parts = [];
-      if (rank) parts.push('Hạng cao nhất: <b>' + lvWorldEsc(rank) + '</b>');
-      if (score) parts.push('Điểm: <b>' + Number(score).toLocaleString('vi-VN') + '</b>');
-      if (time) parts.push('Thời gian: <b>' + Number(time).toFixed(1) + 's</b>');
-      rushText = '⚡ Boss Rush · ' + parts.join(' · ');
-    }
-  }
+function lvWorldBulletinDone() {
+  lvWorldMarkSeen();
+  if (typeof closeModal === 'function') closeModal();
+}
 
-  return '<div class="lvw-row-sp"><span>Đã hạ: <b>' + clearedCount + '/' + bosses.length + '</b> ác nhân</span>' +
-    '<button type="button" class="sm p" onclick="closeModal();if(typeof openStory===\'function\')openStory(\'boss\');else if(typeof contraOpen===\'function\')contraOpen(0)">⚔️ Vào đấu trường</button></div>' +
-    '<div class="lvw-rush">' + rushText + '</div>' +
-    (chips ? '<div class="lvw-chips">' + chips + '</div>' : '');
+function lvWorldBulletinBody() {
+  const t = lvWorldClock();
+  const dayNum = lvWorldDayNum(t);
+  const d = new Date(t + 7 * 3600000);
+  const hr = d.getUTCHours();
+  const greet = hr < 11 ? 'Chào buổi sáng!' : hr < 14 ? 'Chào buổi trưa!' : hr < 18 ? 'Chào buổi chiều!' : 'Chào buổi tối!';
+  const hl = lvWorldHeadline(t);
+  const si = lvWorldHash(dayNum, 29) % LVW_SNACKS.length;
+  const snack = LVW_SNACKS[si];
+  const g1 = lvWorldHash(dayNum, 53) % LVW_GOSSIP.length;
+  let g2 = lvWorldHash(dayNum, 97) % LVW_GOSSIP.length;
+  if (g2 === g1) g2 = (g1 + 1) % LVW_GOSSIP.length;
+  let wxObj = null;
+  try { if (typeof wxNow === 'function') wxObj = wxNow(); } catch (e) {}
+  const tip = lvWorldXoaiTip(wxObj);
+  const on = typeof storyOn !== 'function' || storyOn();
+  const lockTx = on ? null : 'Xong hướng dẫn tân thủ';
+  const unread = typeof heartUnreadCount === 'function' ? heartUnreadCount() : 0;
+  const E = lvWorldEsc;
+
+  const card = (ic, h, inner) => '<section class="ucard lvw-card"><h4>' + uIc(ic, 32) + ' ' + h + '</h4>' + inner + '</section>';
+  return '<div class="lvw-hd">' +
+      '<h4 class="u-h2">' + LVW_WEEKDAY[d.getUTCDay()] + ', ' + E(lvWorldVnDate(t)) + ' · ' + greet + '</h4>' +
+      '<p class="u-sub u-2l" tabindex="0" data-tip="' + E(hl.tag + ': ' + hl.text) + '">' + E(hl.text) + '</p>' +
+      '<div class="urow">' +
+        uChip('Tâm trạng ngõ: ' + E(hl.mood), 'acc') +
+        uChip(uIc('scroll', 16) + 'Tin hành lang', '', 'Cô Ba Tam Thể kể: ' + LVW_GOSSIP[g1] + ' ' + LVW_GOSSIP[g2]) +
+      '</div>' +
+    '</div>' +
+    '<div class="ugrid lvw-cards">' +
+      card('cat', 'Lời dặn của Xoài', '<p class="u-2l" tabindex="0" data-tip="' + E(tip) + '">' + E(tip) + '</p>') +
+      card(LVW_SNACK_IC[si] || 'bowl', 'Món may mắn',
+        '<p><b>' + E(snack.n) + '</b></p><p class="u-sub u-2l">' + E(snack.note) + '</p><p class="u-cap">Cho vui thôi, không cộng chỉ số.</p>') +
+      card('check', 'Việc nên làm hôm nay',
+        '<ul class="lvw-todo">' + lvWorldTodos(wxObj).map(x => '<li>' + E(x) + '</li>').join('') + '</ul>') +
+    '</div>' +
+    '<div class="urow lvw-acts">' +
+      uBtn(uIc('book', 16) + 'Mở Sổ truyện', "closeModal();openStory('story')", 's', { lock: lockTx }) +
+      uBtn(uIc('star', 16) + 'Vào Trận chiến', "closeModal();openStory('boss')", 's', { lock: lockTx }) +
+      (typeof openHeartEvents === 'function'
+        ? uBtn(uIc('heart', 16) + 'Nghe Tâm sự' + (unread ? ' (' + unread + ')' : ''), 'closeModal();openHeartEvents()', 's', { lock: lockTx })
+        : '') +
+      uBtn(lvWorldBubLabel(), 'lvWorldToggleBubbles()', 't',
+        { attr: 'id="lvw-bub-btn" aria-pressed="' + LVW.bubOn + '" data-tip="Các bé thỉnh thoảng nói vài câu ngắn trong phòng"' }) +
+      '<span class="lvw-sp"></span>' +
+      uBtn('Đã xem', 'lvWorldBulletinDone()', 'p') +
+    '</div>';
 }
 
 function openBulletin() {
-  if (typeof modal !== 'function') return;
-  const t = lvWorldClock();
-  const dayNum = lvWorldDayNum(t);
-  const dateStr = lvWorldVnDate(t);
-  const hl = lvWorldHeadline(t);
-  const snack = LVW_SNACKS[lvWorldHash(dayNum, 29) % LVW_SNACKS.length];
-
-  // chọn 2 tin hành lang khác nhau cố định theo ngày VN
-  const g1Idx = lvWorldHash(dayNum, 53) % LVW_GOSSIP.length;
-  let g2Idx = lvWorldHash(dayNum, 97) % LVW_GOSSIP.length;
-  if (g2Idx === g1Idx) g2Idx = (g1Idx + 1) % LVW_GOSSIP.length;
-
-  let wxObj = null;
-  try { if (typeof wxNow === 'function') wxObj = wxNow(); } catch (e) {}
-  const seasonBadge = wxObj && wxObj.season
-    ? wxObj.season.ic + ' Mùa ' + wxObj.season.n + (wxObj.w ? ' · ' + wxObj.w.ic + ' ' + wxObj.w.n + ' (' + wxObj.temp + '°C)' : '')
-    : '🌤️ Bốn mùa con ngõ';
-  const xoaiTip = lvWorldXoaiTip(wxObj);
-
-  const html =
-    '<div class="lvw-paper">' +
-      '<header class="lvw-mast">' +
-        '<div class="lvw-kicker">NHẬT BÁO KHU PHỐ ĐÈN VÀNG · PHÁT HÀNH MỖI NGÀY</div>' +
-        '<h3 class="lvw-title">📰 Bản tin con ngõ</h3>' +
-        '<div class="lvw-meta">' +
-          '<span><b>Số #' + dayNum + '</b></span>' +
-          '<span>📅 ' + lvWorldEsc(dateStr) + '</span>' +
-          '<span class="lvw-season">' + lvWorldEsc(seasonBadge) + '</span>' +
-        '</div>' +
-      '</header>' +
-
-      '<section class="lvw-lead">' +
-        '<div class="lvw-tag">' + lvWorldEsc(hl.icon + ' ' + hl.tag) + '</div>' +
-        '<div class="lvw-hl">' + lvWorldEsc(hl.text) + '</div>' +
-        '<div class="lvw-mood-grid">' +
-          '<div class="lvw-subcard"><small class="lvw-lbl">Tâm trạng con ngõ hôm nay</small><b>' + lvWorldEsc(hl.mood) + '</b></div>' +
-          '<div class="lvw-subcard"><small class="lvw-lbl">Món ăn may mắn (tham khảo vui)</small><b>' + lvWorldEsc(snack.ic + ' ' + snack.n) + '</b><small class="lvw-dim">' + lvWorldEsc(snack.note) + '</small></div>' +
-        '</div>' +
-      '</section>' +
-
-      '<div class="lvw-cols">' +
-        '<section class="lvw-sec">' +
-          '<h4>🐾 Lời dặn của Xoài</h4>' +
-          '<blockquote class="lvw-quote">“' + lvWorldEsc(xoaiTip) + '”<cite>— Đội trưởng Xoài (trực ca thảm chùi chân)</cite></blockquote>' +
-        '</section>' +
-
-        '<section class="lvw-sec">' +
-          '<h4>🗞️ Tin hành lang của Cô Ba Tam Thể</h4>' +
-          '<ul class="lvw-gossip">' +
-            '<li>' + lvWorldEsc(LVW_GOSSIP[g1Idx]) + '</li>' +
-            '<li>' + lvWorldEsc(LVW_GOSSIP[g2Idx]) + '</li>' +
-          '</ul>' +
-        '</section>' +
-
-        '<section class="lvw-sec">' +
-          '<h4>📖 Tiêu điểm Cốt truyện</h4>' +
-          lvWorldStoryBlock() +
-        '</section>' +
-
-        '<section class="lvw-sec">' +
-          '<h4>⚔️ Bảng vàng Contra 2D</h4>' +
-          lvWorldContraBlock() +
-        '</section>' +
-      '</div>' +
-
-      lvWorldHeartBlock() +
-
-      '<footer class="lvw-foot">' +
-        '<div class="lvw-foot-txt">' +
-          '<b>💬 Bong bóng thoại tự nhiên trong phòng</b>' +
-          '<small class="lvw-dim">Các bé thỉnh thoảng thốt lên vài câu ngắn theo thời tiết và tâm trạng.</small>' +
-        '</div>' +
-        '<button type="button" id="lvw-bub-btn" class="sm lvw-tog' + (LVW.bubOn ? ' on' : '') + '" aria-pressed="' + (LVW.bubOn ? 'true' : 'false') + '" onclick="lvWorldToggleBubbles()">' +
-          (LVW.bubOn ? '💬 Bong bóng phòng: ĐANG BẬT' : '🔇 Bong bóng phòng: ĐANG TẮT') +
-        '</button>' +
-      '</footer>' +
-    '</div>';
-
-  lvWorldOwn = 1;
-  try {
-    modal(html);
-  } finally {
-    lvWorldOwn = 0;
-  }
-  if (typeof $ === 'function' && $('modal')) $('modal').classList.add('lvw-m');
+  if (typeof uwOpen !== 'function') return;
+  // mở (tay hay tự động) đều tính là đã xem hôm nay, để đóng bằng Esc không bị tự mở lại
+  lvWorldMarkSeen();
+  uwOpen({ id: 'bulletin', ic: 'scroll', title: 'Bản tin con ngõ', body: lvWorldBulletinBody, cls: 'lvw-w' });
 }
+
+// tự hiện một lần khi sang ngày mới (giờ Việt Nam), chỉ khi game đang rảnh
+function lvWorldAutoBulletin() {
+  if (typeof S === 'undefined' || !S || !S.tut || !S.tut.done || document.hidden) return;
+  let seen = NaN;
+  try { seen = +localStorage.getItem(LVW_SEEN_KEY); } catch (e) { return; }
+  if (seen === lvWorldToday()) return;
+  const m = document.getElementById('modal'), gz = document.getElementById('gz');
+  if ((m && m.style.display === 'flex') || (gz && gz.className)) return;
+  if (document.querySelector('#stsc,#stcontra.on,#fest-ov,#mxtitle')) return;
+  if (typeof needLandscape === 'function' && needLandscape()) return;
+  if (typeof stQuiet === 'function' && !stQuiet()) return;
+  openBulletin();
+}
+if (typeof document !== 'undefined') setInterval(() => { try { lvWorldAutoBulletin(); } catch (e) {} }, 5000);

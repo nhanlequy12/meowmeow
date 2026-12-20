@@ -104,43 +104,56 @@
   image-rendering:auto;
 }
 
+/* Màn chờ trước trận và bảng kết quả: khung kiểu cửa sổ chung (css/ui-kit.css), màu theo token */
 .ct-ov{
   position:absolute;inset:0;z-index:4;
   display:none;flex-direction:column;align-items:center;justify-content:center;
-  padding:14px;text-align:center;overflow-y:auto;
-  background:rgba(12,8,18,.78);
-  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  padding:12px;overflow:hidden;
+  background:rgba(12,8,18,.62);
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
 }
 .ct-ov.on{display:flex}
-.ct-ov-box{
-  max-width:460px;width:100%;padding:18px 20px;border-radius:18px;
-  background:linear-gradient(170deg,#2d1f3a,#1b1324);
-  border:2px solid #f0b238;
-  box-shadow:0 14px 40px rgba(0,0,0,.6);
+.ct-ov-box,.ct-arm-box{
+  position:relative;display:flex;flex-direction:column;overflow:hidden;
+  width:min(600px,100%);max-height:100%;padding:0;text-align:left;
+  background:var(--c-surface);color:var(--c-ink);border:2px solid var(--c-line);
+  border-radius:var(--r-win);box-shadow:var(--sh-win);
+  animation:uwIn var(--t-win) var(--ease);
 }
-.ct-ov-box h2{margin:0 0 6px;font-size:22px;color:#ffe28a}
-.ct-ov-box p{margin:0 0 12px;font-size:13.5px;line-height:1.45;color:#e6d8f0}
-.ct-ov-box .ct-rank{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:46px;height:46px;border-radius:14px;margin:2px 0 8px;
-  font-size:26px;font-weight:900;letter-spacing:.5px;
-  background:rgba(255,214,82,.2);border:2px solid #ffd852;color:#fff2a8;
-  box-shadow:0 4px 18px rgba(255,200,60,.35);
+.ct-ov-box p{margin:0 0 var(--sp-2);font-size:var(--fs-16)}
+.ct-ov-box p.u-sub{font-size:var(--fs-14)}
+.ct-ov-box p.u-cap{font-size:var(--fs-12)}
+.ct-ov-box .usay{margin:var(--sp-1) 0 var(--sp-3)}
+.ct-ov-box .ct-who{padding-left:var(--sp-4);font-weight:800}
+.ct-stats{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin:var(--sp-3) 0 0}
+.ct-stats .uchip{font-size:var(--fs-14)}
+.ct-ov-act{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-4)}
+.ct-rank{
+  display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
+  border-radius:var(--r-btn8);border:2px solid var(--c-line);background:var(--c-surface2);color:var(--c-ink);
+  font:900 var(--fs-24)/1 var(--ff-text);font-variant-numeric:tabular-nums;
 }
-.ct-ov-box .ct-rank.rS{background:linear-gradient(145deg,#ffcb38,#ff7b24);border-color:#fff09a;color:#2b1200}
-.ct-ov-box .ct-rank.rA{background:linear-gradient(145deg,#b56cff,#6b3fd9);border-color:#e2c6ff;color:#fff}
-.ct-ov-box .ct-rank.rB{background:linear-gradient(145deg,#42a4f5,#2268b8);border-color:#a8dcff;color:#fff}
-.ct-ov-box .ct-rank.rC{background:rgba(160,150,180,.28);border-color:#b8b0cc;color:#ece6f8}
-.ct-ov-box .ct-stats{
-  display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;
-}
-.ct-ov-box .ct-stat{
-  padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;
-  background:rgba(255,255,255,.08);border:1px solid rgba(255,220,150,.3);
-}
-.ct-ov-act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.ct-ov-act button{min-height:42px;padding:8px 16px;font-size:14px;font-weight:800;border-radius:12px}
+.ct-rank.rS{background:var(--c-reward-bg);color:var(--c-reward);border-color:var(--c-reward)}
+.ct-rank.rA{background:var(--c-accent);color:var(--c-accent-ink);border-color:var(--c-accent-line)}
+.ct-rank.rB{background:var(--c-ok-bg);color:var(--c-ok);border-color:var(--c-ok)}
+.ct-rank.rC{background:var(--c-lock-bg);color:var(--c-lock);border-color:var(--c-lock-bg)}
+.ct-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 var(--sp-6);margin:var(--sp-3) 0}
+.ct-krow{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:36px;
+  border-bottom:1px solid var(--c-surface2);font-size:var(--fs-14);color:var(--c-ink)}
+.ct-krow>span:last-child{flex:none;white-space:nowrap;color:var(--c-ink2)}
+.ct-krow .kbd{margin-right:2px}
 
+/* Nút đóng / thoát: ô ✕ 44×44 cùng kiểu #mx của ui-kit */
+#stcontra .ct-x,#ct-arm-ov .ct-x{
+  flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:var(--r-btn8);
+  font:18px/1 system-ui,"Segoe UI Symbol","Segoe UI",sans-serif!important;text-shadow:none!important;
+  background:var(--c-surface);color:var(--c-ink);border:2px solid var(--c-line);cursor:pointer;
+  transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease);
+}
+#stcontra .ct-x:hover,#ct-arm-ov .ct-x:hover{background:var(--c-surface2)}
+#stcontra .ct-x:active,#ct-arm-ov .ct-x:active{transform:scale(.96)}
+#stcontra .ct-x:focus-visible,#ct-arm-ov .ct-x:focus-visible{outline:3px solid var(--c-ink);outline-offset:2px}
+#ct-arm-ov .ct-x{position:absolute;top:8px;right:8px;z-index:3}
 .ct-help{
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
   font-size:12px;color:#cbb9d8;padding:0 4px;
@@ -182,54 +195,27 @@
   animation:ctSpPulse 1s ease-in-out infinite;
 }
 
-/* Modal Kho Vũ Khí Contra (Armory — Xu Chiến Công độc lập) */
+/* Kho vũ khí (Xu chiến công riêng): khung kiểu cửa sổ chung */
 #ct-arm-ov{
   position:fixed;inset:0;z-index:96;
   display:none;align-items:center;justify-content:center;
-  padding:12px;background:rgba(10,6,18,.8);
-  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
-  color:#fff4e2;
+  padding:12px;background:rgba(40,26,16,.5);
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
 }
 #ct-arm-ov.on{display:flex}
-.ct-arm-box{
-  width:min(94vw,520px);max-height:90dvh;overflow-y:auto;
-  padding:16px 18px;border-radius:18px;
-  background:linear-gradient(170deg,#2b1e39,#171022);
-  border:2px solid #f0b238;box-shadow:0 18px 48px rgba(0,0,0,.68);
-}
-.ct-arm-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
-.ct-arm-hd h3{margin:0;font-size:18px;color:#ffe28a}
-.ct-arm-tok{
-  display:inline-flex;align-items:center;gap:5px;
-  padding:4px 11px;border-radius:999px;font-weight:900;font-size:13px;
-  background:rgba(255,204,72,.18);border:1.5px solid #ffd257;color:#ffea9e;
-}
-.ct-arm-sub{margin:0 0 12px;font-size:12.5px;line-height:1.4;color:#d6c6e4}
-.ct-arm-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
-.ct-arm-card{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:10px 12px;border-radius:13px;
-  background:rgba(255,255,255,.06);border:1.5px solid rgba(255,204,120,.26);
-}
-.ct-arm-info{min-width:0;flex:1}
-.ct-arm-info b{display:block;font-size:13.5px;color:#fff4da;margin-bottom:2px}
-.ct-arm-info small{display:block;font-size:11.5px;color:#cdbce0;line-height:1.35}
-.ct-arm-pips{display:flex;gap:4px;margin-top:5px}
-.ct-arm-pip{width:22px;height:6px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,220,140,.25)}
-.ct-arm-pip.on{background:linear-gradient(90deg,#ffb834,#ffe870);border-color:#fff2a8}
-.ct-arm-buy{
-  flex:none;min-width:92px;min-height:38px;padding:6px 10px;border-radius:11px;
-  font-size:12px;font-weight:800;cursor:pointer;
-  background:linear-gradient(180deg,#f5b938,#c97a16);border:1.5px solid #ffe998;color:#261200;
-}
-.ct-arm-buy:disabled{
-  background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#9f92b2;cursor:not-allowed;
-}
-.ct-arm-ft{display:flex;justify-content:flex-end;gap:8px}
-.ct-arm-ft button{min-height:38px;padding:6px 16px;border-radius:11px;font-size:13px;font-weight:800;background:#3a284c;border:1.5px solid rgba(255,214,140,.38);color:#fff4e2;cursor:pointer}
+.ct-arm-box{width:min(680px,100%);max-height:min(640px,calc(var(--vvh,100vh) - 24px))}
+.ct-arm-list{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:var(--sp-3)}
+.ct-arm-card{display:flex;flex-direction:column;gap:var(--sp-2)}
+.ct-arm-card p{margin:0}
+.ct-arm-top{display:flex;align-items:center;gap:var(--sp-3)}
+.ct-arm-top b{display:block;font-size:var(--fs-16);font-weight:900}
+.ct-arm-act{margin-top:auto;padding-top:var(--sp-1)}
+.ct-arm-act .btn-p{width:100%}
 
 @media(prefers-reduced-motion:reduce){
   .ct-sp.ready,.ct-acts button.ult.ready{animation:none}
+  .ct-ov-box,.ct-arm-box{animation:none}
+  #stcontra .ct-x,#ct-arm-ov .ct-x{transition:none}
 }
 @media(min-width:960px) and (pointer:fine){
   .ct-pad{display:none}
@@ -266,11 +252,9 @@
   .ct-acts{display:flex;gap:4px}
   .ct-acts button{width:46px;height:40px;min-height:40px;font-size:10px}
   .ct-acts button.fire{width:52px}
-  .ct-ov{padding:6px;justify-content:flex-start}
-  .ct-ov-box{margin:auto;max-height:100%;overflow-y:auto;padding:10px 12px}
-  .ct-ov-box h2{font-size:16px;margin-bottom:3px}
-  .ct-ov-box .ct-rank{width:32px;height:32px;font-size:18px;margin-bottom:4px}
-  .ct-ov-box p{font-size:12px;margin-bottom:6px;line-height:1.35}
-  .ct-ov-box .ct-stats{margin-bottom:8px;gap:4px}
-  .ct-ov-act button{min-height:34px;padding:4px 10px;font-size:12px}
+  .ct-ov{padding:6px}
+  .ct-ov-box .uw-bd{padding:var(--sp-2) var(--sp-3)}
+  .ct-keys{margin:var(--sp-1) 0}
+  .ct-krow{min-height:28px}
+  .ct-ov-act{margin-top:var(--sp-2)}
 }

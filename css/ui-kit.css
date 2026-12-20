@@ -1,0 +1,149 @@
+/* ============ UI KIT: TOKEN VÀ THÀNH PHẦN DÙNG CHUNG (2026-12-20) ============
+   Nạp CUỐI danh sách CSS (sau css/fonts-apply.css) để thắng cỡ chữ pixel 12px mà fonts-apply ép cho nút, tab, tiêu đề.
+   Màn dùng kit: dựng bằng uwOpen() (js/ui-kit.js), mọi chữ và màu lấy từ token dưới đây, không viết màu cứng.
+   Màu theo VAI TRÒ (giữ tông be nâu của css/shell.css): nền, bề mặt, viền, chữ chính, chữ phụ, 1 màu nhấn cho hành động
+   chính, vàng cho thưởng, xanh cho thành công, đỏ cho cảnh báo và chấm đỏ, xám cho khóa. Không thêm màu ngoài bảng.
+   Chữ: tiêu đề cửa sổ là chữ pixel 24px (--px2, chỉ sắc ở bội số 12), còn lại Nunito 12 (chú thích) / 14 / 16 / 20.
+   Khoảng cách bội số 4. Bo góc: nút 8, thẻ 12, cửa sổ 16. Chuyển động 120–250ms, tắt khi prefers-reduced-motion. */
+:root{
+  --c-bg:var(--bg);--c-surface:var(--panel);--c-surface2:var(--panel2);--c-line:var(--line);
+  --c-ink:var(--ink);--c-ink2:#5e4636;
+  --c-accent:#eaa64c;--c-accent-hv:#f2b763;--c-accent-ink:#3a2208;--c-accent-line:#a8661c;
+  --c-reward:#8a5806;--c-reward-bg:#fbe7b3;
+  --c-ok:#1f6b43;--c-ok-bg:#d9efdf;
+  --c-alert:#b3362a;--c-alert-bg:#f8dcd6;
+  --c-lock:#625b55;--c-lock-bg:#e9e3da;
+  --fs-12:12px;--fs-14:14px;--fs-16:16px;--fs-20:20px;--fs-24:24px;
+  --ff-title:var(--fx-pixel);--ff-text:var(--fx-text);
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;
+  --r-btn8:8px;--r-card12:12px;--r-win:16px;
+  --sh-card:0 2px 6px rgba(74,47,25,.08);--sh-win:0 18px 44px rgba(56,34,18,.28);
+  --t-fast:150ms;--t-win:220ms;--ease:cubic-bezier(.2,.8,.3,1);
+}
+html[data-theme=dark]{
+  --c-ink2:#d6c6b6;
+  --c-accent:#e5a94c;--c-accent-hv:#f0bb66;--c-accent-ink:#2b1804;--c-accent-line:#f3c879;
+  --c-reward:#f5ca64;--c-reward-bg:#4a3a14;
+  --c-ok:#86dba6;--c-ok-bg:#1f3a2a;
+  --c-alert:#ff9d8c;--c-alert-bg:#4a2420;
+  --c-lock:#b9aea6;--c-lock-bg:#3a3136;
+  --sh-card:0 2px 8px rgba(0,0,0,.3);--sh-win:0 18px 48px rgba(0,0,0,.55);
+}
+
+/* ---- nút đóng của mọi hộp thoại: nằm TRONG khung, góc phải, kiểu nút phụ (không còn tròn hồng lòi ra ngoài) ---- */
+#mx{position:absolute;top:8px;right:8px;z-index:3;width:44px;min-height:44px;height:44px;padding:0;border-radius:var(--r-btn8);
+  font-size:18px;background:var(--c-surface);color:var(--c-ink);border:2px solid var(--c-line)!important;box-shadow:none;
+  transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+#mx:hover{background:var(--c-surface2)}
+#mx:active{transform:scale(.96)}
+
+/* ---- Window: header / tabs / body (vùng cuộn duy nhất) / footer ---- */
+#modal.uw-m{background:rgba(40,26,16,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#modal.uw-m .mwrap{max-width:min(960px,100%)}
+#modal.uw-m .box{max-width:none;width:100%;padding:0;text-align:left;display:flex;flex-direction:column;overflow:hidden;
+  max-height:min(640px,calc(var(--vvh,100vh) - 28px));background:var(--c-surface);border:2px solid var(--c-line);
+  border-radius:var(--r-win);box-shadow:var(--sh-win);animation:uwIn var(--t-win) var(--ease)}
+@keyframes uwIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.uw{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;color:var(--c-ink);font:700 var(--fs-16)/1.5 var(--ff-text)}
+.uw-hd{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) 64px var(--sp-2) var(--sp-4);min-height:60px;border-bottom:2px solid var(--c-line)}
+.uw-hd .uw-ic .ico{width:32px;height:32px;vertical-align:middle}
+.uw .uw-title{margin:0;flex:1 1 auto;min-width:0;font-family:var(--ff-title)!important;font-size:var(--px2)!important;line-height:1.4!important;
+  text-shadow:var(--fx-bold)!important;font-weight:400;color:var(--c-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uw-res{display:flex;gap:var(--sp-2);flex:none}
+.uw-res .uchip{font-size:var(--fs-14)}
+.uw-tabs{display:flex;gap:var(--sp-1);padding:var(--sp-2) var(--sp-4) 0;border-bottom:2px solid var(--c-line);overflow-x:auto;scrollbar-width:none;flex:none}
+.uw-tabs::-webkit-scrollbar{display:none}
+.uw .uw-tab{position:relative;flex:none;min-height:44px;padding:var(--sp-2) var(--sp-4);border:2px solid transparent;border-bottom:0;
+  border-radius:var(--r-btn8) var(--r-btn8) 0 0;background:transparent;color:var(--c-ink2);margin-bottom:-2px}
+.uw .uw-tab[aria-disabled=true]{color:var(--c-lock);cursor:not-allowed}
+.uw .uw-tab:not([aria-disabled=true]):hover{background:var(--c-surface2);color:var(--c-ink)}
+.uw .uw-tab[aria-selected=true]{background:var(--c-accent);color:var(--c-accent-ink);border-color:var(--c-accent-line)}
+.uw .uw-tab:active:not(:disabled){transform:scale(.96)}
+.uw-cnt{margin-left:var(--sp-1);font-size:var(--fs-12);font-weight:700;opacity:.75;font-variant-numeric:tabular-nums}
+.uw-bd{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--sp-4);overscroll-behavior:contain}
+.uw-ft{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-4);padding:var(--sp-2) var(--sp-4);
+  border-top:2px solid var(--c-line);background:var(--c-surface2);border-radius:0 0 calc(var(--r-win) - 2px) calc(var(--r-win) - 2px);
+  font-size:var(--fs-12);color:var(--c-ink2)}
+.uw-ft .uw-ft-x{margin-left:auto}
+
+/* ---- chữ trong kit: Nunito 14/16, thắng chữ pixel 12px của fonts-apply ---- */
+.uw :is(button,.uchip,.ubadge,h4,h5,.u-h){font-family:var(--ff-text)!important;text-shadow:none!important;letter-spacing:normal!important;line-height:1.35!important}
+.uw button{font-size:var(--fs-14)!important;font-weight:800}
+.uw :is(h4,.u-h){font-size:var(--fs-16)!important;font-weight:900;margin:0 0 var(--sp-2);color:var(--c-ink)}
+.uw .u-h2{font-size:var(--fs-20)!important;font-weight:900;line-height:1.3;margin:0 0 var(--sp-1)}
+.uw .u-sub,.uw .dim{color:var(--c-ink2);font-size:var(--fs-14)}
+.uw .u-cap{font-size:var(--fs-12);color:var(--c-ink2)}
+.uw .u-2l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.u-num,.uw .num{font-variant-numeric:tabular-nums}
+.uw .ico.i16{width:16px;height:16px;vertical-align:-3px}
+.uw .ico.i32{width:32px;height:32px;vertical-align:middle}
+.uw .ico.i48{width:48px;height:48px;vertical-align:middle}
+
+/* ---- Button: Primary / Secondary / Tertiary, đủ trạng thái ---- */
+.uw :is(.btn-p,.btn-s,.btn-t),:is(.btn-p,.btn-s,.btn-t){display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);
+  min-height:44px;min-width:44px;padding:var(--sp-2) var(--sp-4);border-radius:var(--r-btn8);border:2px solid var(--c-line);border-bottom-width:2px;
+  background:var(--c-surface);color:var(--c-ink);font-weight:800;cursor:pointer;
+  transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.btn-p{background:var(--c-accent)!important;color:var(--c-accent-ink)!important;border-color:var(--c-accent-line)!important}
+.btn-p:hover:not(:disabled,[aria-disabled=true]){background:var(--c-accent-hv)!important}
+.btn-s:hover:not(:disabled,[aria-disabled=true]){background:var(--c-surface2)}
+.btn-t{background:transparent!important;border-color:transparent!important;color:var(--c-ink)}
+.btn-t:hover:not(:disabled,[aria-disabled=true]){background:var(--c-surface2)!important}
+:is(.btn-p,.btn-s,.btn-t):active:not(:disabled,[aria-disabled=true]){transform:scale(.96);border-bottom-width:2px}
+:is(.btn-p,.btn-s,.btn-t):is(:disabled,[aria-disabled=true]){opacity:1;cursor:not-allowed;background:var(--c-lock-bg)!important;color:var(--c-lock)!important;border-color:var(--c-lock-bg)!important}
+:is(.btn-p,.btn-s,.btn-t).is-lock .ico{width:16px;height:16px;vertical-align:-3px}
+.u-why{display:block;margin-top:var(--sp-1);font-size:var(--fs-12);color:var(--c-alert)}
+
+/* ---- Card, Chip, Badge ---- */
+.ucard{background:var(--c-surface);border:2px solid var(--c-line);border-radius:var(--r-card12);padding:var(--sp-3) var(--sp-4);box-shadow:var(--sh-card);text-align:left}
+.ucard.is-tap{cursor:pointer;transition:border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.ucard.is-tap:hover{border-color:var(--c-accent-line)}
+.ucard.is-tap:active{transform:scale(.98)}
+.ucard.is-sel{border-color:var(--c-accent-line);box-shadow:0 0 0 2px var(--c-accent)}
+.ucard.is-off{background:var(--c-lock-bg);box-shadow:none}
+button.ucard{display:block;width:100%;font:inherit;color:inherit}
+.uchip{display:inline-flex;align-items:center;gap:var(--sp-1);min-height:24px;padding:2px var(--sp-2);border-radius:999px;
+  font-size:var(--fs-12);font-weight:800;background:var(--c-surface2);color:var(--c-ink);border:1px solid var(--c-line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.uchip .ico{width:16px;height:16px;vertical-align:-3px}
+.uchip.is-rw{background:var(--c-reward-bg);color:var(--c-reward);border-color:color-mix(in srgb,var(--c-reward) 40%,transparent)}
+.uchip.is-ok{background:var(--c-ok-bg);color:var(--c-ok);border-color:color-mix(in srgb,var(--c-ok) 40%,transparent)}
+.uchip.is-alert{background:var(--c-alert-bg);color:var(--c-alert);border-color:color-mix(in srgb,var(--c-alert) 40%,transparent)}
+.uchip.is-acc{background:color-mix(in srgb,var(--c-accent) 30%,var(--c-surface));color:var(--c-accent-ink);border-color:var(--c-accent-line)}
+html[data-theme=dark] .uchip.is-acc{color:var(--c-ink)}
+.uchip.is-lock{background:var(--c-lock-bg);color:var(--c-lock);border-color:transparent}
+.ubadge{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:var(--c-alert);border:2px solid var(--c-surface)}
+
+/* ---- KeyHint ---- */
+.kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:4px;border:2px solid var(--c-line);border-bottom-width:3px;border-radius:6px;
+  background:var(--c-surface);color:var(--c-ink);font:800 var(--fs-12)/18px var(--ff-text);text-align:center;font-variant-numeric:tabular-nums}
+
+/* ---- LockedItem ---- */
+.ulock{display:flex;align-items:center;gap:var(--sp-2);min-height:44px;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-card12);
+  background:var(--c-lock-bg);color:var(--c-lock);font-size:var(--fs-14)}
+.ulock b{color:var(--c-lock);font-weight:800}
+.ulock .ico{width:16px;height:16px;flex:none;opacity:.8}
+.ulock .u-cap{margin-left:auto;color:var(--c-lock);text-align:right}
+
+/* ---- thanh tiến độ, lưới, bong bóng thoại ---- */
+.ubar{height:8px;border-radius:999px;background:var(--c-surface2);border:1px solid var(--c-line);overflow:hidden}
+.ubar>i{display:block;height:100%;background:var(--c-ok);border-radius:999px}
+.ugrid{display:grid;gap:var(--sp-3)}
+.urow{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+.usay{position:relative;padding:var(--sp-3) var(--sp-4);background:var(--c-surface);border:2px solid var(--c-line);border-radius:var(--r-card12);font-size:var(--fs-16)}
+.usay::after{content:"";position:absolute;left:24px;bottom:-9px;width:14px;height:14px;background:var(--c-surface);border:2px solid var(--c-line);border-top:0;border-left:0;transform:rotate(45deg)}
+
+/* viền focus rõ khi dùng bàn phím (mọi phần tử trong kit) */
+.uw :focus-visible{outline:3px solid var(--c-ink);outline-offset:2px}
+
+@media (max-height:520px) and (orientation:landscape){
+  .uw-hd{min-height:48px;padding-top:var(--sp-1);padding-bottom:var(--sp-1)}
+  .uw-ft{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  #modal.uw-m .box{animation:none}
+  .uw *,:is(.btn-p,.btn-s,.btn-t){transition:none!important}
+}
+/* tooltip nằm trên mọi lớp phủ, kể cả Contra (#stcontra 85, kho vũ khí 96) */
+#tip{z-index:120}
+/* chip trong thẻ hẹp: xuống dòng thay vì tràn khỏi mép thẻ */
+.ucard .uchip{max-width:100%;white-space:normal;text-align:left}

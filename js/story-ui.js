@@ -2,7 +2,7 @@
 /* ============ CỐT TRUYỆN: GIAO DIỆN & SÂN KHẤU ĐIỆN ẢNH (Director's Cut) ============
    Luật ở js/story.js, dữ liệu ở js/story-data.js, CSS: css/story.css. Nạp sau js/ui.js, js/achieve.js, js/tut-text.js; trước js/tutorial.js.
    - Dòng .sy-line trên đầu tab Phòng (bọc PANEL.home): mục tiêu đang làm, hoặc mời đọc cảnh mới.
-   - openStory(tab): sách truyện 3 mục (Câu chuyện 4 hồi · Kỷ vật & ký ức · Hồ sơ nhân vật).
+   - openStory(tab): Sổ truyện dựng bằng uwOpen (id 'story'), 5 mục: story · boss · heart · relics · cast. Gọi lại khi đang mở thì chỉ vẽ lại.
    - storyPlay(i, 'a'|'z', re): sân khấu visual novel #stsc với màn tựa chương, canvas hạt khí quyển (nắng/mưa/đom đóm/hoa/ánh đèn),
      nhân vật có cảm xúc & tiếng thoại riêng, lựa chọn tương tác của người chơi, chế độ Tự động và Nhật ký thoại. */
 const stHead=i=>i<STORY.length?'Chương '+(i+1)+' · '+STORY[i].n:'Nhật ký Mèo Xu · Trang '+(i-STORY.length+1);
@@ -24,17 +24,17 @@ function storyLine(){
 {const H0=PANEL.home;PANEL.home=function(){const h=H0.apply(this,arguments);
   return edit||!storyOn()||stBusy()?h:storyLine()+h}}
 
-/* ---------- sách truyện (5 mục: Câu chuyện · Trận chiến · Tâm sự · Kỷ vật · Nhân vật) ---------- */
-let stOwn=0,stTab='story',stRelSel=null,stOpenActs={};
+/* ---------- Sổ truyện: cửa sổ chung uwOpen (js/ui-kit.js), 5 mục: Câu chuyện · Trận chiến · Tâm sự · Kỷ vật · Nhân vật ---------- */
+let stTab='story',stRelSel=null,stOpenActs={},stBossSel=null,stHeroSee=null,stKeys=0;
 const ST_HERO_KEY='meoxu_contra_hero_v1';
 const ST_HERO_IDS=['xoai','mun','nghe','khoi','cao','muop'];
 const ST_HERO_FALLBACK=[
-  {id:'xoai',name:'Xoài',stat:'Cân bằng · Băng đô đỏ',ult:'Bão Cá Khô'},
-  {id:'mun',name:'Mun',stat:'Tốc độ cao · Ảnh sát',ult:'Ảnh Bộ Bóng Đêm'},
-  {id:'nghe',name:'Nghệ',stat:'Bền bỉ · +1❤️ Pháo thủ',ult:'Đại Bác Sóng Thần'},
-  {id:'khoi',name:'Khói',stat:'Bắn nhanh · Lôi thần',ult:'Lôi Đình Bầu Trời'},
-  {id:'cao',name:'Lão Cáo',stat:'Nhanh nhạy · Kiếm ảnh',ult:'Bóng Đêm Chuộc Lỗi',unlockLv:15,unlockCh:14},
-  {id:'muop',name:'Bác Mướp',stat:'Kỹ sư · +1❤️ Thợ máy',ult:'Tháp Pháo Cơ Khí',unlockLv:10,unlockCh:9},
+  {id:'xoai',name:'Xoài',role:'Đội trưởng',ultName:'Bão Cá Khô'},
+  {id:'mun',name:'Mun',role:'Ảnh sát',ultName:'Ảnh Bộ Bóng Đêm'},
+  {id:'nghe',name:'Nghệ',role:'Pháo thủ',ultName:'Đại Bác Sóng Thần',hpBonus:1},
+  {id:'khoi',name:'Khói',role:'Lôi thần',ultName:'Lôi Đình Bầu Trời'},
+  {id:'cao',name:'Lão Cáo',role:'Kiếm Ảnh Hoàn Lương',ultName:'Bóng Đêm Chuộc Lỗi',unlockLv:15,unlockCh:14},
+  {id:'muop',name:'Bác Mướp',role:'Thợ máy',ultName:'Tháp Pháo Cơ Khí',hpBonus:1,unlockLv:10,unlockCh:9},
 ];
 function stHeroUnlocked(id){
   if(!ST_HERO_IDS.includes(id))return false;
@@ -51,23 +51,22 @@ function stHeroPick(id){
   if(!ST_HERO_IDS.includes(id)||!stHeroUnlocked(id))return;
   try{localStorage.setItem(ST_HERO_KEY,id)}catch(e){}
   if(typeof sfx==='function')sfx('choice');
-  const mb=$('mbox'),y=mb?mb.scrollTop:0;
-  openStory('boss');
-  const mb2=$('mbox');if(mb2)mb2.scrollTop=y;
+  stHeroSee=id;openStory('boss');
+}
+function stHeroView(id){stHeroSee=id;openStory('boss')}
+function stBossPick(id){stBossSel=id;openStory('boss')}
+function stKeysToggle(){stKeys=stKeys?0:1;if(uwIs('story'))uwDraw(1);else openStory('boss')}
+function stCurActId(){
+  const s=storyS(),acts=typeof STORY_ACTS!=='undefined'?STORY_ACTS:[{id:1}];
+  const A=s.ch<STORY.length?stActOf(s.ch):acts[acts.length-1];
+  return A?A.id:1;
 }
 function stToggleAct(actId){
-  const s=storyS(),acts=typeof STORY_ACTS!=='undefined'?STORY_ACTS:[{id:1}];
-  const curActObj=s.ch<STORY.length?stActOf(s.ch):acts[acts.length-1];
-  const curActId=curActObj?curActObj.id:1;
-  const wasOpen=stOpenActs[actId]!==undefined?!!stOpenActs[actId]:(actId===curActId);
+  const wasOpen=stOpenActs[actId]!==undefined?!!stOpenActs[actId]:(actId===stCurActId());
   stOpenActs[actId]=!wasOpen;
-  const mb=$('mbox'),y=mb?mb.scrollTop:0;
   if(typeof sfx==='function')sfx('click');
   openStory('story');
-  const mb2=$('mbox');if(mb2)mb2.scrollTop=y;
 }
-{const M0=modal;modal=function(){if(!stOwn)$('modal').classList.remove('stw');return M0.apply(this,arguments)}}
-{const C0=closeModal;closeModal=function(){$('modal').classList.remove('stw');return C0.apply(this,arguments)}}
 function stShop(t){closeModal();shopT=t;shopSel=null;setTab('shop')}
 function stHome(msg,ic){closeModal();setTab('home');if(msg)toast(msg,{icon:ic,key:'stgo'})}
 const STORY_GO={
@@ -99,78 +98,101 @@ const STORY_GO={
     return stShop('garden')},
 };
 function storyGo(k,g){const f=STORY_GO[k];if(f)f(g)}
-function stReward(C,i){return '<div class="sy-rw">Phần thưởng: 🪙 '+stFmt(C.c)+' · 🎟 '+C.tk+' vé · '+storyXp(i)+' kinh nghiệm'+(C.fid?' · <b>1 kỷ vật của bà</b>':'')+'</div>'}
 
+// chân dung trong sổ: mèo thì sprite, người và ác nhân thì icon pixel (stWhoIcon giữ emoji cho cảnh #stsc và mục Tâm sự)
+const ST_VIC={cao:'paw',chuot:'mouse',thuyen:'anchor',mecha:'gear',levi:'fish',sky:'bolt',chrono:'hourglass',eclipse:'moon'};
+function stPort(W,k){
+  if(!W)return '';
+  if(W.sp)return catTag(W.sp,k||1.25);
+  return '<span class="sy-pi'+(W.vil?' vil':'')+'">'+uIc(W.human?'house':ST_VIC[W.vil]||'sparkle',32)+'</span>';
+}
+const stRoman=A=>String(A.n||'').split(' · ')[0];
+function stRwChips(C,i){
+  return '<div class="urow">'+uChip(uIc('coin',16)+uN(C.c),'rw')+uChip(uIc('ticket',16)+C.tk+' vé','rw')+
+    uChip(uIc('star',16)+storyXp(i)+' kinh nghiệm','rw')+(C.fid?uChip(uIc('gift',16)+'Kỷ vật của bà','rw'):'')+'</div>';
+}
+
+/* ---- tab Câu chuyện: thẻ chương đang đọc + các hồi ---- */
 function stNow(){
   const s=storyS(),i=s.ch,C=storyAt(i),p=storyPhase(),act=stActOf(i);
-  let h=(act?'<div class="sy-act-badge">'+esc(act.n)+'</div>':'')+'<h4>'+esc(stHead(i))+'</h4>'+(C.sub?'<p class="sy-sub">“'+esc(C.sub)+'”</p>':'');
-  if(p==='lock')return h+'<p class="sy-p">Lên cấp '+C.lv+' để đọc chương này. Bạn đang ở cấp '+S.level+'.</p>'+(typeof openRoadmap==='function'?'<button class="sy-b" onclick="openRoadmap()">Xem cách lên cấp</button>':'');
-  if(p==='intro')return h+'<p class="sy-p">'+(i?'Có tiếng gõ cửa ngoài hiên — một mảnh ký ức mới đang chờ.':'Xoài ngồi chờ trước thềm gỗ từ nãy, hình như có chuyện muốn kể.')+'</p>'+stReward(C,i)+'<button class="go sy-b" onclick="storyPlay('+i+',\'a\')">▶ '+(i?'Đọc tiếp câu chuyện':'Nghe Xoài kể')+'</button>';
-  h+=storyGoals().map(o=>{const D=STORY_G[o.g.k];
-    return '<div class="sy-g'+(o.done?' ok':'')+'"><span class="sy-ck" aria-hidden="true">'+(o.done?'✅':'⬜')+'</span><div class="g"><div>'+D.t(o.g.n,o.g)+'</div>'+
-      (o.done?'<small class="sy-ok">Đã xong</small>':'<div class="bar"><i style="width:'+Math.floor(o.v/o.g.n*100)+'%"></i></div><small class="dim">'+stFmt(o.v)+'/'+stFmt(o.g.n)+'</small>')+'</div>'+
-      (o.done?'':'<button class="sm'+(o.g.k==='boss'?' p':'')+'" onclick="storyGo(\''+D.go+'\','+JSON.stringify(o.g).replace(/"/g,'&quot;')+')">'+(o.g.k==='boss'?'⚔️ Chiến đấu!':'Đi tới')+'</button>')+'</div>'}).join('');
-  return h+stReward(C,i)+(p==='end'?'<button class="go sy-b" onclick="storyPlay('+i+',\'z\')">▶ '+(C.page?'Đọc trang nhật ký':'Xem cảnh kết & nhận thưởng')+'</button>':C.page?'':'<button class="sm sy-b" onclick="storyPlay('+i+',\'a\',1)">Xem lại cảnh mở đầu</button>');
+  const doneR=STORY.filter((c,j)=>c.fid&&s.got.includes(j)).length,totR=STORY.filter(c=>c.fid).length;
+  let h='<div class="ucard sy-cur"><div><span class="u-cap">'+(act?esc(act.n):'Chương đang đọc')+'</span>'+
+    '<h4 class="u-h2">'+esc(stHead(i))+'</h4>'+(C.sub?'<p class="u-sub u-2l sy-sum" data-tip="'+esc(C.sub)+'">“'+esc(C.sub)+'”</p>':'')+'</div>';
+  if(p==='lock'){
+    h+='<p class="u-sub sy-m0">Lên cấp '+C.lv+' để đọc chương này. Bạn đang ở cấp '+S.level+'.</p>'+stRwChips(C,i)+
+      (typeof openRoadmap==='function'?'<div>'+uBtn('Xem cách lên cấp','openRoadmap()','p')+'</div>':'');
+  }else if(p==='intro'){
+    h+=stRwChips(C,i)+'<div>'+uBtn(i?'Đọc tiếp':'Nghe Xoài kể','storyPlay('+i+',\'a\')','p',{attr:'data-tip="'+esc(i?'Một mảnh ký ức mới đang chờ.':'Xoài có chuyện muốn kể.')+'"'})+'</div>';
+  }else{
+    const G=storyGoals(),first=G.findIndex(o=>!o.done);
+    h+='<div class="sy-goals">'+G.map((o,k)=>{const D=STORY_G[o.g.k],boss=o.g.k==='boss';
+      return '<div class="sy-g'+(o.done?' ok':'')+'"><span class="sy-ck" aria-hidden="true">'+(o.done?uIc('check',16):'')+'</span>'+
+        '<div class="sy-gt"><div>'+D.t(o.g.n,o.g)+'</div>'+
+        (o.done?'<span class="u-cap">Đã xong</span>':uBar(o.v,o.g.n)+'<span class="u-cap u-num">'+uN(o.v)+'/'+uN(o.g.n)+'</span>')+'</div>'+
+        (o.done||p==='end'?'':uBtn(boss?'Vào trận':'Đi tới','storyGo(\''+D.go+'\','+JSON.stringify(o.g).replace(/"/g,'&quot;')+')',k===first?'p':'s'))+'</div>'}).join('')+'</div>'+
+      stRwChips(C,i);
+    if(p==='end')h+='<div>'+uBtn(C.page?'Đọc trang nhật ký':'Nhận thưởng','storyPlay('+i+',\'z\')','p',{attr:'data-tip="Xem cảnh kết rồi nhận thưởng"'})+'</div>';
+    else if(!C.page)h+='<div>'+uBtn('Xem lại mở đầu','storyPlay('+i+',\'a\',1)','t')+'</div>';
+  }
+  return h+'<div class="sy-curf">'+uBtn('Xem kỷ vật · '+doneR+'/'+totR,'openStory(\'relics\')','t')+'</div></div>';
 }
 
 function stChapters(){
-  const s=storyS(),acts=typeof STORY_ACTS!=='undefined'?STORY_ACTS:[{id:1,n:'Các chương',d:''}];
-  const curActObj=s.ch<STORY.length?stActOf(s.ch):acts[acts.length-1];
-  const curActId=curActObj?curActObj.id:(acts[0]?acts[0].id:1);
-  return acts.map(A=>{
+  const s=storyS(),acts=typeof STORY_ACTS!=='undefined'?STORY_ACTS:[{id:1,n:'Các chương',d:''}],curId=stCurActId();
+  let prev=null;
+  return '<div class="sy-acts">'+acts.map(A=>{
     const list=STORY.map((C,i)=>({C,i})).filter(x=>(x.C.act||1)===A.id);
     if(!list.length)return '';
-    const doneN=list.filter(x=>s.got.includes(x.i)).length;
-    const allDone=doneN===list.length;
-    const hasNow=list.some(x=>x.i===s.ch);
-    const isOpen=stOpenActs[A.id]!==undefined?!!stOpenActs[A.id]:(A.id===curActId);
-    const stCls=allDone?'done':(hasNow||doneN>0)?'now':'lk';
-    const stBadge=allDone?'<span class="sy-act-st done">✅ Xong</span>':(hasNow||doneN>0)?'<span class="sy-act-st now">✨ Đang đọc</span>':'<span class="sy-act-st lk">🔒</span>';
+    const P=prev;prev=A;
+    const doneN=list.filter(x=>s.got.includes(x.i)).length,allDone=doneN===list.length;
+    if(!list.some(x=>x.i<=s.ch||s.got.includes(x.i)))return uLock(esc(stRoman(A))+' · ???',P?'Hoàn thành '+stRoman(P):'Đọc tiếp câu chuyện');
+    const isNow=A.id===curId,isOpen=stOpenActs[A.id]!==undefined?!!stOpenActs[A.id]:isNow;
     const idArg=typeof A.id==='number'?String(A.id):'\''+esc(String(A.id))+'\'';
-    const head='<button type="button" class="sy-act-h '+stCls+(isOpen?' open':'')+'" onclick="stToggleAct('+idArg+')" aria-expanded="'+(isOpen?'true':'false')+'">'+
-      '<span class="sy-act-chev" aria-hidden="true">'+(isOpen?'▾':'▸')+'</span>'+
-      '<b class="sy-act-t">'+esc(A.n)+'</b>'+
-      '<span class="sy-act-meta">'+stBadge+'<small class="sy-act-p">'+doneN+'/'+list.length+'</small></span>'+
-    '</button>';
-    if(!isOpen)return '<div class="sy-act">'+head+'</div>';
-    return '<div class="sy-act open">'+head+'<div class="sy-act-body">'+
-      (A.d?'<small class="dim sy-act-d">'+esc(A.d)+'</small>':'')+
+    const head='<button type="button" class="sy-act-h'+(isNow?' is-now':'')+'" onclick="stToggleAct('+idArg+')" aria-expanded="'+isOpen+'">'+
+      '<span class="sy-chev" aria-hidden="true">›</span><span class="sy-act-t">'+esc(A.n)+'</span>'+
+      (allDone?uChip(uIc('check',16)+doneN+'/'+list.length,'ok'):uChip(doneN+'/'+list.length,isNow?'acc':''))+'</button>';
+    if(!isOpen)return head;
+    return '<div>'+head+'<div class="sy-act-b">'+(A.d?'<p class="u-cap u-2l sy-act-d" data-tip="'+esc(A.d)+'">'+esc(A.d)+'</p>':'')+
       list.map(({C,i})=>{
-        if(s.got.includes(i))return '<div class="sy-c"><div class="g"><b>'+esc(stHead(i))+'</b></div><button class="sm" onclick="storyPlay('+i+',\'a\',1)" aria-label="Xem lại mở đầu chương '+(i+1)+'">▶ Mở</button><button class="sm" onclick="storyPlay('+i+',\'z\',1)" aria-label="Xem lại kết chương '+(i+1)+'">▶ Kết</button></div>';
-        if(i===s.ch)return '<div class="sy-c now"><div class="g"><b>'+esc(stHead(i))+'</b></div><span class="dim">'+(storyPhase()==='lock'?'🔒 Cấp '+C.lv:'Đang đọc')+'</span></div>';
-        return '<div class="sy-c off"><div class="g">Chương '+(i+1)+'</div><span class="dim">'+(C.lv>S.level?'🔒 Cấp '+C.lv:'Chưa tới')+'</span></div>';
+        if(s.got.includes(i))return '<div class="sy-c"><b>'+esc(stHead(i))+'</b>'+uBtn('Xem mở đầu','storyPlay('+i+',\'a\',1)','t',{attr:'aria-label="Xem lại mở đầu chương '+(i+1)+'"'})+uBtn('Xem kết','storyPlay('+i+',\'z\',1)','t',{attr:'aria-label="Xem lại kết chương '+(i+1)+'"'})+'</div>';
+        if(i===s.ch)return '<div class="sy-c is-now"><b>'+esc(stHead(i))+'</b>'+(storyPhase()==='lock'?uChip(uIc('lock',16)+'Cấp '+C.lv,'lock'):uChip('Đang đọc','acc'))+'</div>';
+        return uLock('Chương '+(i+1)+' · ???',C.lv>S.level?'Đạt cấp '+C.lv:'Xong chương '+i);
       }).join('')+'</div></div>';
-  }).join('');
+  }).join('')+'</div>';
 }
 
 function stDiary(){
-  const n=storyS().ch-STORY.length;if(n<1)return '';let h='<h4>Nhật ký Mèo Xu</h4>';
-  for(let p=n;p>Math.max(0,n-6);p--){const L=storyPage(p).z[0];h+='<div class="sy-c sy-d"><div class="g"><b>Trang '+p+'</b> <span class="dim">'+STORY_WHO[L[0]].n+' viết</span><br>'+esc(L[1])+'</div></div>'}
-  return h;
+  const n=storyS().ch-STORY.length;if(n<1)return '';
+  let h='<div class="ucard sy-diary"><h4 class="u-h">Nhật ký Mèo Xu</h4>';
+  for(let p=n;p>Math.max(0,n-6);p--){const L=storyPage(p).z[0];
+    h+='<div class="sy-dr"><span class="u-cap">Trang '+p+' · '+esc(STORY_WHO[L[0]].n)+' viết</span><div class="u-2l" data-tip="'+esc(L[1])+'">'+esc(L[1])+'</div></div>'}
+  return h+'</div>';
 }
 
-function stRelics(compact){
+function stStory(){
+  const s=storyS();
+  return '<div class="sy-two"><section>'+stNow()+'</section><section>'+
+    '<div class="sy-prog"><span class="u-h">Hành trình</span><span class="u-num">'+s.got.length+'/'+STORY.length+'</span></div>'+uBar(s.got.length,STORY.length)+
+    '<div class="sy-gap"></div>'+stDiary()+stChapters()+'</section></div>';
+}
+
+/* ---- tab Kỷ vật ---- */
+function stRelics(){
   const s=storyS(),L=STORY.map((C,i)=>C.fid&&{f:FURN[C.fid],i,ok:s.got.includes(i)}).filter(Boolean);
-  const grid='<div class="sy-rl">'+L.map(x=>{
-    const sel=!compact&&stRelSel===x.f.id;
-    return '<button type="button" class="sy-r'+(x.ok?'':' no')+(sel?' sel':'')+'" '+(x.ok?'onclick="stPickRelic(\''+x.f.id+'\')"':'disabled')+'><span>'+furnTag(x.f.id,'',56,52)+'</span><small>'+(x.ok?esc(x.f.n):'Chưa tìm thấy')+'</small></button>';
-  }).join('')+'</div>';
-  if(compact)return '<h4>Kỷ vật của bà · '+L.filter(x=>x.ok).length+'/'+L.length+'</h4>'+grid;
-  const curId=stRelSel&&L.some(x=>x.f.id===stRelSel&&x.ok)?stRelSel:(L.find(x=>x.ok)||{}).f?.id||null;
-  let detail='';
+  const curId=stRelSel&&L.some(x=>x.f.id===stRelSel&&x.ok)?stRelSel:((L.find(x=>x.ok)||{}).f||{}).id||null;
+  const grid='<div class="sy-rl">'+L.map(x=>x.ok
+    ?'<button type="button" class="ucard is-tap sy-r'+(curId===x.f.id?' is-sel':'')+'" aria-pressed="'+(curId===x.f.id)+'" onclick="stPickRelic(\''+x.f.id+'\')"><span class="sy-ri">'+furnTag(x.f.id,'',56,52)+'</span><span class="u-2l">'+esc(x.f.n)+'</span></button>'
+    :'<div class="ucard is-off sy-r" tabindex="0" data-tip="Xong chương '+(x.i+1)+' để tìm thấy"><span class="sy-ri">'+furnTag(x.f.id,'',56,52)+'</span><span>'+uIc('lock',16)+' Chưa tìm thấy</span></div>').join('')+'</div>';
+  let detail;
   if(curId){
     const f=FURN[curId],lore=(typeof STORY_LORE!=='undefined'&&STORY_LORE[curId])||{},it=S.items.find(x=>x.fid===curId);
     const where=it?(it.room&&ROOM[it.room]?'Đang bày ở <b>'+esc(ROOM[it.room].n)+'</b>':'Đang cất trong <b>Kho đồ</b>'):'';
-    detail='<div class="sy-rd"><div class="sy-rd-ic">'+furnTag(f.id,'',96,92)+'</div><div class="g"><h4>'+esc(f.n)+'</h4>'+
+    detail='<div class="ucard sy-rd"><div class="sy-rd-ic">'+furnTag(f.id,'',96,92)+'</div><div class="sy-rd-t"><h4 class="u-h2">'+esc(f.n)+'</h4>'+
       (lore.quote?'<blockquote class="sy-q">'+esc(lore.quote)+'</blockquote>':'')+
-      '<p class="sy-p">'+esc(lore.lore||f.d)+'</p>'+
-      '<div class="dim">'+esc(f.d)+(where?' · '+where:'')+'</div>'+
-      (it?'<div class="row wrap" style="margin-top:8px"><button class="sm go" onclick="stGoRelic(\''+f.id+'\')">'+(it.room?'👀 Xem trong phòng':'✏️ Đặt vào phòng')+'</button></div>':'')+
-      '</div></div>';
-  }else{
-    detail='<p class="dim sy-p">Hoàn thành các chương cốt truyện để tìm lại 8 kỷ vật của bà và mở khóa câu chuyện phía sau từng món đồ.</p>';
-  }
-  return '<h4>Kỷ vật của bà · '+L.filter(x=>x.ok).length+'/'+L.length+'</h4>'+grid+detail;
+      '<p>'+esc(lore.lore||f.d)+'</p><p class="u-sub">'+esc(f.d)+(where?' · '+where:'')+'</p>'+
+      (it?'<div>'+uBtn(it.room?'Xem trong phòng':'Đặt vào phòng','stGoRelic(\''+f.id+'\')','p')+'</div>':'')+'</div></div>';
+  }else detail='<p class="u-sub sy-gap">Hoàn thành các chương để tìm lại 8 kỷ vật của bà và mở khóa câu chuyện phía sau từng món đồ.</p>';
+  return '<div class="sy-prog"><span class="u-h">Kỷ vật của bà</span><span class="u-num">'+L.filter(x=>x.ok).length+'/'+L.length+'</span></div>'+grid+detail;
 }
 function stPickRelic(fid){stRelSel=fid;openStory('relics')}
 function stGoRelic(fid){
@@ -179,6 +201,7 @@ function stGoRelic(fid){
   stHome(FURN[fid].n+' đang ở Kho đồ — chọn món để đặt vào phòng nhé.','✏️');if(typeof openArrange==='function')openArrange();
 }
 
+// chân dung cho cảnh #stsc và mục Tâm sự (js/heart-events.js gọi)
 function stWhoIcon(W,sc){
   if(!W)return '';
   if(W.sp)return catTag(W.sp,sc||1.25);
@@ -186,145 +209,128 @@ function stWhoIcon(W,sc){
   return '<div class="sy-port'+(W.vil?' vil':' hum')+'" style="--pc:'+(W.col||'#d48c32')+'">'+ic+'</div>';
 }
 
-function stRecBadge(rec){
+/* ---- tab Trận chiến: chiến binh · chiến dịch · chế độ khác ---- */
+// kỷ lục cục bộ của Contra (contraRecords) → chip; e=1 là Sinh tồn (có đợt)
+function stRecChip(rec,e){
   if(!rec)return '';
-  const rk=rec.rank||rec.bestRank||rec.grade||'';
-  const sc=rec.score!=null?rec.score:rec.bestScore!=null?rec.bestScore:rec.best;
-  if(!rk&&sc==null)return '';
-  const top=rk==='S'||rk==='S+';
-  return '<span class="sy-rank'+(top?' s':'')+'">🏆 '+(rk?'Hạng '+esc(String(rk)):'Kỷ lục')+(sc!=null?' · '+stFmt(Math.round(sc))+' đ':'')+'</span>';
-}
-
-function stEndlessBadge(rec){
-  if(!rec)return '';
-  const wv=rec.wave!=null?rec.wave:rec.bestWave;
-  const sc=rec.score!=null?rec.score:rec.bestScore!=null?rec.bestScore:rec.best;
-  const rk=rec.rank||rec.bestRank||rec.grade||'';
-  if(wv==null&&sc==null&&!rk)return '';
-  const top=rk==='S'||rk==='S+';
-  const parts=[];
-  if(wv!=null)parts.push('Đợt '+stFmt(Math.round(wv)));
-  if(sc!=null)parts.push(stFmt(Math.round(sc))+' đ');
+  const rk=rec.rank||rec.bestRank||rec.grade||'',sc=rec.score!=null?rec.score:rec.bestScore!=null?rec.bestScore:rec.best;
+  const wv=e?(rec.wave!=null?rec.wave:rec.bestWave):null,parts=[];
+  if(wv!=null)parts.push('Đợt '+uN(wv));
   if(rk)parts.push('Hạng '+esc(String(rk)));
-  return '<span class="sy-rank'+(top?' s':'')+'">🏆 '+parts.join(' · ')+'</span>';
+  if(sc!=null)parts.push(uN(sc)+' điểm');
+  return parts.length?uChip(uIc('trophy',16)+parts.join(' · '),'rw'):'';
 }
-
+function stMode(k){
+  const o={hero:stHeroCur()};
+  if(k==='arm'){if(typeof contraOpenArmory==='function')contraOpenArmory();else toast('Kho vũ khí đang tải…')}
+  else if(k==='rush'){if(typeof contraOpenRush==='function')contraOpenRush(o);else toast('Boss Rush đang tải…')}
+  else if(typeof contraOpenEndless==='function')contraOpenEndless(o);else toast('Sinh tồn đang tải…');
+}
+function stKeysHtml(){
+  const K=(...g)=>g.map(ks=>ks.map(k=>'<span class="kbd">'+k+'</span>').join('')).join('<span class="u-cap">hoặc</span>');
+  const R=(t,k)=>'<div class="sy-kr"><span>'+t+'</span><span class="sy-kk">'+k+'</span></div>';
+  return '<div class="sy-sh"><h4 class="u-h">Điều khiển trong trận</h4>'+uBtn('‹ Quay về','stKeysToggle()','s')+'</div><div class="sy-keys">'+
+    R('Di chuyển',K(['←','→'],['A','D']))+R('Ngắm lên, xuống (bắn 8 hướng)',K(['↑','↓'],['W','S']))+
+    R('Nhảy, nhấn lần nữa để nhảy kép',K(['Space'],['K']))+R('Bắn',K(['J'],['Z'],['Enter']))+R('Lướt né',K(['Shift'],['L']))+
+    R('Tuyệt chiêu',K(['Q'],['E']))+R('Chém phản đạn',K(['X'],['V']))+R('Gọi đồng đội',K(['C']))+R('Thoát trận',K(['Esc']))+
+    R('Vũ khí nhặt được (không phải phím)','<span class="urow">'+uChip('S · 5 tia')+uChip('R · Siêu tốc')+uChip('L · Laser')+uChip('H · Tên lửa cá đuổi')+'</span>')+
+    '</div><p class="u-cap sy-gap">Trên điện thoại, trận có nút cảm ứng ngay trên màn hình.</p>';
+}
 function stBosses(){
+  if(stKeys)return stKeysHtml();
   const s=storyS(),B=typeof STORY_BOSSES!=='undefined'?STORY_BOSSES:[],beaten=s.boss||{};
-  const doneN=B.filter(b=>beaten[b.id]).length;
-  const hero=stHeroCur();
+  const doneN=B.filter(b=>beaten[b.id]).length,hero=stHeroCur();
   const rawH=typeof contraHeroes==='function'?contraHeroes():null;
   const heroes=Array.isArray(rawH)&&rawH.length?rawH:(rawH&&typeof rawH==='object'&&Object.keys(rawH).length?Object.values(rawH):ST_HERO_FALLBACK);
-  const recs=(typeof contraRecords==='function'?contraRecords():null)||{};
-  const rushRec=recs.rush||null;
-  const endRec=recs.endless||null;
-  const stageRecs=recs.stages||{};
-  const heroStrip='<div class="sy-heroes" role="group" aria-label="Chọn chiến binh mèo">'+heroes.map(h=>{
-    const id=ST_HERO_IDS.includes(h.id)?h.id:'xoai';
-    const W=(typeof STORY_WHO!=='undefined'&&STORY_WHO[id])||{n:h.name||h.n||id,sp:h.sp||'',vil:id==='cao'?'cao':'',col:h.col||'#d48c32'};
-    const nm=h.name||h.n||W.n;
-    const stat=h.stat||h.passive||h.perk||h.desc||'';
-    const ult=h.ultName||h.ult||h.qName||h.skill||'Tuyệt chiêu';
-    const unlocked=stHeroUnlocked(id);
-    const on=unlocked&&hero===id;
-    if(!unlocked){
-      const ulv=h.unlockLv||(id==='muop'?10:15);
-      const uch=h.unlockCh!=null?h.unlockCh+1:ulv;
-      return '<button type="button" class="sy-hero lk" style="--hc:'+(W.col||'#d48c32')+'" disabled aria-disabled="true">'+
-        '<div class="sy-hero-ic">'+stWhoIcon(W,1.0)+'</div>'+
-        '<div class="sy-hero-t"><b>'+esc(nm)+'</b>'+
-        '<small class="sy-hero-lk">🔒 Mở ở Chương '+uch+' (Cấp '+ulv+')</small>'+
-        '<span class="sy-hero-q"><b>[Q]</b> '+esc(ult)+'</span></div></button>';
-    }
-    return '<button type="button" class="sy-hero'+(on?' on':'')+'" style="--hc:'+(W.col||'#d48c32')+'" onclick="stHeroPick(\''+esc(id)+'\')" aria-pressed="'+(on?'true':'false')+'">'+
-      '<div class="sy-hero-ic">'+stWhoIcon(W,1.0)+'</div>'+
-      '<div class="sy-hero-t"><b>'+esc(nm)+(on?' <span class="sy-hero-ck">✓</span>':'')+'</b>'+
-      (stat?'<small class="sy-hero-st">'+esc(stat)+'</small>':'')+
-      '<span class="sy-hero-q"><b>[Q]</b> '+esc(ult)+'</span></div></button>';
-  }).join('')+'</div>';
-
-  const armTokens=typeof contraTokens==='function'?contraTokens():0;
-  const armoryCard='<div class="sy-rush sy-armory">'+
-    '<div class="sy-rush-in">'+
-      '<div class="sy-rush-top"><b>🛠️ Kho Vũ Khí Contra (Armory)</b><span class="sy-rank s">🎖️ '+stFmt(Math.max(0,armTokens|0))+' Huy hiệu</span></div>'+
-      '<p>Dùng Huy hiệu 🎖️ kiếm được từ chiến đấu để nâng cấp vũ khí lên Lv.3, tăng sức mạnh đạn và tối ưu đòn [X] Chém Móng phản đạn!</p>'+
-    '</div>'+
-    '<button type="button" class="sm p sy-rush-go" onclick="typeof contraOpenArmory===\'function\'?contraOpenArmory():toast(\'Kho Vũ Khí đang tải…\',{icon:\'🛠️\'})">🛠️ Mở Kho Vũ Khí</button>'+
-  '</div>';
-
-  const rushTot=B.length||9;
-  const rushOpen=doneN>=1||S.level>=5;
-  const rushBadge=stRecBadge(rushRec);
-  const rushCard='<div class="sy-rush'+(rushOpen?'':' lk')+'">'+
-    '<div class="sy-rush-in">'+
-      '<div class="sy-rush-top"><b>🔥 BOSS RUSH · '+rushTot+' Trùm Liên Tiếp</b>'+(rushBadge||'')+'</div>'+
-      '<p>'+(rushOpen?'Đấu liên hoàn cả '+rushTot+' trùm với chiến binh bạn chọn — thử thách đỉnh cao của đội băng đô đỏ!':'Đánh bại ít nhất 1 trùm hoặc đạt Cấp 5 để mở khóa chế độ Boss Rush.')+'</p>'+
-    '</div>'+
-    (rushOpen?'<button type="button" class="sm p sy-rush-go" onclick="typeof contraOpenRush===\'function\'?contraOpenRush({hero:\''+esc(hero)+'\'}):toast(\'Chế độ Boss Rush đang tải…\',{icon:\'🔥\'})">🔥 Vào Rush!</button>':'<span class="dim">🔒 Cấp 5</span>')+
-  '</div>';
-
-  const endOpen=doneN>=1||S.level>=5;
-  const endBadge=stEndlessBadge(endRec);
-  const endCard='<div class="sy-endless'+(endOpen?'':' lk')+'">'+
-    '<div class="sy-rush-in">'+
-      '<div class="sy-rush-top"><b>♾️ Sinh Tồn Vô Tận</b>'+(endBadge||'')+'</div>'+
-      '<p>'+(endOpen?'Sống sót qua các đợt quái tăng dần bất tận & trùm đột kích — phá kỷ lục Đợt và Điểm cùng chiến binh bạn chọn!':'Đánh bại ít nhất 1 trùm hoặc đạt Cấp 5 để mở khóa chế độ Sinh Tồn Vô Tận.')+'</p>'+
-    '</div>'+
-    (endOpen?'<button type="button" class="sm p sy-rush-go" onclick="typeof contraOpenEndless===\'function\'?contraOpenEndless({hero:\''+esc(hero)+'\'}):toast(\'Chế độ Sinh tồn đang tải…\',{icon:\'♾️\'})">♾️ Vào Sinh tồn!</button>':'<span class="dim">🔒 Cấp 5</span>')+
-  '</div>';
-
-  return '<h4>⚔️ Chiến dịch Contra 2D · Đã hạ '+doneN+'/'+B.length+' ác nhân</h4>'+
-    '<p class="dim sy-p">Chọn chiến binh mèo bên dưới rồi vào trận! Chạy, nhảy kép, bắn 8 hướng, chém phản đạn <b>[X]</b>, kích hoạt <b>[Q]</b> Tuyệt chiêu & nhặt đạn <b>[S]</b> / <b>[R]</b> / <b>[L]</b> / <b>[H]</b> (Tên Lửa Cá Đuổi) để hạ ác nhân.</p>'+
-    heroStrip+armoryCard+rushCard+endCard+
-    '<div class="sy-bossl">'+B.map(b=>{
-      const open=S.level>=b.lv||s.ch>=b.ch||s.got.includes(b.ch)||!!beaten[b.id];
-      const ok=!!beaten[b.id];
-      const rec=stageRecs[b.id]||stageRecs[String(b.id)]||null;
-      const rBadge=stRecBadge(rec);
-      return '<div class="sy-bc'+(ok?' ok':'')+(open?'':' lk')+'">'+
-        '<div class="sy-bc-ic">'+(open?stWhoIcon(STORY_WHO[b.hero],1.25):'<div class="sy-port">🔒</div>')+'</div>'+
-        '<div class="g"><div class="sy-bc-top"><b>Màn '+(b.id+1)+': '+esc(b.name)+'</b> <small class="dim">· Chương '+(b.ch+1)+' (Cấp '+b.lv+')</small>'+(rBadge?' '+rBadge:'')+'</div>'+
-        '<div class="sy-bc-b">💀 Boss: <b>'+esc(b.boss)+'</b>'+(b.phases>1?' · ⚡ '+b.phases+' Phase':'')+(ok?' · <span class="sy-ok">🏆 Đã hạ</span>':'')+'</div>'+
-        '<p>'+esc(open?b.desc:'Đạt Cấp '+b.lv+' hoặc tới Chương '+(b.ch+1)+' để mở khóa trận chiến này.')+'</p></div>'+
-        (open?'<button class="sm '+(ok?'':'p')+'" onclick="contraOpen('+b.id+',null,{hero:\''+esc(hero)+'\'})">'+(ok?'🔄 Đánh lại':'⚔️ Vào trận!')+'</button>':'<span class="dim">🔒 Cấp '+b.lv+'</span>')+
-      '</div>';
-    }).join('')+'</div>';
+  const recs=(typeof contraRecords==='function'?contraRecords():null)||{},stageRecs=recs.stages||{};
+  const who=id=>(typeof STORY_WHO!=='undefined'&&STORY_WHO[id])||{n:id,sp:'',vil:id==='cao'?'cao':''};
+  const cond=h=>{const lv=h.unlockLv||(h.id==='muop'?10:15),ch=h.unlockCh!=null?h.unlockCh+1:lv;return 'Đạt cấp '+lv+' hoặc tới Chương '+ch};
+  // (a) chiến binh
+  const see=heroes.find(h=>h.id===stHeroSee)||heroes.find(h=>h.id===hero)||heroes[0];
+  const strip='<div class="sy-heroes" role="group" aria-label="Chọn chiến binh">'+heroes.map(h=>{
+    const id=ST_HERO_IDS.includes(h.id)?h.id:'xoai',un=stHeroUnlocked(id),on=un&&id===hero,nm=h.name||h.n||who(id).n;
+    return '<button type="button" class="sy-hero'+(on?' is-on':'')+(see&&see.id===id?' is-see':'')+(un?'':' is-lk')+'" aria-pressed="'+on+'" onclick="'+(un?'stHeroPick':'stHeroView')+'(\''+id+'\')"'+
+      (un?'':' data-tip="'+esc(cond(h))+'"')+'><span class="sy-hero-ic">'+stPort(who(id),1)+'</span><span class="sy-hero-n">'+esc(nm)+'</span>'+(un?'':uIc('lock',16))+'</button>'}).join('')+'</div>';
+  let hd='';
+  if(see){const un=stHeroUnlocked(see.id),ult=see.ultName||see.ult||'Tuyệt chiêu';
+    hd='<div class="ucard sy-hd"><div class="urow"><b class="u-h sy-m0">'+esc(see.name||see.n||who(see.id).n)+'</b>'+(see.role?uChip(esc(see.role)):'')+
+      (see.hpBonus?uChip(uIc('heart',16)+'+'+see.hpBonus+' tim','ok'):'')+(un?(see.id===hero?uChip(uIc('check',16)+'Đang chọn','acc'):''):uChip(uIc('lock',16)+cond(see),'lock'))+'</div>'+
+      '<div class="urow"><b>Tuyệt chiêu</b>'+uKbd('Q',esc(ult))+'</div>'+(see.ultDesc?'<p class="u-sub sy-m0">'+esc(see.ultDesc)+'</p>':'')+'</div>'}
+  // (b) chiến dịch
+  const isOpen=b=>S.level>=b.lv||s.ch>=b.ch||s.got.includes(b.ch)||!!beaten[b.id];
+  const sel=B.find(b=>b.id===stBossSel&&isOpen(b))||B.find(b=>isOpen(b)&&!beaten[b.id])||B.filter(isOpen).pop()||null;
+  const stages='<div class="sy-stages">'+B.map(b=>{
+    if(!isOpen(b))return uLock('Màn '+(b.id+1)+' · ???','Đạt cấp '+b.lv+' hoặc tới Chương '+(b.ch+1));
+    const ok=!!beaten[b.id],on=sel&&sel.id===b.id;
+    return '<button type="button" class="ucard is-tap sy-bc'+(on?' is-sel':'')+'" aria-pressed="'+!!on+'" onclick="stBossPick('+b.id+')"><span class="sy-bc-ic">'+stPort(who(b.hero),1)+'</span>'+
+      '<span class="sy-bc-t"><b>Màn '+(b.id+1)+'</b><span class="u-2l">'+esc(b.name)+'</span></span>'+(ok?'<span class="sy-bc-ok" aria-label="Đã hạ">'+uIc('check',16)+'</span>':'')+'</button>'}).join('')+'</div>';
+  let bd='';
+  if(sel){const ok=!!beaten[sel.id],rec=stRecChip(stageRecs[sel.id]||stageRecs[String(sel.id)]);
+    bd='<div class="ucard sy-bdet"><span class="u-cap">Màn '+(sel.id+1)+' · Chương '+(sel.ch+1)+'</span><h4 class="u-h2">'+esc(sel.name)+'</h4>'+
+      '<div class="urow">'+uChip('Trùm: '+esc(sel.boss))+(sel.phases>1?uChip(sel.phases+' giai đoạn'):'')+(ok?uChip(uIc('check',16)+'Đã hạ','ok'):'')+rec+'</div>'+
+      '<p class="u-sub u-2l sy-m0" data-tip="'+esc(sel.desc)+'">'+esc(sel.desc)+'</p>'+
+      '<div>'+uBtn(ok?'Đánh lại':'Vào trận','contraOpen('+sel.id+',null,{hero:\''+hero+'\'})','p')+'</div></div>'}
+  // (c) chế độ khác: 3 ô cùng cỡ
+  const rOpen=doneN>=1||S.level>=5,rLock=rOpen?'':'Hạ 1 trùm hoặc đạt cấp 5';
+  const tile=(cls,ic,n,d,rec,btn)=>'<div class="ucard sy-mode'+cls+'"><div class="sy-mode-h">'+uIc(ic,32)+'<b>'+n+'</b></div><p class="u-sub u-2l" data-tip="'+esc(d)+'">'+esc(d)+'</p>'+
+    '<div class="sy-mode-r">'+(rec||'<span class="u-cap">Chưa có kỷ lục</span>')+'</div>'+btn+'</div>';
+  const tok=typeof contraTokens==='function'?Math.max(0,contraTokens()|0):0;
+  const modes='<div class="sy-modes">'+
+    tile(' sy-armory','wrench','Kho vũ khí','Dùng Huy hiệu kiếm được trong trận để nâng vũ khí lên Lv.3.',uChip(uIc('star',16)+uN(tok)+' Huy hiệu','rw'),uBtn('Mở kho vũ khí','stMode(\'arm\')','s'))+
+    tile('','bolt','Boss Rush','Đấu liên tiếp cả '+(B.length||9)+' trùm với chiến binh bạn chọn.',stRecChip(recs.rush),uBtn('Vào Boss Rush','stMode(\'rush\')','s',{lock:rLock}))+
+    tile('','hourglass','Sinh tồn','Sống sót qua các đợt quái tăng dần và trùm đột kích.',stRecChip(recs.endless,1),uBtn('Vào Sinh tồn','stMode(\'end\')','s',{lock:rLock}))+'</div>';
+  return '<div class="sy-sh"><h4 class="u-h">Chiến binh</h4>'+uBtn('? Điều khiển','stKeysToggle()','t')+'</div>'+strip+hd+
+    '<div class="sy-sh"><h4 class="u-h">Chiến dịch</h4><span class="u-num u-sub">Đã hạ '+doneN+'/'+B.length+'</span></div>'+stages+bd+
+    '<div class="sy-sh"><h4 class="u-h">Chế độ khác</h4></div>'+modes;
 }
 
+/* ---- tab Nhân vật ---- */
 function stCast(){
   const s=storyS(),bios=typeof STORY_BIOS!=='undefined'?STORY_BIOS:[],maxCh=Math.max(s.ch,...(s.got.length?s.got:[-1]));
   const met=bios.filter(b=>maxCh>=b.at||s.got.includes(b.at));
-  return '<h4>Nhân vật & Ác nhân · '+met.length+'/'+bios.length+'</h4><div class="sy-cast">'+bios.map(b=>{
+  return '<div class="sy-prog"><span class="u-h">Nhân vật và ác nhân</span><span class="u-num">'+met.length+'/'+bios.length+'</span></div><div class="sy-cast">'+bios.map(b=>{
     const W=STORY_WHO[b.id];if(!W)return '';
-    const open=maxCh>=b.at||s.got.includes(b.at);
-    if(!open)return '<div class="sy-bio lock"><div class="sy-bio-ic unk">'+stWhoIcon(W,1.2)+'</div><div class="g"><b>???</b> <small class="dim">· Gặp ở Chương '+(b.at+1)+'</small></div></div>';
-    const secs=(b.secrets||[]).map(([ch,txt])=>{
-      const ok=s.got.includes(ch);
-      return '<div class="sy-sec'+(ok?'':' lk')+'">'+(ok?'✦ '+esc(txt):'🔒 Mở khóa sau Chương '+(ch+1))+'</div>';
-    }).join('');
-    return '<div class="sy-bio'+(W.vil?' vil':'')+'"><div class="sy-bio-ic">'+stWhoIcon(W,1.3)+'</div><div class="g"><b style="color:'+(W.col||'var(--ink)')+'">'+esc(W.n)+'</b> <small class="dim">· '+esc(b.role)+'</small><p>'+esc(b.bio)+'</p>'+secs+'</div></div>';
+    if(!(maxCh>=b.at||s.got.includes(b.at)))return '<div class="ucard is-off sy-bio"><div class="sy-bio-ic sy-unk">'+stPort(W,1.2)+'</div><div class="sy-bio-t"><b>???</b><div class="u-cap">'+uIc('lock',16)+' Gặp ở Chương '+(b.at+1)+'</div></div></div>';
+    const secs=(b.secrets||[]).map(([ch,txt])=>s.got.includes(ch)
+      ?'<div class="sy-sec">'+uIc('sparkle',16)+'<span>'+esc(txt)+'</span></div>'
+      :'<div class="sy-sec is-lk">'+uIc('lock',16)+'<span>Mở sau Chương '+(ch+1)+'</span></div>').join('');
+    return '<div class="ucard sy-bio'+(W.vil?' vil':'')+'"><div class="sy-bio-ic">'+stPort(W,1.3)+'</div><div class="sy-bio-t"><b>'+esc(W.n)+'</b> <span class="u-cap">'+esc(b.role)+'</span><p>'+esc(b.bio)+'</p>'+secs+'</div></div>';
   }).join('')+'</div>';
 }
 
-function openStory(t){
-  if(!storyOn())return;
-  if(t)stTab=t;
-  storySync();const s=storyS();if(s.st==='intro'&&storyPhase()!=='lock')s.seen=s.ch;
+function stTabs(){
+  const s=storyS(),p=storyPhase();
   const doneR=STORY.filter((C,i)=>C.fid&&s.got.includes(i)).length,totR=STORY.filter(C=>C.fid).length;
   const bios=typeof STORY_BIOS!=='undefined'?STORY_BIOS:[];
   const maxCh=Math.max(s.ch,...(s.got.length?s.got:[-1])),metC=bios.filter(b=>maxCh>=b.at||s.got.includes(b.at)).length;
   const totB=typeof STORY_BOSSES!=='undefined'?STORY_BOSSES.length:0,doneB=s.boss?Object.keys(s.boss).filter(k=>s.boss[k]).length:0;
   const hNew=typeof heartUnreadCount==='function'?heartUnreadCount():0;
-  const B=(k,lb)=>'<button class="sm'+(stTab===k?' on':'')+'" onclick="openStory(\''+k+'\')">'+lb+'</button>';
-  const tabs='<div class="sy-tabs">'+B('story','📖 Câu chuyện')+B('boss','⚔️ Trận chiến ('+doneB+'/'+totB+')')+B('heart','💌 Tâm sự'+(hNew?' <span class="sy-ubadge">'+hNew+'</span>':''))+B('relics','🏺 Kỷ vật ('+doneR+'/'+totR+')')+B('cast','🐾 Nhân vật ('+metC+'/'+bios.length+')')+'</div>';
-  let body='';
-  if(stTab==='boss')body='<div class="sy-single">'+stBosses()+'</div>';
-  else if(stTab==='heart')body='<div class="sy-single">'+(typeof heartEventsTabHtml==='function'?heartEventsTabHtml():'<p class="dim">Đang tải Tâm sự…</p>')+'</div>';
-  else if(stTab==='relics')body='<div class="sy-single">'+stRelics(false)+'</div>';
-  else if(stTab==='cast')body='<div class="sy-single">'+stCast()+'</div>';
-  else body='<div class="sy-pages"><section class="sy-pl">'+stNow()+stRelics(true)+'</section><section class="sy-pr">'+stDiary()+'<h4>Hành trình '+(typeof STORY_ACTS!=='undefined'?STORY_ACTS.length:9)+' hồi · '+STORY.length+' chương</h4>'+stChapters()+'</section></div>';
-  stOwn=1;try{modal('<div class="sy-book"><h3>📖 Ngôi nhà có đèn vàng</h3>'+tabs+body+'</div>')}finally{stOwn=0}
-  $('modal').classList.add('stw');
+  const hTot=typeof HEART_EVENTS!=='undefined'?HEART_EVENTS.reduce((a,c)=>a+c.eps.length,0):0;
+  const hDone=hTot&&typeof heartCompletedTotal==='function'?heartCompletedTotal()+'/'+hTot:'';
+  return [
+    {id:'story',t:'Câu chuyện',n:s.got.length+'/'+STORY.length,dot:p==='intro'||p==='end'?1:0},
+    {id:'boss',t:'Trận chiến',n:doneB+'/'+totB,dot:p==='on'&&storyGoals().some(o=>!o.done&&o.g.k==='boss')?1:0},
+    {id:'heart',t:'Tâm sự',n:hDone,dot:hNew?1:0},
+    {id:'relics',t:'Kỷ vật',n:doneR+'/'+totR},
+    {id:'cast',t:'Nhân vật',n:metC+'/'+bios.length},
+  ];
+}
+function stBody(t){
+  if(t==='boss')return stBosses();
+  if(t==='heart')return typeof heartEventsTabHtml==='function'?heartEventsTabHtml():'<p class="u-sub">Đang tải Tâm sự…</p>';
+  if(t==='relics')return stRelics();
+  if(t==='cast')return stCast();
+  return stStory();
+}
+function openStory(t){
+  if(!storyOn())return;
+  if(t)stTab=t;
+  storySync();const s=storyS();if(s.st==='intro'&&storyPhase()!=='lock')s.seen=s.ch;
+  if(uwIs('story')){const o=UW.o,moved=o.tab!==stTab;if(moved)stKeys=0;o.tab=stTab;o.tabs=stTabs();uwDraw(moved?1:0);return}
+  stKeys=0;
+  const o={id:'story',ic:'book',title:'Ngôi nhà có đèn vàng',cls:'sy-uw',tabs:stTabs(),tab:stTab,body:stBody,
+    onTab:id=>{stTab=id;stKeys=0;o.tabs=stTabs()}};
+  uwOpen(o);
 }
 
 /* ---------- nền cảnh: hình hạt cườm ở js/furn/st-03.js + lớp hạt khí quyển trên canvas ---------- */

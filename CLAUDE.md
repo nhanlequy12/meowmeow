@@ -1337,3 +1337,17 @@ Sửa 64 file, không thêm tính năng: Ghép đôi tính vào mục tiêu mini
 - Cấp 19–36 của cốt truyện so với `MAX_LV=18` là CỐ Ý (người dùng xác nhận 2026-12-20): giữ nguyên.
 - Chữ ở các file mới có tiếng Anh và tên nội bộ (Phase, Overdrive, Boss Rush, HD) và nhiều câu dài; chưa soát theo bảng thuật ngữ `docs/RA-SOAT-CHU.md`.
 - Chưa ai chơi thật các phần này trên điện thoại hay chủ đề tối; chưa nghe nhạc mới.
+
+## 66. Bộ khung giao diện chung (ui-kit) và làm lại 5 màn (2026-12-20)
+
+Người dùng yêu cầu làm lại giao diện cho gọn, kiểu game cozy; không đổi logic, dữ liệu, bản lưu, nội dung truyện.
+- `css/ui-kit.css` (nạp CUỐI, sau fonts-apply.css) và `js/ui-kit.js` (nạp ngay sau dialog.js); đặc tả ở chú thích đầu hai file.
+  - Token theo vai trò: `--c-bg --c-surface --c-surface2 --c-line --c-ink --c-ink2 --c-accent* --c-reward* --c-ok* --c-alert* --c-lock*`, cỡ chữ `--fs-12/14/16/20/24`, khoảng cách `--sp-1..8` (4–32px), bo góc nút 8 / thẻ 12 / cửa sổ 16, chuyển động `--t-fast --t-win`. Sáng và tối.
+  - Chữ: tiêu đề cửa sổ là chữ pixel 24px (`--px2`), còn lại Nunito 12 (chú thích) / 14 / 16 / 20. Chữ pixel chỉ sắc ở bội số 12 nên không dùng cỡ 14–20 cho chữ pixel.
+  - `uwOpen({id, ic, title, res, tabs, tab, body, keys, onTab, onClose, cls})`: cửa sổ chung dựng trên `modal()` (giữ Esc, trả focus, chặn bấm đúp), tối đa 960×640, header icon + tiêu đề + tài nguyên, hàng tab (số đếm, chấm đỏ, tab khóa), body là vùng cuộn duy nhất, footer gợi ý phím; ←/→ và Q/E đổi tab. `uwDraw`, `uwTab`, `uwIs(id)`.
+  - Thành phần trả HTML: `uIc(tên, 16|32|48)`, `uN` (2.146), `uChip`, `uKbd`, `uBtn(nhãn, onclick, 'p'|'s'|'t', {dis, why, lock})` (nút tắt dùng `aria-disabled` để vẫn hiện tooltip), `uLock`, `uBar`; lớp `.ucard .uchip .ubadge .kbd .ulock .ubar .usay`.
+  - Không emoji trong cửa sổ chung: `uEmo` đổi emoji còn sót sang icon pixel có sẵn theo bảng `UK_EMO`, emoji không có icon thì bỏ. Có icon pixel mới (Codex vẽ, thêm vào `IC` của art.js) thì thêm vào `UK_EMO`.
+  - Nút đóng `#mx` của MỌI hộp thoại nay nằm trong khung góc phải, kiểu nút phụ (không còn tròn hồng lòi ra ngoài). Tooltip `#tip` z-index 120 (trên cả Contra).
+- Năm màn đã chuyển: Sổ truyện (`js/story-ui.js`: thẻ Chương đang đọc + accordion hồi, hồi khóa "Hồi N · ???"; tab Trận chiến 3 khu Chiến binh / Chiến dịch / Chế độ khác, bảng phím ở nút "? Điều khiển"; lưới kỷ vật chỉ còn ở tab Kỷ vật), Bản tin (`js/living-world.js`: 3 thẻ Lời dặn / Món may mắn / Việc nên làm, tiến độ truyện và Contra chỉ còn nút tắt; tự hiện một lần mỗi ngày, khóa `meoxu_bulletin_seen_v1`), Bếp (`js/kitchen.js`: thẻ gọn + panel chi tiết, một nút chính tự đổi Nấu miễn phí / Nấu · N xu / tắt kèm lý do; chip Chăm sóc xanh, Minigame nhấn, Contra đỏ), Lễ hội (`js/festivals.js`: bỏ `#fest-ov`, 4 mùa là tab, thanh bước, bong bóng thoại), Contra (`js/story-contra.js`: màn chờ trước trận có bảng phím, Kho vũ khí và màn thắng thua dùng khung kit; HUD trong trận không đổi).
+- Màn mới làm lại thì dùng `uwOpen` và token; đừng viết màu cứng. Các màn cũ (Cài đặt, cửa hàng, Nhà thuốc…) chưa chuyển.
+- Đã thử trong trình duyệt ở 1280×720 và 1920×1080, sáng và tối: không chữ cắt, không tràn ngang, không cuộn lồng, một nút chính mỗi màn. Chưa thử: điện thoại, chơi trọn một trận Contra, trò lễ hội Xuân/Hạ/Thu bằng chuột thật.
