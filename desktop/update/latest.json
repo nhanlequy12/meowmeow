@@ -1,11 +1,11 @@
 {
-  "version": "1.2.29",
-  "notes": "- Thanh thao tác nhanh dưới phòng gọn hơn: bỏ ba nút Cho ăn, Nước, Sắp xếp vì đã có ở hàng nút của tab Phòng. Thanh còn Khu phố, Truyện, Bản tin, Nhạc, Chơi, Lễ hội, Bếp và phím tắt, vừa một hàng kể cả trên điện thoại ngang.",
-  "pub_date": "2026-12-21T02:52:08Z",
+  "version": "1.2.30",
+  "notes": "- Màn hình chính mới, phủ kín màn hình: khi mở game, căn phòng của bạn hiện mờ phía sau, các bé nhà bạn đi ngang dưới chân màn hình, đom đóm bay lên. Chữ MÈO XU rơi xuống từng chữ, linh vật nhảy vào, rồi hiện \"Nhấn phím bất kỳ để bắt đầu\". Nhấn phím hay bấm chuột thì danh sách nút trượt vào: Tiếp tục, Chơi mới, Sổ truyện, Cài đặt, Sổ tay, Ghi công.",
+  "pub_date": "2026-12-21T03:54:59Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjNLZHlOWUpINnJkWWR4bnlOdzF0QmJ2RE5TNjFvSll2b1pSY3h5SGtoM2IvMDhRL1llNWZUQzFTM2c2dzRpMWpmOThmaGJXZDg5VFdybXR2cTNuQXdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODIxNTI1CWZpbGU6TcOobyBYdV8xLjIuMjlfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4yOQpFbnVXYUhnQSsycUQzT1VXalpNMk14b3FpdXZXa25nV2JabE52N1MrS3dUb3p0NXZyWTJ3QVpGN29IM3hWY1JHTWlEanNMMlBsMmZ1NXNFRTdhRnRBUT09Cg==",
-      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.29/MeoXu-Setup-1.2.29.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjkrL1pDcVJ3eThEYnpEWlV5ZDYvUUpSK2xaYkJLWnV3bnQ1cXhJMGNtZkZzUzBnRzZKTE9sMHJDempxTW1PdXlTc3dQbDY0VlNZdkZEMHREakdOaVFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODI1Mjk3CWZpbGU6TcOobyBYdV8xLjIuMzBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4zMApTV05wSXl5N0lYNzVqbTk4d1lNNFhMNWxvRktwTUtCMHUvNldkMk0wL3NQNExVd2g2SFNBY3dnTHZrQnNSeWpiVGNDdE9rcDNmc0xnNHBFYzJudTNDUT09Cg==",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.30/MeoXu-Setup-1.2.30.exe"
     }
   }
 }
