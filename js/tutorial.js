@@ -65,7 +65,7 @@ const TUT=(()=>{
   const tabBtn=t=>'#tabs button[onclick="setTab(\''+t+'\')"]';
   const modalOn=()=>$('modal').style.display==='flex';
   const isCat=()=>modalOn()&&$('mbox').querySelector('.cd-head');
-  const higherDialog=()=>!!Q('#appwel, .mxd-ov, #stsc');
+  const higherDialog=()=>!!Q('#appwel, .mxd-ov, #stsc, #mxtitle');
   const photoAlbumOpen=()=>!!Q('#phalb.on');
   const ensureCat=()=>{const c=gcat();if(c&&!isCat())openCat(c.uid)};
   const cdTraits=()=>{const e=Q('#mbox .cd-tags');return e&&e.closest('.cd-sec')};

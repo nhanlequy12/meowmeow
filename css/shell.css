@@ -446,60 +446,54 @@ html[data-theme=dark] .mxt-title{color:#f5a3b6}
 .mxt-sub{
   margin:5px 0 12px;font-size:13.5px;color:var(--dim);font-style:italic;font-weight:600;
 }
-.mxt-chapter{
-  padding:9px 12px;border-radius:14px;margin:0 0 12px;
-  background:rgba(212,140,50,.11);border:1.5px solid rgba(212,140,50,.32);
-  font-size:12.5px;line-height:1.4;
-}
-.mxt-chapter b{display:block;font-size:13.5px;color:var(--ink)}
-.mxt-news{
-  display:flex;align-items:center;gap:10px;text-align:left;
-  padding:8px 12px;border-radius:14px;margin:0 0 12px;
-  background:linear-gradient(135deg,#fff4dc,#fbe5be);
-  border:1.5px solid #d49a42;color:#45270b;
-  box-shadow:0 2px 8px rgba(154,100,8,.1);
-}
-html[data-theme=dark] .mxt-news{
-  background:linear-gradient(135deg,#3e2e1d,#2d2219);
-  border-color:#c9923c;color:#fcecd2;
-  box-shadow:0 2px 10px rgba(0,0,0,.32);
-}
-.mxt-news-ic{flex:none;font-size:20px;line-height:1}
-.mxt-news-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.mxt-news-tx b{
-  font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
-  color:#8d4a08;
-}
-html[data-theme=dark] .mxt-news-tx b{color:#ffd479}
-.mxt-news-tx span{font-size:12.5px;line-height:1.4;font-weight:600;color:#3a210c}
-html[data-theme=dark] .mxt-news-tx span{color:#f7e8d0}
 .mxt-quote{
   margin:0 0 14px;padding:10px 12px;border-radius:14px;
   background:rgba(128,96,64,.08);
   font-size:13px;line-height:1.5;font-weight:600;color:var(--ink);
 }
-.mxt-pills{
-  display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 16px;
-}
-.mxt-pill{
-  display:inline-flex;align-items:center;gap:4px;
-  padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;
-  background:var(--panel);border:1.5px solid var(--line);
-}
-.mxt-pill.alert{border-color:#d88b26;background:rgba(216,139,38,.14);color:var(--gold)}
-.mxt-actions{display:flex;gap:8px;flex-wrap:wrap}
-.mxt-play{
-  flex:1 1 180px;min-height:48px;font-size:15.5px;font-weight:800;
-  background:linear-gradient(180deg,#f5a2b6,#dc738e);
-  color:#481121;border-color:#b3506b;
-  box-shadow:0 6px 18px rgba(212,92,126,.34);
-}
-html[data-theme=dark] .mxt-play{
-  background:linear-gradient(180deg,#b43f60,#8f2a48);
-  color:#fff7f9;border-color:#e3869f;
-}
-.mxt-book{flex:1 1 130px;min-height:48px;font-size:14px;font-weight:800}
 .mxt-hint{margin:10px 0 0;font-size:11.5px;color:var(--dim)}
+/* màn hình chính: khối tên game bên trái (trên khi hẹp), danh sách nút bên phải */
+.mxt-card{width:min(94vw,760px);display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;align-items:center;text-align:center}
+.mxt-brand{min-width:0}
+.mxt-emblem:has(img){width:auto;height:auto;background:none;border:0;box-shadow:none;border-radius:0}
+.mxt-emblem img{display:block;width:72px;height:auto;image-rendering:pixelated;filter:drop-shadow(0 6px 10px rgba(24,12,6,.35))}
+.mxt-emblem .ico{width:40px;height:40px}
+.mxt-menu{display:flex;flex-direction:column;gap:8px;text-align:left;min-width:0}
+.mxt-it{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:7px 12px;border-radius:12px;
+  border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;
+  transition:transform var(--t-fast,.12s) ease,border-color var(--t-fast,.12s) ease,background-color var(--t-fast,.12s) ease}
+.mxt-it:hover,.mxt-it:focus-visible{border-color:#c47d24;transform:translateX(3px);outline:none;
+  box-shadow:0 0 0 3px rgba(239,165,77,.35)}
+.mxt-it:active{transform:translateX(3px) scale(.98)}
+.mxt-it[aria-disabled=true]{opacity:.55;cursor:not-allowed;transform:none}
+.mxt-it .mxt-ic{flex:none;display:flex}
+.mxt-it .mxt-ic .ico{width:24px;height:24px}
+.mxt-lb{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.25;text-align:left}
+.mxt-lb b{font-size:16px}
+.mxt-lb small{font-size:12px;color:var(--dim);font-weight:600}
+.mxt-it.is-main{min-height:60px;background:linear-gradient(180deg,#f5a2b6,#dc738e);color:#481121;border-color:#b3506b;
+  box-shadow:0 6px 18px rgba(212,92,126,.34)}
+.mxt-it.is-main small{color:#6b2338}
+html[data-theme=dark] .mxt-it.is-main{background:linear-gradient(180deg,#b43f60,#8f2a48);color:#fff7f9;border-color:#e3869f}
+html[data-theme=dark] .mxt-it.is-main small{color:#ffd9e2}
+.mxt-hint{grid-column:1/-1}
+/* hộp mở từ màn hình chính (Cài đặt, Sổ tay, Ghi công) nằm trên nó; đóng lại thì về màn hình chính */
+body:has(#mxtitle) #modal{z-index:70}
+@media(max-width:640px){
+  .mxt-card{grid-template-columns:1fr}
+  .mxt-quote{display:none}
+}
+@media(orientation:landscape) and (max-height:520px){
+  #mxtitle{padding:8px}
+  .mxt-card{max-height:96vh;padding:12px 16px;gap:4px 18px}
+  .mxt-emblem{width:48px;height:48px;margin-bottom:4px}.mxt-emblem img{width:48px}
+  .mxt-sub{margin:3px 0 6px}
+  .mxt-quote{font-size:12px;padding:6px 10px;margin:0}
+  .mxt-menu{gap:5px}
+  .mxt-it{min-height:40px;padding:4px 10px}
+  .mxt-it.is-main{min-height:48px}
+  .mxt-hint{display:none}
+}
 
 /* --- 9. Máy hát ấm cúng (Jukebox Modal .jb-*) --- */
 .jb-wrap{text-align:left}

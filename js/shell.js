@@ -4,7 +4,8 @@
    - Đồng bộ bầu không khí nền theo khung giờ thực (body[data-tod="day|dusk|night"]).
    - Thêm biểu trưng Mèo Xu (#mxcrest) & bộ nút tiện ích (#mxutil) cố định trên thanh điều hướng trái (desktop).
    - Thêm thanh thao tác nhanh (#mxdock) & thanh theo dõi cốt truyện sống (#mxstorybar) ngay dưới phòng mèo.
-   - Màn hình chào điện ảnh đầu phiên (#mxtitle) với hạt nắng lơ lửng, lời chào của Xoài, tóm tắt chương & trạng thái nhà mèo. */
+   - Màn hình chính khi mở game (#mxtitle) như game thường: Tiếp tục / Bắt đầu chơi, Chơi mới, Sổ truyện, Cài đặt, Sổ tay, Ghi công, Thoát (app).
+     Cài đặt, Sổ tay, Ghi công mở đè lên màn hình chính (CSS body:has(#mxtitle)), đóng lại thì về màn hình chính. */
 
 const SHELL={
   dockKey:'',
@@ -221,8 +222,8 @@ function shellStartTitleFx(cv){
 function shellCloseTitle(openBook){
   const el=document.getElementById('mxtitle');
   if(!el||el.classList.contains('out'))return;
-  try{sessionStorage.setItem('mx_title_seen','1')}catch(e){}
   cancelAnimationFrame(SHELL.titleRaf);
+  if(SHELL.titleKey){window.removeEventListener('keydown',SHELL.titleKey,true);SHELL.titleKey=null}
   el.classList.remove('on');
   el.classList.add('out');
   if(typeof sfx==='function')sfx('story_chime');
@@ -232,91 +233,141 @@ function shellCloseTitle(openBook){
   },360);
 }
 
+/* Ván đã có gì đáng giữ chưa: chưa thì màn hình chính chỉ có "Bắt đầu chơi", không hỏi xóa */
+function shellHasProgress(){
+  return !!(typeof S!=='undefined'&&S&&((S.tut&&S.tut.done)||(S.cats&&S.cats.length)||S.level>1));
+}
+
+/* Chơi mới: giữ bản cũ ở meoxu_v2_bak (như netRestore), xóa tiến độ các tính năng lưu riêng (EXT_KEYS) để không lẫn vào ván mới,
+   ghi ván mới rồi tải lại thẳng vào game (bỏ qua màn hình chính một lần). Chơi qua máy chủ thì không cho: máy chủ sẽ trả bản cũ về. */
+function shellNewGame(sure){
+  if(typeof NET!=='undefined'&&NET.on)return;
+  if(!sure){
+    const txt='Toàn bộ tiến độ hiện tại (mèo, xu, phòng, nội thất, cốt truyện) sẽ bị xóa và bạn chơi lại từ đầu. Không hoàn tác được.';
+    // app:1 để hộp hỏi nằm trên màn hình chính (mxConfirm mặc định nằm dưới nó)
+    const ask=typeof mxDialog==='function'?mxDialog({title:'Chơi lại từ đầu?',body:'<p>'+txt+'</p>',mascot:'warn',app:1,
+      buttons:[{id:'yes',label:'Xóa và chơi mới',kind:'danger'},{id:'no',label:'Thôi'}],cancelId:'no',defaultId:'no'}).then(r=>r.id==='yes'):Promise.resolve(confirm(txt));
+    ask.then(ok=>{if(ok)shellNewGame(1)});
+    return;
+  }
+  try{const old=localStorage.getItem(KEY);if(old)localStorage.setItem(KEY+'_bak',old)}catch(e){}
+  try{if(typeof EXT_KEYS!=='undefined')EXT_KEYS.forEach(k=>localStorage.removeItem(k));localStorage.removeItem('meoxu_ext_t')}catch(e){}
+  fresh();save();
+  try{sessionStorage.setItem('mx_title_skip','1')}catch(e){}
+  const go=()=>location.reload();
+  try{
+    if(window.MXAPP&&typeof MXAPP.persistNow==='function')Promise.resolve(MXAPP.persistNow(localStorage.getItem(KEY))).then(go,go);
+    else go();
+  }catch(e){go()}
+}
+
 function shellShowTitle(force){
   if(SHELL.titleShown&&!force)return;
   if(document.getElementById('mxtitle'))return;
   if(!force){
-    try{if(sessionStorage.getItem('mx_title_seen')==='1')return}catch(e){}
-    if(typeof S==='undefined'||!S||!(S.tut&&S.tut.done))return;
+    try{if(sessionStorage.getItem('mx_title_skip')==='1'){sessionStorage.removeItem('mx_title_skip');return}}catch(e){}
+    if(typeof S==='undefined'||!S)return;
     if(document.getElementById('appwel'))return;
-    const m=document.getElementById('modal');if(m&&m.style.display==='flex')return;
   }
   SHELL.titleShown=true;
   const gr=shellGreeting();
-  const catsN=(S&&S.cats)?S.cats.length:0;
-  const lv=(S&&S.level)||1;
-  const readyTrips=(S&&S.trips)?S.trips.filter(p=>p&&now()>=p.end).length:0;
-  const hungryN=(S&&S.cats)?S.cats.filter(c=>c.full<40).length:0;
+  const prog=shellHasProgress();
+  const ic=(n)=>typeof uIc==='function'?uIc(n,32):'';
+  const esc2=typeof esc==='function'?esc:s=>String(s);
 
-  let chHtml='';
-  if(typeof storyS==='function'&&typeof storyAt==='function'){
-    const st=storyS(),C=storyAt(st.ch),ph=storyPhase();
-    const act=(!C.page&&typeof STORY_ACTS!=='undefined'&&C.act)?STORY_ACTS.find(a=>a.id===C.act):null;
-    const head=act?act.n:(C.page?'Nhật ký nhà mèo':'Hành trình nhà mèo');
-    const nm=C.page?C.n:('Chương '+(st.ch+1)+': '+C.n);
-    const note=ph==='intro'?'✨ Có cảnh mở đầu mới đang chờ':ph==='end'?'🎁 Đã đủ mục tiêu, sẵn sàng nhận kỷ vật!':ph==='lock'?('Mở khi đạt Cấp '+C.lv):'Đang viết tiếp trang ký ức…';
-    chHtml='<div class="mxt-chapter"><span>'+head+'</span><b>'+nm+'</b><small>'+note+'</small></div>';
+  // dòng phụ dưới nút Tiếp tục: cấp, số mèo, việc đang chờ, chương đang đọc
+  const sub=[];
+  if(prog){
+    sub.push('Cấp '+((S&&S.level)||1)+' · '+((S&&S.cats)?S.cats.length:0)+' bé mèo');
+    const readyTrips=(S.trips||[]).filter(p=>p&&now()>=p.end).length;
+    const hungryN=(S.cats||[]).filter(c=>c.full<40).length;
+    if(readyTrips)sub.push(readyTrips+' chuyến đã về');
+    if(hungryN)sub.push(hungryN+' bé đói');
+  }
+  let chLine='';
+  if(prog&&typeof storyS==='function'&&typeof storyAt==='function'){
+    try{const st=storyS(),C=storyAt(st.ch);chLine=C.page?C.n:('Chương '+(st.ch+1)+': '+C.n)}catch(e){}
   }
 
-  let newsHtml='';
-  try{
-    if(typeof lvWorldHeadline==='function'){
-      const hl=lvWorldHeadline();
-      if(hl&&(hl.text||hl.title)){
-        const eFn=typeof esc==='function'?esc:s=>String(s);
-        const ic=hl.icon||'📰';
-        const tg=hl.tag||'Bản tin con ngõ';
-        const tx=hl.text||hl.title;
-        newsHtml='<div class="mxt-news"><span class="mxt-news-ic" aria-hidden="true">'+ic+'</span><div class="mxt-news-tx"><b>'+eFn(tg)+'</b><span>'+eFn(tx)+'</span></div></div>';
-      }
-    }
-  }catch(e){}
+  const net=typeof NET!=='undefined'&&NET.on;
+  const app=!!(window.MXAPP&&MXAPP.isApp);
+  const item=(id,icn,label,sub,cls,attr)=>'<button type="button" class="mxt-it'+(cls?' '+cls:'')+'" data-act="'+id+'"'+(attr||'')+'>'+
+    '<span class="mxt-ic">'+ic(icn)+'</span><span class="mxt-lb"><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
+  const items=[];
+  if(prog)items.push(item('go','paw','Tiếp tục',esc2(sub.join(' · '))+(chLine?'<br>'+esc2(chLine):''),'is-main'));
+  else items.push(item('go','paw','Bắt đầu chơi','Nhận bé mèo đầu tiên và dọn vào nhà của bà','is-main'));
+  if(prog)items.push(net
+    ?item('new','sparkle','Chơi mới','Đang chơi cùng bạn bè: nhờ người quản lý máy chủ đặt lại hồ sơ','',' aria-disabled="true"')
+    :item('new','sparkle','Chơi mới','Xóa tiến độ, bắt đầu lại từ đầu'));
+  if(prog&&typeof openStory==='function')items.push(item('book','book','Sổ truyện',''));
+  if(typeof openSettings==='function')items.push(item('set','gear','Cài đặt',''));
+  if(typeof openHandbook==='function')items.push(item('help','scroll','Sổ tay','Cách chơi và luật trong game'));
+  if(typeof openCredits==='function')items.push(item('cred','star','Ghi công',''));
+  if(app&&typeof MXAPP.quit==='function')items.push(item('quit','door','Thoát',''));
 
-  const pills=[
-    '<span class="mxt-pill">⭐ Cấp '+lv+'</span>',
-    '<span class="mxt-pill">🐱 '+catsN+' bé mèo</span>',
-  ];
-  if(readyTrips)pills.push('<span class="mxt-pill alert">🎒 '+readyTrips+' chuyến về</span>');
-  if(hungryN)pills.push('<span class="mxt-pill alert">🍖 '+hungryN+' bé đói</span>');
+
+  const ver=app&&MXAPP.version?'Bản '+esc2(MXAPP.version):'';
 
   const el=document.createElement('div');
   el.id='mxtitle';
   el.setAttribute('role','dialog');
   el.setAttribute('aria-modal','true');
-  el.setAttribute('aria-label','Chào mừng trở lại Mèo Xu');
+  el.setAttribute('aria-label','Mèo Xu: màn hình chính');
   el.innerHTML=
     '<canvas id="mxtitle-fx" aria-hidden="true"></canvas>'+
     '<div class="mxt-card">'+
-      '<div class="mxt-emblem">🐾</div>'+
-      '<div class="mxt-kicker">'+gr.k+'</div>'+
-      '<h2 class="mxt-title">MÈO XU</h2>'+
-      '<div class="mxt-sub">Ngôi nhà cũ của bà & đàn mèo nhỏ</div>'+
-      chHtml+
-      newsHtml+
-      '<div class="mxt-quote">'+gr.q+'</div>'+
-      '<div class="mxt-pills">'+pills.join('')+'</div>'+
-      '<div class="mxt-actions">'+
-        '<button type="button" class="mxt-play" id="mxt-enter">▶ Vào nhà mèo</button>'+
-        '<button type="button" class="mxt-book" id="mxt-book">📖 Sổ truyện</button>'+
+      '<div class="mxt-brand">'+
+        '<div class="mxt-emblem" aria-hidden="true"></div>'+
+        '<div class="mxt-kicker">'+gr.k+'</div>'+
+        '<h2 class="mxt-title">MÈO XU</h2>'+
+        '<div class="mxt-sub">Ngôi nhà cũ của bà & đàn mèo nhỏ</div>'+
+        '<div class="mxt-quote">'+gr.q+'</div>'+
       '</div>'+
-      '<p class="mxt-hint">Nhấn Enter hoặc chạm để bắt đầu · Phím ? để xem phím tắt</p>'+
+      '<nav class="mxt-menu" aria-label="Màn hình chính">'+items.join('')+'</nav>'+
+      '<p class="mxt-hint">↑ ↓ để chọn · Enter để vào'+(ver?' · '+ver:'')+'</p>'+
     '</div>';
 
   document.body.appendChild(el);
-  if(typeof emoEl==='function')emoEl(el);
-  el.querySelector('#mxt-enter').addEventListener('click',()=>shellCloseTitle(false));
-  el.querySelector('#mxt-book').addEventListener('click',()=>shellCloseTitle(true));
-  el.addEventListener('click',e=>{if(e.target===el)shellCloseTitle(false)});
-  const onKey=e=>{
-    if(!document.getElementById('mxtitle')){document.removeEventListener('keydown',onKey);return}
-    if(e.key==='Enter'||e.key===' '||e.key==='Escape'){
-      e.preventDefault();document.removeEventListener('keydown',onKey);shellCloseTitle(false);
-    }
+  try{
+    if(typeof mascotCv==='function'){const cv=mascotCv('sit',4);const im=document.createElement('img');im.alt='';im.className='px';im.src=cv.toDataURL();el.querySelector('.mxt-emblem').appendChild(im)}
+  }catch(e){}
+  if(!el.querySelector('.mxt-emblem img'))el.querySelector('.mxt-emblem').innerHTML=ic('paw');
+
+  const btns=[...el.querySelectorAll('.mxt-it')];
+  const act=id=>{
+    if(id==='go')shellCloseTitle(false);
+    else if(id==='new'){if(!net)shellNewGame()}
+    else if(id==='book')shellCloseTitle(true);
+    else if(id==='set')openSettings();
+    else if(id==='help')openHandbook();
+    else if(id==='cred')openCredits();
+    else if(id==='quit')MXAPP.quit();
   };
-  document.addEventListener('keydown',onKey);
+  btns.forEach(b=>{
+    b.addEventListener('click',()=>{if(typeof sfx==='function')sfx('tap');act(b.dataset.act)});
+    b.addEventListener('mouseenter',()=>b.focus({preventScroll:true}));
+  });
+  // bàn phím: chặn mọi phím tắt của game khi màn hình chính đang mở; hộp thoại mở đè lên (Cài đặt, Sổ tay, hỏi xóa) tự lo phím của nó
+  SHELL.titleKey=e=>{
+    if(!document.getElementById('mxtitle'))return;
+    const m=document.getElementById('modal');
+    if((m&&m.style.display==='flex')||document.querySelector('.mxd-ov'))return;
+    const i=btns.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();const n=btns.length,d=e.key==='ArrowDown'?1:-1;
+      btns[i<0?0:(i+d+n)%n].focus();
+    }else if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();(i<0?btns[0]:btns[i]).click();
+    }else if(e.key==='Escape'&&prog){
+      e.preventDefault();shellCloseTitle(false);
+    }else if(e.key!=='Tab')e.preventDefault();
+    e.stopPropagation();
+  };
+  window.addEventListener('keydown',SHELL.titleKey,true);
   SHELL.titleRaf=requestAnimationFrame(()=>{
     if(!el.isConnected||el.classList.contains('out'))return;
     el.classList.add('on');
+    try{btns[0].focus({preventScroll:true})}catch(e){}
     const rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(!rm)shellStartTitleFx(el.querySelector('#mxtitle-fx'));
   });
