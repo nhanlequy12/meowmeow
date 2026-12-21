@@ -113,17 +113,13 @@ function shellSyncHomeBars(){
   const hNew=tutDone&&typeof heartUnreadCount==='function'?heartUnreadCount():0;
   const storyHot=stHot||hNew>0;
   const storyMark=hNew>0?' <span class="mxd-badge">'+hNew+'</span>':(stHot?' ✨':'');
-  const isEd=typeof edit!=='undefined'&&!!edit;
-  const fDue=typeof feedDue==='function'&&feedDue();
 
+  // Cho ăn, Nước, Sắp xếp chỉ có ở hàng nút của bảng tab Phòng (hướng dẫn tân thủ bám vào đó), dock không lặp lại
   const dockHtml=
-    '<button type="button" class="'+(fDue?'go':'')+'" onclick="typeof openMeal===\'function\'?openMeal(\'f\'):openFeed()">🍖 Cho ăn</button>'+
-    '<button type="button" onclick="typeof openMeal===\'function\'?openMeal(\'w\'):openFeed()">💧 Nước</button>'+
     '<button type="button" class="mxd-story'+(storyHot?' hot':'')+'" onclick="typeof openStory===\'function\'&&openStory()">📖 Truyện'+storyMark+'</button>'+
     '<button type="button" class="mxd-news" onclick="typeof openBulletin===\'function\'&&openBulletin()">📰 Bản tin</button>'+
     '<button type="button" class="mxd-jb" onclick="typeof openJukebox===\'function\'&&openJukebox()">🎶 Nhạc</button>'+
     '<button type="button" onclick="typeof openMini===\'function\'&&openMini()">🎮 Chơi</button>'+
-    '<button type="button" class="mxd-edit'+(isEd?' on':'')+'" onclick="typeof toggleEdit===\'function\'&&toggleEdit()">🛋 '+(isEd?'Xong xếp':'Sắp xếp')+'</button>'+
     '<button type="button" class="mxd-key" title="Phím tắt (?)" onclick="typeof uxOpenKeys===\'function\'&&uxOpenKeys()">⌨️</button>';
 
   if(dockHtml!==SHELL.dockKey){

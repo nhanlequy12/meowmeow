@@ -839,7 +839,7 @@
       btn.className = 'mxd-fest';
       btn.title = 'Lễ hội bốn mùa (Phím H)';
       btn.addEventListener('click', () => openFestival());
-      const ed = dock.querySelector('.mxd-edit');
+      const ed = dock.querySelector('.mxd-key');
       if (ed) dock.insertBefore(btn, ed);
       else dock.appendChild(btn);
     }

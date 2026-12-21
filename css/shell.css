@@ -269,10 +269,6 @@ html[data-theme=dark] .mxd-badge{
   box-shadow:0 0 0 1.5px rgba(28,23,27,.85);
 }
 @keyframes mxdPulse{50%{box-shadow:0 0 0 4px rgba(232,170,56,.25),0 6px 16px rgba(212,140,34,.42)}}
-.mxdock button.mxd-edit.on{
-  background:linear-gradient(180deg,#f5a2b6,#df7892);
-  color:#4c1525;border-color:#b85872;
-}
 .mxdock button.mxd-key{flex:0 0 auto;padding:6px 10px}
 
 /* --- 6. Thanh theo dõi cốt truyện sống (#mxstorybar) --- */

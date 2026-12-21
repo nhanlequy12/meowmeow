@@ -819,7 +819,7 @@
       btn.id = 'mxd-kitchen';
       btn.className = 'mxd-kitchen';
       btn.setAttribute('onclick', 'openKitchen()');
-      const editBtn = dock.querySelector('.mxd-edit');
+      const editBtn = dock.querySelector('.mxd-key');
       dock.insertBefore(btn, editBtn || null);
     }
     btn.classList.toggle('on-buff', !!b);
