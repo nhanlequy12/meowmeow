@@ -184,7 +184,7 @@ function shellGreeting(){
   return {k:'Đêm bình yên bên đèn lồng',q:'“Đèn lồng hoa giấy của bà sáng rồi nè. Ở lại với tụi mình một lát nhé!” — Xoài'};
 }
 
-/* Nền màn hình chính: chép căn phòng đang sống (#room) phủ kín màn hình, các bé của người chơi đi ngang phía dưới, đom đóm bay lên */
+/* Màn hình chính: các bé của người chơi đi ngang phía dưới, đom đóm bay lên (nền là một khối màu trong CSS) */
 function shellTitleWalkers(){
   const keys=[];
   try{
@@ -196,28 +196,22 @@ function shellTitleWalkers(){
   return keys;
 }
 function shellStartTitleFx(el,rm){
-  const bg=el.querySelector('#mxtitle-bg'),cv=el.querySelector('#mxtitle-fx');
+  const cv=el.querySelector('#mxtitle-fx');
   if(!cv)return;
-  const ctx=cv.getContext('2d'),bx=bg&&bg.getContext('2d');if(!ctx)return;
+  const ctx=cv.getContext('2d');if(!ctx)return;
   const pts=[];let W=0,H=0;
-  const resize=()=>{W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;if(bg){bg.width=W;bg.height=H}};
+  const resize=()=>{W=cv.width=window.innerWidth;H=cv.height=window.innerHeight};
   resize();SHELL.titleResize=resize;window.addEventListener('resize',resize);
   for(let i=0;i<30;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*12,vy:-8-Math.random()*14,r:1.4+Math.random()*2.4,ph:Math.random()*6.28});
   // các bé đi ngang: mỗi bé một tốc độ, nối đuôi nhau từ mép phải sang trái
   const k=H>=950?6:H>=600?4:2,step=k*56+40,walk=[];
   // lúc màn hình chính vừa hiện, danh sách mèo có thể chưa sẵn: lấy lại mỗi giây tới khi có
   let wAt=0;const fill=t=>{if(walk.length||t-wAt<1000)return;wAt=t;shellTitleWalkers().forEach((key,i)=>walk.push({key,x:W+60+i*step*(1.1+Math.random()*.5),sp:46+Math.random()*16,d:Math.random()*30}))};
-  const room=document.getElementById('room');
   let last=performance.now();
   const tick=()=>{
     if(!document.getElementById('mxtitle'))return;
     const t=performance.now(),dt=Math.min(.05,(t-last)/1000);last=t;
     fill(t);
-    // căn phòng: phủ kín (cover), giữ điểm ảnh sắc
-    if(bx&&room&&room.width>8&&room.height>8){
-      const sc=Math.max(W/room.width,H/room.height),dw=room.width*sc,dh=room.height*sc;
-      bx.imageSmoothingEnabled=false;bx.drawImage(room,(W-dw)/2,(H-dh)/2,dw,dh);
-    }
     ctx.clearRect(0,0,W,H);
     if(!rm){
       ctx.imageSmoothingEnabled=false;
@@ -341,8 +335,6 @@ function shellShowTitle(force){
   el.setAttribute('aria-label','Mèo Xu: màn hình chính');
   const word='MÈO XU';
   el.innerHTML=
-    '<canvas id="mxtitle-bg" aria-hidden="true"></canvas>'+
-    '<div class="mxt-vig" aria-hidden="true"></div>'+
     '<canvas id="mxtitle-fx" aria-hidden="true"></canvas>'+
     '<div class="mxt-stage">'+
       '<div class="mxt-brand">'+
