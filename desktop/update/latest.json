@@ -1,11 +1,11 @@
 {
-  "version": "1.2.28",
-  "notes": "- Màn hình chính khi mở game: như các game khác, mở game là thấy màn hình chính với Tiếp tục (kèm cấp, số mèo, chương đang đọc), Chơi mới, Sổ truyện, Cài đặt, Sổ tay, Ghi công và Thoát. Dùng chuột hoặc phím ↑ ↓ và Enter. Cài đặt, Sổ tay mở đè lên màn hình chính, đóng lại thì quay về đó.\n- Chơi mới hỏi lại trước khi xóa tiến độ; bản lưu cũ vẫn được cất một bản sao trên máy. Khi chơi cùng bạn bè qua máy chủ thì không chơi mới được từ đây (máy chủ giữ tiến độ của bạn).\n- Điện thoại ngang: chữ \"MÈO XU\" không còn đè lên thanh chỉ số.",
-  "pub_date": "2026-12-21T02:00:09Z",
+  "version": "1.2.29",
+  "notes": "- Thanh thao tác nhanh dưới phòng gọn hơn: bỏ ba nút Cho ăn, Nước, Sắp xếp vì đã có ở hàng nút của tab Phòng. Thanh còn Khu phố, Truyện, Bản tin, Nhạc, Chơi, Lễ hội, Bếp và phím tắt, vừa một hàng kể cả trên điện thoại ngang.",
+  "pub_date": "2026-12-21T02:52:08Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVi9OZlN2YnZ1QWl6VWp2ZkU0UE9EWUR6U21FUENGUlpYSytycDRDR0FzZ0FTKys4MjVMZjYwM0xvSmo1ajJ5UmlORm94N01YT1Q5WVpZTy9wVnVOWGdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODE4NDA4CWZpbGU6TcOobyBYdV8xLjIuMjhfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4yOApGdk1BSDhSVVloNnNzV3FKN2xidUxBV3pkMGdyOFBObnZCTFlqRStBNDJyQUpYUDNzajhsb1g4Qk81YVJnNzZiNXlpTy9FVXhQR2dkU3dRWERaUGZEdz09Cg==",
-      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.28/MeoXu-Setup-1.2.28.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjNLZHlOWUpINnJkWWR4bnlOdzF0QmJ2RE5TNjFvSll2b1pSY3h5SGtoM2IvMDhRL1llNWZUQzFTM2c2dzRpMWpmOThmaGJXZDg5VFdybXR2cTNuQXdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODIxNTI1CWZpbGU6TcOobyBYdV8xLjIuMjlfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4yOQpFbnVXYUhnQSsycUQzT1VXalpNMk14b3FpdXZXa25nV2JabE52N1MrS3dUb3p0NXZyWTJ3QVpGN29IM3hWY1JHTWlEanNMMlBsMmZ1NXNFRTdhRnRBUT09Cg==",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.29/MeoXu-Setup-1.2.29.exe"
     }
   }
 }
