@@ -1,6 +1,11 @@
-## Mèo Xu cho Windows, bản 1.2.30 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.31 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.31
+
+- **Menu màn hình chính kiểu game cổ điển:** bảng gỗ viền điểm ảnh, con trỏ ▶ nhảy theo mục đang chọn, dòng mô tả gõ từng chữ ở đáy bảng, bấm mục nào thì mục đó nháy sáng.
+- **Màn hình chính sống động hơn:** nền một khối nâu ấm, chữ MÈO XU lượn sóng và lấp lánh, sao nhấp nháy, sao băng vụt qua, bé linh vật nhún nhảy, các bé đi ngang thỉnh thoảng nhảy cẫng lên.
 
 ### Có gì mới ở 1.2.30
 
@@ -248,8 +253,8 @@ Cài bản 1.2.12 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.30.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,31 MB |
-| `MeoXu-1.2.30-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,51 MB |
+| `MeoXu-Setup-1.2.31.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,31 MB |
+| `MeoXu-1.2.31-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,51 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -259,14 +264,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.30.exe` | `a99e315a38233d96effce26a02bdd703f0ac4fe5c618339429f3c720bbfdaa14` |
-| `MeoXu-1.2.30-portable.exe` | `a4e93b87a2cdce2578d7cd4e431047bea5aa32e18f9d11b5eff4d5fd3749d175` |
+| `MeoXu-Setup-1.2.31.exe` | `cf6b36bc12a01fafed891c526f1ca54853c9bf91120eed4dffd054907441b38c` |
+| `MeoXu-1.2.31-portable.exe` | `81fef720f997120eb89a7b4d7e0026f0fa9ff6d41553f5c90ed5f4bebee9c100` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.30.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.30-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.31.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.31-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.
