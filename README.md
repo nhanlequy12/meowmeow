@@ -9,13 +9,15 @@ Bạn về sống ở ngôi nhà cũ của bà, cùng một đàn mèo nhỏ. C�
 [![Tải về cho Windows](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-Windows-e8a33d?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/nhanlequy12/meowmeow/releases)
 [![Chơi cùng bạn bè](https://img.shields.io/badge/Ch%C6%A1i-c%C3%B9ng%20b%E1%BA%A1n%20b%C3%A8-c86b85?style=for-the-badge)](#-chơi-cùng-bạn-bè)
 
-<img src="docs/readme/phong-khach.gif" width="860" alt="Phòng khách: các bé mèo đi lại, được vuốt ve và thả tim">
+<img src="docs/readme/man-hinh-chinh.gif" width="860" alt="Màn hình chính: chữ MÈO XU rơi xuống, menu bật lên, các bé đi ngang dưới chân màn hình">
 
 </div>
 
 ---
 
 ## 🐈 Một ngày ở nhà mèo
+
+<p align="center"><img src="docs/readme/phong-khach.gif" width="860" alt="Phòng khách: các bé mèo đi lại, được vuốt ve và thả tim"></p>
 
 <table>
 <tr>
