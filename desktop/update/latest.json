@@ -1,11 +1,11 @@
 {
-  "version": "1.2.30",
-  "notes": "- Màn hình chính mới, phủ kín màn hình: khi mở game, căn phòng của bạn hiện mờ phía sau, các bé nhà bạn đi ngang dưới chân màn hình, đom đóm bay lên. Chữ MÈO XU rơi xuống từng chữ, linh vật nhảy vào, rồi hiện \"Nhấn phím bất kỳ để bắt đầu\". Nhấn phím hay bấm chuột thì danh sách nút trượt vào: Tiếp tục, Chơi mới, Sổ truyện, Cài đặt, Sổ tay, Ghi công.",
-  "pub_date": "2026-12-21T03:54:59Z",
+  "version": "1.2.31",
+  "notes": "- Menu màn hình chính kiểu game cổ điển: bảng gỗ viền điểm ảnh, con trỏ ▶ nhảy theo mục đang chọn, dòng mô tả gõ từng chữ ở đáy bảng, bấm mục nào thì mục đó nháy sáng.\n- Màn hình chính sống động hơn: nền một khối nâu ấm, chữ MÈO XU lượn sóng và lấp lánh, sao nhấp nháy, sao băng vụt qua, bé linh vật nhún nhảy, các bé đi ngang thỉnh thoảng nhảy cẫng lên.",
+  "pub_date": "2026-12-21T08:34:53Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjkrL1pDcVJ3eThEYnpEWlV5ZDYvUUpSK2xaYkJLWnV3bnQ1cXhJMGNtZkZzUzBnRzZKTE9sMHJDempxTW1PdXlTc3dQbDY0VlNZdkZEMHREakdOaVFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODI1Mjk3CWZpbGU6TcOobyBYdV8xLjIuMzBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4zMApTV05wSXl5N0lYNzVqbTk4d1lNNFhMNWxvRktwTUtCMHUvNldkMk0wL3NQNExVd2g2SFNBY3dnTHZrQnNSeWpiVGNDdE9rcDNmc0xnNHBFYzJudTNDUT09Cg==",
-      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.30/MeoXu-Setup-1.2.30.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVnhJbkhQdUswclQ5bjVGRkxwY1hxVXBPSTV1YkFVd3RUMC9WM1NCNU8yazlod0NXNTRFa01JeGhLVyttdklDMjluVEgrNlo1UXRmRHBHMG1FODZBT0E4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODQyMDkyCWZpbGU6TcOobyBYdV8xLjIuMzFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4zMQp0TER2WGMxaFNpMWkvSFltQnRWUnNsM0V6eE9wdHZRbGJiVkpMdEEyOUFSQ3plek1TK0hNTVpIWWdOTVVZV0M4N2hTYXBtd0cwK2RsK0JKbmtNS0NCZz09Cg==",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.31/MeoXu-Setup-1.2.31.exe"
     }
   }
 }

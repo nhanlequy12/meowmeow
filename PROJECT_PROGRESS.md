@@ -263,3 +263,4 @@ Không có lỗi chạy nào đã biết. Các hạn chế đã biết nằm ở
 - 2026-12-21: Màn hình chính toàn màn hình có hoạt ảnh mở đầu (nền là căn phòng đang sống, các bé đi ngang, chữ MÈO XU rơi từng chữ, "Nhấn phím bất kỳ" rồi menu trượt vào), commit `8826e61`; app 1.2.30 đăng Pre-release `app-v1.2.30` (commit `83b21d6`).
 - 2026-12-21: `67cc59a` Màn hình chính: nền một khối màu nâu ấm #4e3026 (màu viền của game) thay cho căn phòng mờ phía sau; README thay ảnh màn hình chính mới. App 1.2.30 vẫn là bản nền căn phòng mờ.
 - 2026-12-21: `85fc75d` Màn hình chính: menu kiểu game cổ điển (bảng gỗ viền điểm ảnh, con trỏ ▶, mô tả gõ từng chữ ở đáy bảng, bỏ biểu tượng và dòng phụ trong nút); thêm chữ lượn sóng, sao lấp lánh, sao băng, lấp lánh trên logo, linh vật nhún, mèo nhảy cẫng; README thay ảnh. App 1.2.30 chưa có các thay đổi này.
+- 2026-12-21: app 1.2.31 đăng Pre-release `app-v1.2.31` (commit `c1034f9`): menu màn hình chính kiểu game cổ điển, nền nâu đặc, thêm hoạt ảnh.
