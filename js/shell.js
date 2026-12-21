@@ -184,31 +184,60 @@ function shellGreeting(){
   return {k:'Đêm bình yên bên đèn lồng',q:'“Đèn lồng hoa giấy của bà sáng rồi nè. Ở lại với tụi mình một lát nhé!” — Xoài'};
 }
 
-function shellStartTitleFx(cv){
+/* Nền màn hình chính: chép căn phòng đang sống (#room) phủ kín màn hình, các bé của người chơi đi ngang phía dưới, đom đóm bay lên */
+function shellTitleWalkers(){
+  const keys=[];
+  try{
+    const home=(S.cats||[]).filter(c=>typeof onTrip!=='function'||!onTrip(c.uid));
+    home.sort((a,b)=>(b.star||0)-(a.star||0));
+    home.slice(0,6).forEach(c=>keys.push(typeof lk==='function'?lk(c):c.sp));
+  }catch(e){}
+  if(!keys.length&&typeof MASCOT_KEY!=='undefined')keys.push(MASCOT_KEY);
+  return keys;
+}
+function shellStartTitleFx(el,rm){
+  const bg=el.querySelector('#mxtitle-bg'),cv=el.querySelector('#mxtitle-fx');
   if(!cv)return;
-  const ctx=cv.getContext('2d');if(!ctx)return;
-  const pts=[];
-  const resize=()=>{cv.width=window.innerWidth;cv.height=window.innerHeight};
-  resize();
-  for(let i=0;i<26;i++){
-    pts.push({
-      x:Math.random()*cv.width,y:Math.random()*cv.height,
-      vx:(Math.random()-.5)*12,vy:-8-Math.random()*14,
-      r:1.4+Math.random()*2.4,ph:Math.random()*6.28
-    });
-  }
+  const ctx=cv.getContext('2d'),bx=bg&&bg.getContext('2d');if(!ctx)return;
+  const pts=[];let W=0,H=0;
+  const resize=()=>{W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;if(bg){bg.width=W;bg.height=H}};
+  resize();SHELL.titleResize=resize;window.addEventListener('resize',resize);
+  for(let i=0;i<30;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*12,vy:-8-Math.random()*14,r:1.4+Math.random()*2.4,ph:Math.random()*6.28});
+  // các bé đi ngang: mỗi bé một tốc độ, nối đuôi nhau từ mép phải sang trái
+  const k=H>=950?6:H>=600?4:2,step=k*56+40,walk=[];
+  // lúc màn hình chính vừa hiện, danh sách mèo có thể chưa sẵn: lấy lại mỗi giây tới khi có
+  let wAt=0;const fill=t=>{if(walk.length||t-wAt<1000)return;wAt=t;shellTitleWalkers().forEach((key,i)=>walk.push({key,x:W+60+i*step*(1.1+Math.random()*.5),sp:46+Math.random()*16,d:Math.random()*30}))};
+  const room=document.getElementById('room');
+  let last=performance.now();
   const tick=()=>{
     if(!document.getElementById('mxtitle'))return;
-    ctx.clearRect(0,0,cv.width,cv.height);
-    const t=performance.now()/1000;
-    for(const p of pts){
-      p.x+=p.vx*.016+Math.sin(t*.8+p.ph)*.35;
-      p.y+=p.vy*.016;
-      if(p.y<-10){p.y=cv.height+10;p.x=Math.random()*cv.width}
-      if(p.x<-10)p.x=cv.width+10;if(p.x>cv.width+10)p.x=-10;
-      const a=.28+.55*(.5+.5*Math.sin(t*2+p.ph));
-      ctx.fillStyle='rgba(255,228,148,'+a.toFixed(3)+')';
-      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();
+    const t=performance.now(),dt=Math.min(.05,(t-last)/1000);last=t;
+    fill(t);
+    // căn phòng: phủ kín (cover), giữ điểm ảnh sắc
+    if(bx&&room&&room.width>8&&room.height>8){
+      const sc=Math.max(W/room.width,H/room.height),dw=room.width*sc,dh=room.height*sc;
+      bx.imageSmoothingEnabled=false;bx.drawImage(room,(W-dw)/2,(H-dh)/2,dw,dh);
+    }
+    ctx.clearRect(0,0,W,H);
+    if(!rm){
+      ctx.imageSmoothingEnabled=false;
+      const floor=H-Math.max(18,H*.04);
+      for(const w of walk){
+        w.x-=w.sp*dt;w.d+=w.sp*dt;
+        let im=null;try{im=catCv(w.key,'walk'+(Math.floor(w.d/(k*2.2))%12),k)}catch(e){}
+        if(!im||!im.width)continue;
+        if(w.x<-im.width-20){const mx=Math.max(W,...walk.map(o=>o.x));w.x=mx+step*(1+Math.random()*.6)}
+        ctx.fillStyle='rgba(20,10,6,.28)';ctx.beginPath();ctx.ellipse(w.x+im.width/2,floor,im.width*.32,6,0,0,6.283);ctx.fill();
+        ctx.drawImage(im,Math.round(w.x),Math.round(floor-im.height+4));
+      }
+      const ts=t/1000;
+      for(const p of pts){
+        p.x+=p.vx*dt+Math.sin(ts*.8+p.ph)*.35;p.y+=p.vy*dt;
+        if(p.y<-10){p.y=H+10;p.x=Math.random()*W}
+        if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+        ctx.fillStyle='rgba(255,228,148,'+(.28+.55*(.5+.5*Math.sin(ts*2+p.ph))).toFixed(3)+')';
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();
+      }
     }
     SHELL.titleRaf=requestAnimationFrame(tick);
   };
@@ -218,7 +247,8 @@ function shellStartTitleFx(cv){
 function shellCloseTitle(openBook){
   const el=document.getElementById('mxtitle');
   if(!el||el.classList.contains('out'))return;
-  cancelAnimationFrame(SHELL.titleRaf);
+  cancelAnimationFrame(SHELL.titleRaf);clearTimeout(SHELL.titleT);
+  if(SHELL.titleResize){window.removeEventListener('resize',SHELL.titleResize);SHELL.titleResize=null}
   if(SHELL.titleKey){window.removeEventListener('keydown',SHELL.titleKey,true);SHELL.titleKey=null}
   el.classList.remove('on');
   el.classList.add('out');
@@ -309,19 +339,24 @@ function shellShowTitle(force){
   el.setAttribute('role','dialog');
   el.setAttribute('aria-modal','true');
   el.setAttribute('aria-label','Mèo Xu: màn hình chính');
+  const word='MÈO XU';
   el.innerHTML=
+    '<canvas id="mxtitle-bg" aria-hidden="true"></canvas>'+
+    '<div class="mxt-vig" aria-hidden="true"></div>'+
     '<canvas id="mxtitle-fx" aria-hidden="true"></canvas>'+
-    '<div class="mxt-card">'+
+    '<div class="mxt-stage">'+
       '<div class="mxt-brand">'+
         '<div class="mxt-emblem" aria-hidden="true"></div>'+
         '<div class="mxt-kicker">'+gr.k+'</div>'+
-        '<h2 class="mxt-title">MÈO XU</h2>'+
+        '<h2 class="mxt-title" aria-label="Mèo Xu">'+[...word].map((ch,i)=>'<span aria-hidden="true" style="--i:'+i+'">'+(ch===' '?'&nbsp;':ch)+'</span>').join('')+'</h2>'+
         '<div class="mxt-sub">Ngôi nhà cũ của bà & đàn mèo nhỏ</div>'+
         '<div class="mxt-quote">'+gr.q+'</div>'+
       '</div>'+
       '<nav class="mxt-menu" aria-label="Màn hình chính">'+items.join('')+'</nav>'+
-      '<p class="mxt-hint">↑ ↓ để chọn · Enter để vào'+(ver?' · '+ver:'')+'</p>'+
-    '</div>';
+    '</div>'+
+    '<div class="mxt-press" aria-hidden="true">Nhấn phím bất kỳ để bắt đầu</div>'+
+    '<div class="mxt-foot">'+(ver?ver+' · ':'')+'↑ ↓ để chọn · Enter để vào</div>'+
+    '<div class="mxt-curtain" aria-hidden="true"></div>';
 
   document.body.appendChild(el);
   try{
@@ -330,6 +365,11 @@ function shellShowTitle(force){
   if(!el.querySelector('.mxt-emblem img'))el.querySelector('.mxt-emblem').innerHTML=ic('paw');
 
   const btns=[...el.querySelectorAll('.mxt-it')];
+  btns.forEach((b,i)=>b.style.setProperty('--i',i));
+  const rm=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // pha "Nhấn phím bất kỳ": phím hay cú bấm đầu tiên mở danh sách nút
+  const openMenu=()=>{if(el.classList.contains('menu'))return;clearTimeout(SHELL.titleT);el.classList.add('ready','menu');if(typeof sfx==='function')sfx('open');setTimeout(()=>{try{btns[0].focus({preventScroll:true})}catch(e){}},rm?0:120)};
+  el.addEventListener('pointerdown',e=>{if(!el.classList.contains('menu')&&!e.target.closest('.mxt-it')){e.preventDefault();openMenu()}});
   const act=id=>{
     if(id==='go')shellCloseTitle(false);
     else if(id==='new'){if(!net)shellNewGame()}
@@ -348,6 +388,7 @@ function shellShowTitle(force){
     if(!document.getElementById('mxtitle'))return;
     const m=document.getElementById('modal');
     if((m&&m.style.display==='flex')||document.querySelector('.mxd-ov'))return;
+    if(!el.classList.contains('menu')){if(e.key!=='Tab'&&!['Shift','Control','Alt','Meta'].includes(e.key)){e.preventDefault();e.stopPropagation();openMenu()}return}
     const i=btns.indexOf(document.activeElement);
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){
       e.preventDefault();const n=btns.length,d=e.key==='ArrowDown'?1:-1;
@@ -363,9 +404,9 @@ function shellShowTitle(force){
   SHELL.titleRaf=requestAnimationFrame(()=>{
     if(!el.isConnected||el.classList.contains('out'))return;
     el.classList.add('on');
-    try{btns[0].focus({preventScroll:true})}catch(e){}
-    const rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(!rm)shellStartTitleFx(el.querySelector('#mxtitle-fx'));
+    shellStartTitleFx(el,rm);
+    if(rm)openMenu();
+    else SHELL.titleT=setTimeout(()=>{if(el.isConnected)el.classList.add('ready')},1900);
   });
 }
 
