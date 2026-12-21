@@ -1,11 +1,11 @@
 {
-  "version": "1.2.27",
-  "notes": "- Các tab chính gọn và dễ nhìn hơn: Phòng, Viễn chinh, Gacha, Cửa hàng, Mèo, Sưu tập và Thành tựu dùng chung kiểu thẻ, nút và chip với các cửa sổ. Mỗi tab có một nút chính nổi bật cho việc nên làm lúc đó.\n- Tab Phòng: tình trạng bát, nhiệt độ, điện gom thành chip cạnh nút Cho ăn; việc cần làm (bé cần chăm, đồ hỏng, khách ghé, ước muốn…) thành các thẻ nhắc nhỏ có nút làm ngay.\n- Cửa hàng: chạm một món để xem chi tiết ở khung bên cạnh, nút Mua ngay đó.\n- Viễn chinh và Gacha: ô viễn chinh có thanh tiến độ và thời gian còn lại; Gacha có tỉ lệ sao và hai thanh bảo hiểm 5★, 4★.\n- Mèo, Sưu tập, Thành tựu: lọc theo phòng, nhóm, độ khó bằng một hàng nút; thẻ gọn hơn, giải thích dài nằm trong chú thích khi rê chuột.",
-  "pub_date": "2026-12-20T17:09:16Z",
+  "version": "1.2.28",
+  "notes": "- Màn hình chính khi mở game: như các game khác, mở game là thấy màn hình chính với Tiếp tục (kèm cấp, số mèo, chương đang đọc), Chơi mới, Sổ truyện, Cài đặt, Sổ tay, Ghi công và Thoát. Dùng chuột hoặc phím ↑ ↓ và Enter. Cài đặt, Sổ tay mở đè lên màn hình chính, đóng lại thì quay về đó.\n- Chơi mới hỏi lại trước khi xóa tiến độ; bản lưu cũ vẫn được cất một bản sao trên máy. Khi chơi cùng bạn bè qua máy chủ thì không chơi mới được từ đây (máy chủ giữ tiến độ của bạn).\n- Điện thoại ngang: chữ \"MÈO XU\" không còn đè lên thanh chỉ số.",
+  "pub_date": "2026-12-21T02:00:09Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVnh2cVVZQ2tpcElaWVpSTmtvakJsUnFKek1VdWlNRHIxSHMyaVUyNGpiUm83VEFIZnVXeCtXUHdHL0t1Nyt1KzlCUkJGMk84UmNnK25mSFFkQThoN0FvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Nzg2NTU1CWZpbGU6TcOobyBYdV8xLjIuMjdfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4yNwpjSEZ2ajBjMXo0WVkweTNTU0tsVGdaQmJyRzViRzJZUkxVWHcvUHVpdTJnRUxGaktPMGpGREV2NUR4V1FmcmhhamVmV3lvYWc4OWQwTkJSTE5NaFZDZz09Cg==",
-      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.27/MeoXu-Setup-1.2.27.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVi9OZlN2YnZ1QWl6VWp2ZkU0UE9EWUR6U21FUENGUlpYSytycDRDR0FzZ0FTKys4MjVMZjYwM0xvSmo1ajJ5UmlORm94N01YT1Q5WVpZTy9wVnVOWGdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODE4NDA4CWZpbGU6TcOobyBYdV8xLjIuMjhfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4yOApGdk1BSDhSVVloNnNzV3FKN2xidUxBV3pkMGdyOFBObnZCTFlqRStBNDJyQUpYUDNzajhsb1g4Qk81YVJnNzZiNXlpTy9FVXhQR2dkU3dRWERaUGZEdz09Cg==",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.28/MeoXu-Setup-1.2.28.exe"
     }
   }
 }
