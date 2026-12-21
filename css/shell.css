@@ -143,6 +143,8 @@ html[data-theme=dark] #modal .box{box-shadow:0 1px 0 rgba(255,244,232,.08) inset
   text-shadow:0 1px 0 rgba(255,255,255,.65);
 }
 html[data-theme=dark] .hdr h1{text-shadow:0 2px 8px rgba(0,0,0,.4)}
+/* điện thoại ngang: chữ MÈO XU ẩn như index.html, vì .hdr nổi đè lên thanh chỉ số */
+@media(orientation:landscape) and (max-height:520px) and (max-width:1023px){.hdr h1{display:none}}
 #top{
   background:var(--glass);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
