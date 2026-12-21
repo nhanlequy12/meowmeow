@@ -2,19 +2,14 @@
 
 # 🐾 Mèo Xu
 
-**Game nuôi mèo hạt cườm, chơi nhẹ nhàng mỗi lần ghé vài phút.**
+**Game nuôi mèo nhẹ nhàng: mỗi lần ghé vài phút, cho các bé ăn, vuốt ve, rồi gửi các bé đi kiếm xu.**
 
-Về tiếp quản ngôi nhà cũ của bà, nuôi một đàn mèo, gửi các bé đi viễn chinh kiếm xu và lật dần từng trang của câu chuyện về ngọn đèn vàng.
+Bạn về sống ở ngôi nhà cũ của bà, cùng một đàn mèo nhỏ. Càng chơi, nhà càng đông mèo, phòng càng nhiều đồ, và câu chuyện về ngọn đèn vàng trước hiên nhà dần mở ra.
 
-[![Tải bản Windows](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-Windows%201.2.29-e8a33d?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/nhanlequy12/meowmeow/releases/tag/app-v1.2.29)
-[![Chơi trên trình duyệt](https://img.shields.io/badge/Ch%C6%A1i-tr%C3%ACnh%20duy%E1%BB%87t-c86b85?style=for-the-badge&logo=googlechrome&logoColor=white)](#-chạy-từ-mã-nguồn)
+[![Tải về cho Windows](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-Windows-e8a33d?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/nhanlequy12/meowmeow/releases)
+[![Chơi cùng bạn bè](https://img.shields.io/badge/Ch%C6%A1i-c%C3%B9ng%20b%E1%BA%A1n%20b%C3%A8-c86b85?style=for-the-badge)](#-chơi-cùng-bạn-bè)
 
-![HTML](https://img.shields.io/badge/HTML%20%2B%20CSS%20%2B%20JS-thu%E1%BA%A7n-6b4a3a?style=flat-square)
-![Không thư viện](https://img.shields.io/badge/th%C6%B0%20vi%E1%BB%87n-0-6b4a3a?style=flat-square)
-![Tauri](https://img.shields.io/badge/app-Tauri%20v2-6b4a3a?style=flat-square)
-![Tiếng Việt](https://img.shields.io/badge/ng%C3%B4n%20ng%E1%BB%AF-Ti%E1%BA%BFng%20Vi%E1%BB%87t-6b4a3a?style=flat-square)
-
-<img src="docs/readme/phong-khach.gif" width="860" alt="Phòng khách: các bé mèo hạt cườm đi lại, được vuốt ve và thả tim">
+<img src="docs/readme/phong-khach.gif" width="860" alt="Phòng khách: các bé mèo đi lại, được vuốt ve và thả tim">
 
 </div>
 
@@ -27,47 +22,51 @@ Về tiếp quản ngôi nhà cũ của bà, nuôi một đàn mèo, gửi các 
 <td width="50%" align="center">
 <img src="docs/readme/cho-an.gif" alt="Đổ bát ăn, cả đàn chạy ra ăn"><br>
 <b>Cho ăn</b><br>
-<sub>Đổ bát xong, bé nào đói nhất chạy ra trước. Ăn xong các bé cảm ơn bằng xu.</sub>
+<sub>Đổ đầy bát là cả đàn chạy ra, bé nào đói nhất ăn trước. Ăn xong các bé cảm ơn bạn bằng xu.</sub>
 </td>
 <td width="50%" align="center">
 <img src="docs/readme/choi-long-vu.gif" alt="Chơi cần câu lông vũ với mèo"><br>
 <b>Chơi với bé</b><br>
-<sub>Vẫy cần câu lông vũ hoặc đèn laser, các bé chạy theo vồ.</sub>
+<sub>Vẫy cần câu lông vũ hay đèn laser, các bé chạy theo vồ. Chơi xong bé nào cũng vui hơn.</sub>
 </td>
 </tr>
 <tr>
 <td width="50%" align="center">
 <img src="docs/readme/tuyet-roi.gif" alt="Phòng Nhật lúc tuyết rơi ngoài cửa sổ"><br>
-<b>Thời tiết bốn mùa</b><br>
-<sub>Nắng, mưa, tuyết đổi theo ngày thật. Phòng lạnh thì bật sưởi, nóng thì bật quạt.</sub>
+<b>Bốn mùa trong năm</b><br>
+<sub>Ngoài cửa sổ có nắng, mưa, tuyết rơi. Trời lạnh thì bật sưởi, trời nóng thì bật quạt cho các bé.</sub>
 </td>
 <td width="50%" align="center">
 <img src="docs/readme/gacha.gif" alt="Mở hộp quà ra mèo Khao Manee 5 sao"><br>
-<b>Hộp quà mèo</b><br>
-<sub>Mỗi bé 5★ có màn xuất hiện riêng. Đây là Khao Manee với đôi mắt hai màu.</sub>
+<b>Mở hộp quà mèo</b><br>
+<sub>Mỗi hộp quà là một bé mèo mới. Bé 5 sao xuất hiện thật hoành tráng, như Khao Manee với đôi mắt hai màu.</sub>
 </td>
 </tr>
 </table>
 
+---
+
+## 😺 Hơn 80 giống mèo thật
+
 <div align="center">
-<img src="docs/readme/dan-meo.gif" width="860" alt="Mười hai giống mèo hạt cườm đi bộ và chạy">
-<br><sub>Mỗi bé được dựng từ cùng một bộ khung, nên đi, chạy, nhảy đều có đủ khung hình. Hoa văn lông bám theo thân khi bé chuyển động.</sub>
+<img src="docs/readme/dan-meo.gif" width="860" alt="Các giống mèo thật đi bộ và chạy">
 </div>
+
+Từ mèo mướp, mèo vàng, tam thể quen thuộc tới những giống hiếm như Khao Manee, Lykoi, Savannah. Mỗi bé có tên, tính cách, món khoái khẩu riêng, và lớn dần theo ngày thật: mèo con hiếu động, mèo già thích ngủ.
 
 ---
 
-## ✨ Có gì trong game
+## ✨ Bạn sẽ làm gì trong game
 
-| Tính năng | Chơi thế nào |
+| Việc | Như thế nào |
 |---|---|
-| 🐱 **86 giống mèo thật và 64 mèo hóa trang** | Từ mèo mướp, tam thể tới Khao Manee, Lykoi. Mỗi bé có giới tính, tuổi, màu lông, thuộc tính riêng, và lớn dần theo ngày thật. |
-| 🗺️ **Viễn chinh** | Gửi các bé ra Quanh xóm, Chợ cá, Bến cảng… để mang xu về. Giữa đường có thể gặp tình huống cần bạn chọn an toàn hay liều. |
-| 🏠 **17 căn phòng và hơn 150 món nội thất** | Kéo thả tháp mèo, giường, cây cảnh. Đồ leo nhiều tầng thì các bé trèo lên từng bậc. |
-| 📖 **Ngôi nhà có đèn vàng** | Cốt truyện 10 hồi, 36 chương, mở dần theo cấp. Có các trận đánh trùm kiểu bắn súng màn hình ngang. |
-| 🎮 **8 minigame** | Ghép đôi mặt mèo, hứng đồ ăn, câu cá, nhịp meo, xếp hạt cườm… Mỗi ngày có vài ván được thưởng xu. |
-| 🌦️ **Thời tiết, điện, nước, sức khỏe** | Mỗi phòng có nhiệt độ riêng. Bé bị lạnh, khát hay ốm thì cần chăm, nặng thì đưa vào viện thú y. |
-| 💗 **Thân thiết** | Vuốt ve, cho ăn món khoái khẩu để lên tim. Bé thân thiết mang về nhiều xu hơn. |
-| 👥 **Chơi cùng bạn bè** | Chạy máy chủ nhỏ trong mạng nhà để thăm nhà nhau, đổi tem, xem bảng xếp hạng và góp việc chung hằng tuần. |
+| 🍲 **Chăm các bé** | Cho ăn, cho uống, vuốt ve. Bé nào lạnh, khát hay ốm thì chăm cho khỏe, nặng thì đưa vào bệnh viện thú y. |
+| 🗺️ **Gửi đi viễn chinh** | Các bé ra Quanh xóm, Chợ cá, Bến cảng… rồi mang xu về. Giữa đường có khi gặp chuyện bất ngờ, bạn chọn cho bé cách xử lý. |
+| 🏠 **Trang trí nhà** | 17 căn phòng và hơn 150 món đồ: tháp mèo nhiều tầng, giường, cây cảnh, đèn. Kéo thả tùy ý, các bé sẽ trèo lên chơi. |
+| 📖 **Đọc truyện** | "Ngôi nhà có đèn vàng": 10 hồi, 36 chương, mở dần khi bạn lên cấp. Có cả những trận đánh trùm cùng các chiến binh mèo. |
+| 🎮 **Chơi minigame** | 8 trò nhỏ: ghép đôi mặt mèo, hứng đồ ăn, câu cá, nhịp meo, xếp hạt cườm… Mỗi ngày có vài ván được thưởng xu. |
+| 💗 **Kết thân** | Vuốt ve, cho bé ăn món khoái khẩu để bé thương bạn hơn. Bé càng thân càng mang về nhiều xu. |
+| 🎉 **Lễ hội theo mùa** | Tết, Trung thu, Halloween, Giáng sinh… diễn ra đúng ngày thật, có nhiệm vụ và quà riêng. |
 
 ---
 
@@ -76,14 +75,14 @@ Về tiếp quản ngôi nhà cũ của bà, nuôi một đàn mèo, gửi các 
 <table>
 <tr>
 <td align="center"><img src="docs/readme/title.png" alt="Màn hình chính"><br><sub>Màn hình chính</sub></td>
-<td align="center"><img src="docs/readme/phong.png" alt="Tab Phòng"><br><sub>Tab Phòng</sub></td>
+<td align="center"><img src="docs/readme/phong.png" alt="Trong phòng"><br><sub>Trong phòng</sub></td>
 </tr>
 <tr>
 <td align="center"><img src="docs/readme/sotruyen.png" alt="Sổ truyện"><br><sub>Sổ truyện</sub></td>
 <td align="center"><img src="docs/readme/bep.png" alt="Bếp Nhà Mèo"><br><sub>Bếp Nhà Mèo</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/readme/gacha.png" alt="Gacha"><br><sub>Hộp quà mèo</sub></td>
+<td align="center"><img src="docs/readme/gacha.png" alt="Hộp quà mèo"><br><sub>Hộp quà mèo</sub></td>
 <td align="center"><img src="docs/readme/minigame.png" alt="Minigame"><br><sub>Minigame</sub></td>
 </tr>
 </table>
@@ -92,93 +91,55 @@ Về tiếp quản ngôi nhà cũ của bà, nuôi một đàn mèo, gửi các 
 
 ## ⬇️ Tải về cho Windows
 
-Vào trang [Releases](https://github.com/nhanlequy12/meowmeow/releases) và chọn bản mới nhất:
+1. Vào trang [Tải về](https://github.com/nhanlequy12/meowmeow/releases) và mở bản mới nhất (nằm trên cùng).
+2. Tải file **`MeoXu-Setup-….exe`** rồi mở nó để cài. Cài xong có biểu tượng Mèo Xu trên màn hình.
+3. Lần đầu mở, Windows có thể báo "Windows protected your PC". Bấm **More info**, rồi **Run anyway**.
 
-| File | Dùng khi |
-|---|---|
-| `MeoXu-Setup-<phiên bản>.exe` | Muốn cài như app thường: có lối tắt, tự cập nhật. **Không chắc thì chọn file này.** |
-| `MeoXu-<phiên bản>-portable.exe` | Muốn chạy luôn, không cài. |
+Không muốn cài? Tải file **`MeoXu-…-portable.exe`** và mở là chơi luôn.
 
-App chưa có chữ ký số nên Windows SmartScreen có thể cảnh báo. Bấm **More info › Run anyway**. Mã SHA-256 của từng file có trong ghi chú của bản phát hành để bạn so.
+Khi có bản mới, game tự báo. Bạn bấm **Cập nhật** là xong, tiến độ vẫn giữ nguyên.
 
 <details>
-<summary><b>App làm được gì mà trình duyệt không làm được</b></summary>
+<summary><b>Mẹo khi chơi trên máy tính</b></summary>
 
-- Thu vào khay hệ thống, game vẫn chạy ngầm.
-- Báo bằng thông báo Windows khi bé viễn chinh về, bát cạn, bé nằm viện xong.
-- Khởi động cùng Windows, phím tắt toàn cục <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd>.
-- Tự lưu ra file vài giây một lần, tắt đột ngột cũng ít mất tiến độ.
-- Bấm Cập nhật là app tự tải, kiểm chữ ký và cài bản mới.
+- Bấm ✕ rồi chọn **Thu vào khay**: game thu xuống góc cạnh đồng hồ, vẫn chạy và báo khi các bé viễn chinh về.
+- Nhấn <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd> ở đâu cũng mở lại được game.
+- Phím số <kbd>1</kbd> tới <kbd>7</kbd> để đổi tab, <kbd>Esc</kbd> để đóng cửa sổ, <kbd>?</kbd> để xem mọi phím tắt.
 
 </details>
 
 ---
 
-## 💻 Chạy từ mã nguồn
+## 👥 Chơi cùng bạn bè
 
-Không cần cài gì ngoài Python 3.
+Khi chơi chung, bạn ghé thăm nhà nhau, đổi tem, so tài trên bảng xếp hạng và cùng làm việc chung mỗi tuần.
 
-```bash
-git clone https://github.com/nhanlequy12/meowmeow.git
-cd meowmeow
-python server.py
-```
-
-Mở `http://localhost:8765`. Bạn bè trong cùng mạng nhà vào bằng `http://<IP máy bạn>:8765`. Lần đầu chạy, máy chủ in ra mã quản trị trong cửa sổ lệnh.
-
-Chỉ muốn chơi một mình thì dùng máy chủ tĩnh cũng được:
-
-```bash
-python -m http.server 8765
-```
+Cần một người đứng ra làm **chủ nhà** (giữ máy luôn bật trong lúc mọi người chơi):
 
 <details>
-<summary><b>Phím tắt trong game</b></summary>
+<summary><b>Hướng dẫn cho chủ nhà</b></summary>
 
-| Phím | Việc |
-|---|---|
-| <kbd>1</kbd> … <kbd>7</kbd> | Đổi tab |
-| <kbd>[</kbd> <kbd>]</kbd> | Đổi phòng |
-| <kbd>S</kbd> | Sổ truyện |
-| <kbd>M</kbd> | Minigame |
-| <kbd>K</kbd> | Bếp |
-| <kbd>G</kbd> | Khu phố |
-| <kbd>P</kbd> | Studio ảnh |
-| <kbd>?</kbd> | Bảng phím tắt đầy đủ |
-| <kbd>Esc</kbd> | Đóng cửa sổ |
+1. Cài [Python](https://www.python.org/downloads/) (nhớ tích ô "Add Python to PATH" khi cài).
+2. Tải mã nguồn game: bấm nút xanh **Code** ở đầu trang này, chọn **Download ZIP**, rồi giải nén.
+3. Mở thư mục vừa giải nén, bấm vào thanh địa chỉ, gõ `cmd` rồi Enter. Trong cửa sổ đen hiện ra, gõ:
+   ```
+   python server.py
+   ```
+4. Gửi cho bạn bè địa chỉ `http://<địa chỉ IP máy bạn>:8765` để họ mở bằng trình duyệt, hoặc chọn **Chơi cùng bạn bè** trong app Windows.
+5. Cửa sổ đen có in một **mã quản trị**. Giữ mã này cho riêng bạn: nó mở bảng quản lý người chơi.
 
-</details>
-
-<details>
-<summary><b>Cấu trúc thư mục</b></summary>
-
-```
-index.html        trang game
-js/               mã game: dữ liệu, bộ vẽ hạt cườm, luật chơi, giao diện từng tab
-css/              giao diện, bộ khung chung ui-kit.css
-icons/  audio/    biểu tượng app và nhạc nền
-server.py         máy chủ chơi cùng bạn bè (chỉ dùng thư viện chuẩn của Python)
-desktop/          app Windows (Tauri v2)
-tools/            bộ kiểm thử và công cụ xem sprite, chạy bằng Node
-```
-
-Mèo, nội thất và icon trong game đều vẽ bằng code (`js/art.js`, `js/catkit.js`, `js/cats/`), không dùng file ảnh sprite. Nhạc chiptune và giọng meo cũng tổng hợp bằng WebAudio.
-
-Kiểm thử: `node tools/<tên>test.js`, ví dụ `node tools/mealtest.js`.
+Mọi người cần dùng chung một mạng wifi với chủ nhà.
 
 </details>
 
 ---
-
-## 📜 Ghi công
-
-- Mèo Xu là game fan-made, phi thương mại, làm để chơi với bạn bè. Các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng; game không liên kết hay được họ bảo trợ.
-- Chữ pixel dùng font Galmuri11 (đổi tên thành "MeoXu Pixel"), chữ nội dung dùng Nunito, cả hai theo giấy phép SIL Open Font License 1.1 (`css/fonts/`).
-- Giấy phép của các thư viện Rust trong app Windows nằm ở `legal/third-party-rust.txt`.
-- Danh sách đầy đủ ở Cài đặt › Thông tin › Giấy phép & Ghi công trong game.
 
 <div align="center">
-<br>
-<img src="docs/readme/dan-meo.gif" width="420" alt="">
-<br><sub>Ghé thăm các bé nhé 🐾</sub>
+
+<img src="docs/readme/gacha.gif" width="360" alt="">
+
+**Các bé đang chờ bạn về nhà đó 🐾**
+
+<sub>Mèo Xu là game làm cho vui, không bán và không thu tiền. Phông chữ Galmuri11 và Nunito dùng theo giấy phép SIL Open Font License 1.1. Danh sách ghi công đầy đủ có trong game, ở Cài đặt › Thông tin.</sub>
+
 </div>
