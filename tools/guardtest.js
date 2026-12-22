@@ -3,8 +3,8 @@
    Dùng đúng mã game (data.js, price.js, game.js, event.js...) để dựng bản lưu. Thoát mã 1 nếu có phần hỏng. */
 const fs=require('fs'),path=require('path'),cp=require('child_process');const R=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
-(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
-  `\n;globalThis.T={get S(){return S},TRAITS,STORY,fresh,newCat,SP,evSetDate,evSync,evShop,evBuy,evSt,setNotify:f=>{notify=f}};`);
+(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/garden.js','js/orders.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
+  `\n;globalThis.T={get S(){return S},TRAITS,STORY,fresh,newCat,SP,evSetDate,evSync,evShop,evBuy,evSt,ordSync,ordGive,ORD_IT,setNotify:f=>{notify=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
 const J=o=>JSON.parse(JSON.stringify(o));
@@ -115,5 +115,12 @@ const NEU=J(T.S);
 // 6. bản lưu bị từ chối mà chính bản gốc của máy chủ cũng hỏng (quản trị viên bật xu vô hạn): báo để máy chủ không trả bản gốc về
 {const S=reset(5);S.adm={inf:1};const o=J(S),n=J(S);n.nid++;const a=q(base(o,n));ok('Bản gốc cũng bật xu vô hạn: từ chối kèm cờ ob',a.ok===0&&a.ob===1,JSON.stringify(a).slice(0,100));
  const o2=J(S);o2.adm={};const b=q(base(o2,n));ok('Bản gốc hợp lệ: từ chối, không có cờ ob',b.ok===0&&!b.ob,JSON.stringify(b).slice(0,100));}
+
+// 7. Bảng đơn hàng (js/orders.js): giao hết đơn một ngày ở cấp 6 và cấp 18 vẫn nằm trong quỹ xu; kèm tự cộng xu thì bị từ chối
+for(const lv of [6,18]){const S=reset(lv);S.story={ch:20};S.gd={inv:{grass:9,carrot:9,pump:9},h:0};S.fdinv={};T.ordSync();
+  S.ord.L.forEach(x=>x.it.forEach(([id,q])=>{const B=T.ORD_IT[id].k==='veg'?S.gd.inv:S.fdinv;B[id]=(B[id]|0)+q}));
+  const old=J(S);S.ord.L.forEach((_,i)=>T.ordGive(i));const neu=J(S),b=Object.assign(base(old,neu),{dt:120});
+  const a=q(b);ok('Cấp '+lv+' giao hết '+S.ord.L.length+' đơn hàng (+'+(neu.coins-old.coins)+' xu, +'+(neu.tickets-old.tickets)+' vé): nhận',a.ok===1&&S.ord.done===S.ord.L.length,JSON.stringify(a).slice(0,120));
+  const n2=J(neu);n2.coins+=200000;const c=q(Object.assign({},b,{neu:n2}));ok('Cấp '+lv+' giao đơn kèm tự cộng 200.000 xu: bị từ chối',c.ok===0,c.why)}
 
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);
