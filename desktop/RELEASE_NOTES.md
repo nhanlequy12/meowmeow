@@ -1,6 +1,20 @@
-## Mèo Xu cho Windows, bản 1.2.31 (thử nghiệm)
+## Mèo Xu cho Windows, bản 1.2.32 (thử nghiệm)
 
 Bản app Windows của Mèo Xu, đăng dưới dạng Pre-release. Nó dành cho bạn bè của tác giả, chưa phải bản chính thức. Mèo Xu là game fan-made phi thương mại: các mèo hóa trang theo nhân vật anime, phim, meme dùng tên và hình tượng thuộc về chủ sở hữu của chúng, và game không liên kết hay được họ bảo trợ.
+
+### Có gì mới ở 1.2.32
+
+- **11 bé mèo mới, nhóm Nghề và phép thuật:** Bưu Tá, Lính Cứu Hỏa, Đầu Bếp Phở, Thợ Làm Bánh, Họa Sĩ, Ngư Dân, Bác Sĩ Thú Y, Thủ Thư (4★), cùng Phù Thủy Trà Sữa, Thần Đèn Lồng, Rồng Mây (5★, mỗi bé có màn xuất hiện riêng và một trang phục hiếm).
+- **Mèo con và mèo già trông khác nhau:** mèo con má hồng, mắt long lanh, lông tơ trên đầu; mèo già mõm và lông mày bạc, ria dài.
+- **Bốn điểm đến viễn chinh mới:** Ga tàu cũ (cấp 11), Đảo nhỏ (13), Đồi chè (15), Phố đèn đêm (17), mỗi nơi có tình huống giữa chuyến riêng.
+- **Sổ kỷ vật viễn chinh:** mỗi chuyến có thể nhặt về một kỷ vật của nơi vừa đi. Đủ bộ một nơi thì đi nơi đó được thêm 5% xu và nhận một món trang trí. Xem trong Sưu tập › Kỷ vật.
+- **Đơn hàng của hàng xóm (từ cấp 4):** mỗi ngày vài đơn nhờ rau vườn, cá, suất ăn; giao đủ thì nhận xu, đôi khi có vé.
+- **Sự kiện xuân hè:** Hội hoa xuân, Quốc tế Thiếu nhi, Tết Đoan Ngọ, Mùa hè biển, có nội thất và phụ kiện riêng.
+- **Thưởng trọn bộ nội thất:** phòng đặt đủ một bộ thì được thêm lợi ích.
+- **Dạy bé bỏ tật xấu:** bé từ 3 tim học đổi một tật xấu lấy một thói quen tốt.
+- **Đổi tường và sàn (từ cấp 6)** cho từng phòng.
+- **Mèo đi dạo trên thanh tác vụ (thử nghiệm, mặc định tắt):** bật trong Cài đặt › Ứng dụng. Khi thu nhỏ game, một bé đi qua lại trên thanh tác vụ; bấm bé để mở lại game.
+- Menu sắp xếp lại cho gọn, sửa nhiều lỗi nhỏ.
 
 ### Có gì mới ở 1.2.31
 
@@ -253,8 +267,8 @@ Cài bản 1.2.12 đè lên bản cũ hơn giữ nguyên tiến độ.
 
 | File | Dùng khi | Dung lượng |
 | --- | --- | --- |
-| `MeoXu-Setup-1.2.31.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,31 MB |
-| `MeoXu-1.2.31-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,51 MB |
+| `MeoXu-Setup-1.2.32.exe` | Muốn cài như app thường, có lối tắt Desktop và Start menu, gỡ qua Settings > Apps, tự cập nhật | 7,38 MB |
+| `MeoXu-1.2.32-portable.exe` | Muốn chạy luôn, không cài (cần WebView2 có sẵn) | 9,59 MB |
 
 Không chắc thì chọn bộ cài.
 
@@ -264,14 +278,14 @@ App chưa có chữ ký số, nên nên so mã SHA-256 để chắc file không 
 
 | File | SHA-256 |
 | --- | --- |
-| `MeoXu-Setup-1.2.31.exe` | `cf6b36bc12a01fafed891c526f1ca54853c9bf91120eed4dffd054907441b38c` |
-| `MeoXu-1.2.31-portable.exe` | `81fef720f997120eb89a7b4d7e0026f0fa9ff6d41553f5c90ed5f4bebee9c100` |
+| `MeoXu-Setup-1.2.32.exe` | `a179c060b38946166ff99df2cef075b3fe71aa17743062b79f2baa8d21f0ae09` |
+| `MeoXu-1.2.32-portable.exe` | `9a775f952a61de05b95a97d56124df361c83ab82ef65413ea09ff6483d5ccbdb` |
 
 Mở PowerShell trong thư mục đã tải và chạy:
 
 ```powershell
-Get-FileHash .\MeoXu-Setup-1.2.31.exe -Algorithm SHA256
-Get-FileHash .\MeoXu-1.2.31-portable.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-Setup-1.2.32.exe -Algorithm SHA256
+Get-FileHash .\MeoXu-1.2.32-portable.exe -Algorithm SHA256
 ```
 
 Chuỗi in ra phải trùng với bảng trên. Lệch một ký tự thì xóa file và tải lại.
