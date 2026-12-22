@@ -3,8 +3,8 @@
    Dùng đúng mã game (data.js, price.js, game.js, event.js...) để dựng bản lưu. Thoát mã 1 nếu có phần hỏng. */
 const fs=require('fs'),path=require('path'),cp=require('child_process');const R=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
-(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/garden.js','js/orders.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
-  `\n;globalThis.T={get S(){return S},TRAITS,STORY,fresh,newCat,SP,evSetDate,evSync,evShop,evBuy,evSt,ordSync,ordGive,ORD_IT,setNotify:f=>{notify=f}};`);
+(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/garden.js','js/orders.js','js/bond.js','js/train.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
+  `\n;globalThis.T={get S(){return S},TRAITS,STORY,fresh,newCat,SP,evSetDate,evSync,evShop,evBuy,evSt,ordSync,ordGive,ORD_IT,setNotify:f=>{notify=f},BOND,trnOpts,trnStart,trnCost,trnTick};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
 const J=o=>JSON.parse(JSON.stringify(o));
@@ -127,5 +127,24 @@ for(const lv of [6,18]){const S=reset(lv);S.story={ch:20};S.gd={inv:{grass:9,car
 {const S=reset(6),o=J(S),n=J(S);n.acc={own:{evngusac:1},n:{evngusac:1}};const a=q(base(o,n));ok('Tự thêm phụ kiện độc quyền không qua cửa hàng sự kiện: bị từ chối',a.ok===0,a.why);
  const n2=J(S);n2.cats[0].acc={b:'evphao'};const b=q(base(o,n2));ok('Tự đeo phụ kiện độc quyền: bị từ chối',b.ok===0,b.why);
  const o3=J(n2),n3=J(n2);const c=q(base(o3,n3));ok('Phụ kiện độc quyền đã có từ trước: vẫn nhận',c.ok===1,c.why);}
+// 9. dạy bé bỏ tật xấu (js/train.js): thuộc tính chỉ đổi theo mục mới của c.trh, đủ tim, đúng gợi ý, có trả học phí; c.trh không được xóa hay sửa
+{const S=reset(12);S.coins=50000;const c=S.cats[0];c.star=3;c.traits=['lazy','smart','grumpy'];c.bond=T.BOND.lv[3];const old=J(S);
+ const opt=T.trnOpts(c.uid,0,'grumpy',c.traits),r=T.trnStart(c.uid,'grumpy',opt[0]);const mid=J(T.S);
+ const B={budget:{c:0,x:5000}};
+ const a=q(Object.assign(base(old,mid),B));ok('Bắt đầu học (đã trừ học phí), quỹ xu bằng 0: nhận',!r.err&&a.ok===1,a.why);
+ const free=J(mid);free.coins=old.coins;const a2=q(Object.assign(base(old,free),B));ok('Bắt đầu học mà không trừ học phí: bị từ chối',a2.ok===0,a2.why);
+ c.tr2.end=Date.now()-1;T.trnTick();const done=J(T.S);
+ const b=q(Object.assign(base(mid,done),B));ok('Học xong (thuộc tính đổi theo trh): nhận',done.cats[0].trh.length===1&&b.ok===1,b.why);
+ const b2=q(Object.assign(base(old,done),B));ok('Bắt đầu và học xong giữa hai lần đồng bộ: nhận',b2.ok===1,b2.why);
+ const nopay=J(done);nopay.coins=old.coins;const b3=q(Object.assign(base(old,nopay),B));ok('Học xong giữa hai lần đồng bộ mà không trả học phí: bị từ chối',b3.ok===0,b3.why);
+ const self=J(old);self.cats[0].traits[2]=opt[0];const d=q(base(old,self));ok('Tự đổi thuộc tính không có trh: bị từ chối',d.ok===0,d.why);
+ const out=Object.keys(T.TRAITS).find(t=>T.TRAITS[t].k==='g'&&!opt.includes(t)&&!old.cats[0].traits.includes(t));
+ const wrong=J(done);wrong.cats[0].traits[2]=out;wrong.cats[0].trh[0].to=out;const e=q(Object.assign(base(mid,wrong),B));ok('Thuộc tính mới ngoài 3 gợi ý: bị từ chối',e.ok===0,e.why);
+ const low=J(done);low.cats[0].bond=T.BOND.lv[2];const f=q(Object.assign(base(mid,low),B));ok('Chưa đủ 3 tim mà học xong: bị từ chối',f.ok===0,f.why);
+ const del=J(done);delete del.cats[0].trh;const g=q(base(done,del));ok('Xóa lịch sử học (trh): bị từ chối',g.ok===0,g.why);
+ const edit=J(done);edit.cats[0].trh[0].at=1;const h=q(base(done,edit));ok('Sửa mục cũ trong trh: bị từ chối',h.ok===0,h.why);
+ const two=J(done),t2=T.trnOpts(c.uid,1,'lazy',two.cats[0].traits)[0];two.cats[0].traits[0]=t2;two.cats[0].trh.push({from:'lazy',to:t2,at:1});two.coins-=T.trnCost(c,1);
+ const i2=q(Object.assign(base(done,two),B));ok('Lần học thứ 2 khi mới 3 tim: bị từ chối',i2.ok===0,i2.why);
+ two.cats[0].bond=T.BOND.lv[4];const i3=q(Object.assign(base(done,two),B));ok('Lần học thứ 2 khi đủ 4 tim: nhận',i3.ok===1,i3.why);}
 
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);

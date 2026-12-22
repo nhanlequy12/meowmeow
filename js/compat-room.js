@@ -31,7 +31,7 @@ function cprKey(){
   let k=cur+'|'+S.level+'|'+cprMax()+'|'+DPR()+'|'+(FACE_OPEN['cpr-'+cur]?1:0)+(CPR.wopen[cur]?1:0)+'|'+Object.keys(S.rooms).length+'|'+Object.keys(S.seen||{}).length+'|',h=7;
   for(const i of S.items)if(i.room&&!i.broken)h=(h*33+i.iid*17+(CPR.RI[i.room]||0))>>>0;
   k+=h+'|';
-  for(const c of S.cats)k+=c.uid+':'+c.room+(onTrip(c.uid)?'a':'')+c.traits.length+c.name+';';
+  for(const c of S.cats)k+=c.uid+':'+c.room+(onTrip(c.uid)?'a':'')+c.traits.join()+c.name+';';
   // nhiệt độ từng phòng (quy tắc bộ lông × nhiệt độ, js/compat.js): chỉ cần biết phòng nằm ở khoảng nào so với các ngưỡng
   return k+'|'+CP.tempKey();
 }

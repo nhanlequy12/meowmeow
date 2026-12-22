@@ -15,8 +15,8 @@
 const fs=require('fs'),path=require('path'),readline=require('readline');
 const ROOT=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
-const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/roomup.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
-  '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,STORY:typeof STORY!="undefined"?STORY:[],visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,EVENTS,DAY,rupPrice,RUP};';
+const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/roomup.js','js/bond.js','js/train.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
+  '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,STORY:typeof STORY!="undefined"?STORY:[],visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,DAY,rupPrice,EVENTS,RUP,trnOk,trnCost,TRN};';
 // mã game in gì ra console cũng không được lẫn vào stdout: server.py ghép câu trả lời theo thứ tự dòng
 console.log=console.info=console.warn=(...a)=>console.error(...a);
 (0,eval)(src);
@@ -67,6 +67,9 @@ function bad(sv){
     if(!Array.isArray(c.traits)||c.traits.length>6||c.traits.some(t=>!own(TRAITS,t)))return 'Thuộc tính không hợp lệ';
     if(c.coat!=null&&!own(ALLCOAT,c.coat))return 'Màu lông không có trong game';
     if(c.vq!=null&&(typeof c.vq!=='string'||c.vq.length>16))return 'Dữ liệu bé nhận nuôi bị lỗi';
+    // dạy bé bỏ tật xấu (js/train.js)
+    if(c.trh!=null&&(!Array.isArray(c.trh)||c.trh.length>G.TRN.lv.length||c.trh.some(e=>!e||!own(TRAITS,e.from)||!own(TRAITS,e.to)||!Number.isFinite(e.at))))return 'Lịch sử dạy bé bị lỗi';
+    if(c.tr2!=null&&(typeof c.tr2!=='object'||!own(TRAITS,c.tr2.from)||!own(TRAITS,c.tr2.to)||!Number.isFinite(c.tr2.end)||!num(c.tr2.cost,0,1e7)))return 'Dữ liệu bé đang học bị lỗi';
     if(!num(c.full,0,100.5)||!num(c.en,0,100.5)||!num(c.hp,0,100.5))return 'Chỉ số mèo không hợp lệ';
     if((c.he!=null&&!num(c.he,0,100.5))||(c.wa!=null&&!num(c.wa,0,100.5))||(c.cf!=null&&!num(c.cf,0,100.5)))return 'Chỉ số sức khỏe, nước hoặc độ thoải mái không hợp lệ';
   }
@@ -133,6 +136,21 @@ function judge(o){
   // lúc game tự nâng cấp bản lưu (hồ sơ cũ trên máy chủ chưa có cờ): chỉ cho đổi đúng kiểu nâng cấp: thuộc tính đổi tối đa 1 và thêm, Goku, Naruto, Tanjiro 4★ lên 5★, Tanjiro được gán trang phục thường
   const MIG5=['v_goku','v_naruto','v_tanjiro'];
   const migOk=(p,c)=>mig&&p.sp===c.sp&&p.sex===c.sex&&((p.coat||'')===(c.coat||'')||(!p.coat&&c.coat===p.sp+'_0'))&&(p.star===c.star||(p.star===4&&c.star===5&&MIG5.includes(c.sp)))&&p.traits.filter(t=>!c.traits.includes(t)).length<=1&&c.traits.length<=p.traits.length+1; // nâng cấp chỉ đổi hoặc thêm đúng một thuộc tính
+  // dạy bé bỏ tật xấu (js/train.js): thuộc tính chỉ được đổi theo mục mới của c.trh; c.trh chỉ được thêm; học phí lúc bắt đầu học được cộng lại vào needC
+  let trnSpent=0,trnBack=0;
+  for(const c of N.cats){const p=om.get(c.uid);if(!p)continue;
+    const oh=Array.isArray(p.trh)?p.trh:[],nh=c.trh==null?[]:c.trh,nm1='Bé "'+String(c.name).slice(0,16)+'"';
+    if(nh.length<oh.length||oh.some((e,i)=>JSON.stringify(e)!==JSON.stringify(nh[i])))return {ok:0,why:'Lịch sử học của '+nm1.replace('Bé','bé')+' bị sửa'};
+    const tr=p.traits.slice();let pend=p.tr2&&typeof p.tr2==='object'?p.tr2:null;
+    for(let i=oh.length;i<nh.length;i++){const e=nh[i];
+      if(!G.trnOk(c,i,e.from,e.to,tr))return {ok:0,why:nm1+' học thuộc tính không hợp lệ'};
+      tr[tr.indexOf(e.from)]=e.to;
+      if(pend&&pend.from===e.from&&pend.to===e.to)pend=null;else trnSpent+=G.trnCost(c,i)}  // không có tr2 ở O: bắt đầu và học xong giữa hai lần đồng bộ
+    if(c.tr2&&!(p.tr2&&p.tr2.from===c.tr2.from&&p.tr2.to===c.tr2.to&&p.tr2.end===c.tr2.end)){
+      if(!G.trnOk(c,nh.length,c.tr2.from,c.tr2.to,tr)||c.tr2.cost!==G.trnCost(c,nh.length))return {ok:0,why:nm1+' học thuộc tính không hợp lệ'};
+      trnSpent+=c.tr2.cost}
+    else if(pend&&!c.tr2)trnBack+=+pend.cost||0;   // học xong mà thuộc tính đã khác: game trả lại học phí
+    if(nh.length>oh.length)p.traits=tr}
   for(const c of N.cats){const p=om.get(c.uid);if(p&&((!sameCat(p,c)&&!migOk(p,c))||(p.born||0)!==(c.born||0)||(p.q||0)!==(c.q||0)||(p.vq||'')!==(c.vq||'')))return {ok:0,why:'Mèo "'+String(c.name).slice(0,16)+'" bị đổi giống, sao, màu, giới tính hoặc thuộc tính'}}
   // mèo mới: gacha thì phải khớp kết quả chạy lại; ngoài gacha chỉ có quà quản trị viên và bé khởi đầu
   const gifts=(gift.cats||[]).slice();let starter=tutOpen&&O.cats.length===0?1:0,nfree=0,vnew=0;
@@ -231,7 +249,7 @@ function judge(o){
   const known=evv+storyVal+gCoins+TICKET_COST*gTks+GACHA_COST*nfree+refund+newRooms*(FURN.bowl.price+water)+wxMig*water+tutBonus+wxGift+pwGift+medGift;
   const lv=Math.min(O.level,MAX_LV),hr=Math.max(0,o.dt)/3600;
   let bc=Math.min(CAP_C(lv),(o.budget&&o.budget.c!=null?o.budget.c:CAP_C(lv))+RATE_C(lv)*hr);
-  const needC=valN-valO+GACHA_COST*deaths.length-known;
+  const needC=valN-valO+GACHA_COST*deaths.length-known+trnSpent-trnBack;
   if(!(needC<=bc+1))return {ok:0,why:'Xu tăng nhanh bất thường'};
   bc-=Math.max(0,needC);
   let bx=Math.min(CAP_X(lv),(o.budget&&o.budget.x!=null?o.budget.x:CAP_X(lv))+RATE_X(lv)*hr);

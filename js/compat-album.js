@@ -32,7 +32,7 @@ const cpaTag=(lv,text,tip,mb,pre)=>'<span class="cpa-tg'+(mb?' cpa-mb':'')+'" ta
 // các lần vẽ lại tab (chọn nhiều, đổi lọc phòng) không phải tính lại cho 150 bé
 let CPA_MF={key:'',m:{}};
 function cpaMisfits(){
-  const key=Object.keys(S.rooms).join()+'|'+CP.tempKey()+'|'+S.cats.map(c=>c.uid+c.room+(onTrip(c.uid)?'!':'')+c.traits.length).join()+'|'+S.items.map(i=>i.fid+(i.room||'')+(i.broken?'!':'')).join();
+  const key=Object.keys(S.rooms).join()+'|'+CP.tempKey()+'|'+S.cats.map(c=>c.uid+c.room+(onTrip(c.uid)?'!':'')+c.traits.join()).join()+'|'+S.items.map(i=>i.fid+(i.room||'')+(i.broken?'!':'')).join();
   if(key!==CPA_MF.key){const m={};S.cats.forEach(c=>{m[c.uid]=CP.misfit(c)});CPA_MF={key,m}}
   return CPA_MF.m;
 }
