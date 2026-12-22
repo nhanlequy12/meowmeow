@@ -26,7 +26,7 @@ achSer('care','hpall',()=>S.cats.length>=10&&S.cats.reduce((a,c)=>a+c.hp,0)/S.ca
 achSer('care','kit',()=>S.cats.some(c=>ageStage(c)===0)?1:0,()=>'Nuôi một bé mèo con.',[[1,0,'Mèo con nhà mình']]);
 achSer('care','old',()=>S.cats.some(c=>ageStage(c)===2)?1:0,()=>'Có một bé mèo già trong nhà.',[[1,1,'Bạn già']]);
 // --- Gacha và sưu tập ---
-const allSp=()=>BREEDS;   // mèo nhân vật (VARIANTS) đang khóa, gacha không ra: không tính vào thành tựu, không hiện ở tab Thành tựu
+const allSp=()=>BREEDS.concat(OGS);   // mèo nhân vật (VARIANTS) đang khóa, gacha không ra: không tính vào thành tựu; mèo tự sáng tác (OGS) thì tính
 achSer('coll','gacha',stv('gacha'),n=>'Quay gacha '+fN(n)+' lượt.',[[1,0,'Hộp quà đầu tiên'],[10,0,'Ghiền quay'],[50,1,'Tay quay cứng'],[200,2,'Nghiện gacha'],[500,2,'Máy mở hộp quà'],[1000,3,'Vua gacha']]);
 achSer('coll','cats',()=>S.cats.length,n=>'Nuôi cùng lúc '+n+' bé.',[[5,0,'Năm bé một nhà'],[20,1,'Nhà đông vui'],[50,2,'Trại mèo'],[100,3,'Vương quốc mèo'],[150,3,'Đế chế lông xù']]);
 achSer('coll','breed',()=>BREEDS.filter(b=>S.seen[b.id]).length,n=>n>=BREEDS.length?'Gặp đủ mọi giống mèo thật.':'Gặp '+n+' giống mèo thật.',[[10,0,'Nhà sưu tầm'],[30,1,'Bách khoa giống mèo'],[60,2,'Chuyên gia giống'],[BREEDS.length,3,'Đủ mọi giống thật']]);
