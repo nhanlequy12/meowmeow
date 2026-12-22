@@ -22,22 +22,22 @@ const HEART_EVENTS = [
         sub: 'Vì sao Xoài luôn ngồi đợi ngay góc nắng trước hiên mỗi buổi sáng.',
         intro: [
           ['nar', 'Nắng sớm trải dài qua bậc thềm gỗ nhà bà. Xoài nằm vắt đuôi trên viên gạch ấm nhất, thấy bạn bước ra liền vội dịch sang một bên nửa gang.'],
-          ['xoai', 'Này chủ nhà, đứng ngẩn ra đó làm gì? Chỗ gạch này nắng dịu lắm, tớ chỉ tình cờ để trống cho bạn ngồi uống trà thôi đấy nhé!'],
-          ['xoai', 'Thật ra suốt một năm ngôi nhà khóa cửa, sáng nào tớ cũng ra đây đếm tiếng bước chân ngoài ngõ. Nghe ai đi lướt qua là tai tớ lại cụp xuống một chút.'],
-          ['xoai', 'Tới hôm bạn lóng ngóng vấp bậc thềm rồi chia cho tớ miếng cá khô đầu tiên… tớ mới biết bậc thềm này cuối cùng lại có chủ rồi.'],
+          ['xoai', 'Ê, đứng ngẩn ra đó làm gì? Chỗ gạch nắng này tớ để trống tình cờ thôi, ngồi đi.'],
+          ['xoai', 'Một năm nhà khóa cửa, sáng nào tớ cũng ra đây nghe bước chân ngoài ngõ. Ai cũng đi ngang qua. *tai cụp xuống*'],
+          ['xoai', 'Rồi bạn tới, vấp ngay bậc này, xong chia tớ miếng cá khô. Hừm. Từ hôm đó bậc thềm có chủ.'],
         ],
         choice: {
           opts: [
-            ['“Từ giờ sáng nào mình cũng ngồi uống trà ở bậc thềm này với Xoài nhé.”', 'Hừm… nói được là phải giữ lời đấy! Để tớ canh sẵn chỗ nắng đẹp nhất cho bạn mỗi sáng luôn. (Đuôi Xoài vẫy khẽ hai nhịp.)'],
-            ['“Cảm ơn Xoài đã giữ gìn ngôi nhà này suốt thời gian qua.”', 'Có gì to tát đâu, nhà của bà cũng là nhà của tớ mà… Nhưng nghe bạn nói thế, tớ thấy ấm bụng hơn cả ăn hai bát cá nục đấy!'],
+            ['“Từ giờ sáng nào mình cũng ngồi uống trà ở bậc thềm này với Xoài nhé.”', 'Hừm… nói là phải giữ lời đấy. Sáng mai tớ ra giữ chỗ nắng trước. *vẫy đuôi hai nhịp*'],
+            ['“Cảm ơn Xoài đã giữ gìn ngôi nhà này suốt thời gian qua.”', 'Có gì to tát đâu, nhà bà cũng là nhà tớ. Nhưng câu đó… nghe được hơn hai bát cá nục.'],
           ],
         },
         outro: [
-          ['xoai', 'Thôi đừng nhìn tớ cười nữa! Vào nhà kiểm tra bát cơm với tụi nhỏ đi — tớ đi ngay sau lưng bạn đây.'],
+          ['xoai', 'Thôi đừng nhìn tớ cười nữa! Vào xem bát cơm tụi nhỏ đi, tớ đi ngay sau lưng.'],
         ],
         keepsake: {
           title: 'Lời nhắn góc thềm nắng',
-          quote: '“Tớ luôn chừa nửa viên gạch ấm nhất trước hiên cho bạn — chỉ cần nghe tiếng bước chân quen là đủ thấy bình yên.”',
+          quote: '“Nửa viên gạch ấm nhất trước hiên là của bạn. Đừng có ngồi lấn sang phần tớ.”',
         },
       },
       {
@@ -47,14 +47,14 @@ const HEART_EVENTS = [
         sub: 'Bí mật đằng sau dải băng đô đỏ Xoài luôn buộc trước mỗi trận chiến.',
         intro: [
           ['nar', 'Đêm khuya trên hiên gió mát, Xoài đang cẩn thận gấp phẳng dải băng đô đỏ đặt bên cạnh hộp trà thiếc đã bạc màu của bà.'],
-          ['xoai', 'Bạn chưa ngủ à? Lại đây xem này — mép vải băng đô của tớ hơi sờn rồi, nhưng tớ không nỡ vứt đâu.'],
-          ['xoai', 'Hồi xưa tớ sợ nhất là những lời tạm biệt. Tớ từng nghĩ nếu mình tỏ ra cứng cỏi, không quá thân với ai, thì lúc ai đó rời đi sẽ đỡ buồn hơn.'],
-          ['xoai', 'Vậy mà từ ngày cùng bạn chạy qua đầu ngõ, cống ngầm rồi bến cảng đêm trăng… tớ nhận ra sợ mất mát không đáng sợ bằng việc chẳng có ai để bảo vệ.'],
+          ['xoai', 'Chưa ngủ à? Lại đây xem, mép băng đô của tớ sờn rồi. Nhưng đừng hòng tớ vứt.'],
+          ['xoai', 'Hồi trước tớ ghét nhất lúc ai đó xách đồ đi. Nên tớ không thân ai, cho đỡ phải tiễn.'],
+          ['xoai', 'Rồi chạy theo bạn qua đầu ngõ, cống ngầm, bến cảng đêm trăng… giờ tớ có cả đám phải trông. Hừm, mệt.'],
         ],
         choice: {
           opts: [
-            ['“Mình khâu viền lại chiếc băng đô này cùng Xoài nhé — không ai đi đâu cả.”', 'Được bạn khâu giúp thì chắc chắn bền thêm mười năm nữa! Tớ hứa sẽ mang nó bên mình đi tới tận cuối hành trình cùng bạn.'],
-            ['“Xoài là đội trưởng tuyệt vời nhất mà mình từng gặp.”', 'Ê ê, khen nhỏ thôi kẻo Mun với Mây nghe thấy lại trêu tớ đỏ tai bây giờ! Nhưng… tớ cũng thấy may mắn vì có bạn làm chủ nhà của tớ.'],
+            ['“Mình khâu lại viền băng đô với Xoài nhé. Không ai đi đâu cả.”', 'Bạn khâu thì chắc bền thêm mười năm. Sờn chỗ nào nữa thì bạn khâu tiếp, nghe chưa.'],
+            ['“Xoài là đội trưởng giỏi nhất mình từng gặp đấy.”', 'Ê ê, nói nhỏ thôi, Mun với Mây nghe là trêu tớ cả tuần! *tai đỏ lên* …Chủ nhà như bạn cũng tạm được.'],
           ],
         },
         outro: [
@@ -62,24 +62,24 @@ const HEART_EVENTS = [
         ],
         keepsake: {
           title: 'Dải ruy-băng hộp trà của bà',
-          quote: '“Có bạn đứng cạnh bên, tớ chẳng còn sợ những buổi sáng phải nói lời chia tay nữa.”',
+          quote: '“Băng đô sờn thì mang ra đây. Tớ không vứt, bạn cũng đừng vứt.”',
         },
       },
       {
         lv: 31,
         ch: 29,
         title: 'Lời hứa dưới ngọn đèn vàng năm mươi năm',
-        sub: 'Tập 3 · Lời Hứa Trọn Đời — Tiếp nối sợi dây gắn kết từ Đêm Tuyết Đầu Tiên.',
+        sub: 'Tập 3 · Năm mươi năm sau Đêm Tuyết Đầu Tiên.',
         intro: [
           ['nar', 'Ngoài sân tuyết đầu mùa lất phất rơi qua quầng sáng vàng ấm. Xoài đặt bức ảnh cụ tổ đứng bên bà năm hai mươi tuổi xuống cạnh ấm trà hoa cúc, rồi ngước đôi mắt ánh mật ong nhìn bạn.'],
-          ['xoai', 'Chủ nhà này… suốt mấy ngày nay tớ cứ nhìn mãi bức ảnh Đêm Tuyết Đầu Tiên. Năm mươi năm trước cụ tổ của tớ gặp bà ở đúng bậc thềm gỗ này, còn bây giờ thì tới lượt tớ gặp bạn.'],
-          ['xoai', 'Hồi đầu tớ cứ nghĩ mình chỉ cần gác cổng, trông nhà cho bà tới khi bà về là xong nhiệm vụ. Tớ chưa từng nghĩ mình sẽ gắn bó với một người đến mức chỉ nghe tiếng chìa khóa ngoài cổng đã thấy tim rộn ràng.'],
-          ['xoai', 'Dù sau này mùa xuân hoa nở, mùa hạ giông về hay năm mươi mùa tuyết nữa có rơi xuống mái ngói này… tớ chỉ muốn được chạy ra đón bạn đầu tiên mỗi ngày, suốt cả đời luôn.'],
+          ['xoai', 'Cụ tổ tớ gặp bà ở đúng bậc thềm này, năm mươi năm trước. Giờ tới lượt tớ, gặp bạn. *liếc tấm ảnh*'],
+          ['xoai', 'Hồi đầu tớ tưởng gác cổng tới lúc bà về là xong việc. Ai ngờ giờ nghe tiếng chìa khóa ngoài cổng là tớ chạy ra trước cả đám.'],
+          ['xoai', 'Mùa nào thì mùa, tuyết rơi thêm năm mươi lần nữa cũng vậy. Bạn về là tớ ra cổng đầu tiên.'],
         ],
         choice: {
           opts: [
-            ['“Mình cũng hứa: mỗi ngày về nhà, người đầu tiên mình gọi tên sẽ luôn là Xoài.”', 'Hừm… bạn nói thế làm mắt tớ cay xè rồi đấy nhé! Nào, chạm tay vào đệm chân tớ đóng dấu lời thề trọn đời đi — cấm ai được quên đấy!'],
-            ['“Ngọn đèn vàng này thuộc về cả hai đứa mình, sẽ chẳng bao giờ tắt đâu Xoài ơi.”', 'Nghe bạn nói vậy tớ thấy ấm hơn cả nằm cạnh bếp lửa! Tớ lấy danh dự Đội trưởng băng đô đỏ thề sẽ ở bên bạn mãi mãi!'],
+            ['“Mình cũng hứa: mỗi ngày về nhà, người đầu tiên mình gọi tên sẽ luôn là Xoài.”', 'Hừm… mắt tớ cay vì gió thôi. Đây, đóng dấu đệm chân vào, ai quên là bị cắn.'],
+            ['“Đèn vàng này là của hai đứa mình. Mình không để nó tắt đâu.”', 'Hừm. Vậy tớ trực ở đây, ai đuổi cũng không đi. Đội trưởng băng đô đỏ nói là làm.'],
           ],
         },
         outro: [
@@ -88,7 +88,7 @@ const HEART_EVENTS = [
         pledge: 'Huy hiệu Lời Hứa Trọn Đời · Đội Trưởng Đèn Vàng',
         keepsake: {
           title: 'Lời thề bậc thềm năm mươi năm',
-          quote: '“Từ thế hệ của bà đến hôm nay và mãi về sau, chỉ cần bạn mở cửa bước vào là tớ vẫn ngồi ngay góc nắng ấm nhất chờ bạn.”',
+          quote: '“Cửa mở là thấy tớ ở góc nắng. Bạn về muộn thì tớ càu nhàu, nhớ đấy.”',
         },
       },
     ],
@@ -106,8 +106,8 @@ const HEART_EVENTS = [
         sub: 'Thói quen lặng lẽ bên chiếc đài cát-sét cũ của chú mèo đen cuối ngõ.',
         intro: [
           ['nar', 'Sương sớm còn giăng nhẹ trên mái ngói. Mun ngồi thẳng lưng cạnh chiếc đài cát-sét cũ, đôi mắt màu hổ phách nhìn xa xăm ra đầu ngõ.'],
-          ['mun', 'Chủ nhà dậy sớm thế. Ngồi xuống đi — gió đông nam vừa thổi qua mái hiên, hôm nay trời sẽ có nắng nhẹ tới tận chiều.'],
-          ['mun', 'Ngày trước tôi hay ngồi nghe bản tin thời tiết cùng bà từ bậu cửa sổ. Tôi chẳng chịu để ai bế bao giờ, nhưng nếu thiếu tiếng đài rè rè buổi sáng lại thấy trống trải.'],
+          ['mun', '… Ngồi đi. Gió đông nam vừa qua mái hiên, nắng nhẹ tới chiều.'],
+          ['mun', 'Hồi trước sáng nào tôi cũng ngồi bậu cửa nghe đài với bà. Tôi không cho ai bế, nhưng thiếu tiếng rè rè đó thì không ngủ trưa được.'],
           ['mun', 'Biết trước khi nào mưa xuống, khi nào gió lạnh về… thì mới kịp nhắc cả nhà khép cửa, kéo chăn cho lũ nhỏ chứ.'],
         ],
         choice: {
@@ -117,11 +117,11 @@ const HEART_EVENTS = [
           ],
         },
         outro: [
-          ['mun', 'Đi thôi, mặt trời sắp lên qua ngọn tre rồi. Hôm nay con ngõ yên bình lắm.'],
+          ['mun', 'Đi thôi, nắng sắp qua ngọn tre rồi. Hôm nay ngõ không có gì lạ.'],
         ],
         keepsake: {
           title: 'Ghi chép gió đông nam',
-          quote: '“Tôi không giỏi nói lời ngọt ngào, nhưng tôi thuộc hết mọi cơn gió để luôn về báo trước cho ngôi nhà này.”',
+          quote: '“… Gió đổi chiều thì tôi về báo. Chủ nhà nhớ khép cửa sổ.”',
         },
       },
       {
@@ -131,14 +131,14 @@ const HEART_EVENTS = [
         sub: 'Cuộc trò chuyện yên tĩnh trên mái ngói khi ánh đèn vàng sáng trở lại.',
         intro: [
           ['nar', 'Cơn mưa rào vừa tạnh, mặt ngói ướt phản chiếu ánh vàng dịu từ ngọn đèn bão trước hiên. Mun khẽ vẫy đuôi mời bạn nhìn xuống khoảng sân lấp lánh nước.'],
-          ['mun', 'Trước đây tôi thích bóng tối vì trong bóng tối chẳng ai để ý nếu mình biến mất. Đi không tiếng động, rời đi cũng không làm phiền ai.'],
-          ['mun', 'Thế nhưng đêm trận cống ngầm, khi tôi quay đầu lại và thấy ánh đèn cùng tiếng gọi của bạn… tôi mới giật mình nhận ra có người thật sự đang đếm xem tôi đã về đủ chưa.'],
-          ['mun', 'Ánh đèn vàng trước hiên bây giờ sáng tới tận cuối ngõ. Dù tôi đi tuần xa cỡ nào, quay lưng lại là thấy ngay đường về.'],
+          ['mun', 'Trước tôi thích bóng tối. Biến mất trong đó thì không ai để ý, cũng không phiền ai.'],
+          ['mun', 'Đêm ở cống ngầm, tôi quay lại thì thấy đèn, nghe chủ nhà gọi tên. … Có người đứng đếm xem tôi về chưa.'],
+          ['mun', 'Giờ đèn trước hiên sáng tới cuối ngõ. Đi tuần xa mấy, quay lại là thấy.'],
         ],
         choice: {
           opts: [
-            ['“Đừng bao giờ nghĩ chuyện biến mất nữa — thiếu Mun là nhà mình thiếu hẳn một mảnh ghép.”', '… Chủ nhà nói thẳng quá làm tôi chẳng biết giấu vẻ lúng túng đi đâu. Được rồi, tôi sẽ luôn quay về trước giờ tắt đèn.'],
-            ['“Cảm ơn Mun đã luôn là người gác đêm vững chắc của tụi mình.”', 'Chừng nào ngọn đèn vàng kia còn sáng, tôi còn đứng trên mái ngói này giữ bình yên cho cả nhà.'],
+            ['“Đừng nghĩ chuyện biến mất nữa. Thiếu Mun là nhà mình hụt một chỗ.”', '… Chủ nhà nói thẳng quá. *quay mặt đi* Được rồi, tôi về trước giờ tắt đèn.'],
+            ['“Đêm nào cũng có Mun gác, mình ngủ ngon lắm.”', '… Đèn kia còn sáng thì tôi còn ngồi trên mái. Chủ nhà cứ ngủ.'],
           ],
         },
         outro: [
@@ -146,24 +146,24 @@ const HEART_EVENTS = [
         ],
         keepsake: {
           title: 'Ánh hổ phách trên mái ngói',
-          quote: '“Trong bóng đêm dài nhất, chỉ cần biết có người đang đợi mình về ăn cơm là đủ dũng khí đi qua mọi cơn bão.”',
+          quote: '“… Có người chờ về ăn cơm thì đi mưa cũng nhanh chân hơn.”',
         },
       },
       {
         lv: 22,
         ch: 20,
         title: 'Chiếc chuông bạc nhỏ cho người gác đêm',
-        sub: 'Tập 3 · Lời Hứa Trọn Đời — Khi bóng đen im lặng chọn bước song hành dưới ánh đèn.',
+        sub: 'Tập 3 · Người gác đêm chịu đeo chuông.',
         intro: [
           ['nar', 'Đêm trăng tròn yên ả trên sân thượng lộng gió. Mun lấy từ dưới viên ngói góc mái ra một sợi dây đỏ buộc chiếc chuông bạc tí hon, đặt nhẹ trước mũi giày bạn.'],
-          ['mun', 'Trước đây tôi ghét nhất là đeo chuông, vì trinh sát bóng đêm mà phát ra tiếng động thì còn gì là bí mật nữa.'],
-          ['mun', 'Nhưng dạo gần đây tôi nhận ra: mỗi lần tôi đi tuần về khuya, chủ nhà hay thức chờ nghe xem tôi đã nhảy xuống hiên chưa. Nếu tôi đi êm quá, bạn lại phải thấp thỏm nhìn ra cửa sổ.'],
-          ['mun', 'Chủ nhà đeo chiếc chuông nhỏ này vào vòng cổ cho tôi được không? Từ giờ chỉ cần nghe tiếng “keng” rất khẽ ngoài cửa, bạn cứ yên tâm ngủ ngon nhé — tôi đã về nhà rồi.'],
+          ['mun', 'Trước giờ tôi ghét đeo chuông. Đi đêm mà kêu leng keng thì trinh sát cái gì.'],
+          ['mun', 'Nhưng đêm nào tôi về khuya, chủ nhà cũng thức nghe xem tôi nhảy xuống hiên chưa. Tôi đi êm quá thì chủ nhà lại ngó cửa sổ.'],
+          ['mun', '… Đeo cái chuông này cho tôi. Nghe keng một tiếng ngoài cửa là tôi về rồi, chủ nhà ngủ đi.'],
         ],
         choice: {
           opts: [
-            ['Nhẹ nhàng buộc sợi dây chuông cho Mun: “Nghe tiếng chuông là mình biết bình yên rồi.”', '… *khẽ nheo mắt mỉm cười* … Tiếng chuông này tôi chỉ để dành cho một mình ngôi nhà này nghe thôi. Cảm ơn bạn vì đã luôn chờ tôi.'],
-            ['“Từ nay dù mưa hay nắng, mình sẽ luôn để dành một góc ấm cạnh cửa sổ cho Mun.”', 'Vậy tôi hứa sẽ không bao giờ lặng lẽ biến mất nữa. Đời này, bước chân đi tuần nào của tôi cũng sẽ quay về đúng bậu cửa có bạn.'],
+            ['Buộc sợi dây chuông cho Mun: “Từ giờ nghe keng là mình đi ngủ.”', '… *nheo mắt* Cái chuông này chỉ kêu ở cửa nhà này thôi. Đừng bắt tôi đeo đi chợ.'],
+            ['“Góc cạnh cửa sổ từ nay là của Mun, mưa hay nắng cũng vậy.”', '… Vậy tôi không biến mất nữa. Đi tuần xong là về cái bậu đó.'],
           ],
         },
         outro: [
@@ -172,7 +172,7 @@ const HEART_EVENTS = [
         pledge: 'Huy hiệu Lời Hứa Trọn Đời · Người Gác Đêm Bình An',
         keepsake: {
           title: 'Tiếng chuông bạc dưới hiên trăng',
-          quote: '“Tôi chẳng cần ẩn mình trong bóng tối nữa — bởi vì có người đang lắng nghe từng nhịp chân tôi trở về.”',
+          quote: '“… Keng một tiếng là tôi về. Không cần ra mở cửa.”',
         },
       },
     ],
@@ -190,39 +190,39 @@ const HEART_EVENTS = [
         sub: 'Những câu chuyện nhỏ được bà khâu vào từng ô vải mềm.',
         intro: [
           ['nar', 'Buổi chiều trong phòng khách thơm mùi hoa cúc khô. Mây đang dùng đệm chân vỗ nhẹ lên từng ô vải nhiều màu của tấm chăn vá.'],
-          ['may', 'Chủ nhà lại đây sờ thử góc vải ca-rô này xem ạ — mềm lắm đúng không? Bà kể đó là mảnh áo sơ mi cũ của ông, còn ô hoa nhí kế bên là chiếc váy bà hay mặc mỗi mùa hạ.'],
-          ['may', 'Em hay lo mình không chạy nhanh bằng Xoài hay tinh mắt bằng Mun. Đôi khi em sợ mình chẳng giúp được gì nhiều khi nhà có chuyện.'],
-          ['may', 'Nhưng bà bảo người giữ hơi ấm cho tổ cũng quan trọng hệt như người đứng ngoài cản gió vậy ạ.'],
+          ['may', 'Chủ nhà sờ thử góc ca-rô này xem ạ, áo sơ mi cũ của ông đó. Ô hoa nhí kế bên là váy hè của bà ạ.'],
+          ['may', 'Em chạy không nhanh bằng Xoài, mắt không tinh bằng Mun. Nhà có chuyện là em chỉ biết đứng lo thôi ạ.'],
+          ['may', 'Bà bảo nhà nào cũng cần một đứa ở trong canh nồi súp, cho mấy đứa ngoài kia về có cái ăn ạ.'],
         ],
         choice: {
           opts: [
-            ['“Không có sự dịu dàng của Mây thì cả nhà chẳng bao giờ ấm cúng thế này đâu.”', 'Thật không ạ…? Nghe chủ nhà nói vậy em thấy nhẹ lòng quá! Em sẽ chăm phơi chăn thơm nắng mỗi tuần cho cả nhà luôn!'],
-            ['“Mình cùng giữ truyền thống thêm những mảnh vải kỷ niệm mới vào tấm chăn nhé.”', 'Vâng ạ! Mai mốt mình khâu thêm một góc vải màu vàng đèn bão để nhớ ngày chủ nhà về với tụi em nha!'],
+            ['“Không có Mây thì nhà mình toàn chăn lạnh với nồi nguội.”', 'Thật không ạ…? Vậy tuần nào em cũng đem chăn ra phơi nắng ạ.'],
+            ['“Mình vá thêm vải mới vào tấm chăn này nữa nhé.”', 'Vâng ạ. Em để dành một góc vải màu vàng đèn bão, khâu vào đúng ngày chủ nhà về ạ.'],
           ],
         },
         outro: [
-          ['may', 'Em vừa pha sẵn một tách trà hoa cúc ấm trên bàn đó ạ. Chủ nhà nghỉ tay một lát rồi hẵng tiếp tục công việc nhé!'],
+          ['may', 'Trà hoa cúc em để trên bàn đó ạ, còn nóng. Chủ nhà nghỉ tay uống đã.'],
         ],
         keepsake: {
           title: 'Túi hương hoa cúc khô',
-          quote: '“Mỗi mũi kim nhỏ đều gói một lời chúc ngủ ngon — chỉ mong ai về tới cửa cũng chạm ngay vào hơi ấm.”',
+          quote: '“Chăn em vá xong rồi đó ạ. Ai về khuya thì kéo lên tới cằm nhé.”',
         },
       },
       {
         lv: 14,
         ch: 13,
         title: 'Tám chiếc khăn cổ may mắn',
-        sub: 'Ánh đèn dầu khuya và giỏ len đầy ắp yêu thương của Mây.',
+        sub: 'Ánh đèn dầu khuya và giỏ len đầy ắp của Mây.',
         intro: [
           ['nar', 'Gần nửa đêm, trong góc phòng vẫn còn một đốm đèn nhỏ sáng dịu. Mây đang nắn nót thắt nốt nút chỉ cuối cùng cho chiếc khăn cổ màu kem.'],
           ['may', 'Ôi, chủ nhà làm em giật mình! Em định sáng mai mới đem tặng bất ngờ cho mọi người cơ…'],
-          ['may', 'Mỗi lần thấy anh Xoài, anh Nghệ hay chủ nhà chuẩn bị đối mặt với bọn ác nhân, tim em cứ đập thình thịch. Em không biết bắn súng cá, chỉ biết đan cho từng người một chiếc khăn thật ấm.'],
-          ['may', 'Em nghĩ nếu ai cũng mang theo mùi hương quen thuộc của ngôi nhà bên cổ, thì đi xa tới đâu cũng sẽ nhớ đường bình an trở về.'],
+          ['may', 'Lần nào mọi người đi đánh bọn xấu, em ở nhà tim đập thình thịch ạ. Em không biết bắn súng cá, nên em đan khăn.'],
+          ['may', 'Khăn có mùi nhà mình ạ. Đi xa mà ngửi thấy là nhớ đường về.'],
         ],
         choice: {
           opts: [
-            ['“Chiếc khăn của Mây chính là lá bùa hộ mệnh mạnh nhất của cả đội đó.”', 'Chủ nhà làm em rưng rưng rồi nè… Riêng chiếc màu vàng nắng này em đan dày hơn một chút dành riêng cho chủ nhà đấy ạ!'],
-            ['“Để mình phụ Mây cuộn nốt cuộn len này rồi cả hai cùng đi ngủ sớm nhé.”', 'Dạ! Có chủ nhà ngồi cuộn len cùng, tự nhiên em thấy đêm nay êm dịu hơn hẳn luôn.'],
+            ['“Chiếc khăn của Mây chính là lá bùa hộ mệnh mạnh nhất của cả đội đó.”', 'Chủ nhà nói vậy em đỏ cả mũi rồi… Cái màu vàng nắng này em đan dày hơn, của chủ nhà đó ạ.'],
+            ['“Để mình phụ Mây cuộn nốt cuộn len này rồi cả hai cùng đi ngủ sớm nhé.”', 'Dạ. Chủ nhà cuộn hộ thì em đan nhanh gấp đôi ạ.'],
           ],
         },
         outro: [
@@ -230,24 +230,24 @@ const HEART_EVENTS = [
         ],
         keepsake: {
           title: 'Cuộn len vàng nắng',
-          quote: '“Dù ngoài kia có gió lớn cỡ nào, chỉ cần quay về đây là luôn có một bát súp nóng và chiếc khăn ấm chờ sẵn.”',
+          quote: '“Súp em để phần trên bếp, khăn treo cạnh cửa. Ai về cũng có ạ.”',
         },
       },
       {
         lv: 23,
         ch: 21,
         title: 'Ô vải thêu ánh đèn ở góc tấm chăn vá',
-        sub: 'Tập 3 · Lời Hứa Trọn Đời — Mũi kim dịu dàng khâu trọn bốn mùa ấm áp.',
+        sub: 'Tập 3 · Ô vải thứ mười ba của tấm chăn vá.',
         intro: [
           ['nar', 'Chiều muộn nắng nghiêng qua khung cửa gỗ. Mây trải rộng tấm chăn vá của bà trên thảm, chỉ tay vào một ô vải vàng mật ong mới tinh thêu hình ngọn đèn bão nhỏ xíu ở chính giữa.'],
-          ['may', 'Chủ nhà nhìn nè… em đã hoàn thành ô vải thứ mười ba mà hồi trước hai đứa mình từng nhắc tới rồi đấy ạ!'],
-          ['may', 'Mỗi mũi chỉ vàng này em đều khâu thật chậm, vừa khâu vừa nhớ tới lúc cả nhà cùng trú mưa, lúc đi biển Đảo Mèo, và cả những buổi chiều bình thường chỉ ngồi uống trà hoa cúc cùng nhau.'],
-          ['may', 'Em không giỏi nói những lời lớn lao đâu, nhưng em hứa suốt bốn mùa sau này, dù chủ nhà đi đâu mệt mỏi cỡ nào, về tới đây luôn có một góc chăn thơm nắng và vòng tay ấm áp của em chờ sẵn ạ.'],
+          ['may', 'Chủ nhà nhìn nè… ô vải thứ mười ba mình nói hồi trước, em khâu xong rồi ạ.'],
+          ['may', 'Em khâu chậm lắm, vừa khâu vừa nhớ hôm cả nhà trú mưa, hôm ra Đảo Mèo. Với mấy buổi chiều uống trà hoa cúc nữa ạ.'],
+          ['may', 'Em không biết nói hay đâu ạ. Chủ nhà đi đâu về mệt thì góc chăn này lúc nào cũng phơi sẵn nắng.'],
         ],
         choice: {
           opts: [
-            ['“Ô vải thứ mười ba này đẹp nhất tấm chăn luôn — cảm ơn Mây đã giữ ấm trái tim cả nhà.”', 'Hihi, chủ nhà chạm vào xem có ấm tay không ạ? Từ nay mỗi năm qua đi mình lại thêu thêm một ngôi sao nhỏ bên cạnh ngọn đèn này nhé!'],
-            ['“Mình hứa cũng sẽ luôn che chở để Mây chẳng bao giờ phải lo lắng một mình nữa.”', 'Dạ… nghe chủ nhà nói câu ấy mà lòng em mềm tan như đám mây chiều luôn! Ở bên chủ nhà chính là giấc mơ dịu dàng nhất của em ạ.'],
+            ['“Ô thứ mười ba đẹp nhất tấm chăn luôn đó Mây.”', 'Chủ nhà sờ thử xem, ấm tay không ạ? Mỗi năm mình thêu thêm một ngôi sao cạnh ngọn đèn nhé.'],
+            ['“Từ giờ Mây lo gì thì nói mình, đừng ngồi lo một mình nữa.”', 'Dạ… *cuộn tròn sát bên tay chủ nhà* Vậy tối nay em chỉ lo đúng một việc, súp nguội chưa ạ.'],
           ],
         },
         outro: [
@@ -256,7 +256,7 @@ const HEART_EVENTS = [
         pledge: 'Huy hiệu Lời Hứa Trọn Đời · Hơi Ấm Trăm Mùa',
         keepsake: {
           title: 'Ô vải thứ mười ba thêu đèn vàng',
-          quote: '“Chỉ cần còn người để em pha một tách trà hoa cúc mỗi chiều, ngôi nhà này sẽ mãi mãi là mùa xuân dịu êm nhất.”',
+          quote: '“Chiều nào em cũng pha một tách trà hoa cúc. Chủ nhà về là còn nóng ạ.”',
         },
       },
     ],
@@ -275,12 +275,12 @@ const HEART_EVENTS = [
         intro: [
           ['nar', 'Cô Ba Tam Thể ngồi vắt vẻo trên hàng rào gỗ, nhai nhồm nhoàm chiếc lá cỏ mèo rồi nháy mắt tinh nghịch khi thấy bạn tưới cây.'],
           ['tam', 'Chủ nhà đừng tưởng tôi sang đây chỉ để xin ké vài ngọn cỏ mèo hay hóng chuyện đầu phố nhé!'],
-          ['tam', 'Nói nhỏ cho mỗi chủ nhà nghe thôi: cái năm bà đi xa, thằng Xoài cứng đầu cứ bỏ bữa hoài. Tôi phải kiếm cớ sang xin cỏ mèo mỗi sáng, tiện thể đẩy bát cơm tới sát mũi nó mới chịu ăn đấy!'],
-          ['tam', 'Cả khu phố này quen gọi tôi là “loa phường” cũng được, miễn là không có đứa mèo nào trong ngõ bị đói hay bị bắt nạt là tôi yên tâm rồi.'],
+          ['tam', 'Tin hành lang: năm bà đi xa, thằng Xoài bỏ bữa hoài. Sáng nào tôi cũng giả vờ sang xin cỏ mèo, đẩy bát cơm sát mũi nó mới chịu ăn.'],
+          ['tam', 'Cả phố gọi tôi là “loa phường” cũng được. Loa phường biết đứa nào đói, đứa nào bị bắt nạt trước tiên.'],
         ],
         choice: {
           opts: [
-            ['“Cô Ba đúng là trái tim ấm áp nhất con ngõ này luôn đó!”', 'Úi giời, khen thẳng thế tôi lại nở mũi bây giờ! Thôi giữ bí mật giùm tôi nhé, không Xoài nó biết nó lại giận dỗi cả tuần!'],
+            ['“Cô Ba đúng là người tốt bụng nhất con ngõ này đó!”', 'Úi giời, khen thẳng thế tôi lại nở mũi bây giờ! Thôi giữ bí mật giùm tôi nhé, không Xoài nó biết nó lại giận dỗi cả tuần!'],
             ['“Chậu cỏ mèo này từ giờ luôn có phần riêng cho Cô Ba mỗi sáng!”', 'Chuẩn ý tôi quá chủ nhà ơi! Đổi lại có tin nóng gì từ đầu phố tới cuối ngõ tôi báo cho nhà mình đầu tiên luôn!'],
           ],
         },
@@ -289,7 +289,7 @@ const HEART_EVENTS = [
         ],
         keepsake: {
           title: 'Lá cỏ mèo đầu hàng rào',
-          quote: '“Nghe chuyện khắp phố cũng chỉ để biết nhà nào đang buồn mà ghé sang hỏi thăm một câu đúng lúc.”',
+          quote: '“Tin nóng: chậu cỏ mèo nhà này ngon nhất phố. Tôi ngửi thôi, ngửi lâu một chút.”',
         },
       },
       {
@@ -300,47 +300,47 @@ const HEART_EVENTS = [
         intro: [
           ['nar', 'Cô Ba mở ra một cuốn sổ bìa nâu chi chít nét chữ nắn nót, dán đầy lá ép khô và vài mảnh giấy ghi chú đủ màu.'],
           ['tam', 'Chủ nhà có biết thứ quý nhất tôi giấu sau giàn hoa giấy là gì không? Là cuốn “Biên niên sử con ngõ” này đây!'],
-          ['tam', 'Trong này không chỉ có chuyện hài đâu — tôi chép lại cả ngày Bún được cứu, ngày Bác Mướp sửa ghế mây, và cả hôm chủ nhà bật lại ngọn đèn vàng trước hiên.'],
-          ['tam', 'Con ngõ nhỏ này từng suýt bị người ta quên lãng. Tôi muốn ghi lại hết, để sau này nhìn lại ai cũng thấy nơi đây rực rỡ yêu thương tới nhường nào.'],
+          ['tam', 'Có chuyện hài, có cả ngày Bún được cứu, ngày Bác Mướp sửa ghế mây. Trang này là hôm chủ nhà bật lại đèn vàng trước hiên.'],
+          ['tam', 'Năm đó ngõ vắng, nhà khóa cửa gần hết. Tôi chép lại cho đứa nào sau này hỏi thì có cái mà đọc.'],
         ],
         choice: {
           opts: [
-            ['“Cuốn sổ của Cô Ba xứng đáng là kho báu của cả đại gia đình mình!”', 'Hì hì, vậy chủ nhà ký tên vào trang đầu tiên đi — nhân vật chính của cả cuốn biên niên sử mà thiếu chữ ký là không được đâu!'],
-            ['“Sau này có thêm chuyện vui nào tụi mình cùng viết tiếp vào đây nhé.”', 'Chốt luôn! Trang kế tiếp tôi đã chừa sẵn tiêu đề thật to cho những ngày bình yên phía trước của nhà mình rồi!'],
+            ['“Cuốn sổ này phải cất vào tủ kính mới được, Cô Ba ơi.”', 'Hì hì, vậy chủ nhà ký vào trang đầu đi. Nhân vật chính mà không có chữ ký là không được.'],
+            ['“Sau này có thêm chuyện vui nào tụi mình cùng viết tiếp vào đây nhé.”', 'Chốt luôn! Trang sau tôi chừa sẵn tít to rồi, chỉ chờ chủ nhà vấp bậc thềm lần nữa.'],
           ],
         },
         outro: [
-          ['tam', 'Bản tin hôm nay xin tạm khép lại với một dòng chữ đỏ chót: “Chủ nhà dễ thương đạt hạng nhất tuyệt đối!”'],
+          ['tam', 'Bản tin hôm nay khép lại bằng dòng chữ đỏ: “Chủ nhà làm đổ trà, nhưng vẫn dễ thương.”'],
         ],
         keepsake: {
           title: 'Bút ký Biên niên sử con ngõ',
-          quote: '“Những niềm vui nho nhỏ nếu có người nhớ giùm, sẽ trở thành ánh sáng sưởi ấm cả một đời.”',
+          quote: '“Chuyện gì vui thì kể tôi nghe trước. Tôi chép vào sổ, khỏi ai quên.”',
         },
       },
       {
         lv: 24,
         ch: 22,
         title: 'Bìa vàng cho quyển Biên niên sử trọn đời',
-        sub: 'Tập 3 · Lời Hứa Trọn Đời — Lời hẹn viết tiếp chuyện vui khắp con ngõ không có trang cuối.',
+        sub: 'Tập 3 · Cuốn sổ tin của con ngõ không có trang cuối.',
         intro: [
           ['nar', 'Bên giàn hoa giấy rực nắng, Cô Ba Tam Thể vừa đóng xong một tấm bìa mới bằng giấy lụa vàng óng cho cuốn Biên niên sử con ngõ đã dày cộm.'],
-          ['tam', 'Chủ nhà lại đây duyệt giúp tôi dòng đề tựa mới nào! Tôi ghi là: “Biên niên sử Ngôi Nhà Đèn Vàng — Tập một cho trăm năm đầu tiên”.'],
-          ['tam', 'Thật lòng nhé, hồi trước tôi hay leo hàng rào hóng chuyện khắp phố là vì sợ nỗi cô đơn lúc con ngõ vắng tanh. Chạy đông chạy tây cho đỡ thấy nhà cửa im ắng quá thôi.'],
-          ['tam', 'Bây giờ thì khác hẳn rồi! Tôi vẫn sẽ làm phóng viên số một của khu phố, nhưng không phải để chạy trốn sự vắng vẻ nữa — mà để ghi lại từng ngày hạnh phúc của chủ nhà và cả đại gia đình mình suốt đời luôn!'],
+          ['tam', 'Chủ nhà duyệt giúp tôi dòng tựa nào! “Biên niên sử Ngôi Nhà Đèn Vàng, tập một: trăm năm đầu”.'],
+          ['tam', 'Nói thật nhé, hồi ngõ vắng tôi leo hết hàng rào này tới hàng rào khác. Chạy cho đỡ nghe cái im của mấy nhà khóa cửa.'],
+          ['tam', 'Giờ tôi vẫn là phóng viên số một khu phố. Có điều nhà mình ngày nào cũng có chuyện, chép không kịp.'],
         ],
         choice: {
           opts: [
-            ['“Hẹn Cô Ba trăm năm nữa mình vẫn ngồi bên giàn hoa giấy đọc lại quyển sổ này nhé!”', 'Chốt đơn ngay lập tức!! Đến lúc đó chữ ký của chủ nhà ở trang đầu tiên sẽ thành cổ vật quý nhất khu phố luôn cho xem!'],
-            ['“Con ngõ này rộn ràng vui vẻ được như hôm nay đều nhờ tấm lòng của Cô Ba đấy.”', 'Ui giời ơi, hôm nay chủ nhà nói câu nào cũng làm tôi muốn ghi thẳng lên trang nhất bằng mực son hết! Thương quá đi mất!'],
+            ['“Hẹn Cô Ba trăm năm nữa mình vẫn ngồi bên giàn hoa giấy đọc lại quyển sổ này nhé!”', 'Chốt đơn! Tới lúc đó chữ ký trang đầu của chủ nhà là đồ cổ quý nhất phố cho xem.'],
+            ['“Ngõ mình rôm rả thế này là nhờ cái loa của Cô Ba đấy.”', 'Ui giời, câu này tôi chép lên trang nhất bằng mực son luôn. Để tôi đi mài mực.'],
           ],
         },
         outro: [
-          ['tam', 'Đóng dấu hai dấu chân tam thể ngay góc bìa vàng xong xuôi! Từ nay có chuyện vui buồn gì, nhớ kể cho Cô Ba nghe đầu tiên nhé chủ nhà!'],
+          ['tam', '*đóng hai dấu chân tam thể lên góc bìa vàng* Xong! Có chuyện gì nhớ kể tôi nghe đầu tiên nhé chủ nhà.'],
         ],
         pledge: 'Huy hiệu Lời Hứa Trọn Đời · Người Giữ Chuyện Ngõ Nhỏ',
         keepsake: {
           title: 'Tấm bìa lụa vàng trăm năm',
-          quote: '“Tôi sẽ còn viết mãi những bản tin ấm áp nhất con ngõ này — chừng nào tiếng cười của nhà mình vẫn ngân vang bên hiên.”',
+          quote: '“Bản tin nhà đèn vàng ra mỗi ngày. Nhân vật chính lúc nào cũng là chủ nhà.”',
         },
       },
     ],
@@ -358,22 +358,22 @@ const HEART_EVENTS = [
         sub: 'Giấc mơ trở thành siêu anh hùng nhỏ tuổi nhất nhà của bé Bún.',
         intro: [
           ['nar', 'Bé Bún đứng kiễng hai chân sau trước chiếc gương gỗ, cố vươn tai cao hết cỡ rồi xoay một vòng suýt lăn tròn ra thảm.'],
-          ['bun', 'Á chủ nhà đừng cười mà!! Cháu đang tập dáng đứng thật oai giống anh Xoài để mai mốt đi bảo vệ cả nhà đấy ạ!'],
-          ['bun', 'Hồi đêm mưa bị mắc kẹt đầu ngõ, cháu sợ tới mức chân run bần bật không kêu nổi một tiếng… Nhưng lúc bàn tay ấm áp của chủ nhà bế cháu lên, cháu hết sợ liền luôn!'],
-          ['bun', 'Hôm qua cháu lén xem cuốn album gia đình, thấy tấm ảnh của cháu dán ngay trang giấy trắng bà chừa sẵn… Cháu vui tới mức tối đó mơ thấy cả núi bánh quy cá luôn ạ!'],
+          ['bun', 'Á, chủ nhà đừng cười mà! Cháu đang tập đứng oai như anh Xoài, mai mốt còn canh nhà ạ.'],
+          ['bun', 'Đêm mưa cháu kẹt ở đầu ngõ, run tới mức không kêu nổi. Chủ nhà bế cháu lên là cháu hết run liền ạ.'],
+          ['bun', 'Hôm qua cháu lén mở album, thấy ảnh cháu dán ở trang trắng bà chừa sẵn. Tối đó cháu mơ thấy cả núi bánh quy cá ạ!'],
         ],
         choice: {
           opts: [
-            ['“Bún đã là siêu anh hùng mang lại tiếng cười cho cả nhà rồi đó!”', 'Oa thật hả chủ nhà?! Vậy từ nay siêu anh hùng Bún nhận nhiệm vụ làm chủ nhà cười ít nhất mười lần mỗi ngày nha!!'],
-            ['“Cứ lớn lên thật chậm rãi và vui vẻ thôi, có cả nhà che chở cho Bún rồi.”', 'Dạ!! Cháu sẽ ăn hết sạch bát cơm mỗi bữa để lớn thật khỏe, xong cháu lại chạy ra ôm chân chủ nhà đầu tiên!'],
+            ['“Bún là siêu anh hùng chọc cười của cả nhà rồi đó!”', 'Oa, thật hả chủ nhà? Vậy mỗi ngày cháu chọc chủ nhà cười mười lần nha.'],
+            ['“Cứ lớn lên thật chậm rãi và vui vẻ thôi, có cả nhà che chở cho Bún rồi.”', 'Dạ! Cháu ăn sạch bát mỗi bữa cho mau lớn. Xong chạy ra ôm chân chủ nhà trước tiên nha.'],
           ],
         },
         outro: [
-          ['bun', 'Cháu tặng chủ nhà một cái cụng mũi siêu cấp may mắn nè! *cộp* — Chúc chủ nhà hôm nay gặp toàn chuyện ngọt ngào nha!'],
+          ['bun', 'Cháu tặng chủ nhà một cái cụng mũi may mắn nè! *cộp* Hôm nay chủ nhà toàn gặp chuyện ngon nha.'],
         ],
         keepsake: {
           title: 'Dấu chân mực hồng trên trang album',
-          quote: '“Từ đêm mưa năm ấy, cháu biết trên đời có thật những siêu anh hùng mang đôi tay thật ấm.”',
+          quote: '“Đêm mưa đó có người bế cháu lên. Cháu đi theo người đó tới giờ luôn ạ.”',
         },
       },
       {
@@ -383,39 +383,39 @@ const HEART_EVENTS = [
         sub: 'Chiếc bánh quy hình dấu chân Bún giữ nguyên vẹn suốt cả trận đánh.',
         intro: [
           ['nar', 'Sau giờ tập cùng cả đội, Bún lon ton đẩy chiếc xe gỗ tí hon tới trước mặt bạn, lấy từ trong túi áo ra một chiếc bánh quy gói lá cẩn thận.'],
-          ['bun', 'Chủ nhà ơi, cháu giữ kỹ chiếc bánh quy dấu chân này từ sáng tới giờ, chạy qua bao nhiêu khúc cua mà vẫn không bị vỡ một góc nào luôn đó ạ!'],
-          ['bun', 'Lúc đẩy xe tiếp tế hộp đạn S với cá hồi cho anh Xoài, cháu cũng hơi hồi hộp… nhưng cháu nghĩ tới lúc cả nhà cùng ngồi ăn cơm tối nên cứ thế đẩy vèo vèo tới đích luôn!'],
-          ['bun', 'Cháu không còn là bé con chỉ biết trốn sau rèm nữa đúng không chủ nhà?'],
+          ['bun', 'Chủ nhà ơi, cháu ôm cái bánh quy dấu chân này từ sáng tới giờ. Chạy qua bao nhiêu khúc cua mà không mẻ góc nào nha!'],
+          ['bun', 'Lúc đẩy xe hạt cá với cá hồi ra cho anh Xoài, cháu run lắm. Cháu nghĩ tới bữa cơm tối là đẩy vèo vèo tới nơi luôn!'],
+          ['bun', 'Giờ cháu hết trốn sau rèm rồi, đúng không chủ nhà?'],
         ],
         choice: {
           opts: [
-            ['“Bún dũng cảm lắm! Không có xe tiếp tế của Bún thì cả đội khó mà thắng nổi.”', 'Hihi, nghe chủ nhà công nhận làm cháu muốn nhảy cẫng lên tận nóc tủ luôn!! Mình bẻ đôi chiếc bánh quy ăn chung nha!'],
-            ['“Mình cùng thưởng thức chiếc bánh quy đặc biệt này thôi nào!”', 'Dạ!! Phần tai bánh to hơn cháu nhường chủ nhà, phần nhỏ hơn cháu ăn — ngon gấp trăm lần bánh thường luôn ạ!'],
+            ['“Bún dũng cảm lắm! Không có xe tiếp tế của Bún thì cả đội khó mà thắng nổi.”', 'Hihi, cháu muốn nhảy lên tận nóc tủ luôn! Mình bẻ đôi cái bánh ăn chung nha.'],
+            ['“Mình cùng thưởng thức chiếc bánh quy đặc biệt này thôi nào!”', 'Dạ! Nửa to chủ nhà ăn, nửa nhỏ cháu ăn. *nhai rôm rốp* Ngon hơn bánh thường gấp trăm lần ạ!'],
           ],
         },
         outro: [
-          ['nar', 'Bún vừa nhai bánh quy rôm rốp vừa khẽ hát một điệu nhạc chẳng theo nhịp nào, làm cả căn phòng ngập tràn nắng ấm.'],
+          ['nar', 'Bún vừa nhai bánh quy rôm rốp vừa hát một điệu chẳng theo nhịp nào, vụn bánh rơi đầy thảm.'],
         ],
         keepsake: {
           title: 'Hộp bánh quy dấu chân',
-          quote: '“Dù chân còn ngắn xíu, chỉ cần chạy về phía gia đình là cháu chẳng biết mệt là gì!”',
+          quote: '“Chân cháu ngắn xíu nhưng chạy về nhà là nhanh nhất ngõ nha!”',
         },
       },
       {
         lv: 25,
         ch: 23,
         title: 'Bức tranh sáp màu của bé tân binh',
-        sub: 'Tập 3 · Lời Hứa Trọn Đời — Ước mơ ngây thơ mà chân thành nhất trong ngôi nhà.',
+        sub: 'Tập 3 · Bức tranh sáp màu của bé út trong nhà.',
         intro: [
           ['nar', 'Giữa sàn phòng khách ngập nắng, Bún đang nằm sấp hí hoáy vẽ bằng mấy cây bút sáp màu ngắn ngủn. Thấy bạn bước tới, bé vội giơ cao tờ giấy vẽ lấm lem phấn hồng lên khoe.'],
-          ['bun', 'Chủ nhà ơi!! Cháu vẽ xong bức tranh đại gia đình mình dưới ngọn đèn vàng rồi nè! Người cao nhất cười tươi nhất ở chính giữa là chủ nhà, còn bé có tai bò sữa đứng sát bên cầm bánh quy là cháu đó!'],
-          ['bun', 'Cháu hỏi chị Mây là mai mốt cháu lớn bằng anh Xoài rồi thì có còn được chủ nhà bế lên lòng mỗi tối nữa không… Chị Mây cười bảo chủ nhà thương cháu tới già luôn!'],
-          ['bun', 'Cháu hứa sau này cháu lớn thật khỏe, chạy nhanh thật nhanh, cháu vẫn sẽ là bé Bún chạy vù ra ôm chân chủ nhà đầu tiên mỗi khi chủ nhà mở cửa về nha!!'],
+          ['bun', 'Chủ nhà ơi, cháu vẽ xong cả nhà dưới đèn vàng rồi! Người cao nhất cười to nhất là chủ nhà, bé tai bò sữa cầm bánh quy là cháu nha.'],
+          ['bun', 'Cháu hỏi chị Mây, lớn bằng anh Xoài rồi còn được chủ nhà bế không. Chị Mây cười, bảo bế tới lúc cháu già khú luôn.'],
+          ['bun', 'Mai mốt cháu lớn, chạy nhanh vù vù, cháu vẫn chạy ra ôm chân chủ nhà đầu tiên nha. Anh Xoài cũng không giành được!'],
         ],
         choice: {
           opts: [
-            ['“Dù Bún lớn cỡ nào, vòng tay của mình vẫn luôn có chỗ êm nhất dành cho Bún!”', 'Oa!! Cháu biết ngay mà!! Vậy cháu đóng dấu năm ngón chân hồng lên góc tranh làm hợp đồng trọn đời với chủ nhà luôn nha!!'],
-            ['“Bức tranh này mình sẽ đóng khung treo ngay chỗ đẹp nhất trong phòng khách!”', 'Thật hả chủ nhà?! Hihi, mai cháu vẽ thêm mặt trời, hoa biển với cả bầu trời sao tặng chủ nhà phủ kín một bức tường luôn!'],
+            ['“Bún lớn cỡ nào thì lòng mình vẫn chừa chỗ cho Bún nằm.”', 'Oa, cháu biết ngay mà! Cháu in năm ngón chân hồng lên góc tranh làm hợp đồng nha, ký rồi là không đổi.'],
+            ['“Bức tranh này mình sẽ đóng khung treo ngay chỗ đẹp nhất trong phòng khách!”', 'Thật hả chủ nhà? Vậy mai cháu vẽ thêm mặt trời với bầu trời sao, dán kín một bức tường luôn!'],
           ],
         },
         outro: [
@@ -424,7 +424,7 @@ const HEART_EVENTS = [
         pledge: 'Huy hiệu Lời Hứa Trọn Đời · Tia Nắng Bé Nhỏ',
         keepsake: {
           title: 'Bức tranh sáp màu cả nhà đèn vàng',
-          quote: '“Mai này chân cháu có dài hơn, nhảy có cao hơn, thì chỗ cháu thích nhất thế gian vẫn là vòng tay ấm của chủ nhà!”',
+          quote: '“Mai này chân cháu dài ra thì cháu vẫn leo lên lòng chủ nhà ngủ nha. Lòng chủ nhà rộng mà.”',
         },
       },
     ],
@@ -442,14 +442,14 @@ const HEART_EVENTS = [
         sub: 'Câu chuyện biển khơi của chú mèo vàng hay lạc đường trên cạn.',
         intro: [
           ['nar', 'Gió chiều thổi qua chuông gió vỏ ốc nghe lanh canh như tiếng sóng vỗ mạn tàu. Nghệ ngước nhìn bầu trời phía đông, mỉm cười đầy sảng khoái.'],
-          ['nghe', 'Haha, chủ nhà đừng trêu tôi vụ sáng nay đi mua cá mà rẽ nhầm sang hẻm bên cạnh nhé! Trên cạn nhiều ngã rẽ quá, chứ ra ngoài khơi tôi nhìn sao là biết hướng ngay!'],
-          ['nghe', 'Ba năm lênh đênh qua mười bảy bến cảng, tôi thấy đủ loại hải đăng cao vút, sáng trưng. Nhưng lạ lắm — chẳng ngọn nào làm lòng mình ấm bằng đốm đèn nhỏ xíu như hạt bắp ở hiên nhà bà.'],
-          ['nghe', 'Mỗi lần tàu cập bến xa, tôi lại nhặt một chiếc vỏ ốc đẹp nhất cất vào túi, tự nhủ nhất định sẽ mang về treo trước hiên nhà này.'],
+          ['nghe', 'Haha, chủ nhà đừng trêu vụ sáng nay đi mua cá rẽ nhầm hẻm nhé! Ngoài khơi tôi nhìn sao là biết đường.'],
+          ['nghe', 'Ba năm qua mười bảy bến cảng, hải đăng nào tôi cũng thấy, to có, sáng có. Vậy mà tôi đứng ngó cái đèn bằng hạt bắp ở hiên bà lâu nhất.'],
+          ['nghe', 'Mỗi bến tàu cập, tôi nhặt một cái vỏ ốc đẹp nhất bỏ túi. Để dành về treo trước hiên nhà này.'],
         ],
         choice: {
           opts: [
-            ['“Chuông gió vỏ ốc của Nghệ làm cả ngôi nhà nghe như có tiếng biển hát vậy.”', 'Haha, chủ nhà tinh tai thật! Hôm nào gió đông nam thổi mạnh, nghe vỏ ốc reo là biết biển đang gửi lời chào tới tụi mình đấy!'],
-            ['“Từ giờ có đi xa tới bến cảng nào, ngôi nhà này vẫn luôn là bến đỗ của Nghệ.”', 'Nghe câu đó của chủ nhà còn đã hơn trúng một mẻ cá ngừ lớn! Chuyến nào tôi cũng sẽ dong buồm quay về đúng bữa cơm tối!'],
+            ['“Chuông gió vỏ ốc của Nghệ làm cả ngôi nhà nghe như có tiếng biển hát vậy.”', 'Haha, chủ nhà tinh tai thật! Gió đông nam mạnh là vỏ ốc reo, tối đó thế nào cũng mưa.'],
+            ['“Nghệ đi bến nào thì đi, cơm tối nhà này vẫn chừa phần Nghệ.”', 'Haha, nghe còn đã hơn trúng mẻ cá ngừ! Chuyến nào tôi cũng canh gió về kịp bữa tối.'],
           ],
         },
         outro: [
@@ -457,7 +457,7 @@ const HEART_EVENTS = [
         ],
         keepsake: {
           title: 'Vỏ ốc xà cừ bến cảng số 4',
-          quote: '“Đi qua mười bảy bến cảng mênh mông, cuối cùng tôi nhận ra bến bình yên nhất nằm ngay dưới tiếng chuông gió trước hiên.”',
+          quote: '“Nghe chuông gió kêu là biết tôi về. Chủ nhà cứ dọn thêm một cái bát.”',
         },
       },
       {
@@ -468,38 +468,38 @@ const HEART_EVENTS = [
         intro: [
           ['nar', 'Nghệ đặt lên bàn gỗ một chiếc la bàn đồng cũ kỹ, mặt kính có vết xước nhỏ nhưng kim đồng vẫn rung nhẹ ổn định.'],
           ['nghe', 'Hồi còn trẻ tôi cứ nghĩ cuộc đời thủy thủ là phải đi mãi, đi tới chân trời mới gọi là tự do.'],
-          ['nghe', 'Cho tới khi đứng trên cầu cảng đêm trăng rồi ra khơi giữa bão tố cùng chủ nhà và đàn mèo… tôi mới hiểu tự do đẹp nhất là khi sau lưng mình có một mái nhà để quay về.'],
-          ['nghe', 'Chiếc la bàn này giờ chẳng chỉ hướng Bắc đơn thuần nữa — trong lòng tôi, mũi kim lúc nào cũng chỉ thẳng về phía gian bếp có mùi súp cá hồi của nhà mình!'],
+          ['nghe', 'Rồi đêm trăng ra khơi giữa bão với chủ nhà và cả đàn. Về tới hiên đứa nào cũng ướt như chuột lột, vậy mà tôi cười suốt tối.'],
+          ['nghe', 'Cái la bàn này hỏng rồi, chẳng chịu chỉ hướng Bắc. Mũi kim cứ quay về phía bếp có mùi súp cá hồi!'],
         ],
         choice: {
           opts: [
-            ['“Có Nghệ cầm lái, dù sóng to gió lớn thế nào tụi mình cũng chẳng ngại.”', 'Chủ nhà tin tưởng tôi tới vậy thì gió bão cấp mười tôi cũng xông pha! Súng cá nạp đầy, buồm giương cao — tiến lên nào!'],
-            ['“Cảm ơn Nghệ đã luôn mang tinh thần lạc quan tới cho cả nhà.”', 'Bí quyết của dân đi biển ấy mà: sóng đánh nghiêng tàu thì cười một cái rồi kéo buồm cho thẳng lại!'],
+            ['“Có Nghệ cầm lái, dù sóng to gió lớn thế nào tụi mình cũng chẳng ngại.”', 'Chủ nhà tin thế thì gió cấp mười tôi cũng ra! Súng cá nạp đầy, buồm căng rồi!'],
+            ['“Nhà mình có Nghệ cười là bớt lo hẳn.”', 'Bí quyết của dân đi biển ấy mà: sóng đánh nghiêng tàu thì cười một cái rồi kéo buồm cho thẳng lại!'],
           ],
         },
         outro: [
-          ['nghe', 'Nào, nâng ly nước mát mừng tình đồng đội bền chặt hơn cả dây neo tàu nhé chủ nhà!'],
+          ['nghe', 'Nào, cụng ly nước mát đi chủ nhà! Uống xong tôi dạy bạn thắt nút dây neo.'],
         ],
         keepsake: {
           title: 'La bàn đồng của thủy thủ Nghệ',
-          quote: '“Đại dương rộng lớn đến đâu cũng chẳng đáng sợ, miễn là mũi kim trong tim luôn biết đường quay về ánh đèn vàng.”',
+          quote: '“Kim la bàn của tôi chỉ một hướng: hướng bếp. Đi đâu cũng về được.”',
         },
       },
       {
         lv: 26,
         ch: 24,
         title: 'Chiếc mỏ neo bạc treo dưới chuông gió',
-        sub: 'Tập 3 · Lời Hứa Trọn Đời — Người thủy thủ mười bảy bến cảng tìm thấy bến bờ vĩnh viễn.',
+        sub: 'Tập 3 · Người thủy thủ mười bảy bến cảng thả neo.',
         intro: [
           ['nar', 'Gió biển đầu mùa thoang thoảng qua hiên nhà, làm chùm chuông gió vỏ ốc ngân lên khúc nhạc rì rào. Nghệ đưa cho bạn một chiếc móc mỏ neo nhỏ gọt từ gỗ lũa đánh bóng sáng như ngà.'],
-          ['nghe', 'Chủ nhà cầm lấy đi! Mảnh gỗ này tôi nhặt được từ con tàu đầu tiên đưa mình tới Đảo Mèo Huyền Thoại, tự tay mài cả tháng trời mới thành hình chiếc mỏ neo nhỏ này đấy!'],
-          ['nghe', 'Cả đời thủy thủ tôi đi qua mười bảy bến cảng ngoài biển, nay lại đi thêm tới tận bến cảng trên tầng mây… nhưng càng đi xa tôi càng thấy chẳng nơi nào đẹp bằng khoảnh sân nhỏ có tiếng cười của chủ nhà.'],
-          ['nghe', 'Hôm nay tôi chính thức thả chiếc mỏ neo cuối cùng của đời mình xuống hiên nhà này nhé! Dù mai sau còn bao nhiêu chuyến phiêu lưu nữa, thuyền trưởng Nghệ chỉ nhận một cảng mẹ duy nhất là ngôi nhà của bạn thôi!'],
+          ['nghe', 'Chủ nhà cầm lấy! Gỗ của con tàu đầu tiên đưa tụi mình tới Đảo Mèo Huyền Thoại, tôi mài cả tháng mới ra cái mỏ neo này.'],
+          ['nghe', 'Mười bảy bến cảng ngoài biển, thêm cái bến trên tầng mây nữa. Haha, về rồi vẫn thích nằm phơi bụng ở cái sân nhỏ này nhất.'],
+          ['nghe', 'Hôm nay tôi thả neo ở hiên này. Còn đi thì cứ đi, nhưng cảng nhà của thuyền trưởng Nghệ chỉ có một.'],
         ],
         choice: {
           opts: [
-            ['“Treo mỏ neo này ngay dưới chuông gió vỏ ốc — bến đỗ này mãi mãi đón thuyền Nghệ trở về!”', 'Haha, tuyệt cú mèo!! Từ nay cứ nghe vỏ ốc reo cùng mỏ neo khẽ chạm nhau là biết tôi đang giữ gió bình an cho cả nhà đấy!'],
-            ['“Cùng nhau dong buồm qua thêm thật nhiều mùa hè rực rỡ nữa nhé Nghệ!”', 'Rõ thưa thuyền trưởng chủ nhà!! Gió thuận buồm xuôi, có bạn cầm lái thì biển nào trời nào tôi cũng theo sát cánh trọn đời!'],
+            ['“Treo mỏ neo ngay dưới chuông gió vỏ ốc nhé. Nghe nó kêu là biết Nghệ về.”', 'Haha, tuyệt cú mèo! Vỏ ốc với mỏ neo chạm nhau kêu lanh canh là tôi đang ở gần đấy.'],
+            ['“Hè nào mình cũng dong buồm với Nghệ nhé!”', 'Rõ, thưa thuyền trưởng chủ nhà! Bạn cầm lái thì biển nào tôi cũng theo.'],
           ],
         },
         outro: [
@@ -508,7 +508,7 @@ const HEART_EVENTS = [
         pledge: 'Huy hiệu Lời Hứa Trọn Đời · Mỏ Neo Bến Đèn Vàng',
         keepsake: {
           title: 'Mỏ neo gỗ lũa Đảo Mèo',
-          quote: '“Mười bảy bến cảng là hành trình tuổi trẻ, còn mái hiên đèn vàng bên bạn mới là bến đỗ suốt đời của người thủy thủ.”',
+          quote: '“Mười bảy bến cảng, một mỏ neo. Mỏ neo treo dưới chuông gió nhà mình.”',
         },
       },
     ],
@@ -526,14 +526,14 @@ const HEART_EVENTS = [
         sub: 'Hương gỗ thơm và câu chuyện chiếc ghế mây của bà năm xưa.',
         intro: [
           ['nar', 'Trong góc xưởng nhỏ thơm nồng mùi mạt cưa gỗ mít, Bác Mướp đang nhẹ tay lau dầu bóng lên chiếc hộp đồ nghề đã lên nước vàng sậm.'],
-          ['muop', 'À, chủ nhà ghé chơi đấy à? Đừng ngại mạt cưa nhé, ngồi lên chiếc đôn gỗ bác mới bào đây — êm lưng lắm đấy!'],
+          ['muop', 'À, cháu ghé chơi đấy à? Đừng ngại mạt cưa, ngồi lên cái đôn bác mới bào đây, êm lưng lắm.'],
           ['muop', 'Chiếc hộp đồ nghề này theo bác từ năm hai mươi tuổi. Ngày xưa bác đóng cũi gỗ, rồi đóng cả chiếc ghế mây cạnh cửa sổ cho bà nhà mình.'],
-          ['muop', 'Bác cứ nghĩ tới tuổi già thì hộp đồ nghề chỉ để sửa vài cánh cửa lỏng bản lề thôi… không ngờ nhờ có chủ nhà và tụi nhỏ mà tay nghề già này lại bận rộn vui tới thế!'],
+          ['muop', 'Bác tưởng già rồi thì hộp đồ nghề chỉ sửa mấy cái bản lề lỏng. Khà khà, cháu với tụi nhỏ về, giờ bác làm không kịp thở.'],
         ],
         choice: {
           opts: [
-            ['“Mọi món đồ Bác Mướp làm đều ấm áp và bền bỉ y như tấm lòng của bác vậy.”', 'Khà khà, cháu khéo nói quá làm bác cười tít cả mắt rồi! Đồ làm cho người mình thương thì mũi đục nào cũng phải thật chắc tay chứ.'],
-            ['“Bác có thể dạy cháu vài mẹo nhỏ sửa đồ gỗ trong nhà không ạ?”', 'Quá sẵn lòng luôn! Bắt đầu từ cách nghe tiếng gỗ để biết mối ghép đã khít chưa — cháu học nhanh lắm cho xem!'],
+            ['“Đồ bác đóng dùng mãi không hỏng, bác ạ.”', 'Khà khà, cháu khéo nói. Đồ đóng cho người nhà thì nhát đục nào bác cũng gõ lại hai lần.'],
+            ['“Bác có thể dạy cháu vài mẹo nhỏ sửa đồ gỗ trong nhà không ạ?”', 'Được chứ! Đầu tiên là gõ nghe tiếng gỗ, khít thì kêu cộc, hở thì kêu bộp. Cháu học nhanh cho xem.'],
           ],
         },
         outro: [
@@ -541,24 +541,24 @@ const HEART_EVENTS = [
         ],
         keepsake: {
           title: 'Móc khóa cá gỗ mít',
-          quote: '“Gỗ tốt để lâu càng lên nước đẹp — tình nghĩa trong ngôi nhà này cũng vậy, càng qua mưa nắng càng bền sâu.”',
+          quote: '“Gỗ mít để lâu thì lên nước. Ghế hỏng cứ mang sang, bác sửa không lấy tiền.”',
         },
       },
       {
         lv: 22,
         ch: 21,
         title: 'Đôi giày nhảy kép & ước mơ tuổi trẻ',
-        sub: 'Khi người thợ mộc già lại thấy trái tim mình trẻ lại hai mươi tuổi.',
+        sub: 'Khi người thợ mộc già lôi bản vẽ hồi hai mươi tuổi ra khỏi đáy hòm.',
         intro: [
           ['nar', 'Bác Mướp trải rộng một xấp bản vẽ giấy dó cũ kỹ trên bàn thợ, bên cạnh là mẫu thử bộ lò xo cho đôi giày nhảy kép và khung tàu gỗ.'],
-          ['muop', 'Cháu nhìn mấy nét bút chì phai màu này xem — hồi trẻ bác với ông nội hay ngồi vẽ đủ thứ phát minh kỳ quái, từ tàu vượt bão tới cả khinh khí cầu bay lên mây.'],
+          ['muop', 'Cháu nhìn mấy nét chì phai này xem. Hồi trẻ bác với ông nội vẽ đủ thứ, từ tàu vượt bão tới khinh khí cầu bay lên mây.'],
           ['muop', 'Hồi ấy ai cũng bảo tụi bác mơ mộng viển vông. Bác cất bản vẽ vào đáy hòm gần ba chục năm, tưởng chẳng bao giờ có dịp mở ra nữa.'],
-          ['muop', 'Thế mà nhìn cháu cùng Xoài, Nghệ, Khói dám đi tới Đảo Mèo rồi vươn lên cả bầu trời… bác thấy như ông nội cũng đang đứng cạnh vỗ vai cười khà khà vậy!'],
+          ['muop', 'Thế mà cháu với Xoài, Nghệ, Khói đi tới Đảo Mèo rồi bay lên cả trời. Khà khà, chắc ông nội đang vỗ đùi cười.'],
         ],
         choice: {
           opts: [
-            ['“Ước mơ của bác và ông nội bây giờ đang thành sự thật ngay trước mắt rồi ạ!”', 'Đúng thế thật! Hóa ra ước mơ chẳng bao giờ cũ đi — nó chỉ nằm yên chờ đúng thế hệ dám thắp lửa cho nó thôi.'],
-            ['“Cả đội sẽ còn cần thêm nhiều phát minh thiên tài của Bác Mướp lắm đó!”', 'Khà khà, cứ đặt hàng thoải mái! Xưởng mộc cuối ngõ lúc nào cũng sáng đèn phục vụ đội băng đô đỏ miễn phí trọn đời!'],
+            ['“Ước mơ của bác và ông nội bây giờ đang thành sự thật ngay trước mắt rồi ạ!”', 'Đúng thế thật. Bản vẽ cất ba chục năm, giấy vàng hết mà số đo vẫn đúng.'],
+            ['“Cả đội sẽ còn cần thêm nhiều phát minh thiên tài của Bác Mướp lắm đó!”', 'Khà khà, cứ đặt hàng! Xưởng cuối ngõ sáng đèn tới khuya, đội băng đô đỏ thì bác không lấy tiền.'],
           ],
         },
         outro: [
@@ -566,24 +566,24 @@ const HEART_EVENTS = [
         ],
         keepsake: {
           title: 'Bản phác thảo giấy dó của bác thợ mộc',
-          quote: '“Chừng nào còn có người tin vào những giấc mơ đẹp, đôi tay già này vẫn còn đóng được cả thuyền vượt biển lẫn cánh bay lên trời.”',
+          quote: '“Khà khà, bản vẽ thì bác còn cả hòm. Cháu muốn bay chỗ nào cứ nói.”',
         },
       },
       {
         lv: 30,
         ch: 28,
         title: 'Tấm biển gỗ mít khắc hai thế hệ',
-        sub: 'Tập 3 · Lời Hứa Trọn Đời — Người thợ mộc già trao trọn tâm huyết cho thế hệ giữ đèn.',
+        sub: 'Tập 3 · Tấm biển gỗ mít của người thợ mộc già.',
         intro: [
           ['nar', 'Trong xưởng mộc sáng ánh đèn vàng, Bác Mướp vừa hoàn tất những nét chạm cuối cùng lên một tấm biển gỗ mít nhỏ thơm ngào ngạt, khắc hình ngôi nhà, chiếc cờ lê vàng và dấu chân của cả đàn mèo.'],
-          ['muop', 'Lại đây xem nào cháu ơi! Đêm nay chuẩn bị cầm Cờ Lê Vàng ra trận cùng đội băng đô đỏ, tự dưng bác nhớ lại Đêm Tuyết Đầu Tiên năm mươi năm trước khi ông nội với bác ngồi chạm tấm biển đầu tiên cho ngôi nhà này.'],
-          ['muop', 'Hồi ông đi xa, bác từng lo nghề mộc già của mình chẳng còn ai nối nhịp, những món đồ cũ trong nhà rồi cũng phủ bụi theo năm tháng.'],
-          ['muop', 'Ai ngờ cháu về không chỉ giữ sáng lại ngọn đèn của bà, mà còn cho một ông lão thợ mộc như bác được đứng chung chiến tuyến thêm lần nữa! Tấm biển gỗ mít này bác làm riêng để tặng lời hứa trọn đời của xưởng mộc với gia đình cháu!'],
+          ['muop', 'Lại đây xem nào cháu. Đêm nay cầm Cờ Lê Vàng đi với đội, bác lại nhớ Đêm Tuyết Đầu Tiên, hồi bác với ông nội chạm tấm biển đầu cho nhà này.'],
+          ['muop', 'Hồi ông đi xa, bác lo chẳng ai nối nghề. Đồ cũ trong nhà thì cứ thế phủ bụi.'],
+          ['muop', 'Rồi cháu về thắp lại đèn của bà, còn kéo cả bác ra trận. Tấm biển gỗ mít này bác làm cho nhà cháu, khắc kỹ lắm đấy.'],
         ],
         choice: {
           opts: [
-            ['“Cháu sẽ treo tấm biển này ngay bên cạnh chùm chìa khóa của bà để nhớ công bác suốt đời!”', 'Khà khà, cháu làm mắt bác cay cay rồi đấy! Có thế hệ trẻ tình nghĩa như cháu, ông nội ở xa chắc chắn yên lòng lắm!'],
-            ['“Xưởng mộc của Bác Mướp mãi mãi là trái tim vững chắc của ngôi nhà đèn vàng ạ!”', 'Đôi tay già này còn cầm được búa, cầm được Cờ Lê Vàng ngày nào thì bác còn đứng sau che chở và sửa sang từng góc nhà cho cháu ngày ấy!'],
+            ['“Cháu treo tấm biển cạnh chùm chìa khóa của bà, bác nhé.”', 'Khà khà, mạt cưa bay vào mắt bác rồi. *dụi mắt* Treo cao lên chút, kẻo tụi nhỏ cào.'],
+            ['“Nhà đèn vàng mà thiếu xưởng của bác là ghế gãy hết đó bác.”', 'Tay bác còn cầm được búa ngày nào thì nhà cháu chưa gãy cái ghế nào ngày đó.'],
           ],
         },
         outro: [
@@ -592,7 +592,7 @@ const HEART_EVENTS = [
         pledge: 'Huy hiệu Lời Hứa Trọn Đời · Nghệ Nhân Đêm Tuyết',
         keepsake: {
           title: 'Tấm biển gỗ mít hai thế hệ',
-          quote: '“Gỗ mít chịu mưa nắng nửa thế kỷ mới lên nước vàng đẹp nhất — lời hứa giữa xưởng mộc già và ngôi nhà này cũng bền chặt y như thế.”',
+          quote: '“Gỗ mít chịu năm chục năm mưa nắng mới lên màu vàng thế này. Cháu treo cho thẳng nhé.”',
         },
       },
     ],
@@ -610,22 +610,22 @@ const HEART_EVENTS = [
         sub: 'Ký ức về ánh sáng màu hạt bắp đã cứu chú mèo nhỏ đi lạc.',
         intro: [
           ['nar', 'Ngoài hiên lất phất sương tối. Khói ngồi cuộn gọn ngay dưới chân ngọn đèn bão, ngước đôi mắt trong veo nhìn từng hạt sáng vàng rơi trên bậc thềm.'],
-          ['khoi', 'Chủ nhà ơi… em thích ngồi chỗ này nhất nhà luôn ạ. Không phải vì nó cao nhất đâu, mà vì từ đây nhìn ra cổng thấy ánh đèn vàng chiếu xa lắm.'],
-          ['khoi', 'Trước khi lạc nhau giữa cơn bão năm ấy, mẹ em từng dặn: “Con đừng sợ bóng tối, cứ đi về phía nào có ngọn đèn màu hạt bắp ấm áp — ở đó nhất định có người tốt.”'],
+          ['khoi', 'Chủ nhà ơi… em thích ngồi chỗ này nhất ạ. Từ đây thấy ánh đèn vàng chiếu ra tận cổng.'],
+          ['khoi', 'Hồi bão, trước khi lạc nhau, mẹ dặn em: “Đừng sợ tối. Đi về phía có ngọn đèn màu hạt bắp, ở đó có người tốt.”'],
           ['khoi', 'Đêm đó em mệt lả tưởng không bước nổi nữa thì thấy hiên nhà mình. Chủ nhà mở cửa ôm em vào khăn khô… giống hệt lời mẹ dặn luôn ạ.'],
         ],
         choice: {
           opts: [
-            ['“Từ nay Khói không bao giờ phải đi một mình trong mưa nữa đâu.”', 'Dạ… em biết rồi ạ! Em muốn ở đây phụ chủ nhà lau đèn mỗi chiều, để nếu có bạn nhỏ nào đi lạc cũng tìm thấy giống em.'],
-            ['“Mẹ của Khói chắc chắn rất tự hào vì Khói vừa ngoan vừa dũng cảm thế này.”', 'Em sẽ cố gắng thật nhiều ạ — dù em nhỏ con nhưng em leo cao giỏi lắm, em sẽ canh chừng bầu trời giúp cả nhà!'],
+            ['“Từ nay Khói không bao giờ phải đi một mình trong mưa nữa đâu.”', 'Dạ… Chiều nào em cũng lau đèn với chủ nhà ạ. Có bạn nào lạc thì cũng thấy đường như em.'],
+            ['“Mẹ Khói mà thấy Khói leo giỏi thế này chắc vui lắm.”', 'Dạ! Em nhỏ con nhưng leo cao giỏi lắm ạ. Em lên nóc tủ canh trời cho cả nhà.'],
           ],
         },
         outro: [
-          ['khoi', 'Ánh đèn hôm nay sáng ấm quá chủ nhà nhỉ… Em thấy lòng nhẹ tênh như đám mây nhỏ vậy!'],
+          ['khoi', 'Hôm nay đèn sáng ghê chủ nhà nhỉ… Em ngủ dưới chân đèn được không ạ?'],
         ],
         keepsake: {
           title: 'Hạt sáng màu hạt bắp',
-          quote: '“Lời mẹ dặn năm nào đã hóa thành sự thật ngay khoảnh khắc cánh cửa ngôi nhà đèn vàng mở ra đón em.”',
+          quote: '“Mẹ dặn đi về phía có đèn. Em đi, rồi chủ nhà mở cửa.”',
         },
       },
       {
@@ -636,13 +636,13 @@ const HEART_EVENTS = [
         intro: [
           ['nar', 'Giữa khoảng sân gạch sạch bong dưới trời đêm, Khói đang dùng viên phấn trắng vẽ từng ngôi sao nhỏ nối với nhau thành hình một ngôi nhà có mái hiên.'],
           ['khoi', 'Chủ nhà nhìn nè! Chòm sao bên trái là Đảo Mèo có Rồng Hải Đăng, còn vệt sao sáng trên đỉnh kia em đặt tên là “Chòm Đèn Vàng” ạ!'],
-          ['khoi', 'Ngày trước em chỉ ước có một góc nhỏ khô ráo để ngủ qua đêm mưa. Em chưa bao giờ dám mơ mình lại có cả một đại gia đình đông vui, được ra biển rồi còn mơ chạm tới mây trời nữa.'],
-          ['khoi', 'Mỗi lần thấy bụi sao hay cánh hoa biển phát sáng, em lại muốn chụp thật kỹ để tặng chủ nhà làm kỷ niệm.'],
+          ['khoi', 'Hồi trước em chỉ ước một góc khô để ngủ qua đêm mưa. Giờ em được ra biển, còn được lên tới mây nữa ạ.'],
+          ['khoi', 'Thấy bụi sao hay hoa biển phát sáng là em muốn chụp lại cho chủ nhà xem ạ.'],
         ],
         choice: {
           opts: [
-            ['“Chòm Đèn Vàng của Khói là chòm sao đẹp nhất bầu trời đêm nay rồi!”', 'Hihi, chủ nhà khen làm em vẽ thêm một ngôi sao bự nhất ngay giữa sân để đại diện cho chủ nhà nhé!'],
-            ['“Cảm ơn Khói đã luôn giữ ánh mắt trong trẻo và niềm tin cho cả nhà.”', 'Chỉ cần còn được cùng chủ nhà ngắm sao mỗi tối, em sẽ luôn giữ trọn niềm vui này ạ!'],
+            ['“Chòm Đèn Vàng của Khói là chòm sao đẹp nhất bầu trời đêm nay rồi!”', 'Dạ, vậy em vẽ thêm một ngôi sao bự nhất giữa sân. Ngôi đó là chủ nhà ạ.'],
+            ['“Có Khói vẽ sao, sân nhà mình đẹp hẳn ra.”', 'Tối mai mình ngắm tiếp nha chủ nhà. Em để dành viên phấn ạ.'],
           ],
         },
         outro: [
@@ -650,33 +650,33 @@ const HEART_EVENTS = [
         ],
         keepsake: {
           title: 'Bản đồ Chòm Đèn Vàng',
-          quote: '“Hóa ra ngôi sao sáng nhất chẳng ở cách xa ngàn dặm — nó nằm ngay nơi cả nhà mình cùng ngước lên mỉm cười.”',
+          quote: '“Chòm Đèn Vàng vẽ bằng phấn giữa sân. Mưa xóa thì em vẽ lại ạ.”',
         },
       },
       {
         lv: 27,
         ch: 25,
         title: 'Chiếc đèn lồng sao nhỏ trước hiên',
-        sub: 'Tập 3 · Lời Hứa Trọn Đời — Từ đứa nhỏ được ánh đèn cứu lấy tới người cùng bạn thắp đèn.',
+        sub: 'Tập 3 · Từ đứa nhỏ đi theo ánh đèn tới người cùng bạn thắp đèn.',
         intro: [
           ['nar', 'Dưới bầu trời đầy sao vừa quang mây, Khói cẩn thận nâng một chiếc đèn lồng giấy nhỏ xếp từ giấy sao trời, bên trong đặt một hạt sáng vàng ấm áp hệt như ngọn đèn bão nhà bà.'],
           ['khoi', 'Chủ nhà ơi… em tự tay gấp chiếc đèn sao nhỏ này để treo ở mép hiên thấp hơn ngọn đèn lớn một chút ạ.'],
-          ['khoi', 'Đêm xưa lúc em còn bé xíu đi lạc trong mưa, em phải kiễng chân mãi mới thấy ánh đèn vàng trên cao. Nếu có chiếc đèn nhỏ treo ngang tầm mắt mèo con thế này, các bạn nhỏ lạc đường sẽ thấy ngay từ xa luôn!'],
-          ['khoi', 'Ngày trước ánh đèn vàng của chủ nhà đã cho em một cuộc đời mới. Từ giờ cho tới mãi về sau, em hứa sẽ luôn ở bên cạnh cùng chủ nhà châm dầu, lau kính và giữ ánh sáng dịu dàng này cho thật nhiều bạn nhỏ nữa ạ!'],
+          ['khoi', 'Đêm em đi lạc, em phải kiễng chân mãi mới thấy đèn trên cao. Treo cái nhỏ ngang tầm mắt mèo con thế này, bạn nào lạc cũng thấy ngay ạ.'],
+          ['khoi', 'Chủ nhà thắp đèn nên em mới tới được đây. Từ giờ em châm dầu, lau kính cho cả hai cái đèn ạ.'],
         ],
         choice: {
           opts: [
-            ['Cùng Khói treo chiếc đèn sao lên hiên: “Ánh sáng của Khói làm cả ngôi nhà đẹp hơn nữa rồi!”', 'Dạ!! Nhìn hai ngọn đèn — một lớn một nhỏ — tỏa sáng cạnh nhau giống hệt chủ nhà và em đang nắm tay vậy ạ!'],
-            ['“Cảm ơn Khói đã biến ký ức đêm mưa năm xưa thành món quà ấm áp cho mọi người.”', 'Em sẽ không bao giờ quên hơi ấm đầu tiên chủ nhà trao cho em đâu. Được làm người giữ đèn nhỏ bên cạnh chủ nhà là hạnh phúc nhất đời em rồi!'],
+            ['Cùng Khói treo chiếc đèn sao lên hiên: “Đèn của Khói treo vừa khéo, đứng ngoài cổng là thấy.”', 'Dạ! Một cái lớn, một cái nhỏ, treo sát nhau ạ. *dụi đầu vào tay chủ nhà*'],
+            ['“Đêm mưa đó Khói đi lạc, giờ Khói treo đèn cho bạn khác. Giỏi lắm.”', 'Em nhớ cái khăn khô chủ nhà quấn cho em đêm đó ạ. Giờ em giữ đèn nhỏ, chủ nhà giữ đèn lớn nha.'],
           ],
         },
         outro: [
-          ['nar', 'Ánh vàng dịu từ chiếc đèn sao tí hon hòa vào quầng sáng trước hiên. Khói mỉm cười an yên, đôi mắt sáng trong như hai vì sao đêm.'],
+          ['nar', 'Ánh vàng dịu từ chiếc đèn sao tí hon hòa vào quầng sáng trước hiên. Khói ngồi dưới chân hai ngọn đèn, mắt lim dim.'],
         ],
         pledge: 'Huy hiệu Lời Hứa Trọn Đời · Sao Trời Dẫn Lối',
         keepsake: {
           title: 'Chiếc đèn sao ngang tầm mắt',
-          quote: '“Từng được một ngọn đèn cứu lấy giữa đêm mưa, nay em xin ở lại trọn đời để cùng bạn thắp thêm ánh sáng cho những bước chân nhỏ.”',
+          quote: '“Đèn lớn của chủ nhà, đèn nhỏ của em. Bạn nhỏ nào đi lạc cũng thấy ạ.”',
         },
       },
     ],
@@ -694,22 +694,22 @@ const HEART_EVENTS = [
         sub: 'Đằng sau lớp áo lạnh lùng và cây chổi tre quét lá đầu ngõ mỗi chiều.',
         intro: [
           ['nar', 'Chiều muộn ngoài cổng ngõ, Lão Cáo vừa quét gọn đống lá vàng cuối cùng. Thấy bạn bưng ra một chén trà nóng bốc khói, ông hơi khựng lại.'],
-          ['cao', 'Chủ nhà không cần khách sáo với kẻ từng lái Xe Lồng Sắt tới quấy phá nhà mình đâu… Quét lá đầu ngõ là việc nhỏ tôi tự nguyện làm để chuộc lỗi.'],
-          ['cao', 'Thật ra ngày nhỏ tôi từng lớn lên ngay con ngõ này. Trước một mùa đông rất lạnh, người chủ cũ khóa cửa chuyển đi, để lại tôi một mình trước hiên tối om.'],
-          ['cao', 'Từ đó tôi khoác chiếc áo đen cổ cao này, tự nhủ mái ấm nào rồi cũng sẽ tắt đèn thôi… cho tới ngày tôi thấy bạn và Xoài kiên quyết bảo vệ ngôi nhà này tới cùng.'],
+          ['cao', 'Hừ. Chủ nhà khỏi khách sáo, Xe Lồng Sắt hồi đó là tôi lái. Quét lá đầu ngõ là tôi tự làm, coi như trả nợ.'],
+          ['cao', 'Hồi nhỏ tôi lớn lên ở ngõ này. Một mùa đông lạnh, chủ cũ khóa cửa dọn đi, để tôi lại trước hiên tối om.'],
+          ['cao', 'Từ đó tôi mặc cái áo đen cổ cao này, nghĩ nhà nào rồi cũng tắt đèn. Cho tới khi thấy bạn với Xoài giữ cái nhà này tới cùng.'],
         ],
         choice: {
           opts: [
-            ['“Mùa đông đó qua lâu rồi — từ giờ cánh cổng này lúc nào cũng mở đón cậu.”', '… *khẽ cúi đầu che ánh mắt đỏ hoe* … Chủ nhà đúng là biết cách làm kẻ cứng đầu như tôi chẳng còn đường cãi lại. Cảm ơn chén trà này.'],
-            ['“Quá khứ sai lầm không định nghĩa cả đời người — quan trọng là cậu đã chọn bảo vệ con ngõ.”', 'Tôi sẽ nhớ câu nói này suốt đời. Chỉ cần tôi còn đứng gác ngoài cổng, không một kẻ xấu nào được phép chạm vào ánh đèn vàng nữa.'],
+            ['“Mùa đông đó qua lâu rồi. Cổng nhà này lúc nào cũng mở cho cậu.”', '… *cúi đầu, kéo cao cổ áo* … Hừ. Trà được đấy.'],
+            ['“Chuyện cũ qua rồi. Giờ cậu đang quét lá cho ngõ mình mà.”', 'Hừ. Còn tôi đứng ngoài cổng thì đứa nào muốn đụng vào cái đèn, phải qua cây chổi này trước.'],
           ],
         },
         outro: [
-          ['cao', 'Trà hoa cúc của nhà bà… ấm hơn tôi tưởng rất nhiều. Hôm nay trời sắp trở gió, chủ nhà vào trong kẻo lạnh nhé.'],
+          ['cao', 'Trà hoa cúc nhà bà… cũng được. Trời sắp trở gió, chủ nhà vào trong đi.'],
         ],
         keepsake: {
           title: 'Chén trà ấm ngoài cổng ngõ',
-          quote: '“Từng có kẻ sợ hơi ấm vì sợ bị bỏ rơi lần nữa — cho đến khi một chén trà giản dị dạy hắn cách tin vào ngày mai.”',
+          quote: '“Hừ. Chén trà ngoài cổng hôm đó tôi uống hết. Mai nhớ pha nữa.”',
         },
       },
       {
@@ -719,39 +719,39 @@ const HEART_EVENTS = [
         sub: 'Lời thề dưới bầu trời sao của người đồng đội mới.',
         intro: [
           ['nar', 'Dưới ánh đèn lồng vàng bên khung Khinh Khí Cầu Mèo, Lão Cáo đang tỉ mỉ buộc dải băng đô đỏ viền vàng Xoài tặng quanh cổ tay mình.'],
-          ['cao', 'Ngày trước khi làm việc cho Tập Đoàn Hắc Miêu, tôi nhận đủ loại huy hiệu thép lạnh ngắt — nhưng chưa từng có thứ nào khiến tay tôi run lên như mảnh vải nhỏ này.'],
-          ['cao', 'Xoài miệng thì hay càu nhàu, vậy mà lại thức hai đêm tự khâu viền vàng cho một cựu đối thủ. Còn chủ nhà thì chẳng ngần ngại giao cả mũi tàu bay cho tôi dẫn đường.'],
-          ['cao', 'Nếu ngày xưa có ai nói với tôi rằng mình sẽ chiến đấu vì ánh sáng của ngôi nhà đèn vàng, chắc tôi sẽ cười khẩy không tin. Vậy mà bây giờ… đây là điều tự hào nhất đời tôi.'],
+          ['cao', 'Hồi làm cho Tập Đoàn Hắc Miêu, tôi nhận cả đống huy hiệu thép lạnh ngắt. Chưa cái nào làm tay tôi run như mảnh vải này.'],
+          ['cao', 'Thằng Xoài càu nhàu suốt mà thức hai đêm khâu viền vàng cho tôi. Còn chủ nhà giao luôn mũi tàu bay cho tôi dẫn đường.'],
+          ['cao', 'Hồi xưa ai bảo tôi sẽ đánh nhau để giữ cái đèn vàng, tôi cười khẩy vào mặt. Giờ thì… hừ, đừng kể với ai.'],
         ],
         choice: {
           opts: [
-            ['“Cậu không còn là cựu đối thủ nữa — cậu là gia đình của ngôi nhà này rồi.”', 'Gia đình… hai chữ nghe xa lạ suốt bao năm, hôm nay lại gần ngay trước ngực. Tôi lấy thanh kiếm này thề sẽ giữ bình yên cho mọi người!'],
-            ['“Cùng nhau vượt tầng mây và mang bầu trời sao về cho cả nhà nhé!”', 'Rõ thưa chủ nhà! Có băng đô đỏ viền vàng trên tay, chẳng pháo đài thép nào cản nổi bước tiến của tụi mình đâu!'],
+            ['“Cậu là người nhà này rồi, đừng gọi mình là đối thủ cũ nữa.”', 'Người nhà… *im một lúc* Hừ. Vậy cái ghế cạnh cửa từ nay là chỗ tôi ngồi.'],
+            ['“Cùng nhau vượt tầng mây và mang bầu trời sao về cho cả nhà nhé!”', 'Hừ, được. Pháo đài thép thì tôi rành lối vào, cứ theo tôi.'],
           ],
         },
         outro: [
-          ['nar', 'Lão Cáo mỉm cười thật hiếm thấy — không còn là nụ cười khẩy kiêu ngạo xưa kia, mà là nụ cười bình thản của một người đã tìm thấy nơi thuộc về.'],
+          ['nar', 'Lão Cáo mỉm cười, một nụ cười hiếm thấy, chẳng còn vẻ khẩy kiêu ngạo ngày xưa.'],
         ],
         keepsake: {
           title: 'Băng đô đỏ viền vàng',
-          quote: '“Dấu hiệu đẹp nhất trên đời không phải huy hiệu của kẻ mạnh, mà là sợi chỉ đỏ buộc mình vào một mái ấm để trở về.”',
+          quote: '“Huy hiệu thép thì tôi vứt cả rồi. Mảnh vải đỏ này thì không.”',
         },
       },
       {
         lv: 29,
         ch: 27,
         title: 'Chiếc khóa đồng & đêm tuyết không còn lạnh',
-        sub: 'Tập 3 · Lời Hứa Trọn Đời — Kẻ từng sợ mùa đông tìm thấy mái ấm vĩnh viễn.',
+        sub: 'Tập 3 · Chiếc chìa cổng cho người từng sợ mùa đông.',
         intro: [
           ['nar', 'Gió đông khẽ lùa qua đầu ngõ, mang theo vài bông tuyết nhỏ đầu mùa. Lão Cáo đang kiểm tra lại bản lề chiếc cổng gỗ mới tra dầu, trên cổ tay vẫn buộc ngay ngắn dải băng đô đỏ viền vàng.'],
           ['cao', 'Chủ nhà ra ngoài này sao không khoác thêm khăn len? Tuyết bắt đầu rơi rồi đấy… Nào, đứng nép vào dưới mái hiên cho đỡ gió.'],
-          ['cao', 'Cả chục năm trời tôi căm ghét mỗi khi gió mùa đông thổi về — vì nó luôn nhắc tôi nhớ buổi tối cánh cửa trước mặt mình đóng sập lại. Tôi từng nghĩ đời này mình chỉ hợp đứng ngoài bóng tối nhìn vào hơi ấm của người khác.'],
-          ['cao', 'Nhưng đêm nay, nghe tiếng trà sôi trong nhà, nghe tiếng gọi tên tôi vào ăn cơm tối… tôi chợt nhận ra mùa đông hóa ra chẳng còn lạnh nữa. Chủ nhà cho phép tôi được giữ lời thề bảo vệ cánh cổng và mọi người trong ngôi nhà này suốt trọn đời nhé?'],
+          ['cao', 'Cả chục năm tôi ghét gió mùa đông, nó làm tôi nhớ cái tối cửa đóng sập trước mặt. Tôi quen đứng ngoài tối nhìn vào nhà người ta rồi.'],
+          ['cao', 'Đêm nay nghe trà sôi trong nhà, nghe gọi tên tôi vào ăn cơm… hừ, gió cũng chẳng lạnh mấy. Chủ nhà để tôi giữ cái cổng này nhé?'],
         ],
         choice: {
           opts: [
-            ['Trao cho Lão Cáo chiếc chìa cổng phụ: “Từ nay đây cũng là nhà của cậu — đừng đứng ngoài gió nữa.”', '… *nắm chặt chiếc chìa đồng trong lòng bàn tay ấm nóng* … Cả đời này tôi chưa từng nhận món quà nào quý hơn thế. Tôi xin thề sẽ không bao giờ phụ niềm tin của chủ nhà.'],
-            ['“Cùng vào nhà uống trà nóng với bà và cả đàn nào — thiếu cậu là bàn trà không trọn vẹn!”', 'Khà… được mời vào bàn trà gia đình thế này, kẻ lạnh lùng năm xưa đúng là thua hoàn toàn trước tấm lòng của chủ nhà rồi. Đi thôi!'],
+            ['Trao cho Lão Cáo chiếc chìa cổng phụ: “Nhà của cậu đấy. Đừng đứng ngoài gió nữa.”', '… *nắm chặt chiếc chìa đồng* … Hừ. Chìa thì tôi giữ. Mất là tại bạn đưa.'],
+            ['“Vào uống trà nóng với bà và cả đàn đi. Thiếu cậu là bàn trà trống một ghế.”', 'Hừ… mời kiểu này thì ai mà từ chối. Đi thôi, kẻo trà nguội.'],
           ],
         },
         outro: [
@@ -760,7 +760,7 @@ const HEART_EVENTS = [
         pledge: 'Huy hiệu Lời Hứa Trọn Đời · Hộ Vệ Ánh Đèn Vàng',
         keepsake: {
           title: 'Chiếc chìa đồng cổng đèn vàng',
-          quote: '“Mùa đông lạnh giá nhất đời tôi đã kết thúc từ khoảnh khắc có người mở cửa và nói: vào nhà đi, ngoài ấy gió lắm.”',
+          quote: '“Có người mở cửa bảo: vào nhà đi, ngoài ấy gió lắm. Thế là tôi vào.”',
         },
       },
     ],
@@ -1128,6 +1128,11 @@ function heartOnKey(ev) {
   }
 }
 
+// hành động của mèo viết trong *…* thì in nghiêng (docs/giong-meo.md)
+function heartFmt(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/\*([^*\n]+)\*/g, '<i class="sy-act">$1</i>');
+}
+
 function heartType(text, whoId, onDone) {
   const o = HTEV.cur;
   if (!o) return;
@@ -1142,7 +1147,7 @@ function heartType(text, whoId, onDone) {
     clearInterval(o.typing);
     o.typing = 0;
     o.finishType = null;
-    txEl.textContent = text;
+    txEl.innerHTML = heartFmt(text);
     if (onDone) onDone();
   };
 
@@ -1161,7 +1166,7 @@ function heartType(text, whoId, onDone) {
     if (k >= text.length) {
       o.finishType();
     } else {
-      txEl.textContent = text.slice(0, k);
+      txEl.innerHTML = heartFmt(text.slice(0, k));
     }
   }, 20);
 }
