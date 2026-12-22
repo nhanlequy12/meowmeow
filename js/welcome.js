@@ -140,7 +140,7 @@ function welGreet(away){
     :h>=18&&h<22?pick(['Chào buổi tối!','Tối rồi, cả nhà đang chờ bạn!'])
     :pick(['Khuya rồi mà vẫn ghé à?','Đêm khuya, các bé sắp ngủ rồi nè.']);
   const sub=away>=6*3600000?pick(['Lâu quá mới gặp, cả nhà nhớ bạn lắm.','Bạn đi lâu ghê, các bé ngóng mãi.'])
-    :pick(['Về rồi à, cả nhà nhớ bạn lắm.','Các bé ngóng bạn nãy giờ đó.','Mèo Xu trông nhà giúp bạn rồi nè.','Bạn về đúng lúc, các bé đang chờ.']);
+    :pick(['Về rồi à, bát nước vơi mất nửa rồi đó.','Các bé ngóng bạn nãy giờ đó.','Mèo Xu trông nhà giúp bạn rồi nè.','Bạn về đúng lúc, các bé đang chờ.']);
   return {hi,sub};
 }
 // các dòng tóm tắt (tối đa 4), mỗi dòng {ic, t, go}

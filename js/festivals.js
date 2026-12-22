@@ -21,15 +21,15 @@
       name: 'Hội Hoa Anh Đào',
       desc: 'Cánh hoa đào hồng rơi nhẹ khắp bậc thềm gỗ nhà bà. Trò chuyện cùng các bé mèo và bắt đủ 8 cánh đào cầu duyên trong 12 giây để giữ lại kỷ niệm mùa xuân!',
       cats: [
-        { id: 'xoai', line: 'Gió xuân thổi cánh anh đào rơi đầy bậc thềm rồi! Chủ nhà thử bắt đủ 8 cánh đào cầu duyên đi, tớ đứng ngay góc hiên canh gió phụ bạn nhé!' },
-        { id: 'may', line: 'Em vừa hãm xong ấm trà hoa đào mật ong thơm dịu lắm ạ! Chơi lễ hội xong chủ nhà nhớ nhấp một ngụm cho ngọt giọng nhé.' },
-        { id: 'bun', line: 'Oa!! Cánh hoa màu hồng xoay xoay bay đẹp quá trời luôn!! Cháu nhảy lên vồ hụt ba lần rồi mà vẫn cười đau cả bụng ạ!' },
-        { id: 'tam', line: 'Bản tin mùa xuân nóng hổi: ai bắt trọn tám cánh đào rơi trong hội ngõ nhỏ năm nay sẽ gặp toàn chuyện ngọt ngào suốt cả năm luôn đấy!' },
+        { id: 'xoai', line: 'Cánh đào rơi đầy bậc thềm rồi. Tớ đứng góc hiên canh gió cho, bạn cứ bắt đi.' },
+        { id: 'may', line: 'Em hãm xong ấm trà hoa đào rồi ạ. Chơi xong chủ nhà vào uống cho ấm bụng nhé.' },
+        { id: 'bun', line: 'Oa, cánh hoa xoay xoay! Cháu vồ hụt ba lần rồi ạ.' },
+        { id: 'tam', line: 'Tin nóng: bắt được cánh đào đầu mùa là cả năm gặp may. Tôi hụt hai cánh rồi.' },
       ],
       keepsake: {
         ic: '🌸',
         title: 'Trâm Hoa Anh Đào Ngõ Nhỏ',
-        quote: '“Tám cánh đào gói trọn một mùa xuân bình an — hễ gió đầu năm thổi qua hiên, tiếng rừ rừ lại nở hoa.”',
+        quote: '“Tám cánh đào ép khô gắn trên cây trâm gỗ. Gió lùa qua hiên là cánh hoa rung khẽ.”',
       },
     },
     {
@@ -39,10 +39,10 @@
       name: 'Đêm Đèn Lồng Bến Cảng',
       desc: 'Đêm hè gió biển mát rười rượi ngoài cầu gỗ bến cảng cũ. Chọn lời chúc ấm áp rồi chạm lên mặt biển đêm thả 5 chiếc đèn hoa đăng gửi ra khơi xa!',
       cats: [
-        { id: 'nghe', line: 'Đêm hè ngoài bến cảng lộng gió thích quá chủ nhà ơi! Thả năm chiếc hoa đăng xuống mặt biển trăng soi là tục lệ đẹp nhất của dân đi biển tụi tôi đấy!' },
-        { id: 'mun', line: 'Biển tối nay phẳng lặng như gương. Ánh đèn hoa đăng nổi lên soi sáng cả cầu gỗ, thấy lòng bình yên đến lạ.' },
-        { id: 'xoai', line: 'Tớ viết sẵn một lời ước bí mật lên chiếc đèn nhỏ rồi đấy! Đừng hỏi tớ ước gì — tất nhiên là ước cả nhà mình luôn đủ cá nướng và bình an mãi mãi!' },
-        { id: 'khoi', line: 'Nhìn mấy chiếc đèn hoa đăng nối đuôi nhau trôi ra khơi giống hệt dải sao rơi xuống mặt nước vậy ạ! Đẹp quá chủ nhà ơi!' },
+        { id: 'nghe', line: 'Haha, gió bến thơm mùi muối ghê. Thả hoa đăng là cầu tàu về đủ người.' },
+        { id: 'mun', line: '… Biển lặng như mặt gương. Đèn trôi thẳng hàng, gió không đổi chiều đâu.' },
+        { id: 'xoai', line: 'Tớ viết điều ước lên đèn rồi. Đừng hỏi, chắc chắn không phải cá nướng đâu.' },
+        { id: 'khoi', line: 'Đèn trôi ra khơi như sao rơi xuống nước ạ. Em leo lên cột cầu ngắm nhé?' },
       ],
       wishes: [
         'Cả nhà luôn khỏe mạnh bình an',
@@ -63,10 +63,10 @@
       name: 'Hội Trăng Rằm Ngõ Đèn Vàng',
       desc: 'Ánh trăng rằm tròn vành vạnh phủ vàng mâm cỗ bánh nướng hình cá giữa sân vườn. Phá cỗ cùng đàn mèo và gõ đúng 6 nhịp trống lân khuấy động cả con ngõ!',
       cats: [
-        { id: 'tam', line: 'Mâm cỗ trung thu bày kín bánh nướng hình cá, bưởi ngọt với trà sen rồi! Chỉ chờ tiếng trống lân giòn giã của chủ nhà khai hội thôi đấy!' },
-        { id: 'bun', line: 'Cháu đội thử mặt nạ lân mèo đỏ rồi nè chủ nhà ơi!! Hễ chủ nhà gõ trúng nhịp trống là cháu nhảy múa xoay vòng theo liền luôn nha!!' },
-        { id: 'muop', line: 'Mặt trống da này bác vừa căng lại sáng nay nên đánh lên tiếng trầm ấm vang khắp ngõ luôn đấy. Canh nhịp chấm sáng đi qua vùng vàng là trúng ngay!' },
-        { id: 'may', line: 'Trăng rằm đêm nay sáng quá chủ nhà nhỉ… Ngồi nghe tiếng trống lân và ăn bánh cá cùng cả đại gia đình thế này em thấy hạnh phúc trọn vẹn lắm ạ.' },
+        { id: 'tam', line: 'Tin nóng: bánh nướng hình cá lên mâm rồi. Đứa nào ăn vụng, tôi ghi tên.' },
+        { id: 'bun', line: 'Cháu đội mặt nạ lân đỏ rồi nè! Chủ nhà gõ trống là cháu múa liền nha.' },
+        { id: 'muop', line: 'Khà khà, mặt trống này bác mới căng lại sáng nay. Gõ thử đi cháu, nghe trầm lắm.' },
+        { id: 'may', line: 'Trăng sáng quá chủ nhà nhỉ. Em để phần chủ nhà miếng bánh cá to nhất rồi ạ.' },
       ],
       keepsake: {
         ic: '🦁',
@@ -81,26 +81,26 @@
       name: 'Đêm Tuyết Chuông Vàng',
       desc: 'Tuyết đầu mùa rơi dịu qua quầng sáng vàng ấm áp. Rung chiếc chuông vàng 3 hồi chúc phúc mùa đông, rồi chọn tặng hộp quà bí mật cho một bé mèo thân thương!',
       cats: [
-        { id: 'cao', line: 'Tuyết đầu mùa phủ trắng đầu ngõ rồi. Tôi treo chiếc chuông đồng vàng giữa sân — chỉ cần chủ nhà rung lên ba tiếng là cả xóm sẽ rực ấm hơi lễ hội.' },
-        { id: 'muop', line: 'Chuông vàng này bác đánh bóng cả buổi sáng đấy! Rung xong cháu nhớ chọn tặng hộp quà bí mật cho một bé để xem bé ấy bất ngờ thế nào nhé!' },
-        { id: 'khoi', line: 'Bông tuyết rơi xuyên qua ánh đèn vàng trông lấp lánh như bụi sao mùa đông vậy ạ! Em đứng đây chờ nghe tiếng chuông ngân vang nè!' },
-        { id: 'xoai', line: 'Trời đông lạnh thế này mà đứng bên bạn dưới đèn vàng tớ chẳng thấy rét tẹo nào! Rung chuông vàng rồi chọn tặng quà bí mật đi nhé — ai nhận cũng mừng rỡ lắm đấy!' },
+        { id: 'cao', line: 'Tuyết phủ trắng ngõ rồi. Chuông treo giữa sân đấy, rung đi cho tôi còn quét.' },
+        { id: 'muop', line: 'Khà khà, chuông bác đánh bóng cả sáng. Rung xong nhớ chọn quà cho tụi nhỏ.' },
+        { id: 'khoi', line: 'Tuyết bay qua đèn vàng trông như bụi sao ạ. Em đứng đây chờ nghe chuông.' },
+        { id: 'xoai', line: 'Hừm, tuyết dính đầy băng đô tớ rồi. Rung chuông lẹ đi, tớ còn vào cạnh bếp.' },
       ],
       gifts: [
-        { id: 'xoai', gift: 'Khăn len đỏ thêu hình cá', reply: 'Ôi trời ơi đúng chiếc khăn len đỏ tớ thèm cả tuần nay luôn!! Tớ đeo lên ngay cho bạn xem nè — cảm ơn chủ nhà nhất trên đời luôn đấy nhé!' },
-        { id: 'mun', gift: 'Bình giữ nhiệt trà gừng', reply: '… Bạn nhớ cả chuyện tôi hay ngồi gác mái ngói lúc trời lạnh sao? Uống một ngụm ấm tận lòng rồi. Cảm ơn chủ nhà rất nhiều.' },
-        { id: 'may', gift: 'Hộp chỉ vàng & hương hoa cúc', reply: 'Ui cha đẹp quá đi ạ!! Mùa đông năm nay em sẽ dùng cuộn chỉ vàng này khâu thêm mấy chiếc gối ấm cho cả nhà mình luôn!' },
-        { id: 'tam', gift: 'Bút máy mực son & sổ mới', reply: 'Quà chuẩn gu phóng viên số một khu phố luôn chủ nhà ơi!! Trang đầu tiên tôi ghi ngay: “Đêm tuyết ấm áp nhất thế kỷ!”' },
-        { id: 'bun', gift: 'Hộp bánh quy cá tuyết khổng lồ', reply: 'OA!! TO BẰNG CÁI ĐẦU CHÁU LUÔN NÈ!! Cháu để dành nửa hộp mời chủ nhà ăn chung dưới ánh đèn vàng nha!! Cảm ơn chủ nhà ạ!!' },
-        { id: 'nghe', gift: 'La bàn đồng khắc bông tuyết', reply: 'Haha tuyệt cú mèo! Mùa đông không ra khơi nhưng cầm chiếc la bàn mới này thấy lòng rạo rực hẳn lên! Cảm ơn thuyền trưởng chủ nhà!' },
-        { id: 'muop', gift: 'Bộ dầu dưỡng gỗ mít thơm', reply: 'Khà khà, đúng thứ bác thợ mộc già này quý nhất rồi! Dùng dầu này đánh bóng hộp đồ nghề với chiếc Cờ Lê Vàng thì sáng bóng trăm năm cháu ạ!' },
-        { id: 'khoi', gift: 'Đèn lồng pha lê sao tuyết', reply: 'Ánh sáng bên trong lấp lánh hệt như Chòm Đèn Vàng vậy ạ!! Em sẽ treo ngay cạnh gối ngủ để đêm tuyết nào cũng mơ thấy cả nhà mình!' },
-        { id: 'cao', gift: 'Găng tay giữ ấm viền vàng', reply: '… *lặng người một giây rồi mỉm cười thật ấm* … Đôi găng tay này vừa in. Từ đêm tuyết này, đôi tay giữ cổng của tôi sẽ không bao giờ lạnh nữa. Cảm ơn chủ nhà.' },
+        { id: 'xoai', gift: 'Khăn len đỏ thêu hình cá', reply: 'Ê, đúng cái khăn tớ ngó cả tuần nay. Tớ đeo thử thôi nhé, chưa chắc đã thích đâu.' },
+        { id: 'mun', gift: 'Bình giữ nhiệt trà gừng', reply: '… Bạn biết tôi hay ngồi trên mái lúc lạnh à? Trà còn nóng, cảm ơn chủ nhà.' },
+        { id: 'may', gift: 'Hộp chỉ vàng & hương hoa cúc', reply: 'Ui, chỉ vàng đẹp quá ạ. Mùa đông này em khâu thêm mấy cái gối cho cả nhà.' },
+        { id: 'tam', gift: 'Bút máy mực son & sổ mới', reply: 'Quà đúng gu phóng viên luôn. Tin đầu tiên: Lão Cáo bị tuyết rơi trúng đầu.' },
+        { id: 'bun', gift: 'Hộp bánh quy cá tuyết khổng lồ', reply: 'Oa, hộp bánh to bằng đầu cháu! Cháu chừa chủ nhà nửa hộp, nửa nhỏ thôi.' },
+        { id: 'nghe', gift: 'La bàn đồng khắc bông tuyết', reply: 'Haha, la bàn xịn đấy! Mùa đông không ra khơi, tôi cầm đi chợ cho khỏi lạc.' },
+        { id: 'muop', gift: 'Bộ dầu dưỡng gỗ mít thơm', reply: 'Khà khà, dầu gỗ mít thơm đấy. Mai bác lau hộp đồ nghề với cái Cờ Lê Vàng.' },
+        { id: 'khoi', gift: 'Đèn lồng pha lê sao tuyết', reply: 'Dạ, đèn sáng y như Chòm Đèn Vàng ạ. Em treo cạnh chỗ ngủ trên nóc tủ nhé?' },
+        { id: 'cao', gift: 'Găng tay giữ ấm viền vàng', reply: '… Hừ, vừa in. Mai tôi gác cổng khỏi phải thổi vào tay nữa.' },
       ],
       keepsake: {
         ic: '🔔',
         title: 'Chuông Vàng Đêm Tuyết Đầu Tiên',
-        quote: '“Ba hồi chuông vàng ngân lên giữa màn tuyết trắng, gửi một hộp quà nhỏ và trọn vẹn hơi ấm tới trái tim người thân.”',
+        quote: '“Cái chuông đồng nhỏ còn vết tay đánh bóng. Lắc nhẹ là nghe lại tiếng chuông đêm tuyết đầu mùa.”',
       },
     },
   ];
@@ -305,7 +305,7 @@
 
   function festSay(F, i) {
     const c = F.cats[i];
-    return '<b class="fest-say-who">' + festEsc(festWho(c.id).n) + '</b>' + festEsc(c.line);
+    return '<b class="fest-say-who">' + festEsc(festWho(c.id).n) + '</b>' + festEsc(c.line).replace(/\*([^*\n]+)\*/g, '<i>$1</i>');
   }
 
   function festBody(seasonId) {
