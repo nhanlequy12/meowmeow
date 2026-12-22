@@ -64,6 +64,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     const hr=JSON.stringify(H);ok(!/"coins"|"tickets"|"tok"|"save"|"traits"|"full"|"rq"/.test(hr),'phần nhà không có xu, vé, khóa, thuộc tính, chỉ số');
     r=await fr('A','visit',{host:P.B.id});ok(r.code===200&&r.j.rew===null&&r.j.home,'thăm lại cùng ngày: xem được, không thưởng');
     r=await fr('A','list');ok(r.j.players.find(p=>p.id===P.B.id).vis===true&&r.j.stamps.total===1,'danh sách ghi đã ghé, sổ có 1 tem');
+    r=await fr('A','visit',{host:P.C.id});ok(r.code===200&&r.j.home&&r.j.rew===null,'nhà C cấp 1: xem được, không có xu và tem (chống lập hồ sơ phụ nuôi quà)');
 
     console.log('5. Quà đi qua hàng lệnh chờ, trọng tài nhận');
     r=await sync('A');const ca=(r.j.cmds||[]).filter(c=>c.src==='fr');
@@ -79,8 +80,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     console.log('6. Trần quà chủ nhà mỗi ngày');
     for(let i=0;i<10;i++){await call('admin/friend',{id:P.A.id,op:'reset'},ADM);await fr('A','visit',{host:P.B.id})}
     r=await sync('B');ok((r.j.cmds||[]).filter(c=>c.src==='fr').length===7,'B chỉ nhận thêm 7 lượt có xu (tổng 8 lượt mỗi ngày)');
-    r=await fr('B','list');ok(r.j.host.today===8&&r.j.host.n===11&&r.j.host.who.length>=1,'B thấy 11 lượt khách, hôm nay 8 lượt có xu');
-    r=await sync('A');ok((r.j.cmds||[]).filter(c=>c.src==='fr').length===10,'A có 10 lệnh +xu (mỗi lần đặt lại ngày thăm của quản trị)');
+    r=await fr('B','list');ok(r.j.host.today===8&&r.j.host.n===10&&r.j.host.who.length>=1,'B thấy 11 lượt khách, hôm nay 8 lượt có xu');
+    r=await sync('A');ok((r.j.cmds||[]).filter(c=>c.src==='fr').length===9,'A chỉ có thêm 9 lệnh +xu: khách có quà tối đa 10 lượt mỗi ngày');
     await apply('A',r.j.cmds);await apply('B',(await sync('B')).j.cmds);
 
     console.log('7. Bảng xếp hạng');
@@ -94,8 +95,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
     console.log('8. Đổi tem');
     r=await fr('B','swap',{kind:'mix'});ok(r.code===400,'B chưa có tem: không đổi được');
-    r=await fr('A','swap',{kind:'set'});ok(r.code===400,'A có 11 tem của 1 nhà: không đổi được bộ 5 nhà');
-    r=await fr('A','swap',{kind:'mix'});ok(r.code===200&&r.j.rew.ve===1&&r.j.stamps.total===6,'A đổi 5 tem bất kỳ: +1 vé, còn 6 tem');
+    r=await fr('A','swap',{kind:'set'});ok(r.code===400,'A có 10 tem của 1 nhà: không đổi được bộ 5 nhà');
+    r=await fr('A','swap',{kind:'mix'});ok(r.code===200&&r.j.rew.ve===1&&r.j.stamps.total===5,'A đổi 5 tem bất kỳ: +1 vé, còn 5 tem');
     r=await fr('A','swap',{kind:'xyz'});ok(r.code===400,'kiểu đổi lạ bị từ chối');
     r=await call('admin/friend',{id:P.A.id,op:'stamps'},{'X-Admin-Key':'sai'});ok(r.code===403,'admin/friend cần mã quản trị');
     await call('admin/friend',{id:P.A.id,op:'stamps'},ADM);
@@ -108,6 +109,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     const x=await call('xfer/new',{id:P.B.id,tok:P.B.tok}),u=await call('xfer/use',{code:x.j.code});
     r=await call('friend/list',{id:P.B.id,tok:P.B.tok});ok(r.code===409,'khóa cũ của máy đã chuyển: 409');
     P.B.tok=u.j.tok;r=await fr('B','list');ok(r.code===200,'khóa mới dùng được');
+    r=await call('xfer/use',{code:x.j.code});ok(r.code===200&&r.j.tok===u.j.tok&&!!r.j.save,'mất câu trả lời, nhập lại đúng mã trong 2 phút: nhận lại đúng khóa mới và bản lưu');
+    r=await fr('B','list');ok(r.code===200,'khóa mới vẫn dùng được sau khi nhập lại mã');
+    {const f=path.join(dir,'players',P.B.id+'.json'),j=JSON.parse(fs.readFileSync(f,'utf8'));j.xfu.e=0;fs.writeFileSync(f,JSON.stringify(j))}
+    r=await call('xfer/use',{code:x.j.code});ok(r.code===400,'quá 2 phút thì mã đã dùng không nhập lại được');
     let n429=0;for(let i=0;i<70;i++){const q=await fr('C','list');if(q.code===429)n429++}
     ok(n429>0,'gọi quá 60 lần mỗi phút thì bị 429');
     r=await call('friend/nope',{id:P.A.id,tok:P.A.tok});ok(r.code===404,'API lạ: 404');

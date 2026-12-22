@@ -96,4 +96,24 @@ const NEU=J(T.S);
  const b=q(Object.assign(base(null,badOrph),{first:1}));ok('Mèo sai chỉ số giấu trong S.orph: bị từ chối',b.ok===0,b.why);
 }
 
+// 5. cốt truyện: trang Nhật ký chỉ có khi đã nhận đủ mọi chương; mỗi lần đồng bộ chỉ nhận thêm ít chương, liền nhau
+{const L=T.STORY.length,S=reset(3);S.story={ch:2,st:'on',g:[0,0,0],base:{},got:[0,1]};const old=J(S);
+ const n=J(S);n.story.ch=L+5;n.tickets+=6;n.coins+=5*(200+100*3);n.xp+=5*(20+10*L);
+ const a=q(Object.assign(base(old,n),{budget:{c:0,x:0}}));ok('Chương 2 mà tự đặt ch='+(L+5)+' để nhận 5 trang Nhật ký: bị từ chối',a.ok===0,a.why);
+ const D=reset(36);D.story={ch:L,st:'intro',g:[0,0,0],base:{},got:T.STORY.map((_,i)=>i)};const od=J(D),nd=J(D);
+ nd.story.ch=L+1;nd.coins+=200+100*18;nd.tickets+=1;nd.xp+=20+10*L;
+ const b=q(Object.assign(base(od,nd),{budget:{c:0,x:0}}));ok('Đã nhận đủ chương, nhận trang Nhật ký 1: vẫn nhận',b.ok===1,b.why);}
+{const S=reset(18);S.story={ch:2,st:'end',g:[1,1,1],base:{},got:[0,1]};const old=J(S);
+ const claim=(sv,ids)=>{for(const i of ids){const C=T.STORY[i];sv.story.got.push(i);sv.coins+=C.c;sv.tickets+=C.tk;sv.xp+=20+10*(i+1);
+   if(C.fid&&!sv.items.some(x=>x.fid===C.fid))sv.items.push({iid:sv.nid++,fid:C.fid,room:null,x:120,y:140,flip:false,broken:false})}
+   sv.story.ch=ids[ids.length-1]+1;sv.story.st='intro';return sv};
+ const ids=[];for(let i=2;i<=17;i++)ids.push(i);
+ const a=q(Object.assign(base(old,claim(J(S),ids)),{budget:{c:0,x:0}}));ok('Cấp 18 ở chương 2 nhận một lúc 16 chương: bị từ chối',a.ok===0,a.why);
+ const b=q(Object.assign(base(old,claim(J(S),ids)),{dt:16*600,budget:{c:0,x:0}}));ok('Cũng 16 chương nhưng sau hơn 2 giờ 40 phút: vẫn nhận',b.ok===1,b.why);
+ const c=q(Object.assign(base(old,claim(J(S),[3])),{budget:{c:0,x:0}}));ok('Bỏ qua chương 2 để nhận chương 3: bị từ chối',c.ok===0,c.why);
+ const d=q(Object.assign(base(old,claim(J(S),[2])),{budget:{c:0,x:0}}));ok('Nhận đúng chương 2: vẫn nhận',d.ok===1,d.why);}
+// 6. bản lưu bị từ chối mà chính bản gốc của máy chủ cũng hỏng (quản trị viên bật xu vô hạn): báo để máy chủ không trả bản gốc về
+{const S=reset(5);S.adm={inf:1};const o=J(S),n=J(S);n.nid++;const a=q(base(o,n));ok('Bản gốc cũng bật xu vô hạn: từ chối kèm cờ ob',a.ok===0&&a.ob===1,JSON.stringify(a).slice(0,100));
+ const o2=J(S);o2.adm={};const b=q(base(o2,n));ok('Bản gốc hợp lệ: từ chối, không có cờ ob',b.ok===0&&!b.ob,JSON.stringify(b).slice(0,100));}
+
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);

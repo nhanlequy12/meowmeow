@@ -25,8 +25,9 @@ function netInit(retry){
     if(j.wx&&typeof wxReseed==='function')wxReseed(j.wx.seed,j.wx.t); // thời tiết chung của nhóm theo máy chủ
     try{NET.pl=JSON.parse(lsGet(PKEY))}catch(e){NET.pl=null}
     NET.adm=lsGet(AKEY)||'';
-    if(NET.adm)api('admin/check',null,1).then(()=>{NET.admOk=true}).catch(()=>{NET.adm='';lsSet(AKEY,null)});
-    if(NET.pl&&NET.pl.id){if(S.rq)RQ_ON=true;netSync()}
+    // lần đồng bộ đầu phải đợi biết có phải quản trị viên không: gửi thiếu mã quản trị thì bản lưu của quản trị viên (xu vô hạn) bị từ chối
+    if(NET.adm){NET.chk=true;api('admin/check',null,1).then(()=>{NET.admOk=true}).catch(()=>{NET.adm='';lsSet(AKEY,null)}).finally(()=>{NET.chk=false;if(NET.pl&&NET.pl.id)netSync()})}
+    if(NET.pl&&NET.pl.id){if(S.rq)RQ_ON=true;if(!NET.chk)netSync()}
     else if(xfNew())setTimeout(xfWelcome,400);   // máy chưa có hồ sơ, ván còn mới: hỏi trước xem có mã chuyển máy không
     else setTimeout(netAskName,700); // bản lưu đã có hàng lượt gacha của máy chủ: dùng ngay, khỏi đợi lần đồng bộ đầu
     if(!NET.wired){NET.wired=true;setInterval(netSync,30000);
@@ -51,7 +52,7 @@ function netJoin(){
     .catch(e=>{$('nperr').textContent='Không vào được: '+e.message});
 }
 function netSync(){
-  if(!NET.on||!NET.pl||NET.moved||SAVE_OFF)return Promise.resolve(null); // SAVE_OFF: tab đã thôi lưu (tab khác đang chơi, đang khôi phục) thì không gửi bản cũ trong bộ nhớ lên
+  if(!NET.on||!NET.pl||NET.moved||NET.gone||NET.chk||SAVE_OFF)return Promise.resolve(null); // SAVE_OFF: tab đã thôi lưu (tab khác đang chơi, đang khôi phục) thì không gửi bản cũ trong bộ nhớ lên
   if(NET.busy){NET.again=true;return Promise.resolve(null)}
   NET.busy=true;NET.again=false;save();
   const fin=()=>{NET.busy=false;if(NET.again&&NET.on&&!NET.moved&&!SAVE_OFF){NET.again=false;setTimeout(netSync,250)}};
@@ -70,16 +71,32 @@ function netSync(){
     save();render();setTimeout(netSync,400); // báo ngay cho máy chủ là đã nhận, để lệnh không bị gửi lại
     return j;
   }).catch(e=>{fin();
-    if(e.code===404){NET.pl=null;lsSet(PKEY,null);setTimeout(netAskName,500)} // hồ sơ bị xóa trên máy chủ: hỏi tên lại, bản lưu vẫn giữ
+    if(e.code===404)netGone();                                               // hồ sơ bị xóa trên máy chủ
     else if(e.code===409)netMoved(e.j||{});                                  // hồ sơ đã chuyển sang máy khác
     return null});
 }
+// hồ sơ không còn trên máy chủ. Ván còn non (dưới ngưỡng "ván non" của tools/guard.js) thì hỏi tên tạo hồ sơ mới như cũ;
+// đã có tiến độ thì hồ sơ mới sẽ bị máy chủ bắt chơi lại từ đầu, nên hỏi trước, không tự tạo
+const netNon=()=>{const n4=S.cats.filter(c=>c.star>=4).length,n5=S.cats.filter(c=>c.star===5).length;
+  return !(S.level>4||S.coins+TICKET_COST*S.tickets>4500||S.cats.length>8||n5>1||n4>3||S.items.length>15||Object.keys(S.rooms).length>2)};
+function netGone(later){
+  if(netNon()&&!later){NET.pl=null;lsSet(PKEY,null);setTimeout(netAskName,500);return}
+  NET.gone=true;   // thôi đồng bộ tới khi tải lại trang; danh tính vẫn giữ nên lần sau mở game lại hỏi
+  stBox({id:'gone',ic:'warn',title:'Hồ sơ trên máy chủ không còn',body:'<p class="u-sub">Máy chủ không còn hồ sơ <b>'+esc((NET.pl&&NET.pl.name)||'')+'</b> (có thể quản trị viên đã xóa). Tiến độ trên máy này vẫn còn nhưng không lên máy chủ được nữa.</p>'+
+    '<p class="u-sub">Tạo hồ sơ mới thì bạn chơi lại từ đầu trên máy chủ. Tiến độ hiện tại được cất lại trên máy này để quản trị viên giúp khôi phục nếu cần.</p>'+
+    '<div class="urow st-foot">'+uBtn('Tạo hồ sơ mới, chơi lại từ đầu','netGoneNew()','p')+uBtn('Để sau','closeModal()','s')+'</div>'});
+}
+function netGoneNew(){
+  mxConfirm('Bắt đầu ván mới từ đầu với một hồ sơ mới trên máy chủ? Tiến độ hiện tại được cất lại trên máy này.',{title:'Tạo hồ sơ mới?',ok:'Bắt đầu ván mới',cancel:'Thôi'}).then(ok=>{if(!ok)return;
+    SAVE_OFF=true;netBak();try{localStorage.removeItem(KEY)}catch(e){}lsSet(PKEY,null);location.reload()});
+}
+// chép bản đang có sang meoxu_v2_bak (giữ bản tiến xa nhất phòng khi máy chủ mất hồ sơ)
+function netBak(){try{const old=localStorage.getItem(KEY),bk=localStorage.getItem(KEY+'_bak'),nid=s=>{try{return JSON.parse(s).nid|0}catch(e){return 0}};
+  if(old&&(!bk||nid(old)>=nid(bk)))localStorage.setItem(KEY+'_bak',old)}catch(e){}}
 // máy chủ không nhận bản lưu này (sửa dữ liệu, sửa mã game, hoặc bản trên máy cũ hơn): ghi bản hợp lệ của máy chủ (raw) rồi tải lại trang;
 // raw rỗng là bắt đầu ván mới. SAVE_OFF chặn mọi lần ghi sau đó để trang đang đóng không ghi đè lại
 function netRestore(raw,why){
-  SAVE_OFF=true;try{const old=localStorage.getItem(KEY),bk=localStorage.getItem(KEY+'_bak'),nid=s=>{try{return JSON.parse(s).nid|0}catch(e){return 0}};
-    if(old&&(!bk||nid(old)>=nid(bk)))localStorage.setItem(KEY+'_bak',old); // giữ bản tiến xa nhất phòng khi máy chủ mất hồ sơ
-    raw?localStorage.setItem(KEY,raw):localStorage.removeItem(KEY)}catch(e){}
+  SAVE_OFF=true;netBak();try{raw?localStorage.setItem(KEY,raw):localStorage.removeItem(KEY)}catch(e){}
   stBox({id:'restore',ic:'shield',title:'Máy chủ đã khôi phục tiến độ',body:'<p class="u-sub">'+(raw?'Tiến độ trên máy này không khớp với máy chủ nên được trả về lần lưu hợp lệ gần nhất.':'Tiến độ trên máy này không dùng được trên máy chủ nên bạn sẽ bắt đầu ván mới.')+'</p>'+
     (why?'<p class="u-cap">Lý do: '+esc(why)+'</p>':'')+'<p class="u-cap">Đang tải lại…</p>'},true);
   setTimeout(()=>location.reload(),2600);
@@ -189,7 +206,7 @@ function netPlayer(id){
 }
 const netPost=(ep,id,extra)=>api('admin/'+ep,Object.assign({id},extra||{}),1).then(()=>netPlayer(id)).catch(nerr);
 function netRename(id){netPost('rename',id,{name:$('nname').value})}
-function netDelete(id){askYes('Xóa người chơi này khỏi máy chủ? Bản lưu trên máy của họ vẫn còn; lần sau mở game họ sẽ được hỏi tên lại.',{title:'🛠 Xóa người chơi?',ok:'Xóa',danger:1}).then(ok=>{if(ok)api('admin/delete',{id},1).then(()=>netPlayers()).catch(nerr)})}
+function netDelete(id){askYes('Xóa người chơi này khỏi máy chủ? Tiến độ của họ trên máy chủ mất hẳn. Bản trên máy của họ không lên máy chủ được nữa: muốn chơi tiếp qua máy chủ thì họ phải tạo hồ sơ mới và chơi lại từ đầu.',{title:'🛠 Xóa người chơi?',ok:'Xóa',danger:1}).then(ok=>{if(ok)api('admin/delete',{id},1).then(()=>netPlayers()).catch(nerr)})}
 
 /* ---------- chuyển tiến độ sang máy khác ----------
    Máy cũ xin mã chuyển máy (8 ký tự, 10 phút, dùng một lần); máy mới nhập mã thì nhận đúng bản lưu hợp lệ máy chủ đang giữ

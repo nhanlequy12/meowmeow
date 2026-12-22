@@ -98,7 +98,7 @@ function judge(o){
     if(Array.isArray(p.cats))sv.cats=sv.cats.concat(uniq(sv.cats,p.cats.filter(c=>c&&own(SP,c.sp)),'uid'));
     if(Array.isArray(p.items))sv.items=sv.items.concat(uniq(sv.items,p.items.filter(i=>i&&own(FURN,i.fid)),'iid'))};
   unorph(N);if(O)unorph(O);
-  let why=bad(N);if(why&&!o.trust)return {ok:0,why};
+  let why=bad(N);if(why&&!o.trust)return {ok:0,why,ob:O&&bad(O)?1:0}; // ob: bản gốc của máy chủ cũng hỏng, trả nó về thì máy người chơi tải lại mãi
   // lượt gacha đã dùng (bỏ những lượt máy chủ đã ghi nhận ở lần trước) phải đúng thứ tự hàng lượt
   const used=(Array.isArray(N.rqUsed)?N.rqUsed:[]).filter(u=>u&&u.q>o.ack);
   if(used.length>iss.length)return {ok:0,why:'Lượt gacha không khớp với máy chủ'};
@@ -185,6 +185,10 @@ function judge(o){
   const minCh=oMiss>0?Math.min(os.ch|0,oMiss):(os.ch|0);
   if(os.ch!=null&&ns.ch!=null&&(ns.ch|0)<minCh)return {ok:0,why:'Dữ liệu cốt truyện bị lùi'};
   let storyVal=0,storyXpAdd=0;
+  // chương mới nhận phải liền nhau, bắt đầu từ chương đang đọc (hoặc chương sót đầu tiên), tối đa 1 + một chương mỗi 10 phút thật kể từ lần nhận trước
+  const nw=[...ngot].filter(i=>!ogot.has(i)).sort((x,y)=>x-y);
+  if(nw.length){if(!nw.every((v,k)=>v===nw[0]+k)||(nw[0]!==(os.ch|0)&&nw[0]!==oMiss))return {ok:0,why:'Chương cốt truyện nhận không theo thứ tự'};
+    if(nw.length>1+Math.floor(Math.max(0,o.dt||0)/600))return {ok:0,why:'Nhận chương cốt truyện quá nhanh'}}
   for(const i of ngot){if(ogot.has(i))continue;
     if(!int(i,0,ST.length-1))return {ok:0,why:'Chương cốt truyện không hợp lệ'};
     const C=ST[i];if(N.level<C.lv)return {ok:0,why:'Chương cốt truyện chưa đủ cấp'};
@@ -192,7 +196,7 @@ function judge(o){
     storyXpAdd+=20+10*Math.min(i+1,ST.length);
   }
   const oCh=Math.max(ST.length,os.ch|0),nCh=Math.max(ST.length,ns.ch|0);
-  if(ST.length&&nCh>oCh){
+  if(ST.length&&nCh>oCh&&ST.every((_,i)=>ngot.has(i))){ // trang Nhật ký chỉ có sau khi đã nhận đủ mọi chương chính
     if(nCh-oCh>5)return {ok:0,why:'Trang nhật ký tăng quá nhanh'};
     for(let ch=oCh;ch<nCh;ch++){const p=ch-ST.length+1;storyVal+=200+100*Math.min(N.level,MAX_LV)+TICKET_COST*(p%3?1:2);storyXpAdd+=20+10*ST.length}
   }

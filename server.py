@@ -21,7 +21,7 @@ Bảo mật: chỉ phục vụ file game (index.html, manifest.json, sw.js, js/,
 và chặn nội dung lạ (CSP), giới hạn số yêu cầu, số lần tạo hồ sơ và số lần nhập sai mã quản trị theo từng địa chỉ IP.
 Chỉ dùng thư viện chuẩn của Python 3.8+ (và Node cho trọng tài).
 """
-import base64, gzip, hashlib, hmac, http.client, json, math, os, queue, re, secrets, shutil, subprocess, sys, threading, time
+import base64, copy, gzip, hashlib, hmac, http.client, json, math, os, queue, re, secrets, shutil, subprocess, sys, threading, time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
@@ -62,11 +62,13 @@ LIM_XFAIL = (5, 900)       # nhập sai mã chuyển máy 5 lần trong 15 phút
 LIM_XFAIL_ALL = (40, 900)  # cả máy chủ: quá 40 lần sai trong 15 phút thì tạm khóa nhập mã (chống dò mã từ nhiều IP)
 LIM_XNEW = (10, 3600)      # tối đa 10 lần tạo mã (chuyển máy, khôi phục) mỗi giờ mỗi người chơi
 XF_TTL = 600               # giây: mã chuyển máy hết hạn sau 10 phút
+XF_AGAIN = 120             # giây: nhập lại đúng mã vừa dùng trong khoảng này thì nhận lại khóa vừa cấp (câu trả lời lần đầu bị mất)
 XF_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'   # không có I, O, 0, 1 cho khỏi nhầm khi gõ
 # ---- thăm nhà bạn và bảng xếp hạng (js/friend.js) ----
 FR_LV = 3                  # mở từ cấp 3 (cấp lấy từ bản lưu hợp lệ máy chủ đang giữ, không tin số máy người chơi gửi)
 LIM_FR = (60, 60)          # tối đa 60 yêu cầu thăm nhà, bảng xếp hạng mỗi phút mỗi người chơi
 FR_HOST_MAX = 8            # chủ nhà nhận xu tối đa 8 lượt khách mỗi ngày (chống lập nhiều hồ sơ để tự thăm mình)
+FR_GUEST_MAX = 10          # khách nhận quà (xu, tem) tối đa 10 nhà mỗi ngày; nhà dưới cấp FR_LV không cho quà (chống lập hồ sơ phụ để nuôi quà)
 FR_SET = 5                 # 5 tem đổi một lần thưởng
 FR_CACHE = 20              # giây: danh sách người chơi và bảng xếp hạng tính lại sau mỗi khoảng này
 FR_TOP = 20                # mỗi bảng xếp hạng trả 20 người đầu
@@ -228,6 +230,17 @@ def pload(pid):
         return p
 
 
+def replace_retry(src, dst):
+    """os.replace trên Windows ném PermissionError khi file đích đang bị chương trình khác mở (diệt virus, sao lưu): thử lại vài lần."""
+    for i in range(8):
+        try:
+            return os.replace(src, dst)
+        except PermissionError:
+            if i == 7:
+                raise
+            time.sleep(0.05)
+
+
 def psave(p):
     tmp = ppath(p['id']) + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
@@ -241,7 +254,7 @@ def psave(p):
             shutil.copyfile(path, path + '.bak')
         except OSError:
             pass
-    os.replace(tmp, path)
+    replace_retry(tmp, path)
     if from_bak:                                          # chỉ xóa cờ sau khi ghi đè file chính thành công
         FROM_BAK.discard(p['id'])
 
@@ -676,7 +689,7 @@ def co_save():
             shutil.copyfile(COF, COF + '.bak')
         except OSError:
             pass
-    os.replace(COF + '.tmp', COF)
+    replace_retry(COF + '.tmp', COF)
     CO_FROM_BAK = False
 
 
@@ -1239,6 +1252,8 @@ class H(SimpleHTTPRequestHandler):
         rest = [c for c in p.get('cmds', []) if c['n'] > cn]
         out = {'ok': 1, 'name': p['name'], 'rc': (p.get('rc') or {}).get('t', 0)}
         dirty = False                             # việc chung có thay đổi cần ghi
+        global CO
+        co0 = copy.deepcopy(CO)                   # hồ sơ ghi lỗi thì trả việc chung về như cũ, kẻo lần sau góp lại hai lần hoặc mất quà
         if isinstance(sv, dict):
             if v is None:
                 v = self.verdict_basic(p, sv)
@@ -1262,6 +1277,9 @@ class H(SimpleHTTPRequestHandler):
                 p['save'] = raw
             elif v.get('busy'):
                 out['busy'] = 1
+            elif v.get('ob'):                     # bản gốc máy chủ đang giữ cũng không hợp lệ: trả nó về thì máy người chơi tải lại mãi
+                out['why'] = v.get('why', '')
+                log(p, 'Từ chối bản lưu (bản gốc trên máy chủ cũng không hợp lệ, không khôi phục): ' + v.get('why', ''), True)
             elif v.get('fresh') or not p.get('save'):
                 out['fresh'] = 1
                 out['why'] = v.get('why', '')
@@ -1285,7 +1303,11 @@ class H(SimpleHTTPRequestHandler):
         except (PBusy, OSError) as e:
             sys.stderr.write('Việc chung: %r\n' % e)
         out['cmds'] = p['cmds']
-        psave(p)
+        try:
+            psave(p)
+        except Exception:
+            CO = co0
+            raise
         if dirty:
             try:
                 co_save()
@@ -1309,6 +1331,10 @@ class H(SimpleHTTPRequestHandler):
             hit, kind = None, ''
             if h:
                 for q in pall():
+                    xu = q.get('xfu') or {}           # mã vừa dùng: máy mới mất câu trả lời thì nhập lại được trong 2 phút, nhận lại đúng khóa đã cấp
+                    if xu.get('h') and hmac.compare_digest(xu['h'], h) and xu.get('e', 0) > t:
+                        hit, kind = q, 'again'
+                        break
                     xf = q.get('xf') or {}
                     if xf.get('h') and hmac.compare_digest(xf['h'], h) and xf.get('e', 0) > t:
                         hit, kind = q, 'xf'
@@ -1322,6 +1348,9 @@ class H(SimpleHTTPRequestHandler):
                 RATE.hit(('xfail', '*'), LIM_XFAIL_ALL)
                 return self.send_json({'err': 'Mã không đúng hoặc đã hết hạn'}, 400)
             p = hit
+            if kind == 'again':
+                return self.send_json({'ok': 1, 'id': p['id'], 'tok': p['tok'], 'name': p['name'], 'save': p['save'], 'rc': bool(p['xfu'].get('rc'))})
+            p['xfu'] = {'h': h, 'e': t + XF_AGAIN, 'rc': 1 if kind == 'rc' else 0}
             p.pop(kind, None)                      # mã nào cũng chỉ dùng được một lần
             p.pop('xf', None)                      # dùng mã khôi phục cũng hủy luôn mã chuyển máy đang treo của máy cũ
             p['oldtok'] = (p.get('oldtok', []) + [tok_hash(p['tok'])])[-8:]
@@ -1362,7 +1391,8 @@ class H(SimpleHTTPRequestHandler):
     def verdict_basic(self, p, sv):
         trust = self.is_admin() or bool(p.get('trust'))
         if (sv.get('adm') or {}).get('inf') and not trust:
-            return {'ok': 0, 'why': 'Đang bật xu vô hạn'}
+            old = fr_load(p) or {}
+            return {'ok': 0, 'why': 'Đang bật xu vô hạn', 'ob': 1 if isinstance(old.get('adm'), dict) and old['adm'].get('inf') else 0}
         return {'ok': 1}
 
     def verdict_req(self, p, sv, done, t):
@@ -1452,8 +1482,16 @@ class H(SimpleHTTPRequestHandler):
                 return self.send_json({'err': 'Không tìm thấy nhà này'}, 404)
             home = fr_home(h)
             rew = None
+            if fr.get('gd') != day:
+                fr['gd'], fr['gn'] = day, 0
+            gift = fr_int((h.get('sum') or {}).get('level'), 1) >= FR_LV and fr_int(fr.get('gn')) < FR_GUEST_MAX
+            nr = None                             # lý do không có quà, để giao diện báo đúng: 'lv' nhà dưới cấp mở, 'max' hết lượt có quà hôm nay
+            if hid not in vd and not gift:        # vẫn xem được nhà, chỉ không có quà
+                vd[hid] = day
+                nr = 'max' if fr_int(fr.get('gn')) >= FR_GUEST_MAX else 'lv'
             if hid not in vd:                     # lần đầu hôm nay: một tem cho khách, ít xu cho cả hai bên
                 vd[hid] = day
+                fr['gn'] = fr_int(fr.get('gn')) + 1
                 m = fr_mascot(fr_load(h) or {})
                 st = tm.setdefault(hid, {'n': 0})
                 st.update(n=fr_int(st.get('n')) + 1, nm=h['name'], sp=m['sp'], coat=m['coat'], t=t)
@@ -1475,7 +1513,7 @@ class H(SimpleHTTPRequestHandler):
                 log(p, 'Ghé thăm nhà %s (+%d xu, 1 tem)' % (h['name'], xu))
                 rew = {'xu': xu, 'stamp': st['n']}
             psave(p)
-            return self.send_json({'ok': 1, 'home': home, 'rew': rew, 'stamps': self.fr_stamps(fr)})
+            return self.send_json({'ok': 1, 'home': home, 'rew': rew, 'nr': nr, 'stamps': self.fr_stamps(fr)})
         if ep == 'board':
             rows = fr_rows()
             keys = [('lv', 'xp'), ('seen', 'n5'), ('n5', 'seen'), ('ach', 'lv')]
