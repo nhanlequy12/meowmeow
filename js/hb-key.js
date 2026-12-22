@@ -54,7 +54,7 @@ const HB_KEY={
   roomup:{g:'home',h:'Thêm chỗ, mạnh hơn',k:['Từ **cấp 10**, mỗi phòng nâng được **3 cấp phòng**.','Mỗi cấp phòng **+1 chỗ** và tăng lợi ích của phòng.','Nâng trọn một phòng tốn khoảng **1,4 lần** giá phòng.']},
   garden:{g:'home',h:'Trồng rau, nuôi cá',k:['Từ **cấp 4**, chỉ đặt ở phòng ngoài trời hoặc Nhà kính.','**Nhớ tưới**: đất khô lâu thì cây chết.','Nấu rau thành **suất ăn miễn phí**.']},
   photo:{g:'fun',h:'Sổ sticker',k:['Từ **cấp 2**, nút 📷 góc trên phải khung phòng.','Chụp đúng khoảnh khắc: **sticker +20 xu**, đủ trang **+1 vé**.','Ảnh chỉ ở máy này: **tải về** để giữ lâu.']},
-  event:{g:'fun',h:'Lễ theo lịch thật',k:['Từ **cấp 3**: Tết, Tình nhân, Ngày của mèo, Trung thu, Halloween, Giáng sinh.','Tiền sự kiện đổi **món độc quyền**, vé, đồ theo mùa giá rẻ.','Hết sự kiện, tiền còn lại thành **2 xu mỗi đồng**.']},
+  event:{g:'fun',h:'Lễ theo lịch thật',k:['Từ **cấp 3**: Tết, Tình nhân, Hoa xuân, Thiếu nhi, Đoan Ngọ, Hè biển, Ngày của mèo, Trung thu, Halloween, Giáng sinh.','Tiền sự kiện đổi **món và phụ kiện độc quyền**, vé, đồ theo mùa giá rẻ.','Hết sự kiện, tiền còn lại thành **2 xu mỗi đồng**.']},
   visit:{g:'fun',h:'Nhận nuôi miễn phí',k:['Từ **cấp 5**, bé lạ ghé tối đa **4 lượt mỗi ngày**.','**Vuốt ve, mời ăn** để làm quen (đủ 100 điểm).','Bé muốn ở lại: **Nhận nuôi** hoặc để bé đi.']},
   net:{g:'net',h:'Máy chủ chung',k:['Lần đầu vào đặt **tên**.','Tiến độ được lưu cả trên **máy chủ**.','Quà của quản trị viên tới trong vòng **nửa phút**.']},
   xfer:{g:'net',h:'Đổi máy giữ tiến độ',k:['Máy cũ: Cài đặt › **Chuyển sang máy khác** → mã 8 ký tự.','Mã **dùng một lần**, hết hạn sau **10 phút**.','Tạo sẵn **mã khôi phục** phòng khi mất máy.']},

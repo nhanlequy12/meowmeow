@@ -19,7 +19,7 @@ const reset=(lv,t)=>{STORE=null;T.setToff(0);T.fresh();const S=T.S;S.tut={done:1
 
 // 1. dữ liệu
 {ok('Tính năng mở ở cấp 3 (lộ trình)',T.FEATS.some(f=>f.id==='event'&&f.lv===3)&&T.EV_LV===3);
- ok('Sáu sự kiện: Tết, Valentine, Ngày của mèo, Trung thu, Halloween, Giáng sinh',T.EVENTS.map(e=>e.id).join()==='tet,valentine,catday,moon,halloween,noel');
+ ok('Mười sự kiện theo thứ tự trong năm',T.EVENTS.map(e=>e.id).join()==='tet,valentine,spring,kids,doan,summer,catday,moon,halloween,noel');
  const X=['evmam','evcarp','evcauldron','evsleigh'];
  ok('Bốn món độc quyền có dữ liệu, không nằm trong mục nào của cửa hàng xu',X.every(id=>T.FURN[id]&&T.FURN[id].cat==='event'&&!T.FCATS.some(c=>c[0]==='event')));
  ok('Món độc quyền không có trường set (không đổi điều kiện bộ trọn)',X.every(id=>!T.FURN[id].set));
@@ -36,7 +36,7 @@ const reset=(lv,t)=>{STORE=null;T.setToff(0);T.fresh();const S=T.S;S.tut={done:1
  ok('Lễ Tình nhân 11–15/2: 16/2 không còn',keys(vn(2027,2,15,23))==='valentine2027'&&keys(vn(2027,2,16))==='');
  ok('Tết 2026 (17/2): 10/2 → 24/2',keys(vn(2026,2,10))==='tet2026'&&keys(vn(2026,2,24,23,59))==='tet2026'&&keys(vn(2026,2,25))==='');
  const tt=y=>{const r=T.evRange(T.EVENT.tet,y);return T.evDay(r.s)+'→'+T.evDay(r.e-1)};
- ok('Tết 2028–2030 theo bảng âm lịch',tt(2028)==='2028-01-19→2028-02-02'&&tt(2029)==='2029-02-06→2029-02-20'&&tt(2030)==='2030-01-27→2030-02-10',[tt(2028),tt(2029),tt(2030)].join(' '));
+ ok('Tết 2028–2030 theo bảng âm lịch',tt(2028)==='2028-01-19→2028-02-02'&&tt(2029)==='2029-02-06→2029-02-20'&&tt(2030)==='2030-01-26→2030-02-09',[tt(2028),tt(2029),tt(2030)].join(' '));
  ok('Trung thu 2026 (rằm 25/9): 16/9 → 27/9',keys(vn(2026,9,15,23,59))===''&&keys(vn(2026,9,16))==='moon2026'&&keys(vn(2026,9,27,23,59))==='moon2026'&&keys(vn(2026,9,28))==='');
  ok('Trung thu 2028 (3/10) theo bảng',T.evDay(T.evRange(T.EVENT.moon,2028).s)==='2028-09-24');
  ok('Halloween 20/10 – 3/11 (gồm cả hai ngày)',keys(vn(2026,10,19,23,59,59))===''&&keys(vn(2026,10,20))==='halloween2026'&&keys(vn(2026,11,3,23,59,59))==='halloween2026'&&keys(vn(2026,11,4))==='');

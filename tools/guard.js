@@ -16,7 +16,7 @@ const fs=require('fs'),path=require('path'),readline=require('readline');
 const ROOT=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/roomup.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
-  '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,STORY:typeof STORY!="undefined"?STORY:[],visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,DAY,rupPrice,RUP};';
+  '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,STORY:typeof STORY!="undefined"?STORY:[],visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,EVENTS,DAY,rupPrice,RUP};';
 // mã game in gì ra console cũng không được lẫn vào stdout: server.py ghép câu trả lời theo thứ tự dòng
 console.log=console.info=console.warn=(...a)=>console.error(...a);
 (0,eval)(src);
@@ -208,7 +208,7 @@ function judge(o){
   }
   // cửa hàng sự kiện (js/event.js, S.ev.i[khóa].b): món đổi bằng tiền sự kiện làm V tăng mà tiền sự kiện không nằm trong V.
   // Tính món mới đổi so với O, mỗi món tối đa lim của đợt, chỉ khi đợt đã bắt đầu, chưa quá 14 ngày sau khi hết và O chưa quy đổi (cv); số đã đổi không được lùi
-  const oi=(O.ev&&O.ev.i)||{},ni=(N.ev&&N.ev.i)||{},tn=o.now||Date.now();let evv=0;
+  const oi=(O.ev&&O.ev.i)||{},ni=(N.ev&&N.ev.i)||{},tn=o.now||Date.now();let evv=0;const accGot={};
   for(const key in oi){const ob=oi[key]&&oi[key].b;if(ob)for(const sid in ob)if(!(ni[key]&&ni[key].b&&(ni[key].b[sid]|0)>=(ob[sid]|0)))return {ok:0,why:'Dữ liệu cửa hàng sự kiện bị lùi'}
     if(ni[key]&&(+ni[key].tot||0)<(+(oi[key]&&oi[key].tot)||0))return {ok:0,why:'Dữ liệu cửa hàng sự kiện bị lùi'}}
   // tổng tiền sự kiện đã nhận không vượt EV_DAY mỗi ngày kể từ lúc đợt bắt đầu (cộng một ngày cho lệch giờ), kẻo mỗi lần đồng bộ lại được cộng mới
@@ -216,11 +216,14 @@ function judge(o){
   for(const key in ni){const nb=ni[key]&&ni[key].b,L=nb&&typeof nb==='object'&&G.evParse(key);
     if(!L||tn<L.s||tn>L.e+14*G.DAY||(oi[key]&&oi[key].cv!=null))continue;const ob=(oi[key]&&oi[key].b)||{},shop=G.evShop(L.E.id);let cost=0,cv=0;
     for(const sid in nb){const e=shop.find(z=>z.sid===sid),d=e?Math.min(nb[sid]|0,e.lim)-Math.min(ob[sid]|0,e.lim):0;
-      if(d>0){cost+=d*e.p;cv+=d*(e.k==='tk'?TICKET_COST:e.k==='food'?G.FOOD[e.fid].price:FURN[e.fid].price)}}
+      if(d>0){cost+=d*e.p;if(e.k==='a')accGot[e.fid]=(accGot[e.fid]||0)+d;else cv+=d*(e.k==='tk'?TICKET_COST:e.k==='food'?G.FOOD[e.fid].price:FURN[e.fid].price)}}
     // tiền dùng được = tiền đang có ở O + tiền nhận thêm (tối đa EV_DAY mỗi ngày đã qua, tính cả ngày đầu) − tiền còn lại ở N
     const os=oi[key]||{},ns=ni[key]||{},earn=Math.min(Math.max(0,(+ns.tot||0)-(+os.tot||0)),EV_DAY*(Math.ceil(Math.max(0,o.dt)/86400)+1));
     if(cost>0&&cost>(+os.c||0)+earn-(+ns.c||0))return {ok:0,why:'Tiền sự kiện không đủ cho số món đã đổi'};
-    evv+=cv} // hộp ăn = 8 suất = giá món (value() tính kho theo giá/8)
+    evv+=cv} // hộp ăn = 8 suất = giá món (value() tính kho theo giá/8); phụ kiện không nằm trong V
+  // phụ kiện độc quyền của sự kiện (E.acc): số đang có (kho + đang đeo) chỉ được tăng bằng số vừa đổi hợp lệ ở cửa hàng sự kiện
+  const accN=(sv,id)=>((sv.acc&&sv.acc.own&&+sv.acc.own[id])|0)+(sv.cats||[]).filter(c=>c&&c.acc&&typeof c.acc==='object'&&Object.values(c.acc).includes(id)).length;
+  for(const E of G.EVENTS)for(const id of E.acc||[])if(accN(N,id)-accN(O,id)>(accGot[id]||0))return {ok:0,why:'Phụ kiện độc quyền không đổi ở cửa hàng sự kiện'};
   const valO=value(O),valN=value(N);
   const gCoins=Math.max(-O.coins,gift.coins||0),gTks=Math.max(-O.tickets,gift.tickets||0);
   const tutBonus=tutOpen&&valO<6500?Math.min(TUT_GIFT,Math.max(0,6500-valO)):0;

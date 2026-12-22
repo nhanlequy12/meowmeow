@@ -24,6 +24,7 @@ function accHp(c){let h=0;ACC_SLOTS.forEach(sl=>{const id=accOf(c,sl);if(id)h+=A
 
 function accBuy(id,n){n=Math.max(1,n|0||1);const a=ACC[id];
   if(!a)return {err:'Không có phụ kiện này.'};
+  if(a.ev)return {err:a.n+' chỉ đổi được ở cửa hàng sự kiện.'};
   if(!accOpen())return {err:'Phụ kiện mở khóa ở cấp '+ACC_LV+'.'};
   if(S.level<a.ul)return {err:'🔒 '+a.n+' mở khóa ở cấp '+a.ul+'.'};
   const cost=a.price*n;if(S.coins<cost)return {err:'Không đủ xu (cần '+cost.toLocaleString('vi-VN')+').'};

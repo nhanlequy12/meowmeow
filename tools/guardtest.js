@@ -116,4 +116,9 @@ const NEU=J(T.S);
 {const S=reset(5);S.adm={inf:1};const o=J(S),n=J(S);n.nid++;const a=q(base(o,n));ok('Bản gốc cũng bật xu vô hạn: từ chối kèm cờ ob',a.ok===0&&a.ob===1,JSON.stringify(a).slice(0,100));
  const o2=J(S);o2.adm={};const b=q(base(o2,n));ok('Bản gốc hợp lệ: từ chối, không có cờ ob',b.ok===0&&!b.ob,JSON.stringify(b).slice(0,100));}
 
+// 7. phụ kiện độc quyền của sự kiện (EVENTS[].acc): chỉ có được qua cửa hàng sự kiện (đổi hợp lệ: tools/evstest.js)
+{const S=reset(6),o=J(S),n=J(S);n.acc={own:{evngusac:1},n:{evngusac:1}};const a=q(base(o,n));ok('Tự thêm phụ kiện độc quyền không qua cửa hàng sự kiện: bị từ chối',a.ok===0,a.why);
+ const n2=J(S);n2.cats[0].acc={b:'evphao'};const b=q(base(o,n2));ok('Tự đeo phụ kiện độc quyền: bị từ chối',b.ok===0,b.why);
+ const o3=J(n2),n3=J(n2);const c=q(base(o3,n3));ok('Phụ kiện độc quyền đã có từ trước: vẫn nhận',c.ok===1,c.why);}
+
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);
