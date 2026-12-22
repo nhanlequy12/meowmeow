@@ -359,11 +359,6 @@ function fxpStepAndDrawNotes(g,t,dt){
   if(!FXP.bgmNotes.length)return;
 
   g.save();
-  g.textAlign='center';
-  g.textBaseline='middle';
-  g.font='700 7.5px system-ui,-apple-system,sans-serif';
-  g.lineWidth=1.5;
-  g.lineJoin='round';
   for(const n of FXP.bgmNotes){
     const age=n.max-n.life;
     n.y+=n.vy*dt;
@@ -371,10 +366,7 @@ function fxpStepAndDrawNotes(g,t,dt){
     const fadeIn=Math.min(1,age/.28);
     const fadeOut=Math.min(1,n.life/.55);
     g.globalAlpha=fadeIn*fadeOut*.92;
-    g.strokeStyle='rgba(54,32,20,.65)';
-    g.strokeText(n.sym,x,n.y);
-    g.fillStyle=n.col;
-    g.fillText(n.sym,x,n.y);
+    fxpTxt(g,n.sym,'700 7.5px system-ui,-apple-system,sans-serif',n.col,'rgba(54,32,20,.65)',1.5,null,x,n.y);
   }
   g.restore();
 }
@@ -638,14 +630,32 @@ function fxpDrawRelics(g,t){
   g.restore();
 }
 
+/* Chữ có viền vẽ sẵn ra canvas nhỏ rồi dán: gán g.font trên canvas phòng mỗi khung làm Chrome tính lại kiểu cả trang (CLAUDE.md mục 61) */
+const FXP_TS=new Map();let FXP_TM=null;
+function fxpTxt(g,txt,ft,col,stroke,lw,glow,x,y){
+  const z=Math.max(1,Math.round(Math.abs(g.getTransform().a)*2)/2||1);
+  const k=z+'|'+ft+'|'+txt+'|'+col+'|'+stroke+'|'+lw+'|'+(glow||'');
+  let c=FXP_TS.get(k);
+  if(!c){
+    if(!FXP_TM)FXP_TM=document.createElement('canvas').getContext('2d');
+    FXP_TM.font=ft;
+    const sz=parseFloat(/([\d.]+)px/.exec(ft)[1]),w=FXP_TM.measureText(txt).width,pad=lw+(glow?8:0)+2;
+    c=document.createElement('canvas');c.lw=w+pad*2;c.lh=sz*1.5+pad*2;
+    c.width=Math.ceil(c.lw*z);c.height=Math.ceil(c.lh*z);
+    const t=c.getContext('2d');t.scale(z,z);t.font=ft;t.textAlign='center';t.textBaseline='middle';t.lineWidth=lw;t.lineJoin='round';
+    if(glow){t.shadowColor=glow;t.shadowBlur=6}
+    t.strokeStyle=stroke;t.strokeText(txt,c.lw/2,c.lh/2);t.fillStyle=col;t.fillText(txt,c.lw/2,c.lh/2);
+    if(FXP_TS.size>160)FXP_TS.clear();FXP_TS.set(k,c);
+  }
+  g.drawImage(c,x-c.lw/2,y-c.lh/2,c.lw,c.lh);
+}
+
 /* ---------- 3. Chữ nổi mượt trên canvas phòng ---------- */
 function fxpStepAndDrawFloats(g,dt){
   if(!FXP.floats.length)return;
   FXP.floats=FXP.floats.filter(f=>(f.life-=dt)>0);
   if(!FXP.floats.length)return;
   g.save();
-  g.textAlign='center';
-  g.textBaseline='middle';
   for(const f of FXP.floats){
     f.x+=f.vx*dt;
     f.y+=f.vy*dt;
@@ -653,17 +663,9 @@ function fxpStepAndDrawFloats(g,dt){
     const k=f.life/f.max;
     const a=k<.3?(k/.3):1;
     const pop=k>.82?(1+(1-k)/.18*.18):1;
-    const sz=Math.max(6,Math.round(7.5*f.sc*pop*10)/10);
+    const sz=Math.max(6,Math.round(7.5*f.sc*pop*2)/2);
     g.globalAlpha=a;
-    g.font='700 '+sz+'px system-ui,-apple-system,sans-serif';
-    g.lineWidth=1.8;
-    g.lineJoin='round';
-    g.shadowColor=f.glow||'transparent';
-    g.shadowBlur=f.glow?6:0;
-    g.strokeStyle='rgba(58,34,18,.88)';
-    g.strokeText(f.txt,f.x,f.y);
-    g.fillStyle=f.col;
-    g.fillText(f.txt,f.x,f.y);
+    fxpTxt(g,f.txt,'700 '+sz+'px system-ui,-apple-system,sans-serif',f.col,'rgba(58,34,18,.88)',1.8,f.glow||null,f.x,f.y);
   }
   g.restore();
 }

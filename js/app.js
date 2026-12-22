@@ -199,14 +199,14 @@ function appAskSolo(){
 }
 // hộp xác nhận đổi chế độ (hộp thoại pixel của js/dialog.js, nằm trên hộp Cài đặt): đồng ý thì đổi, lỗi thì báo trong thẻ Chế độ chơi và hộp lỗi
 function appAsk(title,body,okLbl){
-  mxDialog({title,body,mascot:'ask',buttons:[{id:'go',label:okLbl,kind:'primary'},{id:'no',label:'Thôi'}],cancelId:'no',defaultId:'go'}).then(r=>{
+  mxDialog({app:1,title,body,mascot:'ask',buttons:[{id:'go',label:okLbl,kind:'primary'},{id:'no',label:'Thôi'}],cancelId:'no',defaultId:'go'}).then(r=>{
     if(r.id!=='go')return;
     const c=APP.cf;if(!c)return;
     APP.smsg='Đang chuyển…';APP.sbad=0;appSetMsg('appsmsg',APP.smsg,'');
     appGo(c.mode,c.url).then(x=>{
       if(x.ok)return;   // cửa sổ sẽ tự tải trang mới
       APP.smsg=appEsc(x.err||'Chưa chuyển được.');APP.sbad=1;appSetMsg('appsmsg',APP.smsg,'bad');
-      mxDialog({title:'Chưa chuyển được',kind:'err',mascot:'err',body:'<p>'+appEsc(x.err||'Chưa chuyển được.')+'</p>',buttons:[{id:'ok',label:'Đã hiểu',kind:'primary'}],cancelId:'ok',defaultId:'ok'});
+      mxDialog({app:1,title:'Chưa chuyển được',kind:'err',mascot:'err',body:'<p>'+appEsc(x.err||'Chưa chuyển được.')+'</p>',buttons:[{id:'ok',label:'Đã hiểu',kind:'primary'}],cancelId:'ok',defaultId:'ok'});
     });
   });
 }

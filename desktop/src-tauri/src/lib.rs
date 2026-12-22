@@ -231,7 +231,7 @@ fn load_cfg(dir: &Path) -> Config {
             if !matches!(c.close.as_str(), "ask" | "tray" | "quit") {
                 c.close = "ask".into();
             }
-            if c.theme != "dark" {
+            if !matches!(c.theme.as_str(), "dark" | "auto") {
                 c.theme = "light".into();
             }
             c

@@ -218,7 +218,7 @@ function awQuietSet(on){S.set.ntfq=!!on;save();if(AW.away)awSend(true);awRe()}
 function awHide(){awQuitSoon();awCall('hide')}
 function awReset(){awCall('resetWindow');AW.msg='Đã đặt lại kích thước và vị trí cửa sổ.';AW.bad=0;awRe()}
 function awAskQuit(){   // hộp thoại pixel nằm trên Cài đặt: Thôi thì Cài đặt còn nguyên
-  mxDialog({title:'Thoát Mèo Xu?',mascot:'ask',body:'<p>Tiến độ được lưu ngay trước khi thoát.'+(awCfg().close==='tray'?' Muốn game vẫn chạy để nhận thông báo thì chọn <b>Thu vào khay</b>.':'')+'</p>',
+  mxDialog({app:1,title:'Thoát Mèo Xu?',mascot:'ask',body:'<p>Tiến độ được lưu ngay trước khi thoát.'+(awCfg().close==='tray'?' Muốn game vẫn chạy để nhận thông báo thì chọn <b>Thu vào khay</b>.':'')+'</p>',
     buttons:[{id:'quit',label:'Thoát',kind:'danger'},{id:'no',label:'Thôi'}],cancelId:'no',defaultId:'quit'}).then(r=>{if(r.id==='quit')awQuit()});
 }
 function awBackSet(){openSettings()}

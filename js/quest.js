@@ -33,18 +33,18 @@ function qRoll(pool,n,kind){
   return a.slice(0,n).map(k=>({k,n:Q_DEF[k][kind](),p:0,got:0}));
 }
 // nhiệm vụ đã xong mà chưa bấm nhận khi hết giờ hay sang ngày: tự cộng thưởng, không để người chơi mất công
-function qAuto(list,rew){let c=0,t=0;(list||[]).forEach(x=>{if(x.p>=x.n&&!x.got){x.got=1;c+=rew;if(x.tk)t++}});return {c,t}}
+function qAuto(list,rew){let c=0,t=0,n=0;(list||[]).forEach(x=>{if(x.p>=x.n&&!x.got){x.got=1;c+=rew;n++;if(x.tk)t++}});return {c,t,n}}
 function qSync(){
   if(!qOn())return false;
-  const first=!S.q,q=S.q||(S.q={n:0});let c=0,t=0;
+  const first=!S.q,q=S.q||(S.q={n:0});let c=0,t=0,n=0,xp=0,all=0;
   if(first&&typeof toast==='function'){const nf=()=>{if($('modal').style.display==='flex')return setTimeout(nf,2000);toast('Mỗi giờ và mỗi ngày đều có nhiệm vụ mới, bấm 📜 Nhiệm vụ trên cùng để xem. Ở tab Phòng, chạm vào khách lạ chạy qua để bắt.',{type:'level',title:'Nhiệm vụ và khách lạ',icon:'📜',ms:6000})};setTimeout(nf,1500)}
   if(q.day!==qDay()){
-    const a=qAuto(q.d,q.rd||0);c+=a.c;t+=a.t;
-    if(q.d&&q.d.length&&q.d.every(x=>x.got)&&!q.all){const b=qRewAll();c+=b.coins;t+=b.tickets}
+    const a=qAuto(q.d,q.rd||0);c+=a.c;t+=a.t;n+=a.n;xp+=8*a.n;
+    if(q.d&&q.d.length&&q.d.every(x=>x.got)&&!q.all){const b=qRewAll();c+=b.coins;t+=b.tickets;xp+=20;all=1}
     q.day=qDay();q.d=qRoll(Q_DAY,3,'d');q.d.forEach(x=>{if(Q_DEF[x.k].tk)x.tk=1});q.rd=qRewD();q.all=0;
   }
-  if(q.hour!==qHour()){const a=qAuto(q.h,q.rh||0);c+=a.c;t+=a.t;q.hour=qHour();q.h=qRoll(Q_HOUR,2,'h');q.rh=qRewH()}
-  if(c||t){S.coins+=c;S.tickets+=t;save();if(typeof toast==='function')toast('Nhiệm vụ đã xong mà chưa nhận thưởng: game đã tự cộng giúp bạn.',{type:'coin',title:'📜 Nhiệm vụ',coins:c,icon:'📜'})}
+  if(q.hour!==qHour()){const a=qAuto(q.h,q.rh||0);c+=a.c;t+=a.t;n+=a.n;xp+=3*a.n;q.hour=qHour();q.h=qRoll(Q_HOUR,2,'h');q.rh=qRewH()}
+  if(c||t){S.coins+=c;S.tickets+=t;if(xp)addXp(xp);if(n)onAct('quest',n);if(all)onAct('qday',1);save();if(typeof toast==='function')toast('Nhiệm vụ đã xong mà chưa nhận thưởng: game đã tự cộng giúp bạn.',{type:'coin',title:'📜 Nhiệm vụ',coins:c,icon:'📜'})}
   return true;
 }
 /* ---------- điểm danh 7 ngày ---------- */

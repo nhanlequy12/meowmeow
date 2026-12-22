@@ -39,7 +39,7 @@ function auOpen(){if(window.MXAPP&&MXAPP.openExternal)MXAPP.openExternal(AU.url|
 // game đang rảnh: không gacha, hướng dẫn, hộp thoại nào đang mở, cửa sổ đang hiện
 function auQuiet(){
   const q=s=>document.querySelector(s);
-  return !document.hidden&&!window.__mxHidden&&!q('#gz.on')&&!q('#tut.on')&&!q('.mxd-ov')&&!q('#appwel')&&
+  return !document.hidden&&!window.__mxHidden&&!q('#gz.on')&&!q('#tut.on')&&!q('.mxd-ov')&&!q('#appwel')&&!q('#mxtitle')&&
     !(q('#modal')&&q('#modal').style.display==='flex');
 }
 async function auAuto(){
@@ -57,7 +57,7 @@ function auAsk(){
   if(typeof mxDialog!=='function'||AU.dl)return;
   AU.asked=AU.v;
   const cur=auEsc(MXAPP.version);
-  mxDialog({kind:'ask',mascot:'ask',title:'Có bản mới: v'+auEsc(AU.v),
+  mxDialog({app:1,kind:'ask',mascot:'ask',title:'Có bản mới: v'+auEsc(AU.v),
     body:'<p>Bạn đang dùng v'+cur+'.</p>'+auNotesHtml()+
       '<p>Mèo Xu sẽ lưu tiến độ, tải bản mới (vài MB), cài rồi tự mở lại. Tiến độ của bạn vẫn giữ nguyên.</p>'+auPortTxt(),
     buttons:[{id:'go',label:'Cập nhật ngay',kind:'primary'},{id:'later',label:'Để sau'}],
@@ -85,7 +85,7 @@ async function auInstall(){
 }
 function auFail(m){
   if(typeof mxDialog!=='function'){toast('❌ '+m);return}
-  mxDialog({kind:'err',mascot:'err',title:'Chưa cập nhật được',body:'<p>'+auEsc(m)+'</p><p>Bạn có thể thử lại, hoặc tải bộ cài mới trên trang tải về.</p>',
+  mxDialog({app:1,kind:'err',mascot:'err',title:'Chưa cập nhật được',body:'<p>'+auEsc(m)+'</p><p>Bạn có thể thử lại, hoặc tải bộ cài mới trên trang tải về.</p>',
     buttons:[{id:'retry',label:'Thử lại',kind:'primary'},{id:'open',label:'Trang tải về'},{id:'no',label:'Đóng'}],cancelId:'no',defaultId:'retry'})
     .then(x=>{if(x.id==='retry')auInstall();else if(x.id==='open')auOpen()});
 }

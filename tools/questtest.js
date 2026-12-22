@@ -10,7 +10,7 @@ const STUB=`let renderTop=()=>{},critStep=()=>{},critDraw=()=>{},critHit=()=>fal
 const toast=()=>{},render=()=>{},renderPanel=()=>{},modal=()=>{},rp=()=>{},ch=p=>Math.random()<p,emo=x=>x,$=()=>({style:{},classList:{contains:()=>false},appendChild(){}});
 const document={hidden:false,createElement:()=>({setAttribute(){},style:{}})};\n`;
 (0,eval)(['js/data.js','js/price.js','js/game.js','js/meal.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+'\n;'+STUB+fs.readFileSync(path.join(R,'js/quest.js'),'utf8')+'\n;'+fs.readFileSync(path.join(R,'js/wish.js'),'utf8')+
-  `\n;globalThis.T={get S(){return S},fresh,newCat,load,save,qSync,qDay,qHour,qRewAll,ciClaim,ciReady,ciDone,ciRew,SP,FURN,feedRoom,mealBuy,mealPour,mealPlan,setWish:w=>{wish=w},getWish:()=>wish,setToff:v=>{TOFF=v},setNotify:f=>{notify=f}};`);
+  `\n;globalThis.T={get S(){return S},fresh,newCat,load,save,qSync,qDay,qHour,qRewAll,ciClaim,ciReady,ciDone,ciRew,SP,FURN,feedRoom,mealBuy,mealPour,mealPlan,setWish:w=>{wish=w},getWish:()=>wish,setToff:v=>{TOFF=v},setNotify:f=>{notify=f},setAct:f=>{const o=onAct;onAct=f;return o}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
 // đặt đồng hồ game tới giờ Việt Nam (UTC+7)
@@ -81,4 +81,11 @@ ok('Máy đang chạy múi giờ UTC',new Date(0).getTimezoneOffset()===0);
  ok('Ước muốn thèm món: đổ qua bảng Cho ăn thì thành',go(()=>dlg('pate')));
  ok('Ước muốn thèm món: cho ăn nhanh thì thành',go(()=>T.feedRoom('living','pate')));
  ok('Ước muốn thèm món: đổ món khác thì chưa thành',!go(()=>dlg('kibble')));}
+// tự cộng khi sang giờ, sang ngày cũng tính thành tựu (onAct) và kinh nghiệm như bấm Nhận
+{const S=reset();at(2026,12,14,10,30);T.qSync();const q=S.q,acts=[];const oa=T.setAct((k,v)=>acts.push(k+':'+v));
+  q.d.forEach(x=>{x.p=x.n});q.h[0].p=q.h[0].n;const x0=S.xp,l0=S.level;
+  at(2026,12,15,0,5);T.qSync();T.setAct(oa);
+  ok('Tự cộng: tính nhiệm vụ cho thành tựu',acts.includes('quest:4'),acts.join(','));
+  ok('Tự cộng đủ ba nhiệm vụ ngày: tính "xong cả ngày"',acts.includes('qday:1'));
+  ok('Tự cộng: có kinh nghiệm',S.xp>x0||S.level>l0,S.xp-x0);}
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);

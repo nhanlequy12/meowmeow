@@ -35,6 +35,7 @@ const cat=(sp,star,room)=>{const c=T.newCat(T.SP[sp||'muop'],star||1);c.traits=[
 // 4. độ vui mục tiêu và xu viễn chinh
 {reset();const a=cat(),b=cat();b.bond=T.BOND.lv[3];
   ok('Mỗi tim +'+T.BOND.happy+' vui mục tiêu',T.happyTarget(b)-T.happyTarget(a)===3*T.BOND.happy,T.happyTarget(b)-T.happyTarget(a));
+  {const h=b.bond;b.fr=5;const v1=T.happyTarget(b);b.bond=0;const v0=T.happyTarget(b);b.bond=h;b.fr=0;ok('Đang sợ (mất điện) thì tim không cộng vui mục tiêu',v1===v0,v1+' / '+v0)}
   const d=T.DEST.near||Object.values(T.DEST)[0],ctx={hf:1},ca=T.coinCalc(a,d,ctx).coins,cb=T.coinCalc(b,d,ctx).coins;
   ok('3 tim: xu viễn chinh +'+Math.round(T.BOND.coin*300)+'%',Math.abs(cb/ca-(1+3*T.BOND.coin))<1e-9,(cb/ca).toFixed(3));
   ok('Ước tính chuyến đi cũng tính tim',T.tripInfo(b,d.id).est>T.tripInfo(a,d.id).est);
