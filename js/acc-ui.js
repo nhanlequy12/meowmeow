@@ -1,7 +1,7 @@
 "use strict";
 /* ============ PHỤ KIỆN ĐỘI: GIAO DIỆN (2026-11-14) ============
    Nạp ngay sau js/garden-ui.js (trước js/tutorial.js, js/tut-wx.js: chương Sổ tay phải chèn trước khi tut-wx bọc danh sách chương).
-   - Shop đồ (openAccShop): chỉ MUA, mở từ nút 🛍 ở hàng nút dưới phòng và từ Cửa hàng › Phụ kiện.
+   - Shop đồ (openAccShop): chỉ MUA, mở từ Cửa hàng › Phụ kiện và từ Tủ đồ trong màn chi tiết mèo.
    - Trang phục (openAcc): MẶC đồ, bé ở giữa và bốn ô quanh; mở bằng nút nhỏ 👗 trong màn chi tiết mèo (bọc openCat).
    - Trong phòng (bọc drawEnt): vẽ bé bằng khóa có hậu tố phụ kiện. Nếu game.js đã gộp hậu tố vào lk() (xem acc.md) thì chỉ thêm bí danh RKEY/LOOKFX.
    - Sổ tay (chương `acc`), mẹo lần đầu (TUT.hint 'acc'), thẻ Admin. CSS: css/acc.css. */
@@ -60,12 +60,6 @@ function accCats(c,fn,sl){
   return '<div class="acc-cats">'+L.map(k=>faceChip({key:lk(k),lv:0,here:k.uid===c.uid,tip:k.name,on:fn+'('+(sl?'\''+sl+'\',':'')+k.uid+')'})).join('')+'</div>'}
 // bé xem thử trong shop: bé đang chọn, bé đang theo dõi, hoặc bé đầu tiên trong phòng
 const accPrev=()=>(ACCP.uid&&catBy(ACCP.uid))||(fol&&catBy(fol.uid))||S.cats.find(k=>k.room===cur&&!onTrip(k.uid))||S.cats.find(k=>!onTrip(k.uid))||S.cats[0];
-// nút Shop đồ ở hàng nút dưới phòng
-function accBtn(){if(!accOpen())return '';
-  return '<button type="button" class="acgo btn-s" onclick="openAccShop()" aria-label="Shop đồ" data-tip="Shop đồ: mua mũ, khăn, áo, giày tất cho mèo. Đeo đồ ở màn chi tiết mèo, nút Tủ đồ.">'+uIc('gift',16)+'<span class="ac-l">Shop đồ</span></button>'}
-{const H0=PANEL.home;PANEL.home=function(){
-  const h=H0.apply(this,arguments);return edit?h:hmIns(h,'btn',accBtn())}}
-
 /* ---- Shop đồ: chỉ mua. Có hàng chọn bé và ảnh xem thử trên bé đó; mặc đồ ở màn Trang phục ---- */
 function openAccShop(sl,uid){
   if(!accOpen()){toast('Shop đồ mở khóa ở cấp '+ACC_LV+'.',{type:'warn'});return}
@@ -123,19 +117,19 @@ SHOP_LK.acc=()=>accOpen()?'':'Mở ở cấp '+ACC_LV;
 /* ---------- Sổ tay ---------- */
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const P=TUT_TEXT.book.pages;if(P.some(p=>p.id==='acc'))return;
   const i=P.findIndex(p=>p.id==='garden');P.splice(i<0?P.length:i+1,0,{id:'acc',ic:'🎀',t:'Phụ kiện cho mèo',p:[
-    'Từ cấp '+ACC_LV+' có 🛍 Shop đồ (nút dưới phòng): mũ, nơ, kính, vòng hoa (ô đầu), vòng cổ, khăn, nơ cổ (ô cổ), áo thun, hoodie, yếm, váy (ô áo) và tất, giày, ủng (ô chân). Món xịn hơn mở dần tới cấp '+Math.max(...ACCS.map(a=>a.ul))+'.',
+    'Từ cấp '+ACC_LV+' có 🛍 Shop đồ (Cửa hàng › Phụ kiện): mũ, nơ, kính, vòng hoa (ô đầu), vòng cổ, khăn, nơ cổ (ô cổ), áo thun, hoodie, yếm, váy (ô áo) và tất, giày, ủng (ô chân). Món xịn hơn mở dần tới cấp '+Math.max(...ACCS.map(a=>a.ul))+'.',
     'Mỗi bé đeo được một món ở mỗi ô: đầu, cổ, áo, chân. Muốn đeo, mở màn chi tiết mèo và bấm nút nhỏ 👗 Tủ đồ. Bấm một ô quanh bé, rồi chọn món trong kho để Đeo hoặc Tháo.',
     'Phụ kiện chỉ để làm đẹp, không đổi thuộc tính hay xu. Bé đeo đồ vui hơn một chút: +1 hoặc +2 độ vui mỗi món, tối đa +'+ACC_HP_CAP+' mỗi bé.',
     'Món mua về nằm trong kho phụ kiện chung. Tháo ra, đổi món khác hay phóng sinh bé thì món về lại kho, đeo cho bé khác được. Phụ kiện không bán lại lấy xu.',
     'Mèo trang phục đã có mũ, băng trán, mặt nạ hay vòng cổ riêng (Naruto, Gojo, Darth Vader…) thì món ở ô đó không hiện trên hình (áo cũng không hiện trên mèo trang phục), nhưng vẫn đeo và vẫn cộng độ vui.']})})();
-if(typeof TUT_TEXT!=='undefined'&&TUT_TEXT.hints&&!TUT_TEXT.hints.acc)TUT_TEXT.hints.acc=['🛍 Shop đồ đã mở: mua mũ, khăn, áo, giày tất cho mèo.','Mua xong, mở màn chi tiết mèo rồi bấm nút 👗 Tủ đồ để đeo cho bé.'];
+if(typeof TUT_TEXT!=='undefined'&&TUT_TEXT.hints&&!TUT_TEXT.hints.acc)TUT_TEXT.hints.acc=['Mục Phụ kiện đã mở: vào 🛍 Shop đồ mua mũ, khăn, áo, giày tất cho mèo.','Mua xong, mở màn chi tiết mèo rồi bấm nút 👗 Tủ đồ để đeo cho bé.'];
 
-/* ---------- mẹo lần đầu: khoanh nút Shop đồ ở tab Phòng từ cấp ACC_LV ---------- */
+/* ---------- mẹo lần đầu: khoanh mục Phụ kiện của tab Cửa hàng từ cấp ACC_LV ---------- */
 setInterval(()=>{try{
   if(typeof TUT==='undefined'||!S||!S.tut||!S.tut.done||S.tut.fl||(S.tut.hints&&S.tut.hints.all)||!accOpen()||TUT.seen('acc'))return;
-  if(TUT.active()||TUT.replaying()||tab!=='home'||document.hidden||$('modal').style.display==='flex'||document.querySelector('.tut-tip.on'))return;
-  const b=document.querySelector('#panel .acgo');if(!b||!b.getClientRects().length)return;
-  TUT.hint('acc',{target:()=>tab==='home'&&b.isConnected?b.getBoundingClientRect():null});
+  if(TUT.active()||TUT.replaying()||tab!=='shop'||document.hidden||$('modal').style.display==='flex'||document.querySelector('.tut-tip.on'))return;
+  const q=()=>document.querySelector('#panel .shoptabs button[onclick*="shopT=\'acc\'"]'),b=q();if(!b||!b.getClientRects().length)return;
+  TUT.hint('acc',{target:()=>{const e=tab==='shop'&&q();return e&&e.getClientRects().length?e.getBoundingClientRect():null}});
 }catch(e){}},1500);
 
 /* ---------- Admin ---------- */

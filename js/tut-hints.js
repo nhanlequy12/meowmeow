@@ -119,7 +119,7 @@
 
   function check(){
     if(guided()){waiting.clear();return}
-    if(catsIn('wait').length)request('wait',target('#top > .chip:nth-child(3)'),()=>catsIn('wait').length>0);
+    if(catsIn('wait').length)request('wait',target('#top > .chip.catn'),()=>catsIn('wait').length>0);
     if(S.trips.some(p=>p&&now()>=p.end))request('claim',tabTarget('trip'),()=>S.trips.some(p=>p&&now()>=p.end));
     if(home()&&S.items.some(i=>i.room===cur&&i.broken)){
       request('broken',repairTarget,()=>home()&&S.items.some(i=>i.room===cur&&i.broken));

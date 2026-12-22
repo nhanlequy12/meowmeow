@@ -453,7 +453,9 @@ const SIDE=matchMedia('(min-width:1024px),(orientation:landscape) and (max-heigh
 function clampCam(){camX=clamp(camX,0,Math.max(0,WORLD_W-VW));camY=clamp(camY,0,Math.max(0,VH-VHV))}
 function fitCanvas(){
   if(!room.clientWidth)return;
-  const d=DPR(),top=room.getBoundingClientRect().top+scrollY,below=(SIDE.matches?86:$('tabs').offsetHeight+78)+(typeof storyOn==='function'&&storyOn()?52:0);
+  // chừa chỗ cho hàng nút Cho ăn (#panel > .feedbar) ngay dưới khung phòng: đo thật khi bảng tab Phòng đã vẽ, chưa có thì ước lượng
+  const fb=tab==='home'&&$('panel').querySelector(':scope>.feedbar'),fbH=fb&&fb.offsetHeight?Math.round(fb.getBoundingClientRect().bottom-room.getBoundingClientRect().bottom)+12:0;
+  const d=DPR(),top=room.getBoundingClientRect().top+scrollY,below=SIDE.matches?(fbH||86):$('tabs').offsetHeight+(fbH||78);
   const bw=Math.max(240,Math.round(room.clientWidth*d)),bh0=Math.round(Math.max(170,innerHeight-top-below)*d);
   // mức nhỏ nhất: vừa phủ kín khung (máy tính), nhưng không to quá mức thấy được khoảng 200 ô theo chiều ngang (điện thoại dọc)
   let zm=Math.max(2,Math.min(2*Math.ceil(Math.max(bw/WORLD_W,bh0/VH)/2),2*Math.max(1,Math.round(bw/400))));
@@ -1697,23 +1699,26 @@ function doBuyRoom(rid){const b=buyRoom(rid);if(b){if(b.moved)syncEnts();toast('
 function doSkip(){skipTime();syncEnts();render();toast('Đã tua nhanh 10 phút',{icon:'⏩'})}
 // hộp có/không kiểu game (js/dialog.js); chưa nạp js/dialog.js thì dùng confirm() của trình duyệt
 const askYes=(text,o)=>typeof mxConfirm==='function'?mxConfirm(text,o):Promise.resolve(confirm(text));
-function resetAll(){askYes('Xóa toàn bộ tiến độ và chơi lại?',{title:'🗑 Chơi lại từ đầu?',ok:'Xóa và chơi lại',danger:1}).then(ok=>{if(ok){fresh();save();cur='living';camX=0;ents=[];syncEnts();render()}})}
+function resetAll(){askYes('Xóa toàn bộ tiến độ và chơi lại?',{title:'🗑 Chơi lại từ đầu?',ok:'Xóa và chơi lại',danger:1}).then(ok=>{if(ok){if(typeof shellNewGame==='function'&&!(typeof NET!=='undefined'&&NET.on))return shellNewGame(1);try{EXT_KEYS.forEach(k=>localStorage.removeItem(k));localStorage.removeItem('meoxu_ext_t')}catch(e){}fresh();save();cur='living';camX=0;ents=[];syncEnts();render()}})}
 
 /* ============ CÁC TAB ============ */
 let tab='home',albumG='breed',shopT='rooms',shopSel=null,mg={sort:'star',room:'all',multi:false,sel:{}};
-const TABS=[['home','🏠','Phòng'],['gacha','🥚','Gacha'],['trip','🎒','Viễn chinh'],['shop','🛋','Cửa hàng'],['album','📖','Sưu tập'],['ach','🏆','Thành tựu'],['cats','🐱','Mèo']];
-function setTab(t){tab=t;$('app').dataset.tab=t;if(edit&&t!=='home'){toggleEdit();return}if(t==='home')fitCanvas();render();scrollTo(0,0)}
+const TABS=[['home','🏠','Phòng'],['trip','🎒','Viễn chinh'],['cats','🐱','Mèo'],['gacha','🎁','Gacha'],['shop','🛋','Cửa hàng'],['album','📖','Sưu tập'],['ach','🏆','Thành tựu']];
+function setTab(t){tab=t;$('app').dataset.tab=t;if(edit&&t!=='home'){toggleEdit();return}if(t==='home')fitCanvas();render();if(t==='home')fitCanvas();scrollTo(0,0)}
 // có phòng bát đổ lại được mà còn bé ở nhà đang hơi đói (no dưới 50): báo ❗ ở tab Phòng
 const feedDue=()=>!!(S.tut&&S.tut.done)&&ownedRooms().some(r=>bowlsIn(r.id).length&&bowlReady(r.id)&&homeCats(r.id).some(c=>c.full<50));
 function renderTop(){
   const ready=S.trips.filter(p=>p&&now()>=p.end).length,n=S.cats.length||1;
   const hungry=S.cats.filter(c=>c.full<20).length,af=Math.round(S.cats.reduce((a,c)=>a+c.full,0)/n),ah=Math.round(S.cats.reduce((a,c)=>a+c.hp,0)/n),wt=catsIn('wait').length;
   document.title=(ready?'(!) ':'')+'Mèo Xu';
-  $('top').innerHTML='<div class="chip">🪙 <b>'+S.coins.toLocaleString('vi-VN')+'</b></div><div class="chip">🎟 <b>'+S.tickets+'</b></div>'+
-    '<div class="chip">🐱 <b>'+S.cats.length+'</b>'+(wt?' <span style="color:var(--bad)">· '+wt+' chờ phòng</span>':'')+'</div>'+
-    '<div class="chip" title="Độ no trung bình">🍗 <b'+(hungry?' style="color:var(--bad)"':'')+'>'+af+'%</b>'+(hungry?' <span style="color:var(--bad)">· '+hungry+' bé đói</span>':'')+'</div>'+
-    '<div class="chip" title="Độ vui trung bình">😊 <b>'+ah+'%</b></div>'+
-    '<div class="chip xp">Cấp '+S.level+' <span class="dim">· '+S.xp+'/'+xpNeed()+'</span><div class="bar"><i style="width:'+(S.xp/xpNeed()*100)+'%"></i></div></div>';
+  // thứ tự: xu · vé · Cấp · mèo · độ no · độ vui; các ô chỉ hiện khi có việc chèn trước .tp-end (mốc ẩn), Nhiệm vụ và Sự kiện nối sau mốc.
+  // Màn hẹp ẩn ô độ no, độ vui (css/mobile.css): số liệu vẫn đọc được trong tooltip ô mèo.
+  const catTip='Độ no trung bình '+af+'%'+(hungry?' ('+hungry+' bé đói)':'')+' · Độ vui trung bình '+ah+'%'+(wt?' · '+wt+' bé chờ phòng':'');
+  $('top').innerHTML='<div class="chip coin">🪙 <b>'+S.coins.toLocaleString('vi-VN')+'</b></div><div class="chip tk">🎟 <b>'+S.tickets+'</b></div>'+
+    '<div class="chip xp">Cấp '+S.level+' <span class="dim">· '+S.xp+'/'+xpNeed()+'</span><div class="bar"><i style="width:'+(S.xp/xpNeed()*100)+'%"></i></div></div>'+
+    '<div class="chip catn'+(hungry||wt?' warn':'')+'" data-tip="'+catTip+'">🐱 <b>'+S.cats.length+'</b>'+(wt?' <span class="tw" style="color:var(--bad)">· '+wt+' chờ phòng</span>':'')+'</div>'+
+    '<div class="chip fullc" title="Độ no trung bình">🍗 <b'+(hungry?' style="color:var(--bad)"':'')+'>'+af+'%</b>'+(hungry?' <span class="tw" style="color:var(--bad)">· '+hungry+' bé đói</span>':'')+'</div>'+
+    '<div class="chip hpc" title="Độ vui trung bình">😊 <b>'+ah+'%</b></div><i class="tp-end" hidden></i>';
   const o=ownedRooms();
   $('roomnav').innerHTML=(o.length>1?'<button onclick="navRoom(-1)" aria-label="Phòng trước">◀</button>':'')+'<button class="nm" onclick="openRooms()"><b>'+ROOM[cur].n+'</b> <span class="dim">· '+catsIn(cur).length+'/'+ROOM[cur].cap+' mèo'+(o.length>1?' · đổi phòng ▾':'')+'</span></button>'+(o.length>1?'<button onclick="navRoom(1)" aria-label="Phòng sau">▶</button>':'');
   $('tabs').innerHTML=TABS.map(t=>'<button class="'+(tab===t[0]?'on':'')+'" onclick="setTab(\''+t[0]+'\')"><span>'+t[1]+'</span>'+t[2]+(t[0]==='home'&&feedDue()?' ❗':'')+(t[0]==='trip'&&ready?' ❗':'')+(t[0]==='cats'&&wt?' ❗':'')+'</button>').join('');['top','roomnav','tabs'].forEach(i=>emoEl($(i)));
@@ -1748,7 +1753,10 @@ function openRooms(){
 }
 // soft (nhịp vẽ lại mỗi giây): nội dung không đổi thì giữ nguyên DOM, để tooltip, focus và cú bấm đang dở không bị mất
 let panelKey='';
-function renderPanel(soft){const h=emo(PANEL[tab]()),k=tab+'|'+h.replace(/--d:-\d+ms/g,'');if(soft===true&&(k===panelKey||$('panel').matches(':active')))return;/* :active: đang nhấn một nút, vẽ lại lúc này là mất cú bấm */panelKey=k;$('panel').innerHTML=h}
+function renderPanel(soft){const h=emo(PANEL[tab]()),k=tab+'|'+h.replace(/--d:-\d+ms/g,'');if(soft===true&&(k===panelKey||$('panel').matches(':active')))return;/* :active: đang nhấn một nút, vẽ lại lúc này là mất cú bấm */panelKey=k;$('panel').innerHTML=h;
+  // hàng nút Cho ăn đổi chiều cao (thêm dòng tình trạng bát, khí hậu…): đo lại khung phòng để hàng nút vẫn nằm trong màn hình
+  if(tab==='home'){const f=$('panel').querySelector(':scope>.feedbar'),fh=f?f.offsetHeight:0;if(fh!==fbLastH){fbLastH=fh;fitCanvas()}}}
+let fbLastH=0;
 function render(){renderTop();renderPanel()}
 const nm=c=>c.star===5?'<b class="n5">'+esc(c.name)+'</b>':'<b>'+esc(c.name)+'</b>'; // mèo 5★ có khung tên vàng kim
 function doDelete(){

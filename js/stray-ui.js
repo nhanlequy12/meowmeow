@@ -21,7 +21,7 @@ if(typeof wxBadges==='function'){const W0=wxBadges;wxBadges=function(c,full){ret
 {const R0=renderTop;renderTop=function(){R0.apply(this,arguments);
   const L=strayList();if(!L.length)return;
   const el=document.createElement('div');el.className='chip tap stchip';el.setAttribute('onclick','openCat('+L[0].uid+')');el.setAttribute('role','button');el.setAttribute('aria-label',L.length+' bé bỏ nhà đi');
-  el.setAttribute('data-tip',L.map(c=>c.name).join(', ')+' đã bỏ nhà đi. Bấm để tìm bé về.');el.innerHTML='🗺 <b>'+L.length+'</b>';const top=$('top'),xp=top.querySelector('.xp');top.insertBefore(el,xp||null);
+  el.setAttribute('data-tip',L.map(c=>c.name).join(', ')+' đã bỏ nhà đi. Bấm để tìm bé về.');el.innerHTML='🗺 <b>'+L.length+'</b>';const top=$('top');top.insertBefore(el,top.querySelector('.tp-end'));
 }}
 
 // khung trong màn chi tiết bé đi lạc

@@ -49,40 +49,6 @@ html[data-theme=dark] {
   display: none !important;
 }
 
-#mxutil:has(#mxu-town:not([hidden])) {
-  gap: 3px;
-  padding: 8px 5px;
-}
-
-#mxutil:has(#mxu-town:not([hidden])) button {
-  min-width: 0;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px !important;
-  text-shadow: none !important;
-}
-
-#mxutil button#mxu-town {
-  background: var(--tm-util-bg);
-  color: var(--tm-util-ink);
-  border-color: var(--tm-util-bd);
-  position: relative;
-}
-
-#mxutil button#mxu-town .mxd-tdot {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 7px;
-  height: 7px;
-}
-
-#mxutil button#mxu-town:hover:not(:disabled) {
-  background: var(--tm-util-hv);
-}
-
 @media (orientation: landscape) and (max-height: 520px) {
   .mxdock {
     flex-wrap: nowrap;
@@ -95,9 +61,6 @@ html[data-theme=dark] {
   .mxdock button {
     flex: none;
     white-space: nowrap;
-  }
-  .mxdock .mxd-key {
-    display: none;
   }
 }
 

@@ -28,7 +28,7 @@ function ctCard(){
     '<span class="ct-ic">'+uIc('medal',32)+'</span><div class="g"><span class="u-cap">Cuộc thi hôm nay'+(T.team>1?' · đội '+T.team+' bé':'')+'</span><b class="ct-n">'+esc(T.n)+'</b><span class="u-cap u-2l">'+st+'</span></div>'+
     uBtn(btn,'event.stopPropagation();openContest()',main?'p':'s',{cls:'ct-go'})+'</div>';
 }
-{const A0=PANEL.ach;PANEL.ach=function(){const h=A0.apply(this,arguments),k=ctCard();if(!k)return h;return h.indexOf('<!--ct-->')<0?k+h:h.replace('<!--ct-->',k)}}
+{const A0=PANEL.ach;PANEL.ach=function(){const h=A0.apply(this,arguments),k=ctCard();if(!k)return h;return h.indexOf('<!--ct-->')<0?k+h:h.replace('<!--ct-->',k+'<!--ct-->')}}   // giữ mốc sau thẻ để thẻ Danh hiệu (js/mastery.js) đứng ngay dưới
 {const R0=renderTop;renderTop=function(){R0.apply(this,arguments);if(!ctReady())return;const b=document.querySelector('#tabs button[onclick="setTab(\'ach\')"]');if(b&&!b.dataset.ct){b.dataset.ct=1;b.insertAdjacentHTML('beforeend',' ❗');emoEl(b)}}}
 
 // bảng cuộc thi: cửa sổ chung (js/ui-kit.js), id 'contest'

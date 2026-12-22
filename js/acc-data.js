@@ -136,5 +136,7 @@ const ACC_HIDE_CT={h:['kmChada','lyHood','skForest','psUnicorn','hkStrawberry','
 
 FEATS.push({lv:ACC_LV,id:'acc',ic:'🎀',n:'Phụ kiện cho mèo',d:'Mua mũ, nơ, kính, vòng cổ, khăn, áo, giày tất ở 🛍 Shop đồ rồi đeo cho bé ở màn chi tiết mèo › 👗 Tủ đồ. Mỗi bé một món ở đầu, cổ, áo và chân.'});
 FCATS.push(['acc','🎀 Phụ kiện']);
-// garden-data.js đã xếp FCATS theo bảng chữ cái tiếng Việt; thêm mục ở file nạp sau thì xếp lại (cùng cách)
-{const key=c=>c[1].replace(/^[^\p{L}]+/u,''),col=new Intl.Collator('vi',{sensitivity:'base'});FCATS.sort((a,b)=>col.compare(key(a),key(b)))}
+// Thứ tự mục cửa hàng theo nhóm: thiết yếu, nội thất, khí hậu và điện, vườn, theo mùa, phụ kiện. Mục mới chưa có trong danh sách đứng cuối.
+// Đây là file dữ liệu cuối cùng thêm mục vào FCATS: thêm mục ở file nạp sau thì chuyển dòng này xuống sau đó.
+const FCATS_ORDER=['bowl','drink','supply','bed','tree','climb','toy','seat','shelf','plant','lamp','rug','art','window','deco','warm','cool','shield','care','power','garden','season','set','acc'];
+{const o=c=>{const i=FCATS_ORDER.indexOf(c[0]);return i<0?999:i};FCATS.sort((a,b)=>o(a)-o(b))}

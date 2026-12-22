@@ -51,7 +51,7 @@ const MGR={
   // bầu trời theo giờ: [từ giờ, màu trên, màu dưới, mặt trời hay trăng]
   sky:[[0,'#1d2148','#3d4178','moon'],[5,'#f2b39e','#fbe3c4','sun'],[7,'#8cc4ec','#dcf0fb','sun'],[17,'#ee9e6e','#fbd6a6','sun'],[19,'#5a4a86','#c58aa0','moon'],[21,'#1d2148','#3d4178','moon']],
 };
-FEATS.push({lv:MGR.lv,id:'mg_run',ic:'🏃',n:'Theo dấu viễn chinh',d:'Nút 🎮 Minigame trên cùng › Theo dấu viễn chinh: chạy theo bé, nhảy qua chướng ngại, nhặt xu.'});
+FEATS.push({lv:MGR.lv,id:'mg_run',ic:'🏃',n:'Theo dấu viễn chinh',d:'🎮 Minigame › Theo dấu viễn chinh: chạy theo bé, nhảy qua chướng ngại, nhặt xu.'});
 miniAdd({id:'run',ic:'🏃',n:'Theo dấu viễn chinh',lv:MGR.lv,d:'Chạy theo bé, nhảy qua chướng ngại, nhặt xu.',open:'openRun'});
 
 // cảnh của ván: {did, trip, key (ngoại hình bé), name}

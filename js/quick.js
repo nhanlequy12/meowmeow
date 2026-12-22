@@ -97,7 +97,7 @@ if(typeof document!=='undefined')(()=>{
     const P=qkFeedPlan(),n=P.f.n+P.w.n;if(!n&&!P.short)return ''; // cả nhà đã no nê hoặc chưa có bát: không nhắc
     const tip='Mọi phòng, vừa đủ cho bé nào đang cần: '+FOOD[P.f.id].n+' và '+DRINK[P.w.id].n+' (món bạn dùng lần trước).';
     return hmNote('bowl',n?'<b>Cả nhà cần ăn uống</b><br><span class="u-cap">'+P.f.n+' suất ăn, '+P.w.n+' chai nước</span>':'<b>Không đủ xu cho cả nhà ăn</b>',
-      uBtn('Cho cả nhà ăn uống'+(P.cost?' · '+uN(P.cost)+' xu':''),'qkFeed()','s',n?{attr:'data-tk="qkf" data-tip="'+esc(tip)+'"'}:{dis:'Không đủ xu',attr:'data-tk="qkf"'}),n?'':'alert')};
+      uBtn('Cho cả nhà ăn uống'+(P.cost?' · '+uN(P.cost)+' xu':''),'qkFeed()','s',n?{attr:'data-tk="qkf" data-tip="'+esc(tip)+'"'}:{dis:'Không đủ xu',attr:'data-tk="qkf"'}),n?'wide':'alert is-wide')};   // is-wide: chiếm cả hàng, nút dài không bóp chữ
   PANEL.home=function(){const h=H0.apply(this,arguments);return edit||!on()?h:hmIns(h,'note',feedNote()+tripNote())};
   // tab Viễn chinh: nút nằm trên hàng đầu (mốc <!--trip-act--> của js/tab-trip.js); có bé về thì đây là nút chính duy nhất của tab
   PANEL.trip=function(){const h=T0.apply(this,arguments);if(!on())return h;const P=qkTripPlan();if(!P.length)return h;const r=P.filter(o=>o.ready).length;

@@ -3,13 +3,14 @@
    Nạp sau js/ux-plus.js, trước js/saveio.js & js/tutorial.js.
    - Đồng bộ bầu không khí nền theo khung giờ thực (body[data-tod="day|dusk|night"]).
    - Thêm biểu trưng Mèo Xu (#mxcrest) & bộ nút tiện ích (#mxutil) cố định trên thanh điều hướng trái (desktop).
-   - Thêm thanh thao tác nhanh (#mxdock) & thanh theo dõi cốt truyện sống (#mxstorybar) ngay dưới phòng mèo.
+   - #mxutil chỉ chứa việc hệ thống: Cài đặt · Sổ tay · bật/tắt nhạc · phím tắt.
+   - Thanh hoạt động (#mxdock) nằm sau bảng tab Phòng (#panel), để hàng nút Cho ăn ngay dưới khung phòng:
+     Truyện · Minigame · Khu phố · Bếp · Lễ hội · Bản tin · Bạn bè (khi chơi qua máy chủ). Khu phố, Bếp, Lễ hội do file của chúng chèn vào.
    - Màn hình chính khi mở game (#mxtitle) như game thường: Tiếp tục / Bắt đầu chơi, Chơi mới, Sổ truyện, Cài đặt, Sổ tay, Ghi công, Thoát (app).
      Cài đặt, Sổ tay, Ghi công mở đè lên màn hình chính (CSS body:has(#mxtitle)), đóng lại thì về màn hình chính. */
 
 const SHELL={
   dockKey:'',
-  storyKey:'',
   tod:'',
   titleRaf:0,
   titleShown:false,
@@ -40,8 +41,8 @@ function shellMountRailExtras(){
     u.id='mxutil';
     u.innerHTML=
       '<button type="button" title="Cài đặt" aria-label="Cài đặt" onclick="openSettings()">⚙️</button>'+
+      '<button type="button" id="mxu-book" title="Sổ tay (N)" aria-label="Sổ tay" onclick="typeof openHandbook===\'function\'&&openHandbook()">📖</button>'+
       '<button type="button" id="mxu-bgm" title="Bật / tắt nhạc nền" aria-label="Bật tắt nhạc nền">🎵</button>'+
-      '<button type="button" id="mxu-jb" title="Máy hát (J)" aria-label="Máy hát" onclick="typeof openJukebox===\'function\'&&openJukebox()">🎶</button>'+
       '<button type="button" title="Phím tắt (?)" aria-label="Phím tắt" onclick="typeof uxOpenKeys===\'function\'&&uxOpenKeys()">⌨️</button>';
     document.body.appendChild(u);
     const b=u.querySelector('#mxu-bgm');
@@ -65,113 +66,48 @@ function shellSyncBgmBtn(){
   b.style.opacity=on?'1':'.62';
 }
 
-/* ---------- 3. Thanh thao tác nhanh (#mxdock) & Thanh tiến trình cốt truyện (#mxstorybar) ---------- */
+/* ---------- 3. Thanh hoạt động (#mxdock), đặt sau #panel ---------- */
 function shellEnsureHomeBars(){
-  const rw=document.getElementById('roomwrap');
-  if(!rw||!rw.parentNode)return;
-  if(!document.getElementById('mxdock')){
-    const d=document.createElement('div');
+  const pn=document.getElementById('panel');
+  if(!pn||!pn.parentNode)return;
+  let d=document.getElementById('mxdock');
+  if(!d){
+    d=document.createElement('div');
     d.id='mxdock';
     d.className='mxdock';
-    d.setAttribute('aria-label','Thao tác nhanh');
-    rw.parentNode.insertBefore(d,rw.nextSibling);
+    d.setAttribute('aria-label','Hoạt động');
   }
-  if(!document.getElementById('mxstorybar')){
-    const s=document.createElement('div');
-    s.id='mxstorybar';
-    s.className='mxsbar';
-    s.setAttribute('role','button');
-    s.tabIndex=0;
-    s.addEventListener('click',()=>{shellStoryAction()});
-    s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();shellStoryAction()}});
-    const d=document.getElementById('mxdock');
-    d.parentNode.insertBefore(s,d.nextSibling);
-  }
-}
-
-function shellStoryAction(){
-  if(typeof storyOn!=='function'||!storyOn()){
-    if(typeof openStory==='function')openStory();
-    return;
-  }
-  const s=storyS(),ph=storyPhase();
-  if(ph==='intro'&&typeof storyPlay==='function'){storyPlay(s.ch,'a');return}
-  if(ph==='end'&&typeof storyPlay==='function'){storyPlay(s.ch,'z');return}
-  if(typeof openStory==='function')openStory();
+  if(d.previousElementSibling!==pn)pn.parentNode.insertBefore(d,pn.nextSibling);
 }
 
 function shellSyncHomeBars(){
   shellEnsureHomeBars();
   const dock=document.getElementById('mxdock');
-  const sbar=document.getElementById('mxstorybar');
-  if(!dock||!sbar)return;
+  if(!dock)return;
   if(typeof tab==='undefined'||tab!=='home'||typeof S==='undefined'||!S){
     return;
   }
   const tutDone=!!(S.tut&&S.tut.done);
   const stHot=tutDone&&typeof storyPhase==='function'&&(storyPhase()==='intro'||storyPhase()==='end');
   const hNew=tutDone&&typeof heartUnreadCount==='function'?heartUnreadCount():0;
+  // một chấm nhỏ khi có cảnh mới hay Tâm sự chưa đọc; số Tâm sự chưa đọc nằm ở tab Tâm sự trong Sổ truyện
   const storyHot=stHot||hNew>0;
-  const storyMark=hNew>0?' <span class="mxd-badge">'+hNew+'</span>':(stHot?' ✨':'');
+  const dot=' <span class="mxd-dot" aria-hidden="true"></span>';
+  const mgN=typeof mgAny==='function'&&mgAny()&&typeof MINI!=='undefined'?MINI.reduce((a,o)=>a+(mgOpen(o.id)?mgLeft(o.id):0),0):-1;
+  const frOn=typeof frOpen==='function'&&frOpen();
+  const frN=frOn?((FR.list&&FR.list.players?FR.list.players.filter(p=>!p.vis).length:0)+(typeof coRdy==='function'?coRdy():0)):0;
 
   // Cho ăn, Nước, Sắp xếp chỉ có ở hàng nút của bảng tab Phòng (hướng dẫn tân thủ bám vào đó), dock không lặp lại
   const dockHtml=
-    '<button type="button" class="mxd-story'+(storyHot?' hot':'')+'" onclick="typeof openStory===\'function\'&&openStory()">📖 Truyện'+storyMark+'</button>'+
-    '<button type="button" class="mxd-news" onclick="typeof openBulletin===\'function\'&&openBulletin()">📰 Bản tin</button>'+
-    '<button type="button" class="mxd-jb" onclick="typeof openJukebox===\'function\'&&openJukebox()">🎶 Nhạc</button>'+
-    '<button type="button" onclick="typeof openMini===\'function\'&&openMini()">🎮 Chơi</button>'+
-    '<button type="button" class="mxd-key" title="Phím tắt (?)" onclick="typeof uxOpenKeys===\'function\'&&uxOpenKeys()">⌨️</button>';
+    '<button type="button" class="mxd-story'+(storyHot?' hot':'')+'" onclick="typeof openStory===\'function\'&&openStory()"'+(storyHot?' aria-label="Truyện: có chuyện mới"':'')+'>📖 Truyện'+(storyHot?dot:'')+'</button>'+
+    (mgN>=0?'<button type="button" class="mxd-mini" onclick="openMini()" title="Minigame (M)" aria-label="Minigame'+(mgN?' (còn '+mgN+' ván có thưởng hôm nay)':'')+'">🎮 Minigame'+(mgN?' <span class="mxd-badge">'+mgN+'</span>':'')+'</button>':'')+
+    '<button type="button" class="mxd-news" onclick="typeof openBulletin===\'function\'&&openBulletin()" title="Bản tin (B)">📰 Bản tin</button>'+
+    (frOn?'<button type="button" class="mxd-fr" onclick="openFriends()" aria-label="Bạn bè'+(frN?' ('+frN+' việc chờ)':'')+'">👥 Bạn bè'+(frN?' <span class="mxd-badge">'+frN+'</span>':'')+'</button>':'');
 
   if(dockHtml!==SHELL.dockKey){
     SHELL.dockKey=dockHtml;
     dock.innerHTML=dockHtml;
     if(typeof emoEl==='function')emoEl(dock);
-  }
-
-  if(!tutDone||typeof storyOn!=='function'||!storyOn()||typeof storyS!=='function'){
-    if(SHELL.storyKey!=='OFF'){SHELL.storyKey='OFF';sbar.hidden=true}
-    return;
-  }
-
-  const s=storyS(),C=storyAt(s.ch),ph=storyPhase(),gs=storyGoals();
-  const actObj=(!C.page&&typeof STORY_ACTS!=='undefined'&&C.act)?STORY_ACTS.find(a=>a.id===C.act):null;
-  const actLbl=actObj?actObj.n:(C.page?'Nhật ký nhà mèo':'Câu chuyện');
-  const title=C.page?('📖 '+C.n+' — Hành trình tiếp nối'):('Chương '+(s.ch+1)+': '+C.n);
-
-  let sub='',cta='📖 Chi tiết',ctaCls='',hot=false;
-  if(ph==='lock'){
-    sub='Đạt Cấp '+C.lv+' để mở tiếp hành trình của Xoài và kỷ vật của bà.';
-    cta='🔒 Cấp '+C.lv;
-  }else if(ph==='intro'){
-    sub='Cảnh truyện mới đã sẵn sàng! Xoài đang đợi bạn bên hiên nhà.';
-    cta='▶ Xem cảnh mở';ctaCls='p';hot=true;
-  }else if(ph==='end'){
-    sub='Đã hoàn thành cả 3 mục tiêu! Xem cảnh kết để nhận kỷ vật & phần thưởng.';
-    cta='✨ Xem kết & Nhận';ctaCls='p';hot=true;
-  }else{
-    const next=gs.find(x=>!x.done);
-    if(next&&typeof STORY_G!=='undefined'&&STORY_G[next.g.k]){
-      const desc=STORY_G[next.g.k].t(next.g.n,next.g);
-      sub=desc+' ('+next.v+'/'+next.g.n+')';
-    }else{
-      sub='Đang thực hiện mục tiêu chương hiện tại.';
-    }
-  }
-  const pips=gs.map(x=>'<span class="mxsbar-pip'+(x.done?' ok':'')+'" title="'+(x.done?'Xong':'Đang làm')+'"></span>').join('');
-  const sHtml=
-    '<div class="mxsbar-l">'+
-      '<div class="mxsbar-top"><span class="mxsbar-act">'+actLbl+'</span><span class="mxsbar-ttl">'+title+'</span><span class="mxsbar-pips">'+pips+'</span></div>'+
-      '<div class="mxsbar-sub">'+sub+'</div>'+
-    '</div>'+
-    '<button type="button" class="mxsbar-cta '+ctaCls+'">'+cta+'</button>';
-
-  const key=(hot?'1|':'0|')+sHtml;
-  if(key!==SHELL.storyKey){
-    SHELL.storyKey=key;
-    sbar.hidden=false;
-    sbar.classList.toggle('hot',hot);
-    sbar.innerHTML=sHtml;
-    if(typeof emoEl==='function')emoEl(sbar);
   }
 }
 

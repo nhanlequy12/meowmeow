@@ -33,7 +33,7 @@ const MGF={
     {id:'god',   n:'Cá thần',p:.02,z:.055,v:.85,f:{premium:1}},
   ],
 };
-FEATS.push({lv:MGF.lv,id:'mg_fish',ic:'🎣',n:'Câu cá',d:'Nút 🎮 Minigame trên cùng › Câu cá: cùng một bé ngồi bờ hồ câu cá, đổi lấy xu và thức ăn. Mỗi ngày '+MGC.daily+' ván có thưởng.'});
+FEATS.push({lv:MGF.lv,id:'mg_fish',ic:'🎣',n:'Câu cá',d:'🎮 Minigame › Câu cá: cùng một bé ngồi bờ hồ câu cá, đổi lấy xu và thức ăn. Mỗi ngày '+MGC.daily+' ván có thưởng.'});
 miniAdd({id:'fish',ic:'🎣',n:'Câu cá',lv:MGF.lv,d:'Giật cần đúng lúc, câu cá đổi lấy xu và thức ăn.',open:'openFish'});
 
 const mgfWet=c=>!!c&&tE(c,'water')>0;

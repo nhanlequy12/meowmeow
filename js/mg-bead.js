@@ -23,7 +23,7 @@ const MGB={
   tries:40,                  // số lần thử (mặt × ngưỡng) trước khi nhận đề bất kỳ
   hold:420,                  // ms nhấn giữ trên màn cảm ứng để đánh dấu ✕
 };
-FEATS.push({lv:MGB.lv,id:'mg_bead',ic:'🧩',n:'Xếp hạt cườm',d:'Nút 🎮 Minigame trên cùng › Xếp hạt cườm: tô hạt theo gợi ý số ở mỗi hàng và cột để hiện mặt một bé.'});
+FEATS.push({lv:MGB.lv,id:'mg_bead',ic:'🧩',n:'Xếp hạt cườm',d:'🎮 Minigame › Xếp hạt cườm: tô hạt theo gợi ý số ở mỗi hàng và cột để hiện mặt một bé.'});
 miniAdd({id:'bead',ic:'🧩',n:'Xếp hạt cườm',lv:MGB.lv,d:'Tô hạt theo gợi ý số để hiện mặt một bé.',open:'openBead'});
 
 // độ dài các đoạn ô đầy (giá trị 1) liền nhau

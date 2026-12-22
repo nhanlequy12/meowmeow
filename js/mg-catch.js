@@ -27,7 +27,7 @@ const MGH={
 };
 const HC_GOOD=['kibble','fish','salmon','can','churu'],HC_BAD=['leaf','trash'];
 const HC_FI={kibble:'kibble',pate:'can',tuna:'fish',salmon:'salmon',chicken:'can',churu:'churu',catnip:'churu',premium:'can'};
-FEATS.push({lv:MGH.lv,id:'mg_catch',ic:'🧺',n:'Hứng đồ ăn',d:'Nút 🎮 Minigame trên cùng › Hứng đồ ăn: di chuyển bé hứng đồ ăn rơi, né lá khô và rác để kiếm xu.'});
+FEATS.push({lv:MGH.lv,id:'mg_catch',ic:'🧺',n:'Hứng đồ ăn',d:'🎮 Minigame › Hứng đồ ăn: di chuyển bé hứng đồ ăn rơi, né lá khô và rác để kiếm xu.'});
 miniAdd({id:'catch',ic:'🧺',n:'Hứng đồ ăn',lv:MGH.lv,d:'Di chuyển bé hứng đồ ăn rơi, né lá và rác.',open:'openCatch'});
 
 // bé ở nhà chơi được, nhiều sao trước

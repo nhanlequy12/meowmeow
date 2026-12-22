@@ -45,6 +45,7 @@ function uxUrgEl(){
     el.id='uxurg';
     el.className='ux-urg';
     el.setAttribute('aria-label','Phòng cần chú ý');
+    el.hidden=true;   // chưa có việc thì không để lại dải rỗng
     nav.parentNode.insertBefore(el,nav.nextSibling);
   }
   return el;
@@ -277,8 +278,8 @@ function uxOpenKeys(){
     '<div style="display:flex;align-items:center;gap:var(--sp-3);min-height:32px"><span style="flex:none;min-width:120px">'+r[0].map(k=>uKbd(k)).join(' ')+'</span><span class="u-sub" style="flex:1;min-width:0">'+r[1]+'</span></div>').join('')+'</section>';
   const body=
     '<p class="u-sub" style="margin:0 0 var(--sp-3)">Dùng được khi không mở hộp thoại hay ô nhập chữ.</p><div class="ugrid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">'+
-    sec('Di chuyển',[[['1','–','7'],'Chuyển nhanh 7 mục chính'],[['[',']'],'Phòng trước, phòng sau'],[['Esc'],'Đóng hộp thoại hoặc cảnh đang mở'],[['?'],'Hiện bảng phím tắt này']])+
-    sec('Mở nhanh',[[['S'],'Sổ truyện'],[['F'],'Cho ăn'],[['M'],'Minigame'],[['J'],'Máy hát'],[['G'],'Bản đồ khu phố'],[['P'],'Studio ảnh gia đình'],[['B'],'Bản tin con ngõ'],[['H'],'Lễ hội bốn mùa'],[['K'],'Bếp nhà mèo'],[['T'],'Danh hiệu']])+
+    sec('Di chuyển',[[['1','–','7'],'Phòng · Viễn chinh · Mèo · Gacha · Cửa hàng · Sưu tập · Thành tựu'],[['[',']'],'Phòng trước, phòng sau'],[['Esc'],'Đóng hộp thoại hoặc cảnh đang mở'],[['?'],'Hiện bảng phím tắt này']])+
+    sec('Mở nhanh',[[['S'],'Sổ truyện'],[['N'],'Sổ tay'],[['F'],'Cho ăn'],[['M'],'Minigame'],[['J'],'Máy hát'],[['G'],'Bản đồ khu phố'],[['P'],'Studio ảnh gia đình'],[['B'],'Bản tin con ngõ'],[['H'],'Lễ hội bốn mùa'],[['K'],'Bếp nhà mèo'],[['T'],'Danh hiệu']])+
     sec('Cảnh truyện',[[['Space','Enter'],'Đi tiếp câu thoại'],[['1','2'],'Chọn câu trả lời']])+
     sec('Trong trận chiến',[[['WASD'],'Di chuyển (hoặc phím mũi tên)'],[['Space','K'],'Nhảy, nhảy kép'],[['J','Z'],'Bắn'],[['Shift','L'],'Lướt'],[['X','V'],'Chém, đỡ đòn'],[['C'],'Gọi đồng đội'],[['Q','E'],'Tuyệt chiêu']])+
     '</div><div class="urow" style="margin-top:var(--sp-4);justify-content:flex-end">'+uBtn('Đã hiểu','closeModal()','p')+'</div>';
@@ -320,6 +321,9 @@ document.addEventListener('keydown',e=>{
   }
   if((k==='s'||k==='S')&&typeof openStory==='function'){
     e.preventDefault();openStory();return;
+  }
+  if((k==='n'||k==='N')&&typeof openHandbook==='function'){
+    e.preventDefault();openHandbook();return;
   }
   if((k==='j'||k==='J')&&typeof openJukebox==='function'){
     e.preventDefault();openJukebox();return;

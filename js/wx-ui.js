@@ -22,7 +22,7 @@ const wxPct=(v,up,dn)=>v>1?up+' hơn '+Math.round((v-1)*100)+'%':v<1?dn+' hơn '
   const o=wxNow(),dg=wxOpen()&&wxNextDanger(),el=document.createElement('div');el.className='chip tap wxchip';el.setAttribute('onclick','openWeather()');
   if(!wxOpen()){el.className='chip wxchip lock';el.setAttribute('data-tip','Thời tiết và khí hậu phòng mở khóa ở cấp '+WX_LV+'.');el.innerHTML='🔒 Thời tiết <span class="dim">· cấp '+WX_LV+'</span>'}
   else el.innerHTML=o.w.ic+' <b>'+Math.round(o.temp)+'°</b> <span class="dim">'+o.season.ic+' '+o.season.n+'</span>'+(dg?' <b style="color:var(--bad)">⚠</b>':'');
-  emoEl(el);const top=$('top'),xp=top.querySelector('.xp');top.insertBefore(el,xp||null);
+  emoEl(el);const top=$('top');top.insertBefore(el,top.querySelector('.tp-end'));
 }}
 // openWeather, openClimate: mở Sách khí hậu (mục SÁCH KHÍ HẬU bên dưới)
 // cảnh báo sớm thời tiết nguy hiểm, báo khi trời chuyển xấu, cảm biến báo phòng khó chịu

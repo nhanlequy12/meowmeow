@@ -799,7 +799,7 @@
       '<b class="mxk-bn">' + escHtml(b.short) + '</b>' +
       '<span class="mxk-bt">' + mmss + '</span>';
     if (!prev) {
-      const xp = topEl.querySelector('.xp');
+      const xp = topEl.querySelector('.tp-end');
       topEl.insertBefore(btn, xp || null);
     }
     if (typeof G.emoEl === 'function') {
@@ -819,8 +819,8 @@
       btn.id = 'mxd-kitchen';
       btn.className = 'mxd-kitchen';
       btn.setAttribute('onclick', 'openKitchen()');
-      const editBtn = dock.querySelector('.mxd-key');
-      dock.insertBefore(btn, editBtn || null);
+      // thứ tự dock: … Khu phố · Bếp · Lễ hội · Bản tin · Bạn bè
+      dock.insertBefore(btn, dock.querySelector('#mxd-fest') || dock.querySelector('.mxd-news'));
     }
     btn.classList.toggle('on-buff', !!b);
     const ic = typeof uIc === 'function' ? uIc('bowl') + ' ' : '';

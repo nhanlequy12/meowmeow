@@ -90,6 +90,10 @@ Một khái niệm một tên, một biểu tượng. Cột "Không dùng" là c
 | Thanh tác vụ Windows | thanh tác vụ | | taskbar |
 | Chơi một mình | Chơi một mình | 🐾 | 🐱 |
 | Trạng thái đầy | đầy | | (đầy), ĐẦY |
+| Mốc cá nhân đeo được (js/mastery.js) | Danh hiệu; lối vào: thẻ Danh hiệu ở tab Thành tựu, phím T | 🏅 | Huy chương & Danh hiệu, huy chương (cho mốc này) |
+| Giải của cuộc thi mèo | huy chương (Vàng, Bạc, Đồng); chỉ dùng cho cuộc thi | 🥇🥈🥉 | |
+| Ảnh chụp phòng, sổ sticker | Album ảnh | 🖼️ | Album (trơn) |
+| Ảnh gia đình ghép từ nhiều bé (js/family-photo.js) | Studio ảnh | 📸 | Chụp ảnh (cho nút mở studio) |
 
 ## 3. Lỗi mã tìm thấy kèm (ngoài phạm vi chữ, chưa sửa)
 

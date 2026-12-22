@@ -1,6 +1,6 @@
 "use strict";
 /* ============ MINIGAME: LÕI CHUNG (2026-12-04) ============
-   Một nút 🎮 Minigame trên thanh trên cùng mở sảnh liệt kê mọi trò. Mỗi trò là một file riêng (js/match.js, js/mg-*.js) tự đăng ký bằng miniAdd.
+   Nút 🎮 Minigame ở thanh hoạt động #mxdock (js/shell.js) và phím M mở sảnh liệt kê mọi trò. Mỗi trò là một file riêng (js/match.js, js/mg-*.js) tự đăng ký bằng miniAdd.
    Nạp ngay sau js/play-ui.js, TRƯỚC js/match.js và các js/mg-*.js (sau tut-text.js để chèn chương Sổ tay, trước tut-wx.js; sau achieve.js). CSS: css/mini.css.
    Luật chung (không đụng DOM, chạy được trong Node):
    - Mỗi trò có MGC.daily (hoặc o.daily) ván có thưởng mỗi ngày, đổi lúc 0 giờ giờ Việt Nam. mgBegin dùng một lượt ngay khi bắt đầu
@@ -129,24 +129,19 @@ function mgGo(id){const o=mgInfo(id);if(!o||!mgOpen(id))return;const f=typeof o.
 window.openMini=openMini;window.mgGo=mgGo;
 window.mgModal=mgModal;window.mgLobby=mgLobby;window.mgPlay=mgPlay;window.mgResult=mgResult;window.mgStars=mgStars;window.mgUi=mgUi;window.mgOnStop=mgOnStop;window.mgQuit=mgQuit;window.mgAskClose=mgAskClose;window.mgBackBtn=mgBackBtn;
 
-/* ---------- nút trên cùng ---------- */
-{const R0=renderTop;renderTop=function(){R0.apply(this,arguments);if(!mgAny())return;
-  const n=MINI.reduce((a,o)=>a+(mgOpen(o.id)?mgLeft(o.id):0),0),el=document.createElement('div');
-  el.className='chip tap mgchip'+(n?' new':'');el.setAttribute('onclick','openMini()');el.setAttribute('role','button');
-  el.setAttribute('aria-label','Minigame'+(n?' (còn '+n+' ván có thưởng hôm nay)':''));el.setAttribute('data-tip','Minigame: chơi kiếm xu trong lúc chờ');
-  el.innerHTML=emo('🎮 <b>Minigame</b>'+(n?' <span class="qbadge">'+n+'</span>':''));$('top').appendChild(el)}}
+/* nút 🎮 Minigame nằm ở thanh hoạt động dưới tab Phòng (#mxdock, js/shell.js); phím M */
 
 /* ---------- thành tựu: tổng số ván có kết quả của mọi trò (trừ Ghép đôi, đã có chuỗi riêng) ---------- */
 if(typeof achSer==='function')achSer('play','mini',stv('mini'),n=>'Chơi xong '+fN(n)+' ván minigame (không tính Ghép đôi).',[[1,0,'Mèo ham chơi'],[20,1,'Tay chơi giải trí'],[100,2,'Vua minigame'],[500,3,'Huyền thoại sảnh chơi']]);
 
 /* ---------- Sổ tay: chương Minigame, mỗi trò push một đoạn vào MINI_BOOK ---------- */
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const P=TUT_TEXT.book.pages;if(P.some(p=>p.id==='mini'))return;
-  MINI_BOOK.push('Nút 🎮 Minigame trên cùng mở sảnh các trò chơi nhỏ. Mỗi trò có '+MGC.daily+' ván có thưởng mỗi ngày (Ghép đôi có nhiều hơn), đổi lúc 0 giờ. Bắt đầu ván có thưởng là dùng một lượt; bỏ giữa chừng thì mất lượt đó. Hết lượt vẫn chơi vui được, chỉ không có thưởng.',
+  MINI_BOOK.push('Nút 🎮 Minigame ở hàng nút dưới tab Phòng (hoặc phím M) mở sảnh các trò chơi nhỏ. Mỗi trò có '+MGC.daily+' ván có thưởng mỗi ngày (Ghép đôi có nhiều hơn), đổi lúc 0 giờ. Bắt đầu ván có thưởng là dùng một lượt; bỏ giữa chừng thì mất lượt đó. Hết lượt vẫn chơi vui được, chỉ không có thưởng.',
     'Xu thưởng tăng theo cấp của bạn (tính tới cấp '+MGC.lvCap+'). Mỗi ván có thưởng còn được 1 kinh nghiệm.');
   let i=P.findIndex(p=>p.id==='match');if(i<0)i=P.findIndex(p=>p.id==='play');
   P.splice(i<0?P.length:i+1,0,{id:'mini',ic:'🎮',t:'Minigame',p:MINI_BOOK})})();
 if(typeof TUT_TEXT!=='undefined'&&TUT_TEXT.hints)TUT_TEXT.hints.mini=[
-  'Bấm 🎮 Minigame để chơi các trò nhỏ kiếm xu trong lúc chờ viễn chinh.',
+  'Nút 🎮 Minigame dưới tab Phòng: chơi các trò nhỏ kiếm xu trong lúc chờ viễn chinh.',
   'Mỗi trò có vài ván có thưởng mỗi ngày.'];
 addEventListener('load',()=>{
   if(typeof TUT==='undefined'||!TUT.hint)return;
@@ -155,8 +150,8 @@ addEventListener('load',()=>{
     const st=S&&S.tut;if(!st||!st.done||st.fl||(st.hints&&st.hints.all)||TUT.seen('mini')||!mgAny())return;
     if(TUT.active()||TUT.replaying()||q('.tut-tip.on')||document.hidden||q('#gz').className||$('modal').style.display==='flex')return;
     if(typeof needLandscape==='function'&&needLandscape())return;
-    const el=q('#top .mgchip');if(!el||!el.getClientRects().length)return;
-    TUT.hint('mini',{target:()=>{const e=q('#top .mgchip');return mgAny()&&e&&e.getClientRects().length?e:null}});
+    const el=q('#mxdock .mxd-mini');if(!el||!el.getClientRects().length)return;
+    TUT.hint('mini',{target:()=>{const e=q('#mxdock .mxd-mini');return mgAny()&&e&&e.getClientRects().length?e:null}});
   },1500);
 });
 

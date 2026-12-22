@@ -54,7 +54,7 @@ function vsEntSync(){
   const el=document.createElement('div');el.className='chip tap vschip'+(rd.length?' ready':'');el.setAttribute('onclick','openVisits()');el.setAttribute('role','button');
   const tip=(cu?visCat(cu.id).name+' đang ghé chơi ở '+ROOM[cu.rid].n+'. ':'')+(rd.length?rd.length+' bé muốn ở lại nhà bạn. ':'')+'Bấm để xem.';
   el.setAttribute('aria-label',tip);el.setAttribute('data-tip',tip);el.innerHTML='🐾'+(rd.length?' <b>'+rd.length+'</b>':'');
-  const top=$('top'),xp=top.querySelector('.xp');top.insertBefore(el,xp||null);
+  const top=$('top');top.insertBefore(el,top.querySelector('.tp-end'));
 }}
 {const H0=PANEL.home;PANEL.home=function(){const h=H0.apply(this,arguments);
   if(edit||!S.vis||!visOpen())return h;const cu=vsCur();if(!cu||cu.rid!==cur)return h;

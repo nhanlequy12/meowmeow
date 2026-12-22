@@ -82,9 +82,12 @@
 .hm-kho{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--sp-2)}
 .hm-kho .hm-it>button{flex:none}
 
-/* điện thoại ngang, máy tính bảng: nút Chơi với bé, Shop đồ chỉ còn icon; thẻ nhắc, thẻ mèo hẹp hơn */
+/* thẻ nhắc có nút dài (Cho cả nhà ăn uống, js/quick.js): chiếm cả hàng */
+.hm-notes>.hm-note.is-wide{grid-column:1/-1}
+
+/* điện thoại ngang, máy tính bảng: nút Chơi với bé chỉ còn icon; thẻ nhắc, thẻ mèo hẹp hơn */
 @media(max-width:800px){
-  .hm-bar .plgo :is(.pl-l,.pl-sh),.hm-bar .acgo .ac-l{display:none}
+  .hm-bar .plgo :is(.pl-l,.pl-sh){display:none}
   .hm-bar>.fdbtns{flex:1 1 100%;justify-content:flex-start}
   .hm-bar>.fdbtns>.fdgo{min-width:0}
   .hm-notes{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}

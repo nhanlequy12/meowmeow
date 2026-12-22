@@ -104,6 +104,9 @@ button img,.tap img,.card img,img.px{-webkit-touch-callout:none;-webkit-user-dra
   #top>.chip .ico{width:20px;height:20px;vertical-align:-5px}
   #top>.chip.xp{flex:1 0 96px;min-width:96px}#top>.chip.xp .dim{display:none}
   #top .wxchip .dim,#top .pwchip:not(.out)>b:first-of-type{display:none}
+  /* ô độ no, độ vui và chữ phụ "· N bé đói" ẩn đi: số liệu nằm trong tooltip ô mèo, ô mèo đỏ khi có bé đói hay chờ phòng */
+  #top>.chip.fullc,#top>.chip.hpc,#top .tw,#top .evchip .evnm{display:none}
+  #top>.chip.catn.warn b{color:var(--bad)}
 }
 @media (orientation:landscape) and (max-height:400px) and (max-width:800px){
   #app #top,#app:not([data-tab=home]) #top{gap:2px;margin-right:50px}

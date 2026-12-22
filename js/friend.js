@@ -5,7 +5,7 @@
    server.py). Máy chủ đọc bản lưu hợp lệ nó đang giữ (đã qua trọng tài), giữ ngày thăm từng nhà và sổ tem, nên sửa máy mình cũng không
    cày được. Xu, vé thưởng đi qua hàng lệnh chờ như quà quản trị viên (lệnh coins/tickets có thêm src:'fr', text), máy người chơi nhận ở
    lần đồng bộ kế tiếp; trọng tài tính đó là phần biết trước nên không từ chối bản lưu.
-   File này chỉ là giao diện: ô 👥 Bạn bè trên cùng (bọc renderTop), cửa sổ chung uwOpen (js/ui-kit.js) id 'friend' bốn tab Thăm nhà,
+   File này chỉ là giao diện: nút 👥 Bạn bè ở #mxdock (js/shell.js), cửa sổ chung uwOpen (js/ui-kit.js) id 'friend' bốn tab Thăm nhà,
    Việc chung (js/coop.js), Xếp hạng, Sổ tem; màn xem nhà bạn là cửa sổ id 'frvisit' (tab là các phòng), vẽ trên canvas riêng bằng drawBg,
    furnCv, catCv có sẵn (không đụng S, ents, camera của nhà mình); chương Sổ tay (net:1), mẹo lần đầu, thẻ Admin. Bọc netApply để quà
    thăm nhà có thông báo riêng thay cho "Quản trị viên". Nạp sau js/garden-ui.js, trước js/tutorial.js. CSS: css/friend.css.
@@ -26,12 +26,7 @@ const frAgo=t=>{const s=Math.max(0,Date.now()/1000-t);return s<90?'vừa xong':s
   if(!FEATS.some(f=>f.id==='friend'))FEATS.push({lv:FR.lv,id:'friend',ic:'👥',n:'Thăm nhà bạn',d:'Ghé xem nhà và đàn mèo của bạn bè trên máy chủ chung, sưu tầm tem, góp việc chung hằng tuần, đua bảng xếp hạng.'});
   if(typeof render==='function')renderTop()},1000)}
 
-/* ---------- ô trên cùng ---------- */
-{const R0=renderTop;renderTop=function(){R0.apply(this,arguments);if(!frOpen())return;
-  const L=FR.list&&FR.list.players,h=L?L.filter(p=>!p.vis).length:0,w=typeof coRdy==='function'?coRdy():0,n=h+w,el=document.createElement('div');
-  el.className='chip tap frchip'+(n?' new':'');el.setAttribute('onclick','openFriends()');el.setAttribute('role','button');
-  el.setAttribute('aria-label','Bạn bè'+(h?', '+h+' nhà chưa ghé hôm nay':'')+(w?', '+w+' quà việc chung chờ nhận':''));
-  el.innerHTML='👥 <b>Bạn bè</b>'+(n?' <span class="qbadge">'+n+'</span>':'');$('top').appendChild(el)}}
+/* nút 👥 Bạn bè nằm ở thanh hoạt động dưới tab Phòng (#mxdock, js/shell.js), số đỏ = nhà chưa ghé hôm nay + quà việc chung */
 
 /* ---------- quà thăm nhà tới máy người chơi ---------- */
 {const A0=netApply;netApply=function(c){
@@ -117,7 +112,7 @@ function frVisit(hid){
   if(!frOn())return;
   uwOpen({id:'frvisit',ic:'door',title:'Đang sang nhà bạn',body:'<p class="fr-wait u-sub">Gõ cửa…</p>'});
   frCall('visit',{host:hid}).then(j=>{
-    FR.home=j.home;FR.rew=j.rew;FR.zoom=0;FR.rid=null;
+    FR.home=j.home;FR.rew=j.rew;FR.nr=j.nr||'';FR.zoom=0;FR.rid=null;
     if(FR.list){const p=FR.list.players.find(x=>x.id===hid);if(p){p.vis=true;if(j.rew)p.st=j.rew.stamp}FR.list.stamps=j.stamps}
     frShow();renderTop();
     if(j.rew){S.st=S.st||{};S.st.frv=(S.st.frv||0)+1;if(typeof netSync==='function')setTimeout(netSync,300)}   // quà nằm trong hàng lệnh chờ: đồng bộ ngay để nhận
@@ -130,7 +125,9 @@ function frVisitBody(){
   const best=cats.slice().sort((a,b)=>b.star-a.star||frRb(b)-frRb(a)||a.uid-b.uid).slice(0,8);
   const chip=c=>'<span class="fr-cat" data-tip="'+esc(SP[c.sp].n+(c.away?' · đang vắng nhà':' · '+(ROOM[c.room]?ROOM[c.room].n:'')))+'" tabindex="0">'+catTag(frKey(c.sp,c.coat),1)+'<span><b>'+esc(c.name)+'</b><br>'+starsOf(c.star,frRb(c))+'</span></span>';
   return (R?'<div class="ucard fr-rew">'+uIc('gift',32)+'<span>Nhận <b>1 tem nhà '+esc(H.name)+'</b> (đang có '+R.stamp+') và <b>+'+uN(R.xu)+' xu</b>.</span></div>':
-      '<p class="u-sub fr-seen">Hôm nay bạn đã ghé nhà này. Mai quay lại để nhận tem mới.</p>')+
+      // nr: lý do lượt này không có quà (máy chủ trả): 'lv' nhà kia chưa tới cấp mở Bạn bè, 'max' hôm nay đã hết lượt thăm có quà
+      '<p class="u-sub fr-seen">'+(FR.nr==='lv'?'Nhà này chưa tới cấp '+FR.lv+' nên chưa có tem và xu. Bạn vẫn xem nhà được.':
+        FR.nr==='max'?'Hôm nay bạn đã hết lượt thăm có quà. Mai quay lại để nhận tem và xu.':'Hôm nay bạn đã ghé nhà này. Mai quay lại để nhận tem mới.')+'</p>')+
     (FR.rid?'<div class="fr-view'+(FR.zoom?' zoom':'')+'"><canvas id="frcv" class="px" width="'+WORLD_W*4+'" height="'+VH*4+'"></canvas></div>':'<p class="u-sub">Nhà này chưa có phòng nào.</p>')+
     '<div class="urow fr-vbar"><span class="u-cap" tabindex="0" data-tip="Chỉ xem được: không chạm hay cho ăn được.">'+
       (FR.rid?(n?n+' bé đang ở '+esc(ROOM[FR.rid].n):esc(ROOM[FR.rid].n)+' đang vắng'):'')+'</span>'+
@@ -231,7 +228,7 @@ function frSwap(kind){
 /* ---------- Sổ tay (chỉ hiện khi chơi qua máy chủ) ---------- */
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const P=TUT_TEXT.book.pages;if(P.some(p=>p.id==='friend'))return;
   const i=P.findIndex(p=>p.id==='xfer');P.splice(i<0?P.length:i+1,0,{id:'friend',ic:'👥',t:'Thăm nhà bạn và bảng xếp hạng',net:1,p:[
-    'Khi chơi qua máy chủ chung, từ cấp '+FR.lv+' có ô 👥 Bạn bè trên cùng. Trong đó có danh sách người chơi khác, bảng xếp hạng và sổ tem.',
+    'Khi chơi qua máy chủ chung, từ cấp '+FR.lv+' có nút 👥 Bạn bè ở hàng nút dưới tab Phòng. Trong đó có danh sách người chơi khác, bảng xếp hạng và sổ tem.',
     'Bấm Ghé thăm để xem nhà của bạn: các phòng, nội thất và đàn mèo, đúng như nhà của họ. Chỉ xem được, không chạm hay cho ăn được.',
     'Mỗi ngày ghé mỗi nhà một lần thì bạn được ít xu và một tem in hình bé đại diện của nhà đó; chủ nhà cũng được ít xu (tối đa 8 lượt khách mỗi ngày). Xu tới sau vài giây.',
     'Gom 5 tem bất kỳ đổi được 1 vé và 50 xu; bộ 5 tem của 5 nhà khác nhau đổi được 2 vé và 100 xu.',
@@ -242,8 +239,8 @@ function frSwap(kind){
 setInterval(()=>{
   if(typeof TUT==='undefined'||!TUT.hint||!frOpen()||!S.tut||!S.tut.done||S.tut.fl||(S.tut.hints&&S.tut.hints.all))return;
   if(TUT.seen&&TUT.seen('friend'))return;if(TUT.active()||($('modal').style.display==='flex')||document.hidden)return;
-  const el=document.querySelector('#top .frchip');if(!el||!el.getClientRects().length)return;
-  TUT.hint('friend',{target:()=>{const e=document.querySelector('#top .frchip');return frOpen()&&e&&e.getClientRects().length?e:null},
+  const el=document.querySelector('#mxdock .mxd-fr');if(!el||!el.getClientRects().length)return;
+  TUT.hint('friend',{target:()=>{const e=document.querySelector('#mxdock .mxd-fr');return frOpen()&&e&&e.getClientRects().length?e:null},
     lines:['Nút 👥 Bạn bè đây: ghé xem nhà và đàn mèo của bạn bè trên máy chủ, mỗi nhà mỗi ngày được ít xu và một tem.','Gom đủ 5 tem thì đổi được vé. Bảng xếp hạng cũng nằm trong đó.']});
 },4000);
 

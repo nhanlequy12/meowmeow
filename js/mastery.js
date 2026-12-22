@@ -1,10 +1,11 @@
 (function () {
   'use strict';
 
-  /* ============ HUY CHƯƠNG & DANH HIỆU CHỦ NHÀ (v1.2.19) ============
+  /* ============ DANH HIỆU CHỦ NHÀ (v1.2.19) ============
      Lưu độc lập ở localStorage['meoxu_mastery_v1'] ({ equipped, seen }).
      - 16 Danh hiệu & Cột mốc lớn chia 6 nhóm, đọc tiến độ thật an toàn 100%.
-     - Pill danh hiệu #mx-title-badge cạnh <h1>🐾 MÈO XU</h1> trên .hdr (kèm chấm đỏ mốc mới).
+     - Lối vào: thẻ Danh hiệu trong tab Thành tựu, ngay dưới thẻ cuộc thi (bọc PANEL.ach, chèn sau <!--ct-->), và phím T.
+       Danh hiệu đang đeo hiện ở dòng phụ của biểu trưng #mxcrest (máy tính). "Huy chương" chỉ dùng cho cuộc thi mèo.
      - Bọc nhẹ renderTop (throttle 1,5s) phát hiện mốc mới mở + toast chúc mừng.
      - Phím tắt T; xuất API: openMastery, masterySummary. */
 
@@ -499,63 +500,36 @@
   }
   G.masterySummary = masterySummary;
 
-  function applyBadgeVisual(btn, hasEq, ic, text, ev) {
-    if (!btn) return;
-    btn.classList.toggle('equipped', hasEq);
-    btn.classList.toggle('has-new', ev.unseen > 0);
-    btn.title = (hasEq ? 'Danh hiệu: ' + ev.equipped.title + ' · ' : '') + 'Huy chương ' + ev.unlocked + '/' + ev.total + ' (Phím T)';
-    btn.setAttribute('aria-label', btn.title);
-    btn.innerHTML =
-      '<span class="mxm-bic" aria-hidden="true">' + ic + '</span>' +
-      '<span class="mxm-btx">' + escHtml(text) + '</span>' +
-      (ev.unseen > 0 ? '<span class="mxm-dot" aria-hidden="true"></span>' : '');
-    if (typeof G.emoEl === 'function') {
-      try { G.emoEl(btn); } catch (e) {}
-    }
-  }
-
-  /* ---------- Pill Danh hiệu trên .hdr (mobile) & #top (desktop >=1024px) ---------- */
+  /* ---------- Danh hiệu đang đeo trên biểu trưng #mxcrest (máy tính) ---------- */
   function syncHeaderBadge(evOpt) {
     if (typeof document === 'undefined') return;
-    const hdr = document.querySelector('.hdr');
-    const topEl = document.getElementById('top');
-    if (!hdr && !topEl) return;
+    const sm = document.querySelector('#mxcrest .mxc-tx small');
+    if (!sm) return;
     const ev = evOpt || evaluateAll();
+    const t = ev.equipped ? ev.equipped.title : 'Ngôi nhà của bà';
+    if (sm.textContent !== t) sm.textContent = t;
+  }
 
-    let btn = document.getElementById('mx-title-badge');
-    if (!btn && hdr) {
-      btn = document.createElement('button');
-      btn.type = 'button';
-      btn.id = 'mx-title-badge';
-      btn.className = 'sm mxm-badge';
-      btn.setAttribute('onclick', 'openMastery()');
-      const h1 = hdr.querySelector('h1');
-      if (h1 && h1.parentNode === hdr) {
-        h1.insertAdjacentElement('afterend', btn);
-      } else {
-        hdr.insertBefore(btn, hdr.firstChild);
-      }
-    }
-
-    let desk = topEl ? topEl.querySelector('#mx-title-desk') : null;
-    if (!desk && topEl) {
-      desk = document.createElement('button');
-      desk.type = 'button';
-      desk.id = 'mx-title-desk';
-      desk.className = 'chip mxm-badge mxm-desk';
-      desk.setAttribute('onclick', 'openMastery()');
-      topEl.insertBefore(desk, topEl.firstChild);
-    }
-
-    const hasEq = !!ev.equipped;
-    const ic = hasEq ? ev.equipped.ic : '🏅';
-    const text = hasEq ? ev.equipped.title : ('Huy chương ' + ev.unlocked + '/' + ev.total);
-    const key = (hasEq ? '1|' : '0|') + ic + '|' + text + '|' + (ev.unseen > 0 ? '1' : '0') + '|' + ev.unlocked;
-    if (key === lastBadgeKey && (!btn || btn.innerHTML) && (!desk || desk.innerHTML)) return;
-    lastBadgeKey = key;
-
-    applyBadgeVisual(btn, hasEq, ic, text, ev);
-    applyBadgeVisual(desk, hasEq, ic, text, ev);
+  /* ---------- Thẻ Danh hiệu trong tab Thành tựu ---------- */
+  function masteryCard() {
+    const ev = evaluateAll();
+    const st = ev.equipped
+      ? 'Đang đeo: <b>' + escHtml(ev.equipped.title) + '</b> · đã mở ' + ev.unlocked + '/' + ev.total
+      : 'Đã mở ' + ev.unlocked + '/' + ev.total + ' danh hiệu' + (ev.unlocked ? ' · chưa đeo cái nào' : '');
+    return '<div class="ucard is-tap ct-card mxm-tcard" onclick="openMastery()" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();openMastery()}">' +
+      '<span class="ct-ic">' + (ev.equipped ? medIc(ev.equipped, 32) : uIc('medal', 32)) + '</span><div class="g"><span class="u-cap">Danh hiệu' + (ev.unseen ? ' · ' + ev.unseen + ' mới' : '') + '</span>' +
+      '<b class="ct-n">' + (ev.equipped ? escHtml(ev.equipped.title) : 'Danh hiệu chủ nhà') + '</b><span class="u-cap u-2l">' + st + '</span></div>' +
+      uBtn('Xem', 'event.stopPropagation();openMastery()', ev.unseen ? 'p' : 's', { cls: 'ct-go' }) + '</div>';
+  }
+  // PANEL, S là hằng/biến toàn cục của script cổ điển (không nằm trên window)
+  if (typeof PANEL !== 'undefined' && typeof PANEL.ach === 'function') {
+    const A0 = PANEL.ach;
+    PANEL.ach = function () {
+      const h = A0.apply(this, arguments);
+      if (typeof S === 'undefined' || !S || !S.tut || !S.tut.done) return h;
+      // sau mốc <!--ct-->: thẻ cuộc thi (js/contest-ui.js) giữ mốc ở sau nó, nên thẻ này luôn đứng dưới thẻ cuộc thi
+      return h.indexOf('<!--ct-->') < 0 ? h : h.replace('<!--ct-->', '<!--ct-->' + masteryCard());
+    };
   }
 
   function checkMasteryProgress(silent) {
@@ -588,7 +562,7 @@
         try {
           G.toast('Mở khóa danh hiệu “' + first.title + '”' + extra + '! Bấm phím T để đeo danh hiệu.', {
             icon: first.ic,
-            title: '🏅 Huy chương mới!',
+            title: '🏅 Danh hiệu mới!',
             type: 'level',
             ms: 5600,
           });
@@ -597,7 +571,7 @@
     }
   }
 
-  /* ---------- Bảng 16 Huy chương & Danh hiệu (openMastery) ---------- */
+  /* ---------- Bảng 16 Danh hiệu (openMastery) ---------- */
   function markAllUnlockedSeen(ev) {
     const seen = new Set(ev.store.seen);
     let changed = false;
@@ -632,7 +606,7 @@
     renderMasteryModal(false);
   }
 
-  /* ---------- Cửa sổ Huy chương & Danh hiệu: cửa sổ chung uwOpen (js/ui-kit.js) ---------- */
+  /* ---------- Cửa sổ Danh hiệu: cửa sổ chung uwOpen (js/ui-kit.js) ---------- */
   const GRP_IC = { story: 'book', heart: 'heart', contra: 'sword', kitchen: 'bowl', festival: 'party', care: 'house' };
   let curPick = null;
 
@@ -668,7 +642,7 @@
         '<span class="u-cap">' + escHtml((GROUPS.find(function (g) { return g.id === it.group; }) || {}).name || '') + '</span></div></div>' +
       '<p class="u-sub u-2l mxm-desc" tabindex="0" data-tip="' + escHtml(it.desc) + '">' + escHtml(it.desc) + '</p>' +
       (it.done
-        ? uChip(isEq ? 'Đang hiện cạnh tên nhà mèo' : 'Đã mở', isEq ? 'acc' : 'ok')
+        ? uChip(isEq ? 'Đang đeo' : 'Đã mở', isEq ? 'acc' : 'ok')
         : '<div class="mxm-pr">' + uBar(it.cur, it.max) + '<span class="u-cap u-num">' + escHtml(it.label) + '</span></div>') +
       '<div class="mxm-btns">' + btn + '</div>' +
       '</aside>';
@@ -717,7 +691,7 @@
     const o = {
       id: 'mastery',
       ic: 'medal',
-      title: 'Huy chương & Danh hiệu',
+      title: 'Danh hiệu',
       res: function () { const e = evaluateAll(); return uChip(uIc('medal', 16) + e.unlocked + '/' + e.total, 'rw', 'Số danh hiệu đã mở'); },
       tabs: tabsOf(ev),
       tab: curGroup,
@@ -754,11 +728,6 @@
         if (nowMs - lastCheckAt >= THROTTLE_MS) {
           lastCheckAt = nowMs;
           try { checkMasteryProgress(false); } catch (e) {}
-        } else if (typeof document !== 'undefined') {
-          const topEl = document.getElementById('top');
-          if (!document.getElementById('mx-title-badge') || (topEl && !topEl.querySelector('#mx-title-desk'))) {
-            try { syncHeaderBadge(); } catch (e) {}
-          }
         }
         return r;
       };

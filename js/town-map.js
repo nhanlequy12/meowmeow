@@ -5,7 +5,7 @@
      - Cửa sổ chung uwOpen (id 'town', js/ui-kit.js): khung tranh Canvas2D đổi theo khung giờ (day|dusk|night)
        và bốn mùa (hoa anh đào / đom đóm / lá phong / tuyết), tôn trọng fxpLow(); dưới là lưới 6 địa danh (.ucard).
      - uwDraw thay cả HTML hộp thoại: canvas, bộ nghe gắn trong openTownMap; townCleanup (onClose) dừng vòng lặp, gỡ bộ nghe.
-     - Bọc an toàn shellSyncHomeBars() chèn #mxd-town vào đầu #mxdock và #mxu-town vào #mxutil.
+     - Bọc an toàn shellSyncHomeBars() chèn #mxd-town vào #mxdock, ngay sau nút Minigame (hoặc Truyện).
      - Phím tắt G qua uxCanHotkey(e); Esc do modal() đóng; P mở Studio ảnh khi đang xem khu phố.
      - Không thêm field mới vào S. Xuất công khai: window.openTownMap, window.closeTownMap. */
 
@@ -805,8 +805,8 @@
     const mUnseen = ms ? ms.unseen : 0;
     const mTitle = ms && ms.equipped && ms.equipped.title ? ms.equipped.title : '';
     const photoChip = mUnseen > 0
-      ? { n: 'sparkle', txt: '+' + mUnseen + ' huy chương mới', k: 'acc' }
-      : { n: 'medal', txt: mUnl + '/' + mTot + ' huy chương', k: mUnl > 0 ? 'rw' : '' };
+      ? { n: 'sparkle', txt: '+' + mUnseen + ' danh hiệu mới', k: 'acc' }
+      : { n: 'medal', txt: mUnl + '/' + mTot + ' danh hiệu', k: mUnl > 0 ? 'rw' : '' };
 
     return [
       {
@@ -863,13 +863,13 @@
       },
       {
         id: 'photo', ic: 'camera', name: 'Hiệu Ảnh & Đài Vinh Danh',
-        sub: mTitle ? 'Danh hiệu: ' + mTitle : 'Chụp ảnh gia đình và ngắm huy chương',
+        sub: mTitle ? 'Danh hiệu: ' + mTitle : 'Studio ảnh gia đình và danh hiệu chủ nhà',
         hot: mUnseen > 0,
         chips: [photoChip],
         cardAct: goFamilyPhoto,
         btns: [
-          { label: 'Chụp ảnh', pri: true, act: goFamilyPhoto },
-          { label: 'Xem huy chương', pri: false, act: goMastery },
+          { label: 'Studio ảnh', pri: true, act: goFamilyPhoto },
+          { label: 'Xem danh hiệu', pri: false, act: goMastery },
         ],
       },
     ];
@@ -1066,7 +1066,7 @@
     else if (STATE.open) townCleanup();
   }
 
-  /* ---------- Chèn nút #mxd-town vào đầu #mxdock & #mxu-town vào #mxutil ---------- */
+  /* ---------- Chèn nút #mxd-town vào #mxdock, sau Minigame (#mxutil chỉ giữ việc hệ thống) ---------- */
   function syncTownButtons() {
     if (typeof document === 'undefined') return;
     const locked = isTutorialBlocking();
@@ -1080,43 +1080,22 @@
         btn.type = 'button';
         btn.id = 'mxd-town';
         btn.className = 'mxd-town';
-        btn.title = 'Bản đồ Khu Phố Ngõ Đèn Vàng (Phím G)';
-        btn.setAttribute('aria-label', 'Bản đồ Khu Phố Ngõ Đèn Vàng');
+        btn.title = 'Bản đồ khu phố (G)';
+        btn.setAttribute('aria-label', 'Bản đồ khu phố');
         btn.addEventListener('click', function () { openTownMap(); });
-        dock.insertBefore(btn, dock.firstChild || null);
-      } else if (btn.parentNode === dock && dock.firstChild !== btn) {
-        dock.insertBefore(btn, dock.firstChild);
       }
+      const ref = dock.querySelector('.mxd-mini') || dock.querySelector('.mxd-story');
+      if (btn.parentNode !== dock || btn.previousSibling !== ref) dock.insertBefore(btn, ref ? ref.nextSibling : dock.firstChild);
       btn.hidden = locked;
       const html = hot
-        ? '🗺️ Khu Phố <span class="mxd-tdot" aria-hidden="true"></span>'
-        : '🗺️ Khu Phố';
+        ? '🗺️ Khu phố <span class="mxd-tdot" aria-hidden="true"></span>'
+        : '🗺️ Khu phố';
       if (btn._mxtmHtml !== html) {
         btn._mxtmHtml = html;
         btn.innerHTML = html;
         if (typeof G.emoEl === 'function') {
           try { G.emoEl(btn); } catch (e) {}
         }
-      }
-    }
-
-    const util = document.getElementById('mxutil');
-    if (util) {
-      let ub = document.getElementById('mxu-town');
-      if (!ub) {
-        ub = document.createElement('button');
-        ub.type = 'button';
-        ub.id = 'mxu-town';
-        ub.title = 'Bản đồ Khu Phố (G)';
-        ub.setAttribute('aria-label', 'Bản đồ Khu Phố');
-        ub.addEventListener('click', function () { openTownMap(); });
-        util.insertBefore(ub, util.firstChild || null);
-      }
-      ub.hidden = locked;
-      const uHtml = hot ? '🗺️<span class="mxd-tdot" aria-hidden="true"></span>' : '🗺️';
-      if (ub._mxtmHtml !== uHtml) {
-        ub._mxtmHtml = uHtml;
-        ub.innerHTML = uHtml;
       }
     }
   }

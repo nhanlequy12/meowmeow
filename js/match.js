@@ -2,7 +2,7 @@
 /* ============ MINIGAME GHÉP ĐÔI MẶT MÈO (2026-12-04) ============
    Lật hai thẻ một lần, tìm hai mặt mèo giống nhau; lật hết thì thắng. Chơi để kiếm xu, không cần viễn chinh.
    Nạp ngay sau js/play-ui.js (sau tut-text.js để chèn chương Sổ tay, trước tut-wx.js; sau achieve.js để thêm thành tựu). CSS: css/match.css.
-   - Mở từ cấp MT.lv (dòng trong FEATS), sau hướng dẫn tân thủ. Vào từ sảnh 🎮 Minigame (js/mini.js) trên thanh trên cùng.
+   - Mở từ cấp MT.lv (dòng trong FEATS), sau hướng dẫn tân thủ. Vào từ sảnh 🎮 Minigame (js/mini.js, nút ở #mxdock).
    - Ba mức (MT.modes): Dễ 4×3 (6 cặp), Vừa 4×4 (8 cặp), Khó 5×4 (10 cặp).
    - Mỗi ngày (0 giờ giờ Việt Nam) có MT.daily ván có thưởng. Bắt đầu ván có thưởng là dùng một lượt, bỏ giữa chừng thì mất lượt đó
      (không bỏ ván xấu để chơi lại được). Hết lượt vẫn chơi được, chỉ không có xu.
@@ -22,7 +22,7 @@ const MT={
     hard:{n:'Khó',c:5,r:4,base:40,per:8},
   },
 };
-FEATS.push({lv:MT.lv,id:'match',ic:'🎴',n:'Ghép đôi mặt mèo',d:'Nút 🎮 Minigame trên cùng › Ghép đôi: lật thẻ tìm hai mặt mèo giống nhau để kiếm xu. Mỗi ngày '+MT.daily+' ván có thưởng.'});
+FEATS.push({lv:MT.lv,id:'match',ic:'🎴',n:'Ghép đôi mặt mèo',d:'🎮 Minigame › Ghép đôi: lật thẻ tìm hai mặt mèo giống nhau để kiếm xu. Mỗi ngày '+MT.daily+' ván có thưởng.'});
 
 const mtDay=t=>vnDayN(t);  // ngày theo giờ Việt Nam (js/game.js)
 const mtOpen=()=>!!((typeof MGADM!=='undefined'&&MGADM)||(S&&S.level>=MT.lv&&(!S.tut||S.tut.done)));
@@ -147,7 +147,7 @@ function mtEnd(G,r,ms){
 const mtQuit=()=>mgQuit('🎴',()=>MG.G,openMatch,mtPause,mtResume);
 window.openMatch=openMatch;window.mtPick=mtPick;window.mtGo=mtGo;window.mtTap=mtTap;window.mtQuit=mtQuit;
 
-/* ---------- đăng ký vào sảnh Minigame (js/mini.js có nút 🎮 trên cùng) ---------- */
+/* ---------- đăng ký vào sảnh Minigame (js/mini.js) ---------- */
 miniAdd({id:'match',ic:'🎴',n:'Ghép đôi mặt mèo',lv:MT.lv,d:'Lật thẻ tìm hai mặt mèo giống nhau.',daily:MT.daily,open:openMatch,left:mtLeft});
 
 /* ---------- thành tựu ---------- */
@@ -158,7 +158,7 @@ if(typeof achSer==='function')achSer('play','match',stv('match'),n=>'Thắng '+f
   let i=P.findIndex(p=>p.id==='play');if(i<0)i=P.findIndex(p=>p.id==='room');
   const M=MT.modes;
   P.splice(i<0?P.length:i+1,0,{id:'match',ic:'🎴',t:'Ghép đôi mặt mèo',p:[
-    'Từ cấp '+MT.lv+', nút 🎮 Minigame trên cùng › 🎴 Ghép đôi mở trò lật thẻ. Lật hai thẻ một lần; hai mặt mèo giống nhau thì giữ lại, khác nhau thì úp xuống. Lật hết là thắng.',
+    'Từ cấp '+MT.lv+', 🎮 Minigame › 🎴 Ghép đôi mở trò lật thẻ. Lật hai thẻ một lần; hai mặt mèo giống nhau thì giữ lại, khác nhau thì úp xuống. Lật hết là thắng.',
     'Ba mức: '+Object.keys(M).map(k=>M[k].n+' '+mtPairs(k)+' cặp').join(', ')+'. Mặt thẻ là các giống mèo thật bạn đang nuôi hoặc đã gặp, chưa đủ thì thêm giống 1★ tới 3★. Mèo trang phục không có trong trò này.',
     'Mỗi ngày có '+MT.daily+' ván có thưởng (đổi lúc 0 giờ). Bắt đầu ván có thưởng là dùng một lượt; bỏ giữa chừng thì mất lượt đó. Hết lượt vẫn chơi được nhưng không có xu.',
     'Xu theo mức và cấp của bạn: lật sai không quá số cặp được 3 sao (đủ xu), không quá gấp đôi được 2 sao ('+Math.round(MT.starK[2]*100)+'%), còn lại 1 sao ('+Math.round(MT.starK[1]*100)+'%). Mỗi ván thắng có thưởng còn được 1 kinh nghiệm.']})})();

@@ -47,7 +47,7 @@ function pwVar(i){
   const o=pwOut(),low=pwLow().length,el=document.createElement('div');el.className='chip tap pwchip'+(o?' out':'');el.setAttribute('onclick','openPower()');
   el.setAttribute('data-tip',o?'Mất điện vì sét đánh. Bấm để xem nguồn dự phòng.':'Sách điện: pin thiết bị, ổ điện, điện mặt trời, máy phát.');
   el.innerHTML=o?'🔌 <b class="lbl">Mất điện</b> <b>'+mmss(o.e-now())+'</b>'+(genOn()?' <span class="dim">· 🔋</span>':''):'🔌 <b>Điện</b>'+(low?' <span style="color:var(--bad)">🔋'+low+'</span>':'');
-  emoEl(el);const top=$('top'),ref=top.querySelector('.wxchip');top.insertBefore(el,ref?ref.nextSibling:top.querySelector('.xp'));
+  emoEl(el);const top=$('top'),ref=top.querySelector('.wxchip');top.insertBefore(el,ref?ref.nextSibling:top.querySelector('.tp-end'));
 }}
 
 /* ---------- bảng một thiết bị, ổ, tấm pin, máy phát (cửa sổ chung uwOpen, id 'pwdev') ---------- */

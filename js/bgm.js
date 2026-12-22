@@ -343,7 +343,7 @@ function bgmCard(){
       (BGM.mine?opt('mine','heart',E(BGM.mineName||'Bài của bạn'),'bài bạn tự chọn, chỉ lưu ở máy này'):'')+
     '</div>'+
     '<div class="urow">'+uBtn(BGM.mine?'Đổi bài của bạn':'Chọn bài của bạn',"$('bgmf').click()",'s')+'<input type="file" id="bgmf" accept="audio/*" onchange="bgmPickFile(this)" hidden>'+
-      (BGM.mine?uBtn('Bỏ bài của bạn','bgmDelMine()','t'):'')+'</div>'});
+      (BGM.mine?uBtn('Bỏ bài của bạn','bgmDelMine()','t'):'')+(typeof openJukebox==='function'?uBtn(uIc('note',16)+'Máy hát','openJukebox()','t',{attr:'data-tip="Chọn nghe từng bản nhạc (phím J)"'}):'')+'</div>'});
 }
 // CSS của nút nhanh và bảng chọn nhạc
 (()=>{const st=document.createElement('style');st.textContent=

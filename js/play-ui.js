@@ -149,7 +149,7 @@ function plBtn(){
   // giây còn lại đã hiện ở thanh #plbar trên khung phòng; nút không ghi số giây để bảng không phải vẽ lại mỗi giây
   if(PL.on)return '<button type="button" class="plgo btn-s on" onclick="plStop(1)" data-tip="Dừng trò chơi">'+uIc('yarn',16)+'<span class="pl-l">Dừng chơi</span><span class="pl-sh">Dừng</span></button>';
   const r=playRoster(cur),n=r.ok.length;
-  return '<button type="button" class="plgo btn-s" onclick="openPlay()" aria-label="Chơi với bé" data-tk="hmpl" data-tip="Chơi với bé: cần câu lông vũ hoặc đèn laser. '+(n?n+' bé sẵn sàng được thưởng.':'Chưa bé nào được thưởng lúc này, nhưng vẫn chơi được.')+'">'+uIc('yarn',16)+'<span class="pl-l">Chơi với bé</span><span class="pl-sh">Chơi</span>'+(n?'<span class="ubadge" aria-label="Có bé sẵn sàng"></span>':'')+'</button>';
+  return '<button type="button" class="plgo btn-s" onclick="openPlay()" aria-label="Chơi với bé" data-tk="hmpl" data-tip="Chơi với bé: cần câu lông vũ hoặc đèn laser. '+(n?n+' bé sẵn sàng được thưởng.':'Chưa bé nào được thưởng lúc này, nhưng vẫn chơi được.')+'">'+uIc('yarn',16)+'<span class="pl-l">Chơi với bé</span>'+(n?'<span class="ubadge" aria-label="Có bé sẵn sàng"></span>':'')+'</button>';
 }
 {const H0=PANEL.home;PANEL.home=function(){
   const h=H0.apply(this,arguments);return edit?h:hmIns(h,'btn',plBtn());
@@ -241,13 +241,13 @@ if(typeof achSer==='function')achSer('care','play',stv('play'),n=>'Chơi với b
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const P=TUT_TEXT.book.pages;if(P.some(p=>p.id==='play'))return;
   let i=P.findIndex(p=>p.id==='bed');if(i<0)i=P.findIndex(p=>p.id==='room');
   P.splice(i<0?P.length:i+1,0,{id:'play',ic:'🧶',t:'Chơi với bé',p:[
-    'Từ cấp '+PLAYC.lv+', tab Phòng có nút 🧶 Chơi ngay cạnh nút Cho uống. Chọn một trong hai trò, mỗi lượt '+PLAYC.dur+' giây; bấm ⏹ Dừng để thôi sớm.',
+    'Từ cấp '+PLAYC.lv+', tab Phòng có nút 🧶 Chơi với bé ngay cạnh nút Cho uống. Chọn một trong hai trò, mỗi lượt '+PLAYC.dur+' giây; bấm ⏹ Dừng để thôi sớm.',
     PLAY_KIND.feather.ic+' Cần câu lông vũ: lông vũ bay theo chuột (máy tính) hoặc theo ngón tay khi bạn kéo trên khung phòng. Đưa lông vũ sát sàn để các bé với tới; giật lên đúng lúc để trêu bé.',
     PLAY_KIND.laser.ic+' Đèn laser: chấm đỏ tự chạy khắp phòng, các bé lao theo rất nhanh. Chạm vào phòng để chỉ chỗ cho chấm đỏ.',
     'Tối đa '+PLAYC.max+' bé ở gần nhất cùng chơi. Bé vồ trúng thì được thêm độ vui (lông vũ +'+PLAYC.hp.feather+', laser +'+PLAYC.hp.laser+') và '+PLAYC.xp+' kinh nghiệm, mất '+PLAYC.cost+' năng lượng. Mỗi bé được thưởng '+Math.round(PLAYC.cd/60000)+' phút một lần; trong lúc chờ bé vẫn chơi, chỉ không cộng gì.',
     'Bé không chơi: đang ngủ, đang ăn uống, mệt (năng lượng dưới '+PLAYC.en+'), đau chân, đi lạc, nằm viện hoặc đi vắng. Bảng chọn trò ghi rõ lý do từng bé.']})})();
 if(typeof TUT_TEXT!=='undefined'&&TUT_TEXT.hints)TUT_TEXT.hints.play=[
-  'Bấm 🧶 Chơi để chơi với các bé: cần câu lông vũ hoặc đèn laser.',
+  'Bấm 🧶 Chơi với bé (nút cuộn len cạnh Cho uống): cần câu lông vũ hoặc đèn laser.',
   'Bé vồ trúng đồ chơi thì vui hơn. Mỗi bé được thưởng 10 phút một lần.'];
 
 /* ---------- mẹo lần đầu (TUT nạp sau file này nên đợi trang nạp xong) ---------- */

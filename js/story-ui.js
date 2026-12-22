@@ -1,7 +1,7 @@
 "use strict";
 /* ============ CỐT TRUYỆN: GIAO DIỆN & SÂN KHẤU ĐIỆN ẢNH (Director's Cut) ============
    Luật ở js/story.js, dữ liệu ở js/story-data.js, CSS: css/story.css. Nạp sau js/ui.js, js/achieve.js, js/tut-text.js; trước js/tutorial.js.
-   - Thẻ nhắc trong tab Phòng khi có cảnh mới (bọc PANEL.home); tiến độ chương ở thanh #mxstorybar (js/shell.js).
+   - Thẻ nhắc trong tab Phòng khi có cảnh mới (bọc PANEL.home); lối vào khác: nút Truyện ở #mxdock (js/shell.js), phím S.
    - openStory(tab): Sổ truyện dựng bằng uwOpen (id 'story'), 5 mục: story · boss · heart · relics · cast. Gọi lại khi đang mở thì chỉ vẽ lại.
    - storyPlay(i, 'a'|'z', re): sân khấu visual novel #stsc với màn tựa chương, canvas hạt khí quyển (nắng/mưa/đom đóm/hoa/ánh đèn),
      nhân vật có cảm xúc & tiếng thoại riêng, lựa chọn tương tác của người chơi, chế độ Tự động và Nhật ký thoại. */
@@ -12,7 +12,7 @@ const stActOf=i=>i<STORY.length&&(typeof STORY_ACTS!=='undefined')?STORY_ACTS.fi
 const stRM=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- thẻ nhắc ở tab Phòng ---------- */
-// tab Phòng: tiến độ chương đã có ở thanh #mxstorybar dưới khung phòng (js/shell.js); bảng chỉ thêm thẻ nhắc khi có cảnh mới để xem (cụm .hm-notes, js/tab-home.js)
+// tab Phòng: tiến độ chương xem trong Sổ truyện (nút Truyện ở #mxdock); bảng chỉ thêm thẻ nhắc khi có cảnh mới để xem (cụm .hm-notes, js/tab-home.js)
 {const H0=PANEL.home;PANEL.home=function(){const h=H0.apply(this,arguments);
   if(edit||!storyOn()||stBusy())return h;const s=storyS(),p=storyPhase(),C=storyAt(s.ch);if(p!=='intro'&&p!=='end')return h;
   return hmIns(h,'note0',hmNote('book','<b>'+esc(stHead(s.ch))+'</b><br><span class="u-cap">'+(p==='end'?'Đã xong 3/3 mục tiêu':s.ch?'Có chuyện mới · '+(C.sub||'nghe kể tiếp'):'Xoài có chuyện muốn kể')+'</span>',
@@ -304,7 +304,7 @@ function stTabs(){
   return [
     {id:'story',t:'Câu chuyện',n:s.got.length+'/'+STORY.length,dot:p==='intro'||p==='end'?1:0},
     {id:'boss',t:'Trận chiến',n:doneB+'/'+totB,dot:p==='on'&&storyGoals().some(o=>!o.done&&o.g.k==='boss')?1:0},
-    {id:'heart',t:'Tâm sự',n:hDone,dot:hNew?1:0},
+    {id:'heart',t:'Tâm sự',n:hNew?hNew+' mới':hDone,dot:hNew?1:0},
     {id:'relics',t:'Kỷ vật',n:doneR+'/'+totR},
     {id:'cast',t:'Nhân vật',n:metC+'/'+bios.length},
   ];
@@ -560,19 +560,18 @@ addEventListener('keydown',ev=>{
 
 /* ---------- báo mục tiêu xong, mời chương mới ---------- */
 const stQuiet=()=>!document.hidden&&$('modal').style.display!=='flex'&&!$('gz').className&&!popOn&&!popQ.length&&!stBusy()&&!document.querySelector('.tut-tip.on,.mxd-ov,#phalb.on,#wxbook.on,#pwbook.on,#medbook.on,#stsc,#htev,#fest-ov,#stcontra.on,#ct-arm-ov.on,#town-ov,#fphoto-ov,#mxtitle');
-let stIdle=0,stFit=storyOn();
+let stIdle=0;
 setInterval(()=>{
   if(!S||!storyOn())return;
-  if(!stFit){stFit=true;fitCanvas()}
   const got=storySync(),s=storyS();
   if(got.length&&!stBusy()){
     const n=s.g.filter(Boolean).length,G=got[got.length-1];
-    toast(s.st==='end'?'Đã đủ mục tiêu. Bấm dòng 📖 ở tab Phòng để '+(s.ch<STORY.length?'xem tiếp câu chuyện.':'đọc trang nhật ký.'):'Xong: '+STORY_G[G.k].t(G.n,G)+' ('+n+'/3)',{type:'level',icon:'📖',title:stHead(s.ch),key:'story'});
+    toast(s.st==='end'?'Đã đủ mục tiêu. Bấm thẻ nhắc hoặc nút 📖 Truyện ở tab Phòng để '+(s.ch<STORY.length?'xem tiếp câu chuyện.':'đọc trang nhật ký.'):'Xong: '+STORY_G[G.k].t(G.n,G)+' ('+n+'/3)',{type:'level',icon:'📖',title:stHead(s.ch),key:'story'});
     if(tab==='home')renderPanel(true);
   }
   stIdle=stQuiet()?stIdle+1:0;
   if(stIdle>=15&&storyPhase()==='intro'&&s.seen!==s.ch){s.seen=s.ch;save();
-    toast(s.ch?'Có chuyện mới. Bấm dòng 📖 ở tab Phòng để xem.':'Xoài có chuyện muốn kể. Bấm dòng 📖 ở tab Phòng để nghe.',{type:'level',icon:'📖',title:stHead(s.ch),key:'story'})}
+    toast(s.ch?'Có chuyện mới. Bấm thẻ nhắc hoặc nút 📖 Truyện ở tab Phòng để xem.':'Xoài có chuyện muốn kể. Bấm thẻ nhắc hoặc nút 📖 Truyện ở tab Phòng để nghe.',{type:'level',icon:'📖',title:stHead(s.ch),key:'story'})}
 },2000);
 
 /* ---------- thành tựu, Sổ tay ---------- */
@@ -583,7 +582,7 @@ if(typeof achSer==='function'){
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const P=TUT_TEXT.book.pages;if(P.some(p=>p.id==='story'))return;
   const i=P.findIndex(p=>p.id==='quest'),lv=STORY.map(c=>c.lv);
   P.splice(i<0?P.length:i+1,0,{id:'story',ic:'📖',t:'Cốt truyện',p:[
-    'Xoài, mèo vện xám giữ nhà, cùng bạn tìm lại những kỷ vật của bà trong ngôi nhà có đèn vàng. Bấm dòng 📖 trên đầu tab Phòng (hoặc phím S) để mở sách truyện.',
+    'Xoài, mèo vện xám giữ nhà, cùng bạn tìm lại những kỷ vật của bà trong ngôi nhà có đèn vàng. Bấm nút 📖 Truyện ở hàng nút dưới tab Phòng (hoặc phím S) để mở Sổ truyện.',
     'Truyện gồm '+(typeof STORY_ACTS!=='undefined'?STORY_ACTS.length:10)+' hồi, '+STORY.length+' chương, mở ở các cấp '+lv.join(', ')+'. Trong mỗi cảnh có lựa chọn thoại tương tác, nút Tự động và Nhật ký thoại.',
     'Sách truyện có năm mục: Câu chuyện, Trận chiến (chiến dịch Contra 2D, Boss Rush & Sinh Tồn Vô Tận), Tâm sự (thư tâm sự ấm áp cùng các bé mèo), Kỷ vật (bấm từng món để đọc ký ức của bà) và Nhân vật (mở dần bí mật của các chú mèo theo từng chương).',
     'Mục tiêu như cho mèo ăn hay viễn chinh được đếm từ lúc bắt đầu chương. Mục tiêu như số phòng, độ vui thì đạt sẵn là xong ngay; đã xong thì không mất nữa. Nút "Đi tới" đưa bạn đến đúng chỗ.',

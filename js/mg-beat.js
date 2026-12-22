@@ -24,7 +24,7 @@ const MGBT_SONG={bpm:140,lead:8,tail:4,form:'ABACBECD',
       D:'C5 - D5 E5 G5 - E5 D5 C5 - - - . . . .',
       E:'E5 G5 A5 G5 E5 G5 A5 C6 A5 G5 E5 D5 E5 - - -'},
   bass:{A:'C3 A2 F2 G2',B:'C3 A2 F2 G2',C:'F2 G2 E2 A2',D:'F2 G2 C3 C3',E:'A2 F2 G2 C3'}};
-FEATS.push({lv:MGBT.lv,id:'mg_beat',ic:'🎵',n:'Nhịp meo',d:'Nút 🎮 Minigame trên cùng › Nhịp meo: bấm theo nhạc khi bàn chân rơi tới vạch để kiếm xu, các bé trong phòng vui hơn.'});
+FEATS.push({lv:MGBT.lv,id:'mg_beat',ic:'🎵',n:'Nhịp meo',d:'🎮 Minigame › Nhịp meo: bấm theo nhạc khi bàn chân rơi tới vạch để kiếm xu, các bé trong phòng vui hơn.'});
 miniAdd({id:'beat',ic:'🎵',n:'Nhịp meo',lv:MGBT.lv,d:'Bấm theo nhạc khi bàn chân rơi tới vạch.',open:'openBeat'});
 
 const bStepDt=()=>60/MGBT_SONG.bpm/2;

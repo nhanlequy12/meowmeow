@@ -73,7 +73,7 @@
      lines(): chữ riêng theo ngữ cảnh (bỏ trống thì lõi lấy TUT_TEXT.hints[id]);
      top: đích nằm ở thanh trên cùng, nơi thông báo hiện ra, nên đợi hết thông báo rồi mới hiện. */
   const HINTS=[
-    {id:'stray',top:1,when:sulking,target:()=>{const t=q('#panel .st-sulk');return visible(t&&t.closest('.card,.ucard'))||visible(q('#top > .chip:nth-child(3)'))}},
+    {id:'stray',top:1,when:sulking,target:()=>{const t=q('#panel .st-sulk');return visible(t&&t.closest('.card,.ucard'))||visible(q('#top > .chip.catn'))}},
     {id:'cpmeal',modal:1,when:mealFans,target:dom('#mbox .cp-fans .fc','.cp-fans')},
     {id:'garden',modal:1,when:gardenBox,target:()=>visible(q('#mbox .gd-act')||q('#mbox .gd')),lines:gardenLines},
     {id:'wish',when:()=>home()&&wishHere(),target:wishRect},

@@ -225,21 +225,20 @@ function makeEl(tag, ctxStats) {
     vm.runInContext(rd(f), sb, { filename: f });
   }
 
-  // Kiểm tra #mxu-town được chèn không crash (lỗi alertOn ở review #1) và ẩn khi đang hướng dẫn (review #4)
-  const ub = findById(body, 'mxu-town');
+  // Nút Khu phố chỉ còn ở #mxdock (#mxutil giữ việc hệ thống): chèn không crash (lỗi alertOn ở review #1), ẩn khi đang hướng dẫn (review #4)
   const db = findById(body, 'mxd-town');
-  ok('Desktop #mxu-town khởi tạo không ReferenceError và có biểu tượng', !!(ub && ub.innerHTML.includes('🗺️')), ub && ub.innerHTML);
-  ok('Đang hướng dẫn tân thủ: ẩn nút Khu Phố & chặn openTownMap()', ub.hidden === true && db.hidden === true && (() => {
+  ok('#mxd-town khởi tạo không ReferenceError, có biểu tượng; #mxutil không còn nút Khu phố', !!(db && db.innerHTML.includes('🗺️')) && !findById(body, 'mxu-town'), db && db.innerHTML);
+  ok('Đang hướng dẫn tân thủ: ẩn nút Khu phố & chặn openTownMap()', db.hidden === true && (() => {
     sb.openTownMap();
     return !sb.uwIs('town') && toasts.length === 1;
   })());
   const tmCss = rd('css/town-map.css');
-  ok('CSS town-map ép ẩn button[hidden] (không bị display:inline-flex đè) & scope :has(:not([hidden]))',
-    tmCss.includes('.mxdock button[hidden]') && tmCss.includes('#mxutil button[hidden]') && tmCss.includes('#mxutil:has(#mxu-town:not([hidden]))'));
+  ok('CSS town-map ép ẩn button[hidden] (không bị display:inline-flex đè)',
+    tmCss.includes('.mxdock button[hidden]') && tmCss.includes('#mxutil button[hidden]'));
 
   // Xong hướng dẫn: mở Bản đồ Khu Phố
   vm.runInContext('S.tut.done = 1; window.shellSyncHomeBars();', sb);
-  ok('Xong hướng dẫn: #mxu-town hiện & có chấm thông báo đỏ', ub.hidden === false && ub.innerHTML.includes('mxd-tdot'), ub.innerHTML);
+  ok('Xong hướng dẫn: #mxd-town hiện & có chấm thông báo đỏ', db.hidden === false && db.innerHTML.includes('mxd-tdot'), db.innerHTML);
 
   // Kiểm tra kitchenStats().freeLeft + Boss Progress gộp contraRecords() + S.story.boss (review #5)
   const ks = sb.kitchenStats();

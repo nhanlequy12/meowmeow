@@ -36,7 +36,7 @@
     const gone=fresh?hmNote('heart','<b>'+esc(recent.name)+'</b> đã qua đời.',btn('Mở album','data-care-memorial'),''):'';
     const empty=entries.length&&!S.cats.length?hmNote('house','<b>Nhà đang trống</b><br><span class="u-cap">Đón bé mới ở Gacha bằng vé hoặc xu. Thiếu thì điểm danh để nhận thêm.</span>',
       btn('Điểm danh','onclick="openQuests()"')+btn('Tới Gacha','onclick="setTab(\'gacha\')"'),'rw'):'';
-    const album=btn(uIc('book',16)+'Album tưởng niệm ('+entries.length+')','data-care-memorial','t');
+    const album=entries.length?btn(uIc('book',16)+'Album tưởng niệm ('+entries.length+')','data-care-memorial','t'):'';   // chưa có bé nào thì không hiện
     return hmIns(hmIns(hmIns(html,'note0',warning),'note',gone+empty),'foot',album);
   };
 

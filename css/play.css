@@ -1,5 +1,5 @@
 /* ============ CHƠI VỚI BÉ (js/play-ui.js) ============ */
-/* nút trên hàng nút dưới phòng: nhãn dài trên màn rộng, nhãn ngắn trên màn hẹp, chỉ còn icon dưới 800px (css/tab-home.css) */
+/* nút trên hàng nút dưới phòng: nhãn "Chơi với bé" trên màn rộng; màn hẹp hơn 1180px chỉ còn icon (aria-label, data-tip), lúc đang chơi còn chữ ngắn "Dừng" */
 .plgo .pl-sh{display:none}
 .fdbtns .plgo.on{border-color:var(--c-accent-line);background:var(--c-surface2)}
 @media(max-width:1180px){.plgo .pl-l{display:none}.plgo .pl-sh{display:inline}}

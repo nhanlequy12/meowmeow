@@ -10,7 +10,7 @@
    - Trạng thái: S.mg.guess (lõi mini.js); kỷ lục số câu đúng ở S.mg.guess.b.ok.
    Phần luật (gsQuiz, gsStart, gsAnswer, gsEnd) không đụng DOM. */
 const MGG={lv:2,q:8,opt:4,time:12,show:1.3,base:12,per:3};
-FEATS.push({lv:MGG.lv,id:'mg_guess',ic:'🔍',n:'Đoán bóng mèo',d:'Nút 🎮 Minigame trên cùng › Đoán bóng mèo: nhìn bóng đen, đoán tên bé để kiếm xu.'});
+FEATS.push({lv:MGG.lv,id:'mg_guess',ic:'🔍',n:'Đoán bóng mèo',d:'🎮 Minigame › Đoán bóng mèo: nhìn bóng đen, đoán tên bé để kiếm xu.'});
 miniAdd({id:'guess',ic:'🔍',n:'Đoán bóng mèo',lv:MGG.lv,d:'Nhìn bóng đen, đoán tên bé.',open:'openGuess'});
 
 function gsShuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}

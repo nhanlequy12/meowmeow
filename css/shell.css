@@ -1,7 +1,7 @@
 /* ============ KHUNG NỀN & GIAO DIỆN CHÍNH THẾ HỆ MỚI (STORYBOOK STUDIO SHELL) ============
    Nạp sau css/fx-plus.css và trước css/fonts-apply.css.
    Nâng cấp toàn diện khung nền, thanh chỉ số, thanh điều hướng trái/dưới, khung phòng diorama,
-   thanh thao tác nhanh (#mxdock), thanh tiến trình cốt truyện (#mxstorybar) và màn hình chào đầu phiên (#mxtitle).
+   thanh hoạt động (#mxdock, sau #panel) và màn hình chính (#mxtitle).
    Tuyệt đối không đụng #pop, #gz, RUNK hay phông chữ. */
 
 /* --- 1. Bảng màu Sách Truyện Ấm Áp (Sáng & Tối) + Nền sống theo khung giờ --- */
@@ -216,8 +216,7 @@ canvas#room.edit{
   border:1.5px solid var(--glass-b);
   box-shadow:var(--sh-sm);
 }
-#app:not([data-tab=home]) .mxdock,
-#app:not([data-tab=home]) .mxsbar{display:none!important}
+#app:not([data-tab=home]) .mxdock{display:none!important}
 .mxdock button{
   flex:1 1 auto;min-height:38px;padding:6px 10px;
   border-radius:11px;font-size:12.5px;font-weight:700;
@@ -249,11 +248,11 @@ html[data-theme=dark] .mxdock button.mxd-news{
   background:linear-gradient(180deg,#243b52,#1a2c3e);
   color:#dceeff;border-color:#5384b0;
 }
-.mxdock button.mxd-jb{
+.mxdock button.mxd-mini{
   background:linear-gradient(180deg,#f5ebff,#e5d2fb);
   color:#3d1d66;border-color:#9e78ce;
 }
-html[data-theme=dark] .mxdock button.mxd-jb{
+html[data-theme=dark] .mxdock button.mxd-mini{
   background:linear-gradient(180deg,#3c2952,#2b1d3d);
   color:#f1e3ff;border-color:#9f79cf;
 }
@@ -269,51 +268,8 @@ html[data-theme=dark] .mxd-badge{
   box-shadow:0 0 0 1.5px rgba(28,23,27,.85);
 }
 @keyframes mxdPulse{50%{box-shadow:0 0 0 4px rgba(232,170,56,.25),0 6px 16px rgba(212,140,34,.42)}}
-.mxdock button.mxd-key{flex:0 0 auto;padding:6px 10px}
-
-/* --- 6. Thanh theo dõi cốt truyện sống (#mxstorybar) --- */
-.mxsbar{
-  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-  margin:0 0 10px;padding:9px 12px;border-radius:16px;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--panel) 92%,#ffdfa0),var(--panel));
-  border:1.5px solid color-mix(in srgb,var(--acc) 55%,var(--line));
-  box-shadow:0 1px 0 rgba(255,255,255,.65) inset,var(--sh-sm);
-  cursor:pointer;
-  transition:transform .15s ease,box-shadow .18s ease,border-color .18s ease;
-}
-html[data-theme=dark] .mxsbar{
-  background:linear-gradient(135deg,#372c24,#292126);
-  border-color:rgba(229,169,76,.42);
-  box-shadow:0 1px 0 rgba(255,240,210,.07) inset,var(--sh-sm);
-}
-.mxsbar[hidden]{display:none!important}
-@media (hover:hover){
-  .mxsbar:hover{transform:translateY(-1px);box-shadow:var(--sh-md);border-color:var(--acc)}
-}
-.mxsbar.hot{
-  border-color:#d89220;
-  box-shadow:0 0 0 2px rgba(236,178,66,.26),var(--sh-md);
-}
-.mxsbar-l{flex:1 1 210px;min-width:0;display:flex;flex-direction:column;gap:3px}
-.mxsbar-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.mxsbar-act{
-  font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
-  padding:2px 7px;border-radius:999px;
-  background:rgba(212,140,50,.18);color:var(--gold);
-  border:1px solid rgba(212,140,50,.38);
-}
-.mxsbar-ttl{font-size:13.5px;font-weight:800;color:var(--ink)}
-.mxsbar-sub{font-size:12px;color:var(--dim);font-weight:600;line-height:1.35}
-.mxsbar-pips{display:inline-flex;align-items:center;gap:4px;margin-left:auto}
-.mxsbar-pip{
-  width:9px;height:9px;border-radius:50%;
-  background:var(--soft);border:1.5px solid var(--line);
-}
-.mxsbar-pip.ok{background:#47b872;border-color:#267e49;box-shadow:0 0 5px rgba(71,184,114,.5)}
-.mxsbar-cta{
-  flex:none;min-height:36px;padding:6px 12px;border-radius:11px;
-  font-size:12.5px;font-weight:800;
-}
+.mxd-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:#c83358;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+html[data-theme=dark] .mxd-dot{background:#ff6b8f;box-shadow:0 0 0 2px rgba(28,23,27,.85)}
 
 /* --- 7. Thanh điều hướng trái (Desktop) & Dock nổi kính mờ (Mobile) --- */
 .tabs{
@@ -602,10 +558,8 @@ html[data-theme=dark] .jb-trk.on .jb-tx small{color:#ffdbe5}
 @media(max-width:600px){
   .mxdock{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .mxdock::-webkit-scrollbar{display:none}
-  .mxdock button.mxd-key{display:none}
-  .mxsbar{padding:8px 10px}
 }
 @media(prefers-reduced-motion:reduce){
-  .mxdock button.mxd-story.hot,.mxsbar,.cell,.jb-eq i{animation:none!important;transition:none!important}
+  .mxdock button.mxd-story.hot,.cell,.jb-eq i{animation:none!important;transition:none!important}
   .jb-eq i{transform:scaleY(.65)}
 }

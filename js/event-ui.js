@@ -24,7 +24,7 @@ let EVV=null; // bảng đang mở: {key, t: 'q' | 'shop' | 'info'}
     el.setAttribute('aria-label','Sự kiện '+x.E.n+', '+st.c+' '+x.E.cur.n.toLowerCase()+(n?', '+n+' phần thưởng chờ nhận':''));
     el.setAttribute('data-tip',x.E.n+' · còn '+evLeft(x.e-evNow())+'. Bấm để làm nhiệm vụ sự kiện và đổi quà.');
     el.innerHTML=emo(x.E.ic+' <b class="evnm">'+x.E.n+'</b> <span class="evc">'+evCur(x.E,st.c)+'</span>'+(n?' <span class="qbadge">'+n+'</span>':''));
-    const top=$('top'),xp=top.querySelector('.xp');top.insertBefore(el,xp||null);
+    $('top').appendChild(el);   // sau ô Nhiệm vụ
   });
 }}
 // báo mở màn (một lần mỗi đợt) và báo quy đổi khi hết sự kiện

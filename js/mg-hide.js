@@ -21,7 +21,7 @@ const MGHD={
   edge:34,        // món sát mép phòng thì bé ló ra phía trong
   show:.25,       // phần hình bé lộ ra (giao diện chỉnh vị trí cho gần mức này)
 };
-FEATS.push({lv:MGHD.lv,id:'mg_hide',ic:'🙈',n:'Trốn tìm',d:'Nút 🎮 Minigame trên cùng › Trốn tìm: các bé trốn sau đồ trong phòng, tìm hết trước khi hết giờ để kiếm xu.'});
+FEATS.push({lv:MGHD.lv,id:'mg_hide',ic:'🙈',n:'Trốn tìm',d:'🎮 Minigame › Trốn tìm: các bé trốn sau đồ trong phòng, tìm hết trước khi hết giờ để kiếm xu.'});
 miniAdd({id:'hide',ic:'🙈',n:'Trốn tìm',lv:MGHD.lv,d:'Các bé trốn sau đồ trong phòng, chạm chỗ lộ ra để tìm.',open:'openHide'});
 
 // các món đặt sàn đủ to để che một bé
