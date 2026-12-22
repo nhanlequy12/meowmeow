@@ -1,6 +1,11 @@
 data/
 __pycache__/
-.claude/
+.claude/*
+!.claude/skills/
+# danh sách tham khảo antislop-vllm: repo gốc không ghi giấy phép, chỉ giữ trên máy
+tools/slop-ref/banlists/
+# kho câu thoại sinh lại bằng: node tools/lint-thoai.mjs --scan
+tools/dialogue-inventory.json
 # file thử nghiệm của công cụ tạo sprite
 art/
 .forge/

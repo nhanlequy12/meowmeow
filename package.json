@@ -1,0 +1,8 @@
+{
+  "name": "meo-xu",
+  "private": true,
+  "description": "Công cụ phát triển của Mèo Xu (game chạy không cần build, không có thư viện)",
+  "scripts": {
+    "lint:thoai": "node tools/lint-thoai.mjs --scan"
+  }
+}
