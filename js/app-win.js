@@ -139,7 +139,8 @@ function awShape(E){
   }
   return out;
 }
-const awPlan=()=>{if(!awNtfOn())return [];const src=AW.away&&AW.due&&AW.due.length?AW.due:awEvents();const t0=now();return awShape(src).filter(x=>x.t>t0)};
+const awPlan=()=>{if(!awNtfOn()&&!(typeof apOn==='function'&&apOn()))return [];   // tắt thông báo mà bật mèo đi dạo (js/app-pet.js): vẫn gửi lịch cho bong bóng, lõi không hiện toast
+  const src=AW.away&&AW.due&&AW.due.length?AW.due:awEvents();const t0=now();return awShape(src).filter(x=>x.t>t0)};
 const awAway=()=>document.hidden||window.__mxHidden===true||!document.hasFocus();
 function awSend(force){
   if(!awHas('notifyPlan'))return;

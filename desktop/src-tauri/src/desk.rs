@@ -9,7 +9,7 @@
 //! Gọi sang trang: `window.__mxOn(type, data)` với type 'tab' | 'mute' | 'shown' | 'hidden' | 'cfg', và của closeq.rs:
 //! 'close-ask' | 'quit-soon' | 'quit-cancel'.
 
-use crate::{closeq, ctx_of, main_win, save_window, set_web_visible, winx, Ctx};
+use crate::{closeq, ctx_of, main_win, pet, save_window, set_web_visible, winx, Ctx};
 use serde::{Deserialize, Serialize};
 use std::{
     str::FromStr,
@@ -92,6 +92,8 @@ pub struct Desk {
     last_now: Mutex<Option<Instant>>,
     aumid_ok: AtomicBool,
     tag_n: AtomicU64,
+    /// Mèo đi dạo trên thanh tác vụ (pet.rs).
+    pub pet: pet::Pet,
 }
 
 impl Desk {
@@ -112,6 +114,7 @@ impl Desk {
             last_now: Mutex::new(None),
             aumid_ok: AtomicBool::new(false),
             tag_n: AtomicU64::new(0),
+            pet: pet::Pet::default(),
         }
     }
 }
@@ -129,6 +132,11 @@ pub struct AppCfg {
     bg_play: bool,
     #[serde(rename = "updAuto")]
     upd_auto: bool,
+    /// Mèo đi dạo trên thanh tác vụ khi thu nhỏ hoặc thu vào khay.
+    pet: bool,
+    /// Lý do mèo chưa đi dạo được (thanh tác vụ dọc, ở trên…). Chỉ để hiện.
+    #[serde(rename = "petErr", skip_serializing_if = "Option::is_none")]
+    pet_err: Option<String>,
     /// Có khi phím tắt đã lưu không đăng ký được lúc mở app (bị chương trình khác giữ). Ngoài hợp đồng, chỉ để hiện.
     #[serde(rename = "hotkeyErr", skip_serializing_if = "Option::is_none")]
     hotkey_err: Option<String>,
@@ -144,6 +152,8 @@ pub fn app_cfg(ctx: &Ctx) -> AppCfg {
         notify: c.notify,
         bg_play: c.bg_play,
         upd_auto: c.upd_auto,
+        pet: c.pet,
+        pet_err: ctx.desk.pet.err.lock().unwrap().clone(),
         hotkey_err: ctx.desk.hotkey_err.lock().unwrap().clone(),
     }
 }
@@ -241,6 +251,7 @@ pub fn show_main(app: &AppHandle) {
     close_splash(app);
     set_web_visible(&w, true);
     tray_label(app, true);
+    pet::sync(app);
 }
 
 /// Ẩn vào khay. `tip`: lần đầu thì báo một lần "Mèo Xu vẫn đang chạy dưới khay hệ thống" (ghi nhớ đã báo chỉ khi toast hiện được).
@@ -251,6 +262,7 @@ pub fn hide_main(app: &AppHandle, tip: bool) {
     let _ = w.hide();
     set_web_visible(&w, false);
     tray_label(app, false);
+    pet::sync(app);
     if tip && !ctx.cfg().tray_tip {
         let a = app.clone();
         let shown = show_toast(
@@ -270,7 +282,7 @@ pub fn hide_main(app: &AppHandle, tip: bool) {
     }
 }
 
-fn is_shown(w: &WebviewWindow) -> bool {
+pub(crate) fn is_shown(w: &WebviewWindow) -> bool {
     w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(false)
 }
 
@@ -487,7 +499,12 @@ pub fn start_scheduler(app: &AppHandle) {
             };
             let now = now_ms();
             let fresh: Vec<NItem> = due.into_iter().filter(|i| now - i.t <= LATE_MAX_MS).collect();
-            if fresh.is_empty() || !ctx.cfg().notify || ctx.desk.quitting.load(Ordering::SeqCst) || !away(&app) {
+            if fresh.is_empty() || ctx.desk.quitting.load(Ordering::SeqCst) {
+                continue;
+            }
+            // Mèo trên thanh tác vụ (nếu đang đi dạo) dừng lại báo việc, kể cả khi tắt thông báo Windows.
+            pet::say(&app, &fresh[0].title, &fresh[0].body);
+            if !ctx.cfg().notify || !away(&app) {
                 continue;
             }
             if last.is_some_and(|t| t.elapsed() < PLAN_GAP) {
@@ -819,6 +836,10 @@ pub fn app_set(app: &AppHandle, patch: &serde_json::Value) -> SetRes {
         Ok(v) => v,
         Err(e) => return fail(e),
     };
+    let pet_on = match bool_of("pet") {
+        Ok(v) => v,
+        Err(e) => return fail(e),
+    };
     let hotkey = match p.get("hotkey") {
         None | Some(serde_json::Value::Null) => None,
         Some(serde_json::Value::String(s)) => Some(s.clone()),
@@ -868,6 +889,9 @@ pub fn app_set(app: &AppHandle, patch: &serde_json::Value) -> SetRes {
         if let Some(v) = upd_auto {
             c.upd_auto = v;
         }
+        if let Some(v) = pet_on {
+            c.pet = v;
+        }
         if let Some(v) = &hk_new {
             c.hotkey = v.clone();
         }
@@ -885,6 +909,9 @@ pub fn app_set(app: &AppHandle, patch: &serde_json::Value) -> SetRes {
         let _ = w.set_always_on_top(v);
     }
     sync_checks(app);
+    if pet_on.is_some() {
+        pet::sync(app);
+    }
     if let Some(w) = main_win(app) {
         crate::apply_patch(&w, ctx.clone(), None);
     }

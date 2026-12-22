@@ -31,6 +31,7 @@
     "allow-mx-quit-force",
     "allow-mx-quit-cancel",
     "allow-mx-upd-check",
-    "allow-mx-upd-install"
+    "allow-mx-upd-install",
+    "allow-mx-pet-frames"
   ]
 }

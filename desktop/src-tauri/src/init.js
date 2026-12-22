@@ -16,7 +16,8 @@
      thôi chờ và giữ NET.on=false như khi mở bằng file://.
    Thêm (phần B, hành vi như app thật; lõi ở desk.rs):
    - MXAPP.cfg (ảnh chụp đồng bộ lúc nạp trang, được cập nhật tại chỗ), MXAPP.app.get/set, notifyPlan, notifyNow, setBadge,
-     setTheme, ready, hide, quit, resetWindow. Lõi gọi sang trang bằng window.__mxOn(type, data).
+     setTheme, ready, hide, quit, resetWindow, petFrames (mèo đi dạo trên thanh tác vụ, pet.rs; cfg.pet, cfg.petErr).
+     Lõi gọi sang trang bằng window.__mxOn(type, data).
    - Ctrl+Q: luôn lưu rồi thoát hẳn, không hỏi (quy trình thoát có lưu bên dưới, reason 'ctrlq').
    - Trang lỗi __offline.html (không phải trang chờ ?wait=1) tự gọi ready() khi nạp xong; trang khác chưa gọi ready()
      thì tự gọi 2,5 giây sau sự kiện load (máy chủ chạy bản game cũ), lõi còn chốt chặn 8 giây.
@@ -56,13 +57,13 @@
   var MAX_SAVE = 8 * 1024 * 1024, PAGE = performance.timeOrigin, pN = 0;
   var BAD_URL = 'Địa chỉ máy chủ không hợp lệ. Ví dụ: 192.168.1.5 hoặc https://ten-may.trycloudflare.com';
 
-  var APPKEYS = ['close', 'autostart', 'hotkey', 'onTop', 'notify', 'bgPlay', 'hotkeyErr', 'updAuto'];
+  var APPKEYS = ['close', 'autostart', 'hotkey', 'onTop', 'notify', 'bgPlay', 'hotkeyErr', 'updAuto', 'pet', 'petErr'];
   var cfg = {};
   function setCfg(v) {
     if (!v || typeof v !== 'object') return;
     for (var i = 0; i < APPKEYS.length; i++) {
       var k = APPKEYS[i];
-      if (k in v) cfg[k] = v[k]; else if (k === 'hotkeyErr') delete cfg[k];
+      if (k in v) cfg[k] = v[k]; else if (k === 'hotkeyErr' || k === 'petErr') delete cfg[k];
     }
   }
   setCfg(C.app || { close: 'ask', autostart: false, hotkey: 'Ctrl+Alt+M', onTop: false, notify: true, bgPlay: false, updAuto: true });
@@ -196,6 +197,10 @@
     },
     resetWindow: function () {
       inv('mx_reset_window').catch(function () {});
+    },
+    /* Mèo đi dạo trên thanh tác vụ (pet.rs): khung hình {name, walk:[dataURL PNG], sit:[…]} → Promise<bool>. */
+    petFrames: function (d) {
+      return inv('mx_pet_frames', { data: d }).then(function (r) { return !!r; }, function () { return false; });
     }
   };
   try {

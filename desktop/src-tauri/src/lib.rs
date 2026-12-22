@@ -21,6 +21,7 @@
 
 mod closeq;
 mod desk;
+mod pet;
 mod upd;
 mod winx;
 
@@ -54,7 +55,7 @@ const RESTORE_JS: &str = include_str!("restore.js");
 /// Bản lưu lớn hơn mức này thì bỏ qua (bản lưu thường khoảng 16–60 KB).
 const MAX_SAVE: usize = 8 << 20;
 /// Mặc định của wry + tắt dồn timer khi trang ẩn quá 5 phút (game cần timer 1 giây để tính giờ, gửi thông báo).
-const BROWSER_ARGS: &str =
+pub(crate) const BROWSER_ARGS: &str =
     "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,IntensiveWakeUpThrottling --autoplay-policy=no-user-gesture-required";
 
 /* ---------------- cấu hình ---------------- */
@@ -98,6 +99,8 @@ struct Config {
     /// Tự kiểm tra bản mới lúc mở app (trang đọc, lõi chỉ lưu).
     #[serde(rename = "updAuto")]
     upd_auto: bool,
+    /// Mèo đi dạo trên thanh tác vụ khi thu nhỏ hoặc thu vào khay (pet.rs). Mặc định tắt.
+    pet: bool,
 }
 
 impl Default for Config {
@@ -116,6 +119,7 @@ impl Default for Config {
             theme: "light".into(),
             tray_tip: false,
             upd_auto: true,
+            pet: false,
         }
     }
 }
@@ -278,7 +282,7 @@ fn clean_base(u: &Url) -> String {
     u.as_str().trim_end_matches('/').to_string()
 }
 
-fn same_origin(a: &Url, b: &Url) -> bool {
+pub(crate) fn same_origin(a: &Url, b: &Url) -> bool {
     a.origin() == b.origin()
 }
 
@@ -913,6 +917,9 @@ async fn mx_app_set(app: AppHandle, webview: tauri::Webview, patch: serde_json::
                 }
             }
         }
+        if patch.get("pet") == Some(&serde_json::Value::Bool(true)) && !cur.pet {
+            ask.push("cho một bé mèo đi dạo trên thanh tác vụ".to_string());
+        }
         if !ask.is_empty() {
             if let Err(e) = remote_ok(&app, &webview, ask.join(" và ")).await {
                 return desk::set_refused(&app, e);
@@ -920,6 +927,18 @@ async fn mx_app_set(app: AppHandle, webview: tauri::Webview, patch: serde_json::
         }
     }
     desk::app_set(&app, &patch)
+}
+
+/// Khung hình mèo đi dạo do trang game vẽ (pet.rs kiểm: chỉ PNG dataURL, có giới hạn số và cỡ).
+#[tauri::command]
+fn mx_pet_frames(app: AppHandle, data: pet::PetData) -> bool {
+    pet::set_frames(&app, data)
+}
+
+/// Chỉ cửa sổ mèo (capability mx-pet) gọi được: bấm con mèo thì mở lại game.
+#[tauri::command]
+fn mx_pet_click(app: AppHandle) {
+    pet::click(&app);
 }
 
 #[tauri::command]
@@ -1230,7 +1249,9 @@ pub fn run() {
             mx_quit_cancel,
             mx_reset_window,
             upd::mx_upd_check,
-            upd::mx_upd_install
+            upd::mx_upd_install,
+            mx_pet_frames,
+            mx_pet_click
         ])
         .setup(move |app| {
             let handle = app.handle().clone();
@@ -1303,6 +1324,7 @@ pub fn run() {
                     if let Some(w) = main_win(app) {
                         set_web_visible(&w, !min && w.is_visible().unwrap_or(true));
                     }
+                    pet::sync(app);
                     if !min {
                         desk::schedule_win_save(app);
                     }
