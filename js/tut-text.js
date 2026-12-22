@@ -249,7 +249,7 @@ const TUT_TEXT={
         'Nút 👗 Tủ đồ (khi đã mở phụ kiện) để đeo phụ kiện cho bé. Tiếp theo là các khung Hợp với bé, Thân thiết, rồi Đổi tên, Chuyển phòng và Phóng sinh.']},
       {id:'trip',ic:'🎒',t:'Viễn chinh',p:[
         'Chọn một ô trống, chọn điểm đến rồi chạm vào bé để lên đường. Bé cần độ no trên 20 và đủ năng lượng.',
-        'Điểm đến: Sân sau (3 phút), Quanh xóm, Công viên (cấp 1), Chợ cá (cấp 2), Bờ hồ (cấp 3), Bến cảng (cấp 5), Rừng núi (cấp 7), Đồi cát (cấp 9). Chuyến dài tiện hơn, chuyến ngắn nhiều xu mỗi phút hơn.',
+        'Điểm đến: Sân sau (3 phút), Quanh xóm, Công viên (cấp 1), Chợ cá (cấp 2), Bờ hồ (cấp 3), Bến cảng (cấp 5), Rừng núi (cấp 7), Đồi cát (cấp 9), Ga tàu cũ (cấp 11), Đảo nhỏ (cấp 13), Đồi chè (cấp 15), Phố đèn đêm (cấp 17). Chuyến dài tiện hơn, chuyến ngắn nhiều xu mỗi phút hơn; điểm đến mở ở cấp cao cho nhiều xu mỗi phút nhất.',
         'Thẻ đông người, gần nước, thiên nhiên và giờ ban đêm (19h–5h) làm thuộc tính của bé cộng hoặc trừ xu.',
         'Hết giờ bấm Nhận quà: xu, kinh nghiệm, món đồ ngậm về, đôi khi có vé. Ô viễn chinh mở thêm ở cấp 3, 5, 7, 9.',
         'Nút 🔁 Nhận và gửi lại: nhận quà mọi bé đã về rồi cho đi tiếp đúng điểm đến cũ. Bé nào mệt thì bé khỏe khác đi thay; trời bão tuyết hay nắng như đổ lửa thì ô đó nghỉ. Lúc này bé không mang theo vật phẩm sinh tồn.']},

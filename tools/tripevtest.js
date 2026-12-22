@@ -23,7 +23,7 @@ const claim=(c,id,r,ch,coins)=>{const p=trip(c,id,r);if(ch)T.tripEvPick(0,ch);co
     if(![e.ic,e.n,e.say,e.la,e.lb].every(Boolean)||![e.a,e.win,e.lose].every(x=>x&&x[0]&&x[1]))bad.push('thiếu '+e.id);
     [...(e.g||[]),...(e.b||[])].forEach(t=>{if(!T.TRAITS[t])bad.push(e.id+': không có thuộc tính '+t)});
     (e.fx||[]).forEach(k=>{if(!effs.has(k))bad.push(e.id+': không có hiệu ứng '+k)});
-    (e.on||[]).forEach(o=>{if(!['crowd','water','nature'].includes(o)&&!T.DEST[o]&&!(LITE&&['mountain','desert'].includes(o)))bad.push(e.id+': không có điểm đến '+o)});
+    (e.on||[]).forEach(o=>{if(!['crowd','water','nature'].includes(o)&&!T.DEST[o]&&!(LITE&&['mountain','desert','station','islet','teahill','nightst'].includes(o)))bad.push(e.id+': không có điểm đến '+o)});
     (e.win[1].food||[]).forEach(f=>{if(!T.FOOD[f])bad.push(e.id+': không có món '+f)});
     if(T.SUP)(e.win[1].sup||[]).forEach(s=>{if(!T.SUP[s])bad.push(e.id+': không có vật phẩm '+s)});
     if(e.la.length>24||e.lb.length>24)bad.push(e.id+': nhãn nút dài');

@@ -2,8 +2,9 @@
    CSS ở css/tab-trip.css. Các file bọc PANEL.trip (js/wx-ui.js, js/trip-ev-ui.js, js/quick.js) chèn vào ba mốc chú thích:
    <!--trip-act--> nút trên hàng đầu, <!--trip-top--> ngay dưới hàng đầu, <!--trip-end--> cuối bảng.
    Tab vẽ lại mỗi giây (renderPanel(true)) nên thời gian còn lại làm tròn phút, thanh tiến độ bước 5%: HTML ít đổi. */
-const TRIP_IC={alley:'town',yard:'leaf',park:'tree',market:'fish',lake:'lake',harbor:'anchor',mountain:'tree',desert:'sun'};
-const tripDestIc=id=>TRIP_IC[id]||'map';
+const TRIP_IC={alley:'town',yard:'leaf',park:'tree',market:'fish',lake:'lake',harbor:'anchor',mountain:'tree',desert:'sun',station:'train',islet:'island',teahill:'teahill',nightst:'nightst'};
+const TRIP_IC0={train:'town',island:'anchor',teahill:'tea',nightst:'lantern'}; // icon tạm khi chưa có hình của docs/tasks/dst-01.md
+const tripDestIc=id=>{const n=TRIP_IC[id]||'map';return Art.icons.includes(n)?n:TRIP_IC0[n]||'map'};
 const tripLeft=ms=>{const m=Math.max(1,Math.ceil(ms/60000)),h=Math.floor(m/60);return h?h+' giờ'+(m%60?' '+m%60+' phút':''):m+' phút'};
 PANEL.trip=function(){
   const n=slotCount(),T=S.trips.slice(0,5),ready=T.filter(p=>p&&now()>=p.end).length,going=T.filter(p=>p&&now()<p.end).length;
