@@ -192,10 +192,17 @@ const DEST_CLIMATE={
   park:{t:0,danger:0,n:'Đồng bằng'},market:{t:2,danger:.01,n:'Phố chợ'},
   lake:{t:-2,danger:.02,n:'Ven hồ ẩm',fog:1.5},harbor:{t:-1,danger:.03,n:'Cảng biển lộng gió',wind:1.5},
   mountain:{t:-8,danger:.05,n:'Rừng núi lạnh',snowAt:2},desert:{t:9,danger:.05,n:'Đồi cát nóng',dry:1},
+  station:{t:0,danger:.02,n:'Sân ga lộng gió',wind:1.5},islet:{t:3,danger:.04,n:'Đảo giữa biển',wind:2,fog:1.2},
+  teahill:{t:-4,danger:.03,n:'Đồi chè nhiều sương',fog:2},nightst:{t:2,danger:.01,n:'Phố đông, ấm về đêm'},
 };
 // hai điểm đến mới cho thấy khí hậu khác nhau (xu mỗi phút ngang Bến cảng, rủi ro cao hơn nhưng dễ nhặt đồ hiếm)
 DESTS.push({id:'mountain',n:'Rừng núi',ic:'⛰️',min:40,coin:220,en:60,lvl:7,tags:['nature'],d:'Lạnh hơn đồng bằng 8°C; dễ gặp tuyết, sương mù.',rareLoot:.06},
            {id:'desert',n:'Đồi cát',ic:'🏜️',min:40,coin:220,en:60,lvl:9,tags:['nature'],d:'Nóng hơn đồng bằng 9°C; hiếm khi mưa.',rareLoot:.06});
+// bốn điểm đến cuối game (2026-12-22): xu mỗi phút nhỉnh hơn điểm cũ cùng thời lượng và tăng theo cấp mở (6,5 → 7); tools/dsttest.js kiểm
+DESTS.push({id:'station',n:'Ga tàu cũ',ic:'🚉',min:20,coin:130,en:40,lvl:11,tags:['crowd'],d:'Sân ga lộng gió, thỉnh thoảng có tàu đêm ghé.',rareLoot:.03},
+           {id:'islet',n:'Đảo nhỏ',ic:'🏝️',min:40,coin:265,en:60,lvl:13,tags:['water','nature'],d:'Ấm hơn đồng bằng 3°C; gió biển mạnh, dễ có sương.',rareLoot:.07},
+           {id:'teahill',n:'Đồi chè',ic:'🍵',min:30,coin:200,en:50,lvl:15,tags:['nature'],d:'Lạnh hơn đồng bằng 4°C; sương phủ dày.',rareLoot:.05},
+           {id:'nightst',n:'Phố đèn đêm',ic:'🏮',min:60,coin:420,en:65,lvl:17,tags:['crowd'],d:'Phố đông người, đèn lồng sáng khắp nơi.',rareLoot:.04});
 DESTS.forEach(d=>DEST[d.id]=d);
 
 /* ---------- gắn vào nội thất và cửa hàng ---------- */

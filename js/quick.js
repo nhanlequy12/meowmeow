@@ -22,7 +22,7 @@ function qkTripGo(){
   // loại trước ô gặp thời tiết cực đoan ở điểm đến để bé của ô đó không bị giữ chỗ vô ích
   const todo=[];
   P.forEach(o=>{
-    if(typeof wxOpen==='function'&&wxOpen()&&typeof destWx==='function'){const dw=destWx(o.d);if(dw&&dw.w&&dw.w.bad>=3){out.bad.push(o.d);return}}
+    if(typeof wxOpen==='function'&&wxOpen()&&typeof destWx==='function'){const dw=destWx(o.d,wxClock());if(dw&&dw.w&&dw.w.bad>=3){out.bad.push(o.d);return}}
     todo.push(o);
   });
   // giữ chỗ cho bé cũ đủ điều kiện của các ô sẽ đi, kẻo ô đầu lấy mất bé quen của ô sau
