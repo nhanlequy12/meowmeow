@@ -362,7 +362,7 @@ class Canvas{
 }
 
 /* ================= 7. Lắp ráp ================= */
-const TRAITS_OF=s=>{const t=[];if(s.ear)t.push('ear');if(s.tail)t.push('tail');if(s.fur)t.push('fur');if(s.flat)t.push('flat');if(s.closed)t.push('closed');if(s.gem)t.push('gem');if(s.hl||s.pat==='hairless')t.push('hairless');return t};
+const TRAITS_OF=s=>{const t=[];if(s.ear)t.push('ear');if(s.tail)t.push('tail');if(s.fur)t.push('fur');if(s.flat)t.push('flat');if(s.closed)t.push('closed');if(s.gem)t.push('gem');if(s.hl||s.pat==='hairless')t.push('hairless');if(s.age===0||s.age===2)t.push('age');return t}; // age: mèo con, mèo già (js/cats/age_key.js, trait_age.js)
 const cosKey=s=>(Array.isArray(s.cos)?s.cos.length:s.cos)?(s.bid||s.id):null;
 // các module còn thiếu để dựng ngoại hình s (rỗng = sẵn sàng)
 function missing(s){const m=[];if(s.pat&&!PAT[s.pat]&&s.pat!=='hairless')m.push('pattern:'+s.pat);TRAITS_OF(s).forEach(t=>{if(!TRAIT[t])m.push('trait:'+t)});const k=cosKey(s);if(k&&!COS[k])m.push('costume:'+k);return m}
