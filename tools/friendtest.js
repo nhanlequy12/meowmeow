@@ -36,6 +36,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     for(const [k,nm] of [['A','Anh'],['B','Bình'],['C','Chi']]){const r=await call('join',{name:nm,pv:2});P[k]=Object.assign({cn:0},r.j)}
     const sv={A:mkSave(3,[['khaomanee',5],['muop',1]]),B:mkSave(4,[['muop',1],['vang',1],['trang',2]]),C:mkSave(1,[['muop',1]])};
     {const d=new Date();sv.A.ct={d:d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),th:'x',e:{u:[],b:77,at:Date.now(),nm:[]}}}   // A đã gửi bài Cuộc thi mèo hôm nay (js/contest.js)
+    sv.B.wpOwn={w:{bedroom:1},f:{}};sv.B.rooms.living.wp={w:'bedroom'};   // B dùng tường phòng ngủ cho phòng khách (js/wallpaper.js)
     const sync=async(k,save)=>{const r=await call('sync',{id:P[k].id,tok:P[k].tok,cn:P[k].cn,save:save?JSON.stringify(save):undefined});return r};
     console.log('1. Hồ sơ và bản lưu đầu tiên');
     for(const k of ['A','B','C']){const r=await sync(k,sv[k]);ok(r.code===200&&!r.j.restore&&!r.j.fresh,k+' được nhận bản lưu cấp '+sv[k].level+(r.j.why?' ('+r.j.why+')':''))}
@@ -61,7 +62,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     r=await fr('A','visit',{host:P.B.id});const H=r.j.home||{};
     ok(r.code===200&&r.j.rew&&r.j.rew.xu===30&&r.j.rew.stamp===1,'lần đầu hôm nay: +30 xu, 1 tem');
     ok(H.rooms&&H.rooms.includes('living')&&H.rooms.includes('bedroom')&&H.cats.length===3&&H.items.length>=2,'nhà B đủ phòng, mèo, nội thất để vẽ');
-    const hr=JSON.stringify(H);ok(!/"coins"|"tickets"|"tok"|"save"|"traits"|"full"|"rq"/.test(hr),'phần nhà không có xu, vé, khóa, thuộc tính, chỉ số');
+    ok(JSON.stringify(H.wp)==='{"living":{"w":"bedroom"}}','nhà B gửi kèm mẫu tường đang dùng, chỉ id mẫu ('+JSON.stringify(H.wp)+')');
+    const hr=JSON.stringify(H);ok(!/wpOwn/.test(hr),'không lộ danh sách mẫu đã mua');ok(!/"coins"|"tickets"|"tok"|"save"|"traits"|"full"|"rq"/.test(hr),'phần nhà không có xu, vé, khóa, thuộc tính, chỉ số');
     r=await fr('A','visit',{host:P.B.id});ok(r.code===200&&r.j.rew===null&&r.j.home,'thăm lại cùng ngày: xem được, không thưởng');
     r=await fr('A','list');ok(r.j.players.find(p=>p.id===P.B.id).vis===true&&r.j.stamps.total===1,'danh sách ghi đã ghé, sổ có 1 tem');
     r=await fr('A','visit',{host:P.C.id});ok(r.code===200&&r.j.home&&r.j.rew===null,'nhà C cấp 1: xem được, không có xu và tem (chống lập hồ sơ phụ nuôi quà)');

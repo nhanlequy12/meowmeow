@@ -3,8 +3,8 @@
    Dùng đúng mã game (data.js, price.js, game.js, event.js...) để dựng bản lưu. Thoát mã 1 nếu có phần hỏng. */
 const fs=require('fs'),path=require('path'),cp=require('child_process');const R=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
-(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/garden.js','js/orders.js','js/bond.js','js/train.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
-  `\n;globalThis.T={get S(){return S},TRAITS,STORY,fresh,newCat,SP,evSetDate,evSync,evShop,evBuy,evSt,ordSync,ordGive,ORD_IT,setNotify:f=>{notify=f},BOND,trnOpts,trnStart,trnCost,trnTick};`);
+(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/garden.js','js/orders.js','js/bond.js','js/train.js','js/wallpaper.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
+  `\n;globalThis.T={get S(){return S},TRAITS,STORY,fresh,newCat,SP,evSetDate,evSync,evShop,evBuy,evSt,ordSync,ordGive,ORD_IT,setNotify:f=>{notify=f},BOND,trnOpts,trnStart,trnCost,trnTick,wpBuy,wpUse,wpPrice};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
 const J=o=>JSON.parse(JSON.stringify(o));
@@ -146,5 +146,14 @@ for(const lv of [6,18]){const S=reset(lv);S.story={ch:20};S.gd={inv:{grass:9,car
  const two=J(done),t2=T.trnOpts(c.uid,1,'lazy',two.cats[0].traits)[0];two.cats[0].traits[0]=t2;two.cats[0].trh.push({from:'lazy',to:t2,at:1});two.coins-=T.trnCost(c,1);
  const i2=q(Object.assign(base(done,two),B));ok('Lần học thứ 2 khi mới 3 tim: bị từ chối',i2.ok===0,i2.why);
  two.cats[0].bond=T.BOND.lv[4];const i3=q(Object.assign(base(done,two),B));ok('Lần học thứ 2 khi đủ 4 tim: nhận',i3.ok===1,i3.why);}
+// 10. tường và sàn (js/wallpaper.js): mua bằng xu là đổi xu lấy mẫu, không phải xu tăng; mẫu lạ, mẫu chưa mua bị từ chối
+{const S=reset(10);S.coins=200000;S.rooms.bedroom={bowlAt:0};const old=J(S);
+ const r1=T.wpBuy('w','bedroom'),r2=T.wpBuy('f','w_rose'),r3=T.wpBuy('f','f_oak');T.wpUse('living','w','bedroom');T.wpUse('bedroom','f','f_oak');T.wpUse('bedroom','w','bedroom');
+ const n=J(T.S),a=q(Object.assign(base(old,n),{budget:{c:0,x:0}}));ok('Mua 2 mẫu bằng xu rồi dùng: nhận',!r1.err&&r2.err&&!r3.err&&a.ok===1,JSON.stringify(a).slice(0,120));
+ const b1=J(n);b1.wpOwn.w.royal=1;b1.wpOwn.f.f_walnut=1;const b=q(Object.assign(base(old,b1),{budget:{c:0,x:0}}));ok('Tự thêm mẫu vào danh sách đã mua (không trừ xu): bị từ chối',b.ok===0,b.why);
+ const c1=J(n);c1.rooms.living.wp.f='pool';const c=q(base(old,c1));ok('Phòng dùng mẫu sàn chưa mua: bị từ chối',c.ok===0,c.why);
+ const d1=J(n);d1.wpOwn.w.constructor=1;const d=q(base(old,d1));ok('Mẫu tên "constructor": bị từ chối',d.ok===0,d.why);
+ const e1=J(n);e1.rooms.kitchen={bowlAt:0,wp:{w:'kitchen'}};e1.coins-=2000;const e=q(Object.assign(base(old,e1),{budget:{c:5000,x:5000}}));ok('Kiểu gốc của chính phòng: không cần mua',e.ok===1,JSON.stringify(e).slice(0,120));
+ const f1=J(n);f1.wpOwn.w.zzz=1;const f=q(base(old,f1));ok('Mẫu id lạ: bị từ chối',f.ok===0,f.why);}
 
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);
