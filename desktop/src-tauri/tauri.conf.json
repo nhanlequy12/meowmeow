@@ -14,7 +14,7 @@
     "withGlobalTauri": false,
     "security": {
       "csp": null,
-      "capabilities": ["mx-local", "mx-remote"]
+      "capabilities": ["mx-local", "mx-remote", "mx-pet"]
     }
   },
   "bundle": {

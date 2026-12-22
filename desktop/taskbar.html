@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mèo Xu</title>
+<!-- Mèo đi dạo trên thanh tác vụ (desktop/taskbar.html, stage.js chép thành web/taskbar.html). Lõi (src/pet.rs) mở trang này
+     trong cửa sổ nhỏ trong suốt, dời cửa sổ qua lại và báo trạng thái bằng window.__pet({walk, dir, cx, say}); khung hình
+     do trang game gửi, có sẵn ở window.__PETD ({name, walk[], sit[]}) và đổi bằng window.__petSet(d). Bấm vào: mx_pet_click. -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; user-select: none; cursor: pointer; }
+  #cat { position: absolute; bottom: 0; left: 0; width: 64px; height: 56px; display: flex; align-items: flex-end; justify-content: center; }
+  #cat img { height: 52px; image-rendering: pixelated; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .35)); }
+  #bub {
+    position: absolute; bottom: 58px; left: 2px; right: 2px; display: none;
+    background: #fbefdc; color: #4e3026; border: 2px solid #4e3026; border-radius: 10px; padding: 6px 9px;
+    font: 600 12px/1.35 "Segoe UI", system-ui, sans-serif; box-shadow: 0 2px 0 rgba(78, 48, 38, .35);
+  }
+  #bub b { display: block; font-size: 13px; }
+  #bub small { display: block; margin-top: 3px; color: #8a6a55; font-weight: 600; }
+  #bub p { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+</style>
+</head>
+<body role="button" aria-label="Mở Mèo Xu">
+<div id="bub"><b id="bt"></b><p id="bb"></p><small>Bấm để mở game</small></div>
+<div id="cat"><img id="im" alt=""></div>
+<script>
+(function () {
+  'use strict';
+  var D = window.__PETD || {}, st = { walk: true, dir: 1, cx: 0, say: null }, fi = 0;
+  var im = document.getElementById('im'), cat = document.getElementById('cat'), bub = document.getElementById('bub');
+  function draw() {
+    var L = st.walk ? D.walk : D.sit, s;
+    if (!L || !L.length) return;
+    s = st.walk ? L[fi % L.length] : L[fi % 25 === 0 && L.length > 1 ? 1 : 0];   // ngồi: thỉnh thoảng chớp mắt
+    if (im.getAttribute('src') !== s) im.src = s;
+    im.style.transform = st.dir > 0 ? 'scaleX(-1)' : '';   // hình gốc quay mặt sang trái
+  }
+  function name() { document.body.setAttribute('aria-label', (D.name ? D.name + ' · ' : '') + 'Bấm để mở Mèo Xu'); }
+  window.__petSet = function (d) { D = d || {}; name(); draw(); };
+  window.__pet = function (o) {
+    st = o || st;
+    cat.style.left = (+st.cx || 0) + 'px';
+    if (st.say) {
+      document.getElementById('bt').textContent = st.say.t || '';
+      document.getElementById('bb').textContent = st.say.b || '';
+      bub.style.display = 'block';
+    } else bub.style.display = 'none';
+    draw();
+  };
+  setInterval(function () { fi++; draw(); }, 120);
+  document.addEventListener('click', function () {
+    var T = window.__TAURI_INTERNALS__;
+    if (T && T.invoke) T.invoke('mx_pet_click').catch(function () {});
+  });
+  name(); draw();
+})();
+</script>
+</body>
+</html>

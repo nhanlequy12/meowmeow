@@ -30,6 +30,8 @@ fn main() {
             "mx_quit_cancel",
             "mx_upd_check",
             "mx_upd_install",
+            "mx_pet_frames",
+            "mx_pet_click",
         ]),
     ))
     .expect("tauri-build lỗi");
