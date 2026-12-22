@@ -1383,3 +1383,18 @@ Người dùng yêu cầu làm lại giao diện cho gọn, kiểu game cozy; kh
 - Hướng dẫn tân thủ nhường màn này: `higherDialog()` trong `js/tutorial.js` có `#mxtitle`.
 - Chơi mới (`shellNewGame`): chép bản cũ sang `meoxu_v2_bak`, xóa các khóa `EXT_KEYS` và `meoxu_ext_t`, `fresh()`, `save()`, `MXAPP.persistNow` nếu có, đặt `sessionStorage.mx_title_skip` rồi tải lại thẳng vào hướng dẫn. Khi `NET.on` thì nút bị tắt (máy chủ sẽ trả bản cũ về). Ảnh trong album (IndexedDB) không bị xóa.
 - Đã thử trong trình duyệt ở 1024×768 sáng và tối, 844×390; app 1.2.28 đã đăng. Chưa thử: chế độ bạn bè, nút Thoát trong app thật.
+
+## 67. Mười tính năng mới (2026-12-22)
+
+Mỗi tính năng có chú thích đặc tả ở đầu file lõi và một bộ test riêng. Trọng tài `tools/guard.js` nạp thêm `js/bond.js`, `js/train.js`, `js/wallpaper.js`, `js/loot.js`; `server.py` theo dõi các file đó.
+- Đơn hàng hàng xóm (`js/orders.js`, `orders-ui.js`, tab Đơn hàng trong Nhiệm vụ, cấp 4, `S.ord`; test `ordtest`).
+- Sự kiện xuân hè: thêm 4 mục vào `EVENTS` (`EV_LUNAR.doan` cho Đoan Ngọ), món và phụ kiện độc quyền (`EVENTS[].acc`, hình `js/furn/evs-01.js`, `js/acc/art4-ev.js`); test `evstest`.
+- Thưởng trọn bộ (`js/setb.js`, `setb-ui.js`): không lưu gì; `roomHunger0`, `roomRegen0` nhân `setbRoom`. Số lợi ích do agent chọn, chờ người dùng xem; test `setbtest`.
+- Điểm đến cuối game: Ga tàu cũ 11, Đảo nhỏ 13, Đồi chè 15, Phố đèn đêm 17 (kèm `TEVS`); icon `js/icons/dst-01.js`; test `dsttest`.
+- Dạy bé bỏ tật xấu (`js/train.js`, từ 3 tim, `c.tr2`, `c.trh`; trọng tài chỉ cho thuộc tính đổi theo `trh`); test `trntest`.
+- Đổi tường và sàn (`js/wallpaper.js`, cấp 6, `S.rooms[rid].wp`, `S.wpOwn`; `drawBg` nhận kiểu); test `wptest`.
+- Mèo đi dạo trên thanh tác vụ (app): `desktop/src-tauri/src/pet.rs`, `desktop/taskbar.html`, `js/app-pet.js`, capability `mx-pet`; mặc định tắt; chưa chạy trên máy thật.
+- Sổ kỷ vật viễn chinh (`js/loot.js`, `loot-ui.js`, `S.loot`, `S.lootRw`, tab Kỷ vật trong Sưu tập; món trang trí `cat:'story'` có `lootOf`); test `loottest`.
+- Mèo trang phục tự sáng tác: nhóm `orig` "Nghề và phép thuật", 11 bé có `og:1`, gacha ra 30% ở 4★ và 5★ (`OG_P`), `spLock(s)` thay cho kiểm khóa mèo nhân vật; phòng và intro ở `js/orig-cats.js`; test `ogtest`. Tên "phép màu" bị bộ soát thoại chặn.
+- Hình theo tuổi: hậu tố khóa `~age0`/`~age2` (`ageSfx`, `js/cats/age_key.js`), trait `js/cats/trait_age.js` (bản tạm, Codex vẽ lại theo `docs/tasks/agent-35.md`); trưởng thành không đổi hình; gacha không có hậu tố. Test `agetest` (đầy đủ khoảng 18 phút, `--quick` 4 phút).
+- Nhiệm vụ vẽ còn chờ Codex: xem dòng 2026-12-22 cuối `PROJECT_PROGRESS.md`. Chạy xong thì thêm thẻ script cho file hình mới (`js/icons/loot-01.js`, `loot-02.js`, `ic-ev.js`, `ic-ord.js` sau `ic-04.js`; `js/furn/loot-03.js` sau `st-04.js`), `node tools/mkmods.js`, `node tools/catcheck.js`.
