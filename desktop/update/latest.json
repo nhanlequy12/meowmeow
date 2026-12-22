@@ -1,11 +1,11 @@
 {
-  "version": "1.2.31",
-  "notes": "- Menu màn hình chính kiểu game cổ điển: bảng gỗ viền điểm ảnh, con trỏ ▶ nhảy theo mục đang chọn, dòng mô tả gõ từng chữ ở đáy bảng, bấm mục nào thì mục đó nháy sáng.\n- Màn hình chính sống động hơn: nền một khối nâu ấm, chữ MÈO XU lượn sóng và lấp lánh, sao nhấp nháy, sao băng vụt qua, bé linh vật nhún nhảy, các bé đi ngang thỉnh thoảng nhảy cẫng lên.",
-  "pub_date": "2026-12-21T08:34:53Z",
+  "version": "1.2.32",
+  "notes": "- 11 bé mèo mới, nhóm Nghề và phép thuật: Bưu Tá, Lính Cứu Hỏa, Đầu Bếp Phở, Thợ Làm Bánh, Họa Sĩ, Ngư Dân, Bác Sĩ Thú Y, Thủ Thư (4★), cùng Phù Thủy Trà Sữa, Thần Đèn Lồng, Rồng Mây (5★, mỗi bé có màn xuất hiện riêng và một trang phục hiếm).\n- Mèo con và mèo già trông khác nhau: mèo con má hồng, mắt long lanh, lông tơ trên đầu; mèo già mõm và lông mày bạc, ria dài.\n- Bốn điểm đến viễn chinh mới: Ga tàu cũ (cấp 11), Đảo nhỏ (13), Đồi chè (15), Phố đèn đêm (17), mỗi nơi có tình huống giữa chuyến riêng.\n- Sổ kỷ vật viễn chinh: mỗi chuyến có thể nhặt về một kỷ vật của nơi vừa đi. Đủ bộ một nơi thì đi nơi đó được thêm 5% xu và nhận một món trang trí. Xem trong Sưu tập › Kỷ vật.\n- Đơn hàng của hàng xóm (từ cấp 4): mỗi ngày vài đơn nhờ rau vườn, cá, suất ăn; giao đủ thì nhận xu, đôi khi có vé.\n- Sự kiện xuân hè: Hội hoa xuân, Quốc tế Thiếu nhi, Tết Đoan Ngọ, Mùa hè biển, có nội thất và phụ kiện riêng.\n- Thưởng trọn bộ nội thất: phòng đặt đủ một bộ thì được thêm lợi ích.\n- Dạy bé bỏ tật xấu: bé từ 3 tim học đổi một tật xấu lấy một thói quen tốt.\n- Đổi tường và sàn (từ cấp 6) cho từng phòng.\n- Mèo đi dạo trên thanh tác vụ (thử nghiệm, mặc định tắt): bật trong Cài đặt › Ứng dụng. Khi thu nhỏ game, một bé đi qua lại trên thanh tác vụ; bấm bé để mở lại game.\n- Menu sắp xếp lại cho gọn, sửa nhiều lỗi nhỏ.",
+  "pub_date": "2026-12-22T10:34:44Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVnhJbkhQdUswclQ5bjVGRkxwY1hxVXBPSTV1YkFVd3RUMC9WM1NCNU8yazlod0NXNTRFa01JeGhLVyttdklDMjluVEgrNlo1UXRmRHBHMG1FODZBT0E4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODQyMDkyCWZpbGU6TcOobyBYdV8xLjIuMzFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4zMQp0TER2WGMxaFNpMWkvSFltQnRWUnNsM0V6eE9wdHZRbGJiVkpMdEEyOUFSQ3plek1TK0hNTVpIWWdOTVVZV0M4N2hTYXBtd0cwK2RsK0JKbmtNS0NCZz09Cg==",
-      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.31/MeoXu-Setup-1.2.31.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZ25WWGxlZUFIVjd6dVFFTldzellyVnEwcGkwTDJIUjhiVVcrYlk1NHdUcGVFVThOVVBzNFMrOTZ5cU84N0pYOFNXSDhSeGtmODVLYkMwdUlJZENTdkNnRGllUVpja2c0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTM1NjgzCWZpbGU6TcOobyBYdV8xLjIuMzJfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4zMgpQeXBoTVlHZTV6Y0xpZkJTZWlObUxBc2dNSFdXMGNSd2pVYWNkdmxEeEtwK3ZRbDdOcExHSm8wVzlTMWsxUUhKbGlPWXNrT3dqMEFqMkNhRkJyV2pEdz09Cg==",
+      "url": "https://github.com/nhanlequy12/meowmeow/releases/download/app-v1.2.32/MeoXu-Setup-1.2.32.exe"
     }
   }
 }
