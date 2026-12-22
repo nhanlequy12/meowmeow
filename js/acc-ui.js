@@ -77,7 +77,7 @@ function accShopBody(sl){
     return '<div class="ucard acc-c'+(lock?' lk':'')+'"><div class="acc-pv">'+accPv(a)+'</div><b>'+a.n+'</b><span class="u-cap u-2l" tabindex="0" data-tip="'+esc(a.d)+'">'+esc(a.d)+'</span>'+
       '<span class="u-cap">'+[n?'Đang có: '+n:'',a.hp?'+'+a.hp+' độ vui':''].filter(Boolean).join(' · ')+'</span>'+btn+'</div>'};
   return '<p class="u-sub">Món mua về nằm trong kho phụ kiện. Đeo ở màn chi tiết mèo, nút Tủ đồ.</p>'+
-    '<div class="acc-g">'+ACCS.filter(a=>a.sl===sl).sort((x,y)=>(S.level<x.ul)-(S.level<y.ul)||x.ul-y.ul||x.price-y.price).map(card).join('')+'</div>'+
+    '<div class="acc-g">'+ACCS.filter(a=>a.sl===sl&&!a.ev).sort((x,y)=>(S.level<x.ul)-(S.level<y.ul)||x.ul-y.ul||x.price-y.price).map(card).join('')+'</div>'+
     '<div class="urow acc-ft">'+uBtn('Đeo đồ cho '+esc(c.name),'openAcc('+c.uid+',\''+sl+'\')','p')+'</div>';
 }
 function doAccBuy(id){const r=accBuy(id,1);if(r.err){toast(r.err,{type:'warn'});return}

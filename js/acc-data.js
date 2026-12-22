@@ -114,6 +114,10 @@ const ACCS=[
   {id:'sandals',sl:'f',n:'Sandal dây',ic:'👡',price:440,ul:5,hp:1,d:'Sandal đế xanh buộc dây chéo mảnh.'},
   {id:'bunnyslip',sl:'f',n:'Dép thỏ',ic:'🐰',price:900,ul:10,hp:1,d:'Dép bông trắng có hai tai thỏ dựng trên mũi.'},
   {id:'sock_star',sl:'f',n:'Tất ngôi sao',ic:'🌟',price:420,ul:5,hp:1,d:'Tất xanh đậm in ngôi sao vàng.'},
+  // phụ kiện độc quyền của sự kiện (js/event-data.js E.acc): không bán ở Shop đồ, chỉ đổi bằng tiền sự kiện. Hình: js/acc/art4-ev.js
+  {id:'evngusac',sl:'n',n:'Dây ngũ sắc',ic:'🧵',price:2000,ul:4,hp:1,ev:'doan',d:'Sợi dây năm màu tết quanh cổ, đeo ngày Tết Đoan Ngọ.'},
+  {id:'evkhanquang',sl:'n',n:'Khăn quàng đỏ',ic:'🔺',price:2000,ul:4,hp:1,ev:'kids',d:'Khăn quàng đỏ thắt nút trước ngực, quà ngày Thiếu nhi.'},
+  {id:'evphao',sl:'b',n:'Phao bơi sọc',ic:'🛟',price:2000,ul:4,hp:1,ev:'summer',d:'Phao bơi tròn sọc đỏ trắng ôm quanh bụng, sẵn sàng ra biển.'},
   {id:'cleats',sl:'f',n:'Giày đá bóng',ic:'👟',price:1100,ul:11,hp:1,d:'Giày đá bóng đen cam có đinh dưới đế.'}
 ];
 const ACC=Object.fromEntries(ACCS.map(a=>[a.id,a]));

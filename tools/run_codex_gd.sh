@@ -9,7 +9,7 @@ N=$1; MODE=${2:-}; P=${PRE:-gd}; V=${V:-}; OUT=js/furn; [ -n "$V" ] && OUT=previ
 REPO=$(cd "$(dirname "$0")/.." && pwd); WT=$REPO/../wt/$P-$N$V
 cd "$REPO"; mkdir -p logs ../wt $OUT
 [ -d "$WT" ] || git worktree add -q "$WT" -b $P/$N$V HEAD 2>/dev/null || git worktree add -q "$WT" $P/$N$V
-for f in js/data.js js/wx-data.js js/pw-data.js js/med-data.js js/garden-data.js js/story-data.js js/furn/ev-01.js js/sprites.js js/art.js js/furn/wx-07.js tools/gdprev.js docs/tasks/$P-$N.md docs/tasks/$P-$N-rerun.md; do
+for f in js/data.js js/wx-data.js js/pw-data.js js/med-data.js js/garden-data.js js/event-data.js js/story-data.js js/furn/ev-01.js js/sprites.js js/art.js js/furn/wx-07.js tools/gdprev.js docs/tasks/$P-$N.md docs/tasks/$P-$N-rerun.md; do
   [ -f "$f" ] && { mkdir -p "$WT/$(dirname "$f")"; cp "$f" "$WT/$f"; }
 done
 B=js/furn/$P-$N.js; [ -n "$V" ] && B=preview/cmp/base/$P-$N.js

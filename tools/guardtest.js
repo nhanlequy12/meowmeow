@@ -123,4 +123,9 @@ for(const lv of [6,18]){const S=reset(lv);S.story={ch:20};S.gd={inv:{grass:9,car
   const a=q(b);ok('Cấp '+lv+' giao hết '+S.ord.L.length+' đơn hàng (+'+(neu.coins-old.coins)+' xu, +'+(neu.tickets-old.tickets)+' vé): nhận',a.ok===1&&S.ord.done===S.ord.L.length,JSON.stringify(a).slice(0,120));
   const n2=J(neu);n2.coins+=200000;const c=q(Object.assign({},b,{neu:n2}));ok('Cấp '+lv+' giao đơn kèm tự cộng 200.000 xu: bị từ chối',c.ok===0,c.why)}
 
+// 8. phụ kiện độc quyền của sự kiện (EVENTS[].acc): chỉ có được qua cửa hàng sự kiện (đổi hợp lệ: tools/evstest.js)
+{const S=reset(6),o=J(S),n=J(S);n.acc={own:{evngusac:1},n:{evngusac:1}};const a=q(base(o,n));ok('Tự thêm phụ kiện độc quyền không qua cửa hàng sự kiện: bị từ chối',a.ok===0,a.why);
+ const n2=J(S);n2.cats[0].acc={b:'evphao'};const b=q(base(o,n2));ok('Tự đeo phụ kiện độc quyền: bị từ chối',b.ok===0,b.why);
+ const o3=J(n2),n3=J(n2);const c=q(base(o3,n3));ok('Phụ kiện độc quyền đã có từ trước: vẫn nhận',c.ok===1,c.why);}
+
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);

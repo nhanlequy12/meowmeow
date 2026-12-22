@@ -36,8 +36,10 @@ function evNotices(L){
 }
 
 // bảng sự kiện: cửa sổ chung (js/ui-kit.js), id 'event'
-const EV_UI={tet:'lantern',valentine:'heart',catday:'paw',moon:'mooncake',halloween:'pumpkin',noel:'bell'};
-const EV_CUI={tet:'letter',valentine:'letter',catday:'fish',moon:'lantern',halloween:'cookie',noel:'bell'};
+// icon chưa có trong bộ (Codex vẽ sau, docs/tasks/evs-02.md) thì dùng icon thay thế
+const evIco=(n,f)=>Art.icons.includes(n)?n:f;
+const EV_UI={tet:'lantern',valentine:'heart',spring:'blossom',kids:evIco('balloon','party'),doan:evIco('dragonboat','leaf'),summer:'sun',catday:'paw',moon:'mooncake',halloween:'pumpkin',noel:'bell'};
+const EV_CUI={tet:'letter',valentine:'letter',spring:'blossom',kids:evIco('balloon','party'),doan:'dumpling',summer:evIco('shell','fish'),catday:'fish',moon:'lantern',halloween:'cookie',noel:'bell'};
 const evCurChip=(E,n,id,tip)=>uChip(uIc(EV_CUI[id]||'coin',16)+uN(n),'rw',tip);
 function evRes(){const x=EVV&&evActive(EVV.key);if(!x)return '';const st=evSt(x.key);
   return evCurChip(x.E,st.c,x.E.id,x.E.cur.n+': tiền riêng của sự kiện, dùng ở Cửa hàng của sự kiện. Hết sự kiện, tiền còn lại đổi thành '+EVC.conv+' xu mỗi đồng.')+
@@ -73,10 +75,11 @@ function evQuestHtml(x){
 }
 function evShopHtml(x){
   const E=x.E,st=evSt(x.key);
-  const card=e=>{const n=evBought(x.key,e.sid),out=n>=e.lim,poor=st.c<e.p,f=e.fid&&FURN[e.fid];
-    const img=e.k==='tk'?uIc('ticket',48):e.k==='food'?uIc('can',48):furnTag(e.fid,'',88,64);
-    const nm=e.k==='tk'?'Vé':e.k==='food'?'8 suất '+FOOD[e.fid].n:f.n;
-    const sub=e.k==='x'?uChip(uIc('sparkle',16)+'Độc quyền','acc'):e.k==='f'?(f.set?uChip('Bộ '+f.set):'')+uChip(uIc('coin',16)+uN(f.price),'','Giá mua bằng xu ở cửa hàng thường'):e.k==='food'?'<span class="u-cap">Vào kho thức ăn</span>':'<span class="u-cap">Quay được 1 lượt</span>';
+  const card=e=>{const n=evBought(x.key,e.sid),out=n>=e.lim,poor=st.c<e.p,a=e.k==='a'&&typeof ACC!=='undefined'&&ACC[e.fid],f=!a&&e.fid&&FURN[e.fid];
+    if(e.k==='a'&&!a)return '';
+    const img=e.k==='tk'?uIc('ticket',48):e.k==='food'?uIc('can',48):a?(typeof accPv==='function'?accPv(a):a.ic):furnTag(e.fid,'',88,64);
+    const nm=e.k==='tk'?'Vé':e.k==='food'?'8 suất '+FOOD[e.fid].n:a?a.n:f.n;
+    const sub=a?uChip(uIc('sparkle',16)+'Độc quyền','acc')+'<span class="u-cap">Phụ kiện'+(S.level<ACC_LV?', đeo từ cấp '+ACC_LV:'')+'</span>':e.k==='x'?uChip(uIc('sparkle',16)+'Độc quyền','acc'):e.k==='f'?(f.set?uChip('Bộ '+f.set):'')+uChip(uIc('coin',16)+uN(f.price),'','Giá mua bằng xu ở cửa hàng thường'):e.k==='food'?'<span class="u-cap">Vào kho thức ăn</span>':'<span class="u-cap">Quay được 1 lượt</span>';
     return '<div class="ucard ev-it'+(out?' is-off':'')+'"><div class="ev-im">'+img+'</div><div class="ev-tx"><b class="u-2l">'+nm+'</b><span class="urow">'+sub+'</span>'+
       '<span class="u-cap">Đã đổi '+n+'/'+e.lim+(f&&S.items.some(i=>i.fid===f.id)?' · nhà đã có':'')+'</span></div>'+
       (out?uChip('Hết lượt','lock'):uBtn(uIc(EV_CUI[E.id]||'coin',16)+uN(e.p),"evDo('buy','"+e.sid+"')",'s',{dis:poor?'Thiếu '+uN(e.p-st.c)+' '+E.cur.n.toLowerCase():''}))+'</div>'};
@@ -93,7 +96,7 @@ function evInfoHtml(x){
   const E=x.E,c=E.cur.n.toLowerCase();
   return '<div class="ucard" style="display:grid;gap:var(--sp-2)"><p class="u-sub" style="margin:0">'+E.d+'</p><ul style="margin:0;padding-left:var(--sp-5);font-size:var(--fs-14);display:grid;gap:var(--sp-1)">'+
     '<li>Nhận <b>'+c+'</b> từ quà ghé thăm mỗi ngày, 3 nhiệm vụ sự kiện mỗi ngày và từ việc chơi thường (tối đa '+EVC.dayCap+' mỗi ngày).</li>'+
-    '<li>Đổi '+c+' ở Cửa hàng của sự kiện để lấy '+(E.x?'món độc quyền, ':'')+(E.set?'đồ bộ '+E.set+' (rẻ hơn mua bằng xu), ':'')+'vé và hộp thức ăn.</li>'+
+    '<li>Đổi '+c+' ở Cửa hàng của sự kiện để lấy '+(E.x?'món độc quyền, ':'')+(E.acc?'phụ kiện độc quyền, ':'')+(E.set?'đồ bộ '+E.set+' (rẻ hơn mua bằng xu), ':'')+'vé và hộp thức ăn.</li>'+
     '<li>Hết sự kiện (sau '+evFmtD(x.e-1)+'), '+c+' còn lại tự đổi thành '+EVC.conv+' xu mỗi đồng. Món đã đổi thì giữ mãi.</li></ul></div>'+evCal();
 }
 function evDo(k,a){
@@ -102,6 +105,7 @@ function evDo(k,a){
   else if(k==='claim'){r=evClaim(key,a);if(!r.err)toast((a==='all'?'Xong cả ba nhiệm vụ sự kiện! ':'Nhận thưởng nhiệm vụ sự kiện. ')+'+'+r.n+' '+E.cur.n.toLowerCase(),{icon:E.cur.ic,title:E.n,key:'evq'})}
   else if(k==='buy'){r=evBuy(key,a,cur,camX+VW/2);
     if(!r.err){if(r.k==='tk')toast('+1 vé',{icon:'🎟',title:E.n,key:'evtk'});
+      else if(r.k==='a')toast('Đã cất '+ACC[r.fid].n+' vào kho phụ kiện. Đeo cho bé ở màn chi tiết mèo, nút Tủ đồ.',{icon:ACC[r.fid].ic,title:E.n,key:'evacc'});
       else if(r.k==='food')toast('+8 suất '+FOOD[r.fid].n.toLowerCase()+' vào kho thức ăn',{icon:FOOD[r.fid].ic,title:E.n,key:'evfood'});
       else{if(typeof syncEnts==='function')syncEnts();toast(r.it.room?'Đã đặt '+FURN[r.fid].n+' vào '+ROOM[r.it.room].n+'. Bấm ✏️ Sắp xếp đồ ở tab Phòng để di chuyển.':'Đã cất '+FURN[r.fid].n+' vào Kho đồ: món này không đặt được ở phòng đang xem.',{type:'shop',title:FURN[r.fid].n})}}}
   if(r&&r.err)toast(r.err,{type:'warn',title:E.n});
@@ -131,10 +135,10 @@ setInterval(()=>{if(typeof TUT==='undefined'||!S||!S.tut||!S.tut.done||TUT.seen(
 // Sổ tay (file này nạp trước tut-wx.js, tut-med.js: hai file đó bọc danh sách chương bằng getter)
 (()=>{if(typeof TUT_TEXT==='undefined'||!TUT_TEXT.book)return;const P=TUT_TEXT.book.pages;if(P.some(p=>p.id==='event'))return;
   const i=P.findIndex(p=>p.id==='garden');P.splice(i<0?P.length:i+1,0,{id:'event',ic:'🎉',t:'Sự kiện theo mùa',p:[
-    'Từ cấp '+EV_LV+', các ngày lễ trong năm có sự kiện riêng, chạy theo lịch thật (giờ Việt Nam): '+EVENTS.map(E=>E.ic+' '+E.n).join(', ')+'. Tết và Trung thu theo âm lịch.',
+    'Từ cấp '+EV_LV+', các ngày lễ trong năm có sự kiện riêng, chạy theo lịch thật (giờ Việt Nam): '+EVENTS.map(E=>E.ic+' '+E.n).join(', ')+'. Tết, Đoan Ngọ và Trung thu theo âm lịch.',
     'Lúc có sự kiện, thanh trên cùng hiện ô sự kiện kèm số tiền sự kiện (lì xì, kẹo, lồng đèn...). Mỗi sự kiện có tiền riêng.',
     'Nhận tiền sự kiện: quà ghé thăm '+EVC.gift+' mỗi ngày; 3 nhiệm vụ sự kiện mỗi ngày, mỗi cái '+EVC.qRew+', xong cả ba thêm '+EVC.qAll+'; chơi thường như viễn chinh, bắt khách lạ (chuột, bướm), cho ăn, gacha, vuốt ve: tối đa '+EVC.dayCap+' mỗi ngày.',
-    'Cửa hàng sự kiện: món độc quyền chỉ có trong sự kiện đó, đồ bộ theo mùa rẻ hơn mua bằng xu (không cần đủ cấp), vé ('+EVC.tk+' một vé, tối đa '+EVC.tkLim+' vé mỗi đợt) và hộp thức ăn cao cấp.',
+    'Cửa hàng sự kiện: món độc quyền và phụ kiện độc quyền chỉ có trong sự kiện đó, đồ bộ theo mùa rẻ hơn mua bằng xu (không cần đủ cấp), vé ('+EVC.tk+' một vé, tối đa '+EVC.tkLim+' vé mỗi đợt) và hộp thức ăn cao cấp.',
     'Hết sự kiện, tiền sự kiện còn lại tự đổi thành '+EVC.conv+' xu mỗi đồng. Món đã đổi thì giữ mãi, năm sau sự kiện quay lại với tiền mới.']})})();
 
 // Admin: ép ngày, cộng tiền

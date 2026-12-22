@@ -67,11 +67,12 @@ function evClaim(key,i){
 }
 const evGiftReady=key=>!!evActive(key)&&evSt(key).g!==evDay();
 function evGift(key){if(!evGiftReady(key))return {err:'Hôm nay đã nhận quà rồi.'};const st=evSt(key);st.g=evDay();st.c+=EVC.gift;st.tot+=EVC.gift;save();return {n:EVC.gift}}
-// cửa hàng sự kiện: [{sid, k: 'x' độc quyền | 'f' món bộ mùa, món thường | 'tk' vé | 'food' hộp ăn, fid, p giá, lim số lần đổi tối đa mỗi đợt}]
+// cửa hàng sự kiện: [{sid, k: 'x' độc quyền | 'a' phụ kiện độc quyền | 'f' món bộ mùa, món thường | 'tk' vé | 'food' hộp ăn, fid, p giá, lim số lần đổi tối đa mỗi đợt}]
 const evPrice=f=>Math.max(10,Math.round((f.p0||f.price)*EVC.disc/EVC.xu/5)*5);
 function evShop(id){
   const E=EVENT[id];if(!E)return [];const L=[];
   (E.x||[]).forEach(fid=>L.push({sid:'x:'+fid,k:'x',fid,p:EV_XP[fid]||300,lim:2}));
+  (E.acc||[]).forEach(id=>L.push({sid:'a:'+id,k:'a',fid:id,p:EV_AP,lim:2}));
   FURNS.filter(f=>E.set&&f.set===E.set&&f.cat==='season').concat((E.extra||[]).map(i=>FURN[i]).filter(Boolean)).forEach(f=>L.push({sid:'f:'+f.id,k:'f',fid:f.id,p:evPrice(f),lim:1}));
   L.push({sid:'tk',k:'tk',p:EVC.tk,lim:EVC.tkLim});
   if(FOOD.premium)L.push({sid:'food',k:'food',fid:'premium',p:EVC.food,lim:EVC.foodLim});
@@ -87,6 +88,7 @@ function evBuy(key,sid,rid,x){
   st.c-=e.p;st.b=st.b||{};st.b[sid]=(st.b[sid]||0)+1;
   if(e.k==='tk'){S.tickets++;save();return {k:'tk'}}
   if(e.k==='food'){S.fdinv=S.fdinv||{};S.fdinv[e.fid]=(S.fdinv[e.fid]||0)+8;save();return {k:'food',fid:e.fid}}
+  if(e.k==='a'){const A=typeof accS==='function'?accS():(S.acc=S.acc||{own:{},n:{}});A.own[e.fid]=(A.own[e.fid]|0)+1;A.n[e.fid]=(A.n[e.fid]|0)+1;save();return {k:'a',fid:e.fid}}
   const f=FURN[e.fid],ok=rid&&(S.rooms[rid])&&!(f.rooms&&!f.rooms.includes(rid));
   const it=placeFree({iid:S.nid++,fid:f.id,room:ok?rid:null,x:0,y:0,flip:false,broken:false},x==null?WORLD_W/2:x);
   S.items.push(it);if(typeof wxDirty==='function')wxDirty();addXp(4);onAct('buy',1);save();return {k:e.k,fid:f.id,it};
