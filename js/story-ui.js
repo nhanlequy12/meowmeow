@@ -409,7 +409,7 @@ function storyPlay(i,part,re){
     '<div class="sy-cat l"></div><div class="sy-cat r"></div>'+
     '<div class="sy-flash"></div>'+titleCard+
     '<div class="sy-log" id="sylog" hidden></div></div>'+
-    '<div class="sy-box"><div class="sy-say"><b class="sy-who"></b><p class="sy-tx" aria-live="polite"></p><div class="sy-chs" id="sychs" hidden></div></div>'+
+    '<div class="sy-box"><div class="sy-say"><b class="sy-who"></b><p class="sy-tx" aria-live="polite"></p><p class="sy-tip" hidden></p><div class="sy-chs" id="sychs" hidden></div></div>'+
     '<div class="sy-nav"><div class="row" style="gap:5px"><button class="sm sy-skip" onclick="stEnd()">Bỏ qua</button><button class="sm" id="sylogb" onclick="stLogToggle()" aria-label="Nhật ký thoại">📜</button><button class="sm" id="syautob" onclick="stAutoToggle()">▶ Tự động</button></div>'+
     '<span class="dim sy-no"></span><button class="go sy-nx" onclick="stNext()">Tiếp ▸</button></div></div>';
   el.addEventListener('click',ev=>{
@@ -442,12 +442,14 @@ function stLogToggle(){
   const o=ST_SC;if(!o)return;const box=o.el.querySelector('#sylog');if(!box)return;
   const show=box.hidden;box.hidden=!show;
   if(show)box.innerHTML='<div class="sy-log-h"><b>📜 Nhật ký thoại</b><button class="sm" onclick="stLogToggle()">Đóng</button></div>'+
-    o.log.map(x=>'<div class="sy-log-r">'+(x[0]?'<b>'+esc(x[0])+':</b> ':'')+'<span>'+esc(x[1])+'</span></div>').join('');
+    o.log.map(x=>'<div class="sy-log-r">'+(x[0]?'<b>'+esc(x[0])+':</b> ':'')+'<span>'+stAct(x[1])+'</span></div>').join('');
 }
+// hành động của mèo viết trong *…* thì in nghiêng (docs/giong-meo.md)
+const stAct=s=>esc(s).replace(/\*([^*\n]+)\*/g,'<i class="sy-act">$1</i>');
 function stType(tx,who,onDone){
-  const o=ST_SC,p=o.el.querySelector('.sy-tx'),put=k=>{p.innerHTML=esc(tx.slice(0,k))+'<span class="sy-hid">'+esc(tx.slice(k))+'</span>'};
+  const o=ST_SC,p=o.el.querySelector('.sy-tx'),put=k=>{p.innerHTML=stAct(tx.slice(0,k))+'<span class="sy-hid">'+esc(tx.slice(k))+'</span>'};
   let fin=0;
-  o.full=()=>{if(fin)return;fin=1;clearInterval(o.tm);o.tm=0;p.textContent=tx;if(onDone)onDone()};
+  o.full=()=>{if(fin)return;fin=1;clearInterval(o.tm);o.tm=0;p.innerHTML=stAct(tx);if(onDone)onDone()};
   if(stRM())return o.full();
   let k=0;put(0);
   o.tm=setInterval(()=>{k++;
@@ -497,6 +499,7 @@ function stNext(){
   q('.sy-box').classList.toggle('note',who==='ba');q('.sy-box').classList.toggle('nar',who==='nar');
   q('.sy-box').classList.toggle('warm',!!(x&&x.fx==='warm'));
   q('.sy-no').textContent=(o.n+1)+'/'+o.L.length;
+  const tp=q('.sy-tip');if(tp){tp.hidden=!(x&&x.tip);tp.textContent=x&&x.tip?'Gợi ý: '+x.tip:''}
   o.log.push([nm,tx]);
   stType(tx,who,()=>{
     if(ST_SC!==o)return;

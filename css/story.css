@@ -212,3 +212,6 @@ html[data-theme=dark] .sy-ch span{color:#27201b}
   box-shadow:0 0 18px color-mix(in srgb,var(--pc,#c94242) 45%,transparent);
 }
 .sy-cat .sy-port{width:96px;height:96px;font-size:52px;border-radius:24px;border-width:3px}
+/* lời thoại: hành động *…* in nghiêng, dòng gợi ý chơi (trường tip) dưới lời thoại */
+.sy-act{font-style:italic;color:var(--dim)}
+.sy-tip{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--dim)}
