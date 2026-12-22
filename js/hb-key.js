@@ -33,6 +33,7 @@ const HB_KEY={
   level:{g:'trip',h:'Lộ trình mở khóa',k:['Mọi việc đều cho kinh nghiệm; cấp tối đa **18**.','**Bấm ô Cấp** trên cùng để xem mỗi cấp mở gì.','Thứ đã mở thì không khóa lại.']},
   quest:{g:'trip',h:'Việc mỗi giờ, mỗi ngày',k:['**2 nhiệm vụ mỗi giờ**, **3 nhiệm vụ mỗi ngày**.','Quên nhận vẫn được **cộng tự động**.','Chạm **khách lạ** chạy qua phòng để lấy xu, có khi có vé.']},
   wish:{g:'trip',h:'Bong bóng 💭',k:['Bé hiện 💭: muốn được vuốt ve, thèm một món, hoặc muốn xem bạn bắt khách lạ.','Làm đúng trước khi hết giờ: **xu và +8 độ vui**.','Hết giờ thì thôi, **không bị phạt**.']},
+  orders:{g:'trip',h:'Hàng xóm nhờ rau, cá, suất ăn',k:['Từ **cấp 4**, xem ở 📜 Nhiệm vụ › **Đơn hàng**; **3–4 đơn mỗi ngày**, đổi lúc 0 giờ.','Cần rau vườn, cá ngừ, cá hồi hoặc suất ăn trong kho; đủ hàng thì bấm **Giao hàng**.','Được **xu** theo cấp, đôi khi **1 vé**; đơn chưa giao thì thôi, không bị phạt.']},
   checkin:{g:'trip',h:'Quà 7 ngày',k:['Mỗi ngày bấm **Điểm danh** trong bảng 📜 Nhiệm vụ.','**Ngày 7 có 3 vé**.','Bỏ lỡ một ngày thì về Ngày 1.']},
   ach:{g:'trip',h:'Mục tiêu lâu dài',k:['Hơn 100 thành tựu, mỗi cái **30 xu**.','Tự cộng, **không cần bấm nhận**.','Xem tiến độ ở tab 🏆.']},
   contest:{g:'trip',h:'Mỗi ngày một chủ đề',k:['Từ **cấp 6**, gửi bé **trước 21 giờ**.','Điểm chốt **lúc gửi**: chăm bé tốt rồi hãy gửi.','Bấm **✨ Chọn giúp** để game chọn đội mạnh nhất.']},

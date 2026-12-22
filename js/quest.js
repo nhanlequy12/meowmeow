@@ -82,7 +82,7 @@ function ciBox(){
         '<span class="u-cap">Ngày '+(i+1)+'</span>'+uIc(got?'check':i===6?'gift':'coin',32)+'<b class="u-num">'+uN(r.c)+'</b>'+(r.t?uChip(uIc('ticket',16)+'+'+r.t,'rw'):'')+'</div>'}).join('')+'</div>'+
     '<div style="margin-top:var(--sp-4)">'+(ready?uBtn(uIc('scroll',16)+'Điểm danh hôm nay','ciClaim()','p'):'<p class="u-sub" style="margin:0">Đã điểm danh hôm nay. Mai quay lại nhé.</p>')+'</div>';
 }
-const qReady=()=>!qOn()||!S.q?0:[...(S.q.h||[]),...(S.q.d||[])].filter(x=>x.p>=x.n&&!x.got).length+(S.q.d&&S.q.d.every(x=>x.got)&&!S.q.all?1:0)+(ciReady()?1:0);
+const qReady=()=>!qOn()||!S.q?0:[...(S.q.h||[]),...(S.q.d||[])].filter(x=>x.p>=x.n&&!x.got).length+(S.q.d&&S.q.d.every(x=>x.got)&&!S.q.all?1:0)+(ciReady()?1:0)+(typeof ordReady==='function'?ordReady():0);
 onAct=(k,v)=>{
   if(!qSync())return;
   [['h','trong giờ'],['d','hôm nay']].forEach(([w,lb])=>(S.q[w]||[]).forEach(x=>{
@@ -110,6 +110,7 @@ const qGot=L=>L.filter(x=>x.got).length+'/'+L.length;
 function qBody(t){
   const q=S.q,gap='<div class="ugrid" style="gap:var(--sp-2)">';
   if(t==='ci')return ciBox();
+  if(t==='ord')return ordBody();
   if(t==='h')return '<p class="u-sub" style="margin:0 0 var(--sp-3)">Đổi mới sau <b class="u-num">'+qLeft('h')+'</b></p>'+gap+qList('h',q.h,q.rh)+'</div>'+
     '<div class="urow" style="margin-top:var(--sp-4)">'+uChip(uIc('bfly',16)+'Đã bắt '+uN(q.n||0)+' khách lạ','','Khách lạ (chuột, bướm, cuộn len) thỉnh thoảng chạy qua phòng: chạm vào để bắt, được xu và đôi khi có vé.')+'</div>';
   const all=q.d.every(x=>x.got),b=qRewAll();
@@ -124,7 +125,7 @@ function openQuests(){
   const can={ci:ciReady(),h:qCanH(),d:qCanD()};
   uwOpen({id:'quests',ic:'scroll',title:'Nhiệm vụ',
     res:()=>uChip(uIc('coin',16)+uN(S.coins),'rw','Xu hiện có')+uChip(uIc('ticket',16)+uN(S.tickets),'rw','Vé hiện có'),
-    get tabs(){return [{id:'ci',t:'Điểm danh',dot:ciReady()?1:0},{id:'h',t:'Trong giờ',n:qGot(S.q.h),dot:qCanH()?1:0},{id:'d',t:'Hôm nay',n:qGot(S.q.d),dot:qCanD()?1:0}]},
+    get tabs(){return [{id:'ci',t:'Điểm danh',dot:ciReady()?1:0},{id:'h',t:'Trong giờ',n:qGot(S.q.h),dot:qCanH()?1:0},{id:'d',t:'Hôm nay',n:qGot(S.q.d),dot:qCanD()?1:0}].concat(typeof ordSync==='function'&&ordSync()?[{id:'ord',t:'Đơn hàng',n:S.ord.done+'/'+S.ord.L.length,dot:ordReady()?1:0}]:[])},
     tab:['ci','h','d'].find(k=>can[k])||QW.t||'d',body:qBody,onTab:id=>{QW.t=id}});
 }
 // nút Nhiệm vụ trên thanh trên cùng (thanh này được vẽ lại mỗi giây)
