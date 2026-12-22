@@ -1,0 +1,7 @@
+/* ============ THƯỞNG TRỌN BỘ (js/setb-ui.js) ============ */
+/* nhãn cạnh tên phòng: cùng cỡ nút với huy hiệu cấp phòng (.rup-bd) */
+#roomnav .setb-bd{display:inline-flex;align-items:center;gap:4px;min-height:44px;max-width:220px;padding:0 8px;border:2px solid var(--c-reward,#c99a2e);border-radius:12px;background:var(--c-reward-bg,#fff1c2);color:var(--c-ink);font-weight:800;font-size:13px}
+#roomnav .setb-bd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){#roomnav .setb-bd span{display:none}}
+.shsec .uchip{vertical-align:middle}
+.setb-note .ico{margin-right:4px;vertical-align:-3px}

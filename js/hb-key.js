@@ -53,6 +53,7 @@ const HB_KEY={
   shop:{g:'home',h:'Phòng và nội thất',k:['**17 phòng**, phòng sau chứa nhiều mèo hơn.','Độ vui từ nội thất **tối đa +35** mỗi phòng.','Mỗi loại đồ chỉ tính hiệu ứng **một lần**.']},
   edit:{g:'home',h:'Kéo thả đồ',k:['Bấm **✏️ Sắp xếp đồ** ở tab Phòng.','Chạm một món để **xoay, cất vào Kho đồ, xóa** (hoàn 25%).','Trụ cào giảm khả năng **sofa bị cào**.']},
   roomup:{g:'home',h:'Thêm chỗ, mạnh hơn',k:['Từ **cấp 10**, mỗi phòng nâng được **3 cấp phòng**.','Mỗi cấp phòng **+1 chỗ** và tăng lợi ích của phòng.','Nâng trọn một phòng tốn khoảng **1,4 lần** giá phòng.']},
+  setb:{g:'home',h:'Đặt đủ bộ, thêm lợi ích',k:['Đặt **đủ mọi món** của một bộ trong **cùng một phòng**.','Độ vui của trọn bộ cộng **ngoài mức tối đa +35**.','Món hỏng hoặc cất vào Kho đồ thì **mất trọn bộ**.']},
   garden:{g:'home',h:'Trồng rau, nuôi cá',k:['Từ **cấp 4**, chỉ đặt ở phòng ngoài trời hoặc Nhà kính.','**Nhớ tưới**: đất khô lâu thì cây chết.','Nấu rau thành **suất ăn miễn phí**.']},
   photo:{g:'fun',h:'Sổ sticker',k:['Từ **cấp 2**, nút 📷 góc trên phải khung phòng.','Chụp đúng khoảnh khắc: **sticker +20 xu**, đủ trang **+1 vé**.','Ảnh chỉ ở máy này: **tải về** để giữ lâu.']},
   event:{g:'fun',h:'Lễ theo lịch thật',k:['Từ **cấp 3**: Tết, Tình nhân, Hoa xuân, Thiếu nhi, Đoan Ngọ, Hè biển, Ngày của mèo, Trung thu, Halloween, Giáng sinh.','Tiền sự kiện đổi **món và phụ kiện độc quyền**, vé, đồ theo mùa giá rẻ.','Hết sự kiện, tiền còn lại thành **2 xu mỗi đồng**.']},

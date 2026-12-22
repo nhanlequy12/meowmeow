@@ -174,8 +174,8 @@ const homeCats0=rid=>S.cats.filter(c=>c.room===rid&&!onTrip(c.uid));
 const homeCats=rid=>tcache('h',rid,homeCats0);
 const totalCap=()=>ownedRooms().reduce((a,r)=>a+r.cap,0);
 const freeRoom=()=>{const r=roomsByBuy().find(r=>catsIn(r.id).length<r.cap);return r?r.id:'wait'}; // phòng mua trước được lấp trước (cùng thứ tự với fillWait); hết chỗ thì vào Phòng chờ
-const roomHunger0=rid=>{let m=ROOM[rid].hunger||1;const seen={};itemsIn(rid).forEach(i=>{const h=FURN[i.fid].hunger;if(h&&!i.broken&&!seen[i.fid]){seen[i.fid]=1;m*=h}});return Math.max(.5,m)};
-const roomRegen0=rid=>{let m=ROOM[rid].regen||1;const seen={};itemsIn(rid).forEach(i=>{const h=FURN[i.fid].regen;if(h&&!i.broken&&!seen[i.fid]&&!(typeof pwOff==='function'&&pwOff(i))){seen[i.fid]=1;m*=h}});return Math.min(2,m)};
+const roomHunger0=rid=>{let m=ROOM[rid].hunger||1;const seen={};itemsIn(rid).forEach(i=>{const h=FURN[i.fid].hunger;if(h&&!i.broken&&!seen[i.fid]){seen[i.fid]=1;m*=h}});return Math.max(.5,m*(typeof setbRoom==='function'?setbRoom(rid,'hunger'):1))}; // setbRoom: lợi ích trọn bộ (js/setb.js)
+const roomRegen0=rid=>{let m=ROOM[rid].regen||1;const seen={};itemsIn(rid).forEach(i=>{const h=FURN[i.fid].regen;if(h&&!i.broken&&!seen[i.fid]&&!(typeof pwOff==='function'&&pwOff(i))){seen[i.fid]=1;m*=h}});return Math.min(2,m*(typeof setbRoom==='function'?setbRoom(rid,'regen'):1))};
 const roomHunger=rid=>tcache('hu',rid,roomHunger0);
 const roomRegen=rid=>tcache('rg',rid,roomRegen0);
 const itemsIn0=rid=>S.items.filter(i=>i.room===rid);
