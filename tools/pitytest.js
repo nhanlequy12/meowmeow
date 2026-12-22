@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
 let store={};globalThis.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}};
 (0,eval)(['js/data.js','js/wx-data.js','js/game.js','js/wx.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
-  `\n;globalThis.T={get S(){return S},fresh,load,save,gachaRoll,gachaCore,prng,PITY,PITY5,KEY,BREEDS,setNotify:f=>{notify=f}};`);
+  `\n;globalThis.T={get S(){return S},fresh,load,save,gachaRoll,gachaCore,prng,PITY,PITY5,KEY,BREEDS,OGS,setNotify:f=>{notify=f}};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
 const R0=Math.random;
@@ -14,12 +14,12 @@ const roll=(tk)=>{const r=T.gachaRoll(!!tk);T.S.cats.length=Math.min(T.S.cats.le
 const unlucky=f=>{Math.random=()=>.5;try{return f()}finally{Math.random=R0}};
 
 { reset();
-  const breeds=new Set(T.BREEDS.map(b=>b.id));
+  const breeds=new Set(T.BREEDS.map(b=>b.id).concat(T.OGS.map(v=>v.id)));   // giống thật và mèo trang phục tự sáng tác (og); mèo nhân vật vẫn khóa
   Math.random=()=>.1;
   try{
     const cats=[1,2,3,4,5].map(star=>T.gachaRoll(false,{free:1,star}).cat);
     const rare=T.gachaRoll(false,{free:1,rare:true}).cat;
-    ok('Gacha chỉ ra giống thật ở cả 5 bậc, kể cả màu hiếm',cats.every((c,i)=>breeds.has(c.sp)&&c.star===i+1)&&breeds.has(rare.sp)&&rare.star===4);
+    ok('Gacha không ra mèo nhân vật bị khóa ở cả 5 bậc, màu hiếm chỉ rơi vào giống thật',cats.every((c,i)=>breeds.has(c.sp)&&c.star===i+1)&&T.BREEDS.some(b=>b.id===rare.sp)&&rare.star===4);
   }finally{Math.random=R0}
 }
 

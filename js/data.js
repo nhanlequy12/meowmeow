@@ -173,8 +173,20 @@ const VARIANTS=[
  V('v_marie','Mèo Marie',5,'cute',{c:'#fffaf8',c2:'#fffaf8',eye:'#65aee4',kit:1},[['collar','#ed98b7']],'v_marie','Tiểu thư mèo trắng thanh lịch từ Paris, yêu âm nhạc và nơ hồng. Thích nhất: cá hồi sốt kem.','salmon'),
  V('v_toulouse','Mèo Toulouse',4,'cute',{c:'#de9957',c2:'#de9957',eye:'#86aa76',kit:1},[['collar','#5599cb']],'v_toulouse','Mèo con họa sĩ, rất thích màu sắc. Thích nhất: cá hồi.','salmon'),
  V('v_berlioz','Mèo Berlioz',4,'cute',{c:'#4c4b53',c2:'#4c4b53',eye:'#82a7c8',kit:1},[['collar','#d84b56']],'v_berlioz','Mèo con yêu piano và giai điệu. Thích nhất: cá ngừ.','tuna'),
+ // mèo trang phục tự sáng tác (og:1, 2026-12-22): không lấy từ tác phẩm nào, gacha bốc lại được (OG_P trong gachaCore). kit:1: chỉ có hình CatKit
+ V('v_postman','Mèo Bưu Tá',4,'orig',{c:'#e9b77a',c2:'#e9b77a',eye:'#4f8a3c',kit:1,og:1,t:'fast charmer'},[['suit','#2f7a4a',24],['collar','#f2c230']],'v_postman','Mũ xanh, túi thư đeo chéo vai. Ngõ nào cũng thuộc, nhà nào cũng biết tên.','chicken'),
+ V('v_fireman','Mèo Lính Cứu Hỏa',4,'orig',{c:'#9a9aa2',c2:'#9a9aa2',eye:'#d08a2a',kit:1,og:1,t:'sturdy swimmer'},[['suit','#2c2c34',24],['belt','#f2d04a',33]],'v_fireman','Mũ đỏ, áo chống cháy có sọc phản quang, xách bình chữa cháy nhỏ. Nghe chuông là chạy trước tiên.','tuna'),
+ V('v_pho','Mèo Đầu Bếp Phở',4,'orig',{c:'#f2e8d8',c2:'#f2e8d8',eye:'#7a5a3a',kit:1,og:1,t:'gentle chatty'},[['suit','#fafaf4',24],['collar','#c0392b']],'v_pho','Mũ trắng, tạp dề nâu, khăn vắt vai. Dậy từ bốn giờ sáng để ninh nồi nước dùng.','chicken'),
+ V('v_baker','Mèo Thợ Làm Bánh',4,'orig',{c:'#f0d39a',c2:'#f0d39a',eye:'#5a8ac0',kit:1,og:1,t:'loyal collector'},[['suit','#f5ecd8',24]],'v_baker','Mũ nồi trắng dính bột, tạp dề kem, ôm ổ bánh mì vừa ra lò.','pate'),
+ V('v_painter','Mèo Họa Sĩ',4,'orig',{c:'#3a3640',c2:'#3a3640',eye:'#e0b43a',kit:1,og:1,t:'smart birdwatch'},[['suit','#4a78b8',24]],'v_painter','Mũ nồi đỏ, áo thợ vẽ lấm tấm sơn, tay cầm bảng màu và cây cọ.','salmon'),
+ V('v_fisher','Mèo Ngư Dân',4,'orig',{c:'#b07a4a',c2:'#b07a4a',eye:'#3a7a8a',kit:1,og:1,t:'swimmer naturekid'},[['strawhat'],['suit','#6a4a30',24]],'v_fisher','Nón lá, áo bà ba nâu, vác cần câu tre và giỏ cá. Dậy trước cả con gà.','tuna'),
+ V('v_vet','Mèo Bác Sĩ Thú Y',4,'orig',{c:'#e4e6ea',c2:'#e4e6ea',eye:'#3a8ad0',kit:1,og:1,t:'gentle smart'},[['suit','#ffffff',24],['collar','#4aa8c8']],'v_vet','Áo blouse trắng, ống nghe xanh quanh cổ. Khám cho cả đàn xong mới chịu đi ăn.','pate'),
+ V('v_librarian','Mèo Thủ Thư',4,'orig',{c:'#8f98a8',c2:'#8f98a8',eye:'#c8a040',kit:1,og:1,t:'smart nightowl'},[['glasses','#5a4030'],['suit','#9a4a3a',24]],'v_librarian','Kính tròn, áo len nâu gạch, kẹp nách một chồng sách. Suỵt, thư viện cần yên lặng.','kibble'),
+ V('v_milktea','Mèo Phù Thủy Trà Sữa',5,'orig',{c:'#d9b48a',c2:'#d9b48a',eye:'#8a4ac0',kit:1,og:1,t:'lucky chatty'},[['hood','#6a3a8a'],['suit','#4a2a6a',24]],'v_milktea','Mũ phù thủy tím, đũa phép là một ống hút to, ly trà sữa trân châu bay lơ lửng bên cạnh. Vẫy đũa là trân châu rơi lộp bộp.','churu'),
+ V('v_lantern','Mèo Thần Đèn Lồng',5,'orig',{c:'#d9783a',c2:'#d9783a',eye:'#f2c230',kit:1,og:1,t:'nightowl loyal'},[['suit','#c0392b',24],['collar','#f2c230']],'v_lantern','Áo đỏ thêu chỉ vàng, khăn đóng, tay xách đèn lồng đỏ. Trời tối tới đâu, đèn sáng tới đó.','salmon'),
+ V('v_dragon','Mèo Rồng Mây',5,'orig',{c:'#eef2f0',c2:'#eef2f0',eye:'#2ab0a0',kit:1,og:1,t:'fast naturekid'},[['suit','#3ab0a0',24]],'v_dragon','Sừng nhỏ màu ngọc, vảy xanh ngọc dọc lưng, râu rồng bay bay. Đi tới đâu mây theo tới đó.','tuna'),
 ];
-const GROUPS=[['breed','Giống thật'],['anime','Anime'],['film','Phim'],['meme','Meme & Đặc biệt'],['esport','Esports'],['game','Game'],['cute','Dễ thương']];   // ba chủ đề sau thêm cùng gói 17 mèo ngày 2026-11-11
+const GROUPS=[['breed','Giống thật'],['anime','Anime'],['film','Phim'],['meme','Meme & Đặc biệt'],['esport','Esports'],['game','Game'],['cute','Dễ thương'],['orig','Nghề và phép thuật']];   // orig: mèo trang phục tự sáng tác, gacha ra được   // ba chủ đề sau thêm cùng gói 17 mèo ngày 2026-11-11
 // tên bộ anime, phim của mèo trang phục (trường src), hiện sau chủ đề: "Anime / Naruto". Nhóm Meme & Đặc biệt không có bộ gốc nên để trống.
 const SRC={v_naruto:'Naruto',v_luffy:'One Piece',v_goku:'Dragon Ball',v_tanjiro:'Thanh Gươm Diệt Quỷ',v_nezuko:'Thanh Gươm Diệt Quỷ',v_thunder:'Thanh Gươm Diệt Quỷ',
   v_gojo:'Chú Thuật Hồi Chiến',v_itadori:'Chú Thuật Hồi Chiến',v_anya:'Gia Đình Điệp Viên',v_frieren:'Frieren: Pháp Sư Tiễn Táng',v_levi:'Đại Chiến Titan',v_pika:'Pokémon',
@@ -188,6 +200,10 @@ const SRC={v_naruto:'Naruto',v_luffy:'One Piece',v_goku:'Dragon Ball',v_tanjiro:
 VARIANTS.forEach(v=>{if(SRC[v.id])v.src=SRC[v.id]});
 // chữ chủ đề của mèo trang phục: "Anime / Naruto"; giống thật trả chuỗi rỗng
 const themeOf=sp=>{const g=GROUPS.find(g=>g[0]===sp.g);return g?g[1]+(sp.src?' / '+sp.src:''):''};
+/* Mèo nhân vật (anime, phim) đang khóa: gacha không ra, Sưu tập hiện ???. Mèo trang phục tự sáng tác (og:1) thì mở: gacha ra được (OG_P), hiện như giống thật.
+   OGS: danh sách mèo og; spLock(id hoặc loài): đúng khi là mèo trang phục đang khóa. */
+const OG_P=.3,OGS=VARIANTS.filter(v=>v.og);
+const spLock=s=>{if(typeof s==='string')s=VARIANTS.find(v=>v.id===s);return !!s&&!s.og&&VARIANTS.includes(s)};
 
 /* ============ TRAIT ============ */
 // k: g = có lợi, b = bất lợi, x = độc quyền biến thể
@@ -265,6 +281,18 @@ const TRAITS={
  v_pip:{n:'Nghịch Ngợm Không Ngừng',k:'x',d:'+20% cơ hội có chiến lợi phẩm. Cùng phòng có Mèo Pusheen hoặc Mèo Stormy: +10 độ vui.',e:{loot:.2,pal:{ids:['v_pusheen','v_stormy'],happy:10}}},
  v_toulouse:{n:'Họa Sĩ Nhí',k:'x',d:'+20% cơ hội có chiến lợi phẩm. Cùng phòng có Mèo Marie hoặc Mèo Berlioz: +10 độ vui.',e:{loot:.2,pal:{ids:['v_marie','v_berlioz'],happy:10}}},
  v_berlioz:{n:'Nghệ Sĩ Nhí',k:'x',d:'+20% cơ hội có chiến lợi phẩm. Cùng phòng có Mèo Marie hoặc Mèo Toulouse: +10 độ vui.',e:{loot:.2,pal:{ids:['v_marie','v_toulouse'],happy:10}}},
+ // mèo trang phục tự sáng tác (nhóm orig)
+ v_postman:{n:'Thư hỏa tốc',k:'x',d:'Viễn chinh nhanh hơn 20%, +10% xu ở điểm đông người.',e:{speed:.2,crowd:.1}},
+ v_fireman:{n:'Không ngại khói lửa',k:'x',d:'Viễn chinh tốn ít hơn 30% năng lượng, +15% xu ở điểm gần nước.',e:{cost:.7,water:.15}},
+ v_pho:{n:'Nồi nước dùng',k:'x',d:'Mèo khác cùng phòng +6 độ vui. Bé đói chậm hơn 20%.',e:{aura:6,hunger:.8}},
+ v_baker:{n:'Mẻ bánh sớm',k:'x',d:'Vuốt ve được thêm 2 xu, +20% cơ hội có chiến lợi phẩm.',e:{pet:2,loot:.2}},
+ v_painter:{n:'Phố nghệ sĩ',k:'x',d:'+15% xu ở điểm đông người, +8 độ vui.',e:{crowd:.15,self:8}},
+ v_fisher:{n:'Mẻ lưới đầy',k:'x',d:'+30% xu ở điểm gần nước, +15% cơ hội có chiến lợi phẩm.',e:{water:.3,loot:.15}},
+ v_vet:{n:'Tay chữa lành',k:'x',d:'Mèo khác cùng phòng +5 độ vui. Bé hồi năng lượng nhanh hơn 20%.',e:{aura:5,regen:1.2}},
+ v_librarian:{n:'Mọt sách',k:'x',d:'+50% kinh nghiệm từ viễn chinh, +10% xu nếu xuất phát ban đêm.',e:{xp:1.5,night:.1}},
+ v_milktea:{n:'Bùa trân châu',k:'x',d:'+15% xu, +10% cơ hội nhặt vé. Cùng phòng có Mèo Thợ Làm Bánh hoặc Mèo Đầu Bếp Phở: +10 độ vui.',e:{coin:.15,ticket:.1,pal:{ids:['v_baker','v_pho'],happy:10}}},
+ v_lantern:{n:'Đèn soi lối về',k:'x',d:'+35% xu nếu xuất phát ban đêm, +10% xu. Mèo khác cùng phòng +5 độ vui.',e:{night:.35,coin:.1,aura:5}},
+ v_dragon:{n:'Cưỡi mây vờn gió',k:'x',d:'Viễn chinh nhanh hơn 25%, tốn ít hơn 20% năng lượng, +20% xu ở điểm thiên nhiên.',e:{speed:.25,cost:.8,nature:.2}},
  v_itadori:{n:'Thể lực phi thường',k:'x',d:'Viễn chinh nhanh hơn 20%, +10% xu. Cùng phòng có Mèo Gojo thì +10 độ vui.',e:{speed:.2,coin:.1,pal:{ids:['v_gojo'],happy:10}}},
  v_phineas:{n:'Hôm nay mình làm gì nhỉ?',k:'x',d:'+50% kinh nghiệm từ viễn chinh, +10% xu.',e:{xp:1.5,coin:.1}},
  v_ferb:{n:'Ít nói, làm nhiều',k:'x',d:'Viễn chinh nhanh hơn 20% và tốn ít hơn 15% năng lượng.',e:{speed:.2,cost:.85}},
@@ -404,6 +432,10 @@ const COATS={
  psUnicorn:{n:'Pusheen Kỳ Lân',c:'#a9a39f',eye:'#292929',aura:'#f5d9e6',cos:[['aura','#f5d9e6']],u:1,rw:.12,form:1,tr:'f_psunicorn'},
  mrParis:{n:'Công Chúa Vũ Hội Paris',c:'#fffaf8',eye:'#65aee4',aura:'#f5b8d1',cos:[['aura','#f5b8d1']],u:1,rw:.12,form:1,tr:'f_mrparis'},
  chiExplorer:{n:'Chi Thám Hiểm',c:'#f5f5ed',eye:'#292c2f',aura:'#9ec8a2',cos:[['aura','#9ec8a2']],u:1,rw:.12,form:1,tr:'f_chiexplorer'},
+ // trang phục hiếm của ba bé 5★ tự sáng tác (hình do module js/cats/v_<id>.js vẽ, phân biệt bằng s.ct)
+ mtMatcha:{n:'Đại Pháp Sư Matcha',c:'#d9b48a',eye:'#3f9a5a',aura:'#8fd07a',cos:[['aura','#8fd07a']],u:1,rw:.12,form:1,tr:'f_mtmatcha'},
+ lnStar:{n:'Đèn Ông Sao Trung Thu',c:'#d9783a',eye:'#f2c230',aura:'#ffd24a',cos:[['aura','#ffd24a']],u:1,rw:.12,form:1,tr:'f_lnstar'},
+ dgGold:{n:'Kim Long Bình Minh',c:'#fff4dc',eye:'#e0902a',aura:'#ffc04a',cos:[['aura','#ffc04a']],u:1,rw:.12,form:1,tr:'f_dggold'},
  itSukuna:{n:'Sukuna chiếm xác',c:CRM,eye:'#e0283a',aura:'#8a1020',cos:[['haircap','#f08aa0',10,1],['suit','#2a2d44',24,1],['collar','#c0392b'],['aura','#8a1020']],u:1,rw:.12,form:1,tr:'f_sukuna'},
  gjSix:{n:'Lục Nhãn giác ngộ',c:'#e9e4ef',eye:'#38b6ff',gem:1,lash:1,aura:'#b98bff',cos:[['spikes','#fafbff'],['suit','#1f1d2b',24,1],['collar','#7a5ae0'],['orb','#a45cff'],['aura','#b98bff']],u:1,rw:.12,form:1,tr:'f_six'},
  hpSeeker:{n:'Tầm thủ Gryffindor',c:CRM,eye:eG,aura:'#ffd24a',cos:[['cape','#8a1f2a'],['wand'],['haircap','#3a3448',12,1],['scar','bolt'],['glasses','#3a3448'],['suit','#c0303a'],['scarf','#f2c230','#b8323a'],['snitch'],['aura','#ffd24a']],u:1,rw:.12,form:1,tr:'f_seeker'},
@@ -477,10 +509,11 @@ const BREED_COATS={
 const FORMS={v_goku:'gkBase gkGod',v_naruto:'nrBase nrKurama nrHokage'};
 // tám mèo trang phục 5★ còn lại: trang phục thường (lấy đúng ngoại hình gốc) + một trang phục hiếm
 const FORM0={v_tanjiro:'tjKagura',v_itadori:'itSukuna',v_thunder:'ztGod',v_gojo:'gjSix',v_harry:'hpSeeker',v_vader:'vdWhite',v_nyan:'nyTac',v_maneki:'mkGold',v_astro:'asOrange',v_royal:'ryPurple',
-  v_fushiguro:'fgSukuna',v_faker:'fkWhite2026 fkAhriHall',v_oner:'onLeeSin',v_keria:'krBard',v_hackclaw:'hcInky',v_hellokitty:'hkStrawberry',v_kuromi:'krmDarkMoon',v_pusheen:'psUnicorn',v_marie:'mrParis',v_chi:'chiExplorer'};   // Faker có hai trang phục hiếm, mỗi bộ khoảng 5%
+  v_fushiguro:'fgSukuna',v_faker:'fkWhite2026 fkAhriHall',v_oner:'onLeeSin',v_keria:'krBard',v_hackclaw:'hcInky',v_hellokitty:'hkStrawberry',v_kuromi:'krmDarkMoon',v_pusheen:'psUnicorn',v_marie:'mrParis',v_chi:'chiExplorer',v_milktea:'mtMatcha',v_lantern:'lnStar',v_dragon:'dgGold'};   // Faker có hai trang phục hiếm, mỗi bộ khoảng 5%
 Object.keys(FORM0).forEach(id=>{const v=VARIANTS.find(x=>x.id===id);COATS[id+'_0']={n:'Trang phục thường',c:v.c,c2:v.c2,c3:v.c3,pat:v.pat,eye:v.eye};FORMS[id]=id+'_0 '+FORM0[id];v.noRare=1});
 // tên riêng cho trang phục thường của các bé thêm ngày 2026-11-11
 Object.entries({v_fushiguro:'Đồng phục chú thuật',v_faker:'T1 đỏ',v_oner:'Áo thi đấu T1 đỏ',v_keria:'Áo thi đấu T1 đỏ',v_hackclaw:'Trinh sát chiến thuật',v_hellokitty:'Nơ đỏ',v_kuromi:'Tiểu ác ma',v_pusheen:'Pusheen cổ điển',v_marie:'Tiểu thư Paris',v_chi:'Chi cổ điển'}).forEach(([id,n])=>{COATS[id+'_0'].n=n});
+Object.entries({v_milktea:'Trà sữa trân châu',v_lantern:'Đèn lồng đỏ',v_dragon:'Rồng mây ngọc bích'}).forEach(([id,n])=>{COATS[id+'_0'].n=n});
 VARIANTS.forEach(v=>{if(FORMS[v.id])v.coats=FORMS[v.id].split(' ')});
 BREEDS.forEach(b=>{b.coats=BREED_COATS[b.id].split(' ');if(SHORT_LEGS.includes(b.id))b.short=1;if(HAIRLESS.includes(b.id)){b.hl=1;b.noRare=1}if(b.id==='lykoi'||b.r===5)b.noRare=1}); // màu hiếm chỉ dành cho giống từ 4★ trở xuống; 5★ có "trang phục hiếm" riêng
 
@@ -526,6 +559,9 @@ Object.assign(TRAITS,{
  f_psunicorn:{n:'Pusheen Kỳ Lân',k:'x',d:'Trang phục hiếm của Pusheen: đồ kỳ lân trắng kem, sừng vàng, bờm cầu vồng. +20% xu mọi chuyến viễn chinh.',e:{coin:.2}},
  f_mrparis:{n:'Công Chúa Vũ Hội Paris',k:'x',d:'Trang phục hiếm của Marie: váy dạ hội hồng, vương miện bạc, vòng ngọc trai. +20% xu mọi chuyến viễn chinh.',e:{coin:.2}},
  f_chiexplorer:{n:'Chi Thám Hiểm',k:'x',d:'Trang phục hiếm của Chi: mũ thám hiểm, balo có hình cá, kính viễn vọng. +20% xu mọi chuyến viễn chinh.',e:{coin:.2}},
+ f_mtmatcha:{n:'Đại Pháp Sư Matcha',k:'x',d:'Trang phục hiếm của Phù Thủy Trà Sữa: mũ và áo choàng xanh matcha, ly matcha phủ kem. +20% xu mọi chuyến viễn chinh.',e:{coin:.2}},
+ f_lnstar:{n:'Đèn Ông Sao Trung Thu',k:'x',d:'Trang phục hiếm của Thần Đèn Lồng: áo vàng cam, đèn ông sao năm cánh. +20% xu mọi chuyến viễn chinh.',e:{coin:.2}},
+ f_dggold:{n:'Kim Long Bình Minh',k:'x',d:'Trang phục hiếm của Rồng Mây: vảy vàng kim, sừng ngọc trai, mây hồng cam. +20% xu mọi chuyến viễn chinh.',e:{coin:.2}},
  f_kagura:{n:'Điệu múa Hỏa Thần',k:'x',d:'Trang phục hiếm của Tanjiro: lưỡi kiếm rực lửa. +20% xu mọi chuyến viễn chinh.',e:{coin:.2}},
  f_sukuna:{n:'Vua Nguyền Rủa',k:'x',d:'Trang phục hiếm của Itadori: bị Sukuna chiếm xác. +25% xu ban đêm, nhưng mèo khác cùng phòng −5 độ vui.',e:{night:.25,aura:-5}},
  f_zt:{n:'Hỏa Lôi Thần',k:'x',d:'Trang phục hiếm của Zenitsu. Viễn chinh nhanh hơn 20%.',e:{speed:.2}},
@@ -661,6 +697,10 @@ const QUOTE={v_fushiguro:'Thập Chủng Ảnh Pháp Thuật… Nue!',v_faker:'A
  v_goku:'Chào! Tớ là Goku! Nhà mình còn gì ăn không?',v_naruto:'Tớ sẽ trở thành Hokage, dattebayo!',v_thunder:'Zzz… Thần tốc… nhất thức…',v_tanjiro:'Hơi thở toàn tập trung! Thức thứ mười: Sinh Sinh Lưu Chuyển!',v_itadori:'Tớ sẽ ăn hết mấy ngón tay đó. Còn hạt thì để sau.',v_gojo:'Yên tâm đi. Vì ta là mạnh nhất mà.',v_harry:'Tôi long trọng thề rằng tôi sắp làm đổ cốc nước.',v_vader:'Hãy gia nhập mặt tối. Ở đây có pate.',
  v_nyan:'Nya nya nya nya nya nya nya~',v_maneki:'Vẫy một cái, tiền vô như nước.',v_astro:'Một bước nhỏ của mèo, một cú nhảy dài của loài mèo.',v_royal:'Ngươi được phép gãi cằm ta.',
  khaomanee:'Một mắt nhìn trời xanh, một mắt nhìn vàng ròng.',lykoi:'Awoooo… à nhầm, meo.',savannah:'Hai mét à? Nhảy khởi động thôi.',sokoke:'Rừng dạy ta đi không một tiếng động.',suphalak:'Hiếm như đồng đỏ, quý hơn vàng.'};
+Object.assign(QUOTE,{v_postman:'Thư của bạn đây. Ký nhận bằng một cái vuốt nhé.',v_fireman:'Mùi khét ở đâu? À, cá nướng thôi.',v_pho:'Nước dùng ninh từ bốn giờ. Đừng hỏi tớ ăn vụng mấy miếng.',
+ v_baker:'Bánh vừa ra lò. Ai chạm vào thì chia tớ phần giòn.',v_painter:'Ngồi yên nào. Đuôi cậu lọt khỏi tranh rồi.',v_fisher:'Cá to thế này, tớ ăn trước rồi mới kể.',
+ v_vet:'Há miệng ra nào. Răng đẹp đấy, giờ cho tớ ăn.',v_librarian:'Suỵt. Cuốn này tớ đang nằm, cậu đọc cuốn khác đi.',
+ v_milktea:'Thêm trân châu, bớt đá. Phép này tớ thuộc lòng.',v_lantern:'Trời tối rồi à? Đi theo đèn của tớ, đừng giẫm đuôi.',v_dragon:'Mây hôm nay mềm lắm. Ngủ một giấc rồi bay tiếp.'});
 BREEDS.concat(VARIANTS).forEach(s=>{if(QUOTE[s.id])s.q=QUOTE[s.id]});
 // giống hay ngủ, lười (trừ giống thích tắm nắng) thì hay có thuộc tính Thích ở trong nhà
 BREEDS.forEach(b=>{if(/\b(sleeper|lazy)\b/.test(b.t||'')&&!/\bsunbath\b/.test(b.t||''))b.t+=' homebody'});

@@ -42,7 +42,9 @@ const DRINK=Object.fromEntries(DRINKS.map(w=>[w.id,w]));
    Loại nước theo bậc sao (bé càng hiếm càng kén), chọn trong bậc bằng mã băm của id nên cố định qua các lần chạy; DRINK_FIX ghi đè tay.
    Uống đúng loại: thêm DRINK_FAV.hp độ vui và DRINK_FAV.cf thoải mái mỗi lần uống (js/meal.js, mealGain). Lượng nước nhận được không đổi. */
 const DRINK_TIER={1:['w_plain','w_mineral'],2:['w_plain','w_mineral'],3:['w_mineral','w_pure'],4:['w_pure','w_electro','w_nutri'],5:['w_electro','w_nutri','w_special']};
-const DRINK_FIX={muop:'w_plain',vang:'w_mineral',trang:'w_plain',venxam:'w_plain'};   // ba mèo khởi đầu và Xoài: nước rẻ, có ngay từ đầu
+const DRINK_FIX={muop:'w_plain',vang:'w_mineral',trang:'w_plain',venxam:'w_plain',   // ba mèo khởi đầu và Xoài: nước rẻ, có ngay từ đầu
+  v_postman:'w_pure',v_fireman:'w_electro',v_pho:'w_nutri',v_baker:'w_pure',v_painter:'w_electro',v_fisher:'w_pure',v_vet:'w_nutri',v_librarian:'w_pure',   // mèo trang phục tự sáng tác
+  v_milktea:'w_special',v_lantern:'w_nutri',v_dragon:'w_electro'};
 const DRINK_FAV={hp:6,cf:3};
 BREEDS.concat(VARIANTS).forEach(s=>{if(s.drink&&DRINK[s.drink])return;const L=DRINK_TIER[s.r]||DRINK_TIER[1];let h=0;for(const ch of s.id)h=(h*31+ch.charCodeAt(0))>>>0;s.drink=DRINK_FIX[s.id]||L[h%L.length]});
 const favDrink=c=>{const s=c&&typeof SP!=='undefined'&&SP[c.sp];return s&&s.drink||null};

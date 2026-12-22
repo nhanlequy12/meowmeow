@@ -42,8 +42,8 @@ PANEL.album=function(){
     sr[r.id]?'<div class="ucard alb-c" tabindex="0" data-tip="Gặp lần đầu ở '+esc(SP[sr[r.id]].n)+'">'+im(sr[r.id]+'~'+r.id)+'<b style="color:'+scol(4)+'">'+r.n+'</b>'+starsOf(4,1)+'<span class="u-cap">Gặp ở '+SP[sr[r.id]].n+'</span>'+uChip(TRAITS[r.tr].n,'rw',TRAITS[r.tr].d)+'</div>'
              :'<div class="ucard alb-c is-off"><div class="alb-im alb-q" aria-hidden="true">?</div><b>???</b>'+starsOf(4)+'</div>').join('')+'</div></div>';
   const ax=typeof cpaAlbum==='function'?cpaAlbum(of(albumG)):null,all=ax&&ax.list?ax.list:of(albumG).slice().sort((a,b)=>a.r-b.r);
-  return '<div class="tp alb-tp">'+head+(ax?ax.bar:'')+'<div class="tp-note">'+(albumG==='breed'?'Chạm vào một giống đã gặp để xem các màu lông của giống đó.':'Mèo trang phục chưa mở.')+'</div><div class="tp-grid alb-grid">'+all.map(s=>
-    VARIANTS.some(v=>v.id===s.id)?'<div class="ucard alb-c is-off variant-locked" tabindex="0" aria-label="Chưa mở" data-tip="Bé này chưa mở.">'+im(s.id)+'<b>???</b>'+starsOf(s.r)+'</div>':
+  return '<div class="tp alb-tp">'+head+(ax?ax.bar:'')+'<div class="tp-note">'+(albumG==='breed'?'Chạm vào một giống đã gặp để xem các màu lông của giống đó.':albumG==='orig'?'Các bé này có trong gacha. Chạm vào bé đã gặp để xem trang phục.':'Mèo trang phục chưa mở.')+'</div><div class="tp-grid alb-grid">'+all.map(s=>
+    spLock(s)?'<div class="ucard alb-c is-off variant-locked" tabindex="0" aria-label="Chưa mở" data-tip="Bé này chưa mở.">'+im(s.id)+'<b>???</b>'+starsOf(s.r)+'</div>':
     S.seen[s.id]?'<div class="ucard alb-c is-tap" role="button" tabindex="0" data-tip="'+esc(s.d+(s.xt?' '+TRAITS[s.xt].n+': '+TRAITS[s.xt].d:''))+'" onclick="openBreed(\''+s.id+'\')" onkeydown="if(event.target===this&&event.key===\'Enter\')openBreed(\''+s.id+'\')">'+im(s.id)+
       '<b style="color:'+scol(s.r)+'">'+s.n+'</b>'+starsOf(s.r)+(ax?ax.tag(s):'')+(s.coats?uChip((s.xt?'Trang phục':'Màu')+' <span class="u-num">'+nCoat(s)+'/'+s.coats.length+'</span>',nCoat(s)>=s.coats.length?'ok':''):'')+
       (s.r===5?uBtn('Xem màn xuất hiện','event.stopPropagation();replayIntro(\''+s.id+'\')','t',{cls:'alb-rp'}):'')+'</div>'

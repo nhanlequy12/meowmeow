@@ -440,7 +440,8 @@ function gachaCore(opt){
     const sp=pick(BREEDS.filter(b=>!b.noRare)),rc=typeof opt.rare==='string'?opt.rare:pick(RARES).id;
     star=4;c=newCat(sp,4,rc);c.isNew=!(S.seenRare||{})[rc];
   }else{
-    const sp=pick(BREEDS.filter(b=>b.r===star));
+    // bậc có mèo trang phục tự sáng tác (og): OG_P ra mèo og của bậc đó, còn lại giống thật. Mèo nhân vật (không og) vẫn khóa.
+    const og=OGS.filter(v=>v.r===star),sp=og.length&&Math.random()<OG_P?pick(og):pick(BREEDS.filter(b=>b.r===star));
     c=newCat(sp,star);c.isNew=!S.seen[sp.id]||(sp.coats&&!(S.seenCoat||{})[lk0(c)]);
   }
   if(star>=4)S.pity=0;

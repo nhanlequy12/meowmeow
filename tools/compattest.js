@@ -136,8 +136,8 @@ ok('Bốn mức có tên và biểu tượng riêng',[2,1,0,-1].every(l=>T.CP_LV
   const r=CP.spRoom(sw.id,'pool');ok('Giống hay có Thích nước × Hồ bơi: Hợp (maybe), không lên Rất hợp',r.lv===1&&r.maybe===true&&/hay có/.test(r.tip),sw.n+': '+r.tip);
   ok('Giống hay có Tắm nắng: Hợp (maybe) ở phòng ngoài trời, Bình thường trong nhà',OUT.every(o=>CP.spRoom(sb.id,o).lv===1)&&IN.every(o=>CP.spRoom(sb.id,o).lv===0),sb.n);
   const all=Object.keys(SP);
-  ok('Cả 150 loài đều có đúng món Rất hợp là món khoái khẩu của loài',all.length===150&&all.every(id=>CP.spFood(id,SP[id].fav).lv===2&&FOODS.every(f=>f.id===SP[id].fav||CP.spFood(id,f.id).lv<2)));
-  ok('spInfo chạy cho cả 150 loài, có ít nhất một món',all.every(id=>{const x=CP.spInfo(id);return x.foods.length>=1&&Array.isArray(x.rooms)&&Array.isArray(x.likes)}));
+  ok('Cả '+all.length+' loài đều có đúng món Rất hợp là món khoái khẩu của loài',all.length===BREEDS.length+T.VARIANTS.length&&all.every(id=>CP.spFood(id,SP[id].fav).lv===2&&FOODS.every(f=>f.id===SP[id].fav||CP.spFood(id,f.id).lv<2)));
+  ok('spInfo chạy cho mọi loài, có ít nhất một món',all.every(id=>{const x=CP.spInfo(id);return x.foods.length>=1&&Array.isArray(x.rooms)&&Array.isArray(x.likes)}));
   const st=[['muop','s_muop'],['vang','s_vang'],['trang','s_trang']].map(x=>CP.spInfo(x[0],{traits:[x[1]],exact:1}));
   ok('Ba mèo khởi đầu: mỗi bé đúng một món Rất hợp; Mèo trắng hợp Tầng hầm (thưởng xu đêm)',st.every(x=>x.foods.filter(f=>f.lv===2).length===1)&&st[2].rooms.some(r=>r.rid==='basement'&&r.lv===1)&&st[0].rooms.length===0,st.map(x=>x.rooms.map(r=>r.rid).join('/')||'-').join(' | '));
   item('box','living');cat('muop',[],'living');
@@ -190,10 +190,10 @@ ok('Bốn mức có tên và biểu tượng riêng',[2,1,0,-1].every(l=>T.CP_LV
 }
 // 16. nước khoái khẩu theo loài
 {const S=reset(2);const all=Object.values(SP);
-  ok('Cả 150 loài đều có đúng một nước khoái khẩu có thật',all.length===150&&all.every(s=>T.DRINK[s.drink]));
+  ok('Cả '+all.length+' loài đều có đúng một nước khoái khẩu có thật',all.length===BREEDS.length+T.VARIANTS.length&&all.every(s=>T.DRINK[s.drink]));
   ok('Ba mèo khởi đầu và Xoài: nước rẻ ghi tay (DRINK_FIX)',Object.entries(T.DRINK_FIX).every(([k,v])=>SP[k].drink===v));
   ok('Bé 1★, 2★ chỉ thích nước lọc hoặc khoáng; 5★ thích nước đắt',all.filter(s=>s.r<=2).every(s=>['w_plain','w_mineral'].includes(s.drink))&&all.filter(s=>s.r===5).every(s=>['w_electro','w_nutri','w_special'].includes(s.drink)));
-  ok('spDrink: đúng nước khoái khẩu là Rất hợp, nước khác Bình thường (150 loài)',all.every(s=>DRINKS.every(d=>CP.spDrink(s.id,d.id).lv===(d.id===s.drink?2:0))));
+  ok('spDrink: đúng nước khoái khẩu là Rất hợp, nước khác Bình thường',all.every(s=>DRINKS.every(d=>CP.spDrink(s.id,d.id).lv===(d.id===s.drink?2:0))));
   ok('spInfo có danh sách nước, đúng một nước',all.every(s=>{const x=CP.spInfo(s.id);return x.drinks.length===1&&x.drinks[0].id===s.drink}));
   const a=cat('muop',[],'living'),wb=Object.values(T.FURN).find(f=>f.water),b=wb&&item(wb.id,'living');
   if(b){a.hp=50;a.cf=50;const r1=T.mealGain(a,b,'w','w_plain',1);const hp1=a.hp,cf1=a.cf;a.hp=50;a.cf=50;const r2=T.mealGain(a,b,'w','w_mineral',1);

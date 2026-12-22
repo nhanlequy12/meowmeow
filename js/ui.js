@@ -1784,7 +1784,7 @@ const PANEL={
 // xem một giống hoặc một mèo trang phục trong Sưu tập: các màu lông (giống thật) hoặc các trang phục (mèo trang phục).
 // Mèo trang phục không có trang phục hiếm thì chỉ có một ô là trang phục thường
 function openBreed(id){
-  if(VARIANTS.some(v=>v.id===id))return;
+  if(spLock(id))return;
   const b=SP[id],sc=S.seenCoat||{},th=themeOf(b),d=b.d+(b.short?' Giống chân ngắn.':'');
   const cell=(key,seen,name,note)=>'<div class="ucard br-c'+(seen?'':' is-off unk')+'">'+catTag(key,2)+'<b>'+name+'</b>'+(note?'<span class="u-cap">'+note+'</span>':'')+'</div>';
   const cells=b.coats?b.coats.map(k=>{const ct=COATS[k],seen=sc[id+'~'+k];

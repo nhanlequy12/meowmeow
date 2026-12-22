@@ -238,7 +238,8 @@ const TUT_TEXT={
         'Màu sao: 1 trắng, 2 xanh lục, 3 xanh biển, 4 tím, 5 vàng lấp lánh. Màu lông hiếm, mắt quý hiếm và trang phục hiếm có sao 7 màu.',
         'Bảo hiểm: 9 lượt liền chưa ra 4★ thì lượt thứ 10 chắc chắn từ 4★ trở lên (có khi là 5★, khoảng 1 trên 6).',
         'Bảo hiểm 5★: 39 lượt liền chưa ra 5★ thì lượt thứ 40 chắc chắn 5★. Ra 5★ thì đếm lại từ đầu. Tab Gacha luôn ghi còn bao nhiêu lượt.',
-        'Gacha ra giống mèo thật, kể cả màu lông hiếm và mắt quý hiếm. Mèo trang phục trong Sưu tập còn khóa, chưa quay được.',
+        'Gacha ra giống mèo thật, kể cả màu lông hiếm và mắt quý hiếm, và các bé nhóm Nghề và phép thuật: ở bậc 4★ và 5★, cứ 10 bé thì khoảng 3 bé thuộc nhóm này. Các mèo trang phục khác trong Sưu tập còn khóa, chưa quay được.',
+        'Nghề và phép thuật có 8 bé 4★ làm nghề (bưu tá, lính cứu hỏa, đầu bếp phở, thợ bánh, họa sĩ, ngư dân, bác sĩ thú y, thủ thư) và 3 bé 5★ có phép (Phù Thủy Trà Sữa, Thần Đèn Lồng, Rồng Mây). Bé 5★ nào cũng có một trang phục hiếm.',
         'Sao càng nhiều, xu viễn chinh càng cao: 5★ gấp 3,2 lần 1★.']},
       {id:'trait',ic:'✨',t:'Thuộc tính',p:[
         'Mỗi bé có số thuộc tính bằng số sao. Sao càng cao, càng dễ ra thuộc tính tốt.',
@@ -344,7 +345,7 @@ const TUT_TEXT={
         'Hết chỗ thì bé mới vào Phòng chờ (không giới hạn nhưng bị trừ 10 độ vui).',
         'Phóng sinh: nhận xu theo sao ('+[1,2,3,4,5].map(n=>n+'★ '+STAR[n].sell.toLocaleString('vi-VN')+' xu').join(', ')+'; bé 5★ thêm 1 vé). Bé 4★–5★ được hỏi lại lần hai. Luôn giữ lại ít nhất một bé.']},
       {id:'album',ic:'📖',t:'Sưu tập',p:[
-        'Ghi lại mọi giống và mèo trang phục bạn từng gặp, chia nhóm Giống thật, Anime, Phim, Meme & Đặc biệt, Esports, Game, Dễ thương, Màu hiếm.',
+        'Ghi lại mọi giống và mèo trang phục bạn từng gặp, chia nhóm Giống thật, Anime, Phim, Meme & Đặc biệt, Esports, Game, Dễ thương, Nghề và phép thuật, Màu hiếm.',
         'Chạm vào một giống đã gặp để xem các màu lông. Bé 5★ có nút xem lại màn xuất hiện.']},
       {id:'five',ic:'👑',t:'Mèo 5★ và trang phục hiếm',p:[
         'Mỗi bé 5★ có màn xuất hiện riêng khi mở hộp, hành động riêng trong phòng và trạng thái đặc biệt kéo dài 60 giây.',
