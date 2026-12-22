@@ -748,10 +748,11 @@ const THEMES={
   basement:{w:['#7c7775','#6c6765','#565250'],wp:'brick',f:['#6c6765','#5e5957'],fp:'check'},
   pool:{w:['#98b8c7','#7fa67a','#6f9a6c'],wp:'hedge',f:['#b0a38a','#9c8f78'],fp:'pool'},
   rooftop:{w:['#8a97b4','#737f9c','#687490'],wp:'city',f:['#888684','#777573'],fp:'tile'},
-  royal:{w:['#8a464e','#d9a83a','#6a343c'],wp:'royal',f:['#988662','#867452'],fp:'check'},
+  royal:{w:['#8a464e','#d9a83a','#6a343c'],wp:'royal',f:['#988662','#867452'],fp:'check',rug:'#8a3a44'},
 };
-function drawBgRaw(g,rid){
-  const T=THEMES[rid]||THEMES.living,[w0,w1,w2]=T.w,[f0,f1]=T.f,W=WORLD_W,Y=WALL_Y,FH=VH-Y;
+// o: mẫu tường và sàn {w, f} của nhà bạn (js/friend.js); bỏ trống thì theo bản lưu và xem thử (wpTheme, js/wallpaper.js)
+function drawBgRaw(g,rid,o){
+  const T=wpTheme(rid,o),[w0,w1,w2]=T.w,[f0,f1]=T.f,W=WORLD_W,Y=WALL_Y,FH=VH-Y;
   const F=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   F(0,0,W,Y,w0);
   switch(T.wp){
@@ -768,6 +769,7 @@ function drawBgRaw(g,rid){
     case 'royal':for(let x=20;x<W;x+=80){F(x,0,10,Y,w1);F(x-2,0,14,5,w1);F(x-2,Y-9,14,5,w1)}for(let x=60;x<W;x+=80){F(x-12,20,24,30,'#7a3a42');F(x-3,30,6,10,w1)}break;
     case 'glass':for(let x=0;x<W;x+=30)F(x,0,2,Y,w1);F(0,30,W,2,w1);for(let x=10;x<W;x+=46){F(x,Y-30+(x%3)*4,10,30,w2);F(x+3,Y-38+(x%3)*4,4,10,'#8fb88a')}break;
     case 'city':F(40,14,30,6,'#dfe6e8');F(50,10,16,5,'#dfe6e8');F(300,22,36,6,'#dfe6e8');for(let i=0;i<12;i++){const h=20+(i*37)%40;F(i*42,Y-22-h,34,h+22,i%2?w1:w2);for(let y=Y-18-h;y<Y-26;y+=8)for(let x=i*42+4;x<i*42+30;x+=8)F(x,y,3,4,'#c9d6dc')}F(0,Y-24,W,3,'#d9d0c0');for(let x=4;x<W;x+=14)F(x,Y-24,2,24,'#d9d0c0');break;
+    default:{const A=WP_ART.w[T.wp];if(A)A(F,W,Y,w0,w1,w2)}break;   // hoa văn thêm sau (js/wp/*.js, docs/tasks/wp-01.md)
     case 'hedge':F(80,12,34,6,'#e2e8e6');F(92,8,16,5,'#e2e8e6');F(350,20,30,6,'#e2e8e6');F(0,Y-36,W,36,w1);for(let x=0;x<W;x+=22)F(x+3,Y-41,16,6,w1);for(let x=8;x<W;x+=34)F(x,Y-26+(x%3)*5,3,3,'#e09aa8');break;
   }
   F(0,Y-4,W,4,w2);
@@ -779,21 +781,23 @@ function drawBgRaw(g,rid){
     case 'dots':for(let y=Y+8,j=0;y<VH;y+=12,j++)for(let x=(j%2?10:0)+4;x<W;x+=20)F(x,y,2,2,f1);break;
     case 'grass':for(let i=0;i<90;i++)F((i*61)%W,Y+4+(i*29)%(FH-6),2,2,i%3?f1:'#a4c492');break;
     case 'tatami':for(let x=0;x<W;x+=60){F(x,Y,2,FH,'#6a7046');F(x+2,Y+FH/2,58,1,f1)}break;
+    default:{const A=WP_ART.f[T.fp];if(A)A(F,W,Y,FH,f0,f1)}break;
     case 'pool':F(0,Y+4,W,22,'#6f9fb8');for(let y=Y+8;y<Y+24;y+=6)for(let x=(y%12?6:16);x<W;x+=24)F(x,y,8,1,'#9cc4d6');F(0,Y+26,W,3,'#d9d0c0');for(let x=0;x<W;x+=24)F(x,Y+29,1,FH-29,f1);break;
   }
-  if(rid==='royal')F(0,Y+26,W,22,'#8a3a44');
+  if(T.rug)F(0,Y+26,W,22,T.rug);   // thảm đỏ của sàn hoàng gia
   const dm=(S.set&&S.set.dim)||0;if(dm>0)F(0,0,W,VH,'rgba(24,14,8,'+dm+')'); // độ tối nền chỉnh trong Cài đặt
 }
 // (2026-11-20) Nền tường và sàn không đổi giữa các khung: vẽ một lần vào canvas 1 điểm ảnh mỗi ô (480 × 170, thêm 32 ô mỗi chiều vì vài hoa văn vẽ lố ra ngoài thế giới; khoảng 0,4 MB) rồi phóng lên bằng drawImage
 // không làm mượt. Mọi hình chữ nhật của nền đều ở toạ độ nguyên nên với hệ số phóng nguyên ra đúng từng điểm ảnh như vẽ thẳng; hệ số không nguyên
 // (đang chạy hiệu ứng zoom) hoặc canvas bị xoay thì vẽ thẳng như cũ. Đệm theo phòng và độ tối nền; đổi chủ đề sáng tối không ảnh hưởng (màu nền ghi cứng).
 const BGC={};
-function drawBg(g,rid){
-  const m=g.getTransform();if(m.b||m.c||m.a!==m.d||m.a!==Math.round(m.a)){drawBgRaw(g,rid);return}
-  const key=(THEMES[rid]?rid:'living')+'|'+((S.set&&S.set.dim)||0);
+function drawBg(g,rid,o){
+  const m=g.getTransform();if(m.b||m.c||m.a!==m.d||m.a!==Math.round(m.a)){drawBgRaw(g,rid,o);return}
+  const t=wpTheme(rid,o),key=t.wid+'.'+t.fid+'|'+((S.set&&S.set.dim)||0);   // đệm theo mẫu tường, sàn chứ không theo phòng
   let cv=BGC[key];
-  if(!cv){for(const k in BGC)if(k.split('|')[0]===key.split('|')[0])delete BGC[k];   // chỉ giữ một độ tối cho mỗi phòng
-    cv=document.createElement("canvas");cv.width=WORLD_W+32;cv.height=VH+32;drawBgRaw(cv.getContext('2d'),rid);BGC[key]=cv}
+  if(!cv){for(const k in BGC)if(k.split('|')[0]===key.split('|')[0])delete BGC[k];   // chỉ giữ một độ tối cho mỗi cặp mẫu
+    const ks=Object.keys(BGC);if(ks.length>=12)delete BGC[ks[0]];                        // xem thử nhiều mẫu: giữ tối đa 12 nền (~5 MB)
+    cv=document.createElement("canvas");cv.width=WORLD_W+32;cv.height=VH+32;drawBgRaw(cv.getContext('2d'),rid,o);BGC[key]=cv}
   const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(cv,0,0);g.imageSmoothingEnabled=sm;
 }
 function drawItem(i){

@@ -173,7 +173,7 @@ function frPose(e,t){
 function frVar(i){try{if(i.broken)return 'broken';if(typeof meVar==='function')return meVar(i)||'';return typeof wxVar==='function'?wxVar(i)||'':''}catch(e){return ''}}
 function frDraw(cv,t){
   const g=cv.getContext('2d'),s=cv.width/WORLD_W,rid=FR.rid;g.imageSmoothingEnabled=false;g.setTransform(s,0,0,s,0,0);g.clearRect(0,0,WORLD_W,VH);
-  try{drawBg(g,rid)}catch(e){g.fillStyle='#b5a086';g.fillRect(0,0,WORLD_W,VH)}
+  try{drawBg(g,rid,(FR.home.wp&&FR.home.wp[rid])||{})}catch(e){g.fillStyle='#b5a086';g.fillRect(0,0,WORLD_W,VH)}
   const its=FR.home.items.filter(i=>i.room===rid&&FURN[i.fid]),item=i=>{const f=FURN[i.fid];let c;try{c=furnCv(i.fid,frVar(i),s)}catch(e){try{c=furnCv(i.fid,'',s)}catch(e2){return}}
     const x0=Math.round(i.x-f.w/2),y0=Math.round(i.y-f.h);if(i.flip){g.save();g.translate(x0+f.w,y0);g.scale(-1,1);g.drawImage(c,0,0,f.w,f.h);g.restore()}else g.drawImage(c,x0,y0,f.w,f.h)};
   its.filter(i=>FURN[i.fid].kind==='rug').forEach(item);its.filter(i=>FURN[i.fid].kind==='wall').forEach(item);

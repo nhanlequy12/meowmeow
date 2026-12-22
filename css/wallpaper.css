@@ -1,0 +1,20 @@
+/* Đổi tường và sàn (js/wallpaper-ui.js): mục Cửa hàng › Tường và sàn và thanh xem thử #wpbar trên khung phòng. Màu lấy từ token của ui-kit. */
+.wp-top{justify-content:space-between;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
+.wp-kind{flex:none}
+.wp-kind>button{min-height:44px;min-width:88px}
+.wp-rm{display:flex;align-items:center;gap:var(--sp-2)}
+.wp-rm select{min-height:40px;padding:0 var(--sp-2);border:2px solid var(--c-line);border-radius:var(--r-btn8,8px);background:var(--c-surface);color:var(--c-ink);font:inherit;font-size:var(--fs-14)}
+.wp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.wp-it{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);min-width:0}
+.wp-it .fn{font-size:var(--fs-14);font-weight:800;color:var(--c-ink);text-align:center;line-height:1.3}
+.wp-th{width:96px;max-width:100%;height:auto;aspect-ratio:96/80;object-fit:cover;image-rendering:pixelated;border:2px solid var(--c-line);border-radius:6px;display:block}
+.wp-pv{width:100%;height:auto;image-rendering:pixelated;border-radius:6px;display:block}
+.wp-det .urow{flex-wrap:wrap}
+
+#wpbar{display:none;position:absolute;left:10px;bottom:10px;z-index:3;align-items:center;gap:8px;max-width:calc(100% - 80px);flex-wrap:wrap;
+  background:var(--c-surface);border:3px solid var(--c-accent,#d96b8a);border-radius:14px;padding:4px 6px 4px 10px;box-shadow:0 4px 12px rgba(40,24,12,.25);text-align:left}
+#wpbar.on{display:flex}
+#wpbar .wp-bt{display:flex;flex-direction:column;min-width:0;line-height:1.25;font-size:var(--fs-14);color:var(--c-ink)}
+#wpbar .u-cap{font-size:var(--fs-12);color:var(--c-ink2)}
+#wpbar button{flex:none;min-height:40px}
+@media(orientation:landscape) and (max-height:520px){#wpbar{left:6px;bottom:6px;padding:2px 4px 2px 8px;gap:6px}#wpbar .u-cap{display:none}#wpbar button{min-height:36px}}

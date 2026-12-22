@@ -327,7 +327,7 @@ function wPath(g,k,x,y,w,h,p){
   else g.rect(x-p,y-p,w+2*p,h+2*p);
 }
 function wCloud(g,cx,cy,s,col){g.fillStyle=col;const R=(a,b,c,d)=>g.fillRect(Math.round(cx+a*s),Math.round(cy+b*s),Math.ceil(c*s),Math.ceil(d*s));R(-6,0,12,3);R(-4,-2,7,2);R(-1,-3,4,1);R(2,-1,3,1)}
-function drawWin(g,rid,W,k0){
+function drawWin(g,rid,W,k0,T){   // T: kiểu tường đang dùng (wpTheme, js/wallpaper.js): rèm và khung kính theo mẫu tường
   const [cx,y,w,h,k]=W,x=Math.round(cx-w/2),t=performance.now()/1000,o=wxNow(),hr=wxHour(wxClock()),fx=o.w.fx,se=o.season.id,sky=wSky(fx,hr),nt=sky.night,band=k==='band';
   const OL=[111,78,56],FR=[239,227,204],dark=c=>nt?wmix(c,[20,24,48],.55):c,sd=(i,j)=>{const s=Math.sin(i*127.1+j*311.7+k0*74.7)*43758.5453;return s-Math.floor(s)};
   if(!band){wPath(g,k,x,y,w,h,3);g.fillStyle=wrgb(OL);g.fill();wPath(g,k,x,y,w,h,2);g.fillStyle=wrgb(FR);g.fill()}
@@ -366,18 +366,18 @@ function drawWin(g,rid,W,k0){
   // phản chiếu trên kính
   if(!band){g.fillStyle='rgba(255,255,255,.16)';for(let i=0;i<h;i+=1)g.fillRect(Math.round(x+w*.12+i*.5),y+i,2,1)}
   g.restore();
-  if(band){const T=THEMES.greenhouse;g.fillStyle=T.w[1];for(let xx=0;xx<WORLD_W;xx+=30)g.fillRect(xx,y,2,h);g.fillRect(0,y+h,WORLD_W,2);return}
+  if(band){g.fillStyle=(T||THEMES.greenhouse).w[1];for(let xx=0;xx<WORLD_W;xx+=30)g.fillRect(xx,y,2,h);g.fillRect(0,y+h,WORLD_W,2);return}
   // song cửa, bậu cửa, rèm hai bên
   g.fillStyle=wrgb(FR);g.fillRect(Math.round(cx)-1,y,2,h);if(k!=='round')g.fillRect(x,Math.round(y+h*(k==='arch'?.58:.5))-1,w,2);else g.fillRect(x,Math.round(y+h/2)-1,w,2);
   if(k==='round')return;
   g.fillStyle=wrgb(OL);g.fillRect(x-6,y+h+3,w+12,4);g.fillStyle=wrgb(FR);g.fillRect(x-5,y+h+3,w+10,2);
-  const cu=WCUR[rid];if(!cu||w<34)return;
+  const cu=(T&&(T.cur||WCUR[T.wid]))||WCUR[rid];if(!cu||w<34)return;
   g.fillStyle=wrgb(OL);g.fillRect(x-11,y-6,w+22,2);
   [x-9,x+w+3].forEach((qx,j)=>{g.fillStyle=wrgb(wmix(cu,OL,.35));g.fillRect(qx-1,y-4,8,h+6);g.fillStyle=wrgb(cu);g.fillRect(qx,y-4,6,h+5);
     g.fillStyle=wrgb(wmix(cu,[255,255,255],.25));g.fillRect(qx+(j?1:3),y-4,1,h+5);g.fillStyle=wrgb(wmix(cu,OL,.25));g.fillRect(qx+(j?4:1),y-4,1,h+5);
     g.fillStyle=wrgb([217,170,80]);g.fillRect(qx-1,Math.round(y+h*.6),8,2)});
 }
-{const B0=drawBg;drawBg=function(g,rid){B0.apply(this,arguments);(ROOM_WIN[rid]||[]).forEach((W,i)=>drawWin(g,rid,W,i))}}
+{const B0=drawBg;drawBg=function(g,rid,o){B0.apply(this,arguments);const T=wpTheme(rid,o);(ROOM_WIN[rid]||[]).forEach((W,i)=>drawWin(g,rid,W,i,T))}}
 
 /* ---------- Admin: thử mùa, thời tiết, giờ, trạng thái mèo, thiết bị, vật phẩm (chỉ để test) ---------- */
 {const A0=openAdmin;openAdmin=function(){A0.apply(this,arguments);const mb=$('mbox');if(!mb||!$('axu'))return;const rb=mb.querySelector('button.bad'),row=rb&&rb.parentElement;

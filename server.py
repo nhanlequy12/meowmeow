@@ -119,7 +119,7 @@ RATE = Rate()
 
 class Judge:
     """Trọng tài tools/guard.js chạy nền bằng Node; tự khởi động lại khi mã game hoặc trọng tài đổi."""
-    FILES = ('js/data.js', 'js/wx-data.js', 'js/pw-data.js', 'js/med-data.js', 'js/garden-data.js', 'js/event-data.js', 'js/visit-data.js', 'js/story-data.js', 'js/price.js', 'js/game.js', 'js/event.js', 'js/roomup.js', 'tools/guard.js')
+    FILES = ('js/data.js', 'js/wx-data.js', 'js/pw-data.js', 'js/med-data.js', 'js/garden-data.js', 'js/event-data.js', 'js/visit-data.js', 'js/story-data.js', 'js/price.js', 'js/game.js', 'js/event.js', 'js/roomup.js', 'js/wallpaper.js', 'tools/guard.js')
 
     def __init__(self):
         self.node = shutil.which('node')
@@ -641,7 +641,23 @@ def fr_home(p):
                      'sex': 'f' if c.get('sex') == 'f' else 'm', 'name': clean_name(c.get('name'))[:20], 'room': str(c.get('room') or '')[:20],
                      'born': fr_int(c.get('born')), 'away': 1 if c.get('uid') in away else 0})
     return {'id': p['id'], 'name': p['name'], 'lv': fr_int(sv.get('level'), 1), 'rooms': rooms, 'items': items, 'cats': cats,
-            'online': now() - p.get('last', 0) < ONLINE}
+            'online': now() - p.get('last', 0) < ONLINE, 'wp': fr_wp(sv, rooms)}
+
+
+WP_ID = re.compile(r'^[a-z][a-z0-9_]{0,23}$')
+
+
+def fr_wp(sv, rooms):
+    """Mẫu tường, sàn đang dùng của từng phòng (js/wallpaper.js): chỉ id mẫu, game tự bỏ id không hợp lệ."""
+    out = {}
+    for r in rooms:
+        st = (sv.get('rooms') or {}).get(r)
+        wp = st.get('wp') if isinstance(st, dict) else None
+        if isinstance(wp, dict):
+            o = {k: wp[k] for k in ('w', 'f') if isinstance(wp.get(k), str) and WP_ID.match(wp[k])}
+            if o:
+                out[r] = o
+    return out
 
 
 def fr_cmd(p, typ, amt, text):

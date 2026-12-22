@@ -51,6 +51,7 @@ const HB_KEY={
   generator:{g:'pw',h:'Điện dự phòng ở tầng hầm',k:['Từ **cấp 14**, chỉ đặt ở **Tầng hầm**.','Tự bật khi mất điện; nhớ **sạc bằng xu** trước.','Máy mini không đủ cho cả 15 phút.']},
   shop:{g:'home',h:'Phòng và nội thất',k:['**17 phòng**, phòng sau chứa nhiều mèo hơn.','Độ vui từ nội thất **tối đa +35** mỗi phòng.','Mỗi loại đồ chỉ tính hiệu ứng **một lần**.']},
   edit:{g:'home',h:'Kéo thả đồ',k:['Bấm **✏️ Sắp xếp đồ** ở tab Phòng.','Chạm một món để **xoay, cất vào Kho đồ, xóa** (hoàn 25%).','Trụ cào giảm khả năng **sofa bị cào**.']},
+  wp:{g:'home',h:'Trang trí phòng theo ý',k:['Từ **cấp 6**, Cửa hàng › **Tường và sàn**: mua kiểu tường, kiểu sàn của phòng khác hoặc mẫu màu mới.','Mua **một lần**, dùng cho mọi phòng; kiểu gốc của mỗi phòng luôn miễn phí.','Bấm **Xem thử trong phòng** để xem trước khi mua.']},
   roomup:{g:'home',h:'Thêm chỗ, mạnh hơn',k:['Từ **cấp 10**, mỗi phòng nâng được **3 cấp phòng**.','Mỗi cấp phòng **+1 chỗ** và tăng lợi ích của phòng.','Nâng trọn một phòng tốn khoảng **1,4 lần** giá phòng.']},
   garden:{g:'home',h:'Trồng rau, nuôi cá',k:['Từ **cấp 4**, chỉ đặt ở phòng ngoài trời hoặc Nhà kính.','**Nhớ tưới**: đất khô lâu thì cây chết.','Nấu rau thành **suất ăn miễn phí**.']},
   photo:{g:'fun',h:'Sổ sticker',k:['Từ **cấp 2**, nút 📷 góc trên phải khung phòng.','Chụp đúng khoảnh khắc: **sticker +20 xu**, đủ trang **+1 vé**.','Ảnh chỉ ở máy này: **tải về** để giữ lâu.']},

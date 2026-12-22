@@ -15,8 +15,8 @@
 const fs=require('fs'),path=require('path'),readline=require('readline');
 const ROOT=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
-const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/roomup.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
-  '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,STORY:typeof STORY!="undefined"?STORY:[],visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,DAY,rupPrice,RUP};';
+const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/roomup.js','js/wallpaper.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
+  '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,STORY:typeof STORY!="undefined"?STORY:[],visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,DAY,rupPrice,RUP,wpPrice,wpValid,wpRoomOk,WP_KN};';
 // mã game in gì ra console cũng không được lẫn vào stdout: server.py ghép câu trả lời theo thứ tự dòng
 console.log=console.info=console.warn=(...a)=>console.error(...a);
 (0,eval)(src);
@@ -44,6 +44,7 @@ function value(sv){
   const sup=(id,q)=>{const s=G.SUP[id];if(s&&q>0)v+=s.price*q};               // vật phẩm sinh tồn trong túi đồ và đang mang theo trong chuyến đi
   Object.entries(sv.inv||{}).forEach(([id,q])=>sup(id,+q||0));
   sv.trips.forEach(p=>{if(p&&p.kit)Object.entries(p.kit).forEach(([id,q])=>sup(id,+q||0))});
+  for(const k in sv.wpOwn||{})for(const id in sv.wpOwn[k])v+=G.wpPrice(k,id); // mẫu tường, sàn đã mua (js/wallpaper.js)
   Object.entries(sv.fdinv||{}).forEach(([id,q])=>{const f=G.FOOD[id];if(f&&q>0)v+=f.price*q/8}); // kho thức ăn (js/meal.js): giá niêm yết cho 8 suất
   return v;
 }
@@ -74,6 +75,13 @@ function bad(sv){
   for(const i of sv.items){if(!i||!own(FURN,i.fid)||iid.has(i.iid))return 'Nội thất không hợp lệ';iid.add(i.iid)}
   for(const r in sv.rooms)if(!own(ROOM,r))return 'Phòng không có trong game';
   if(sv.rup!=null&&(typeof sv.rup!=='object'||Object.entries(sv.rup).some(([r,n])=>!own(ROOM,r)||!int(n,0,G.RUP.max))))return 'Cấp phòng không hợp lệ';
+  // tường và sàn (js/wallpaper.js): mẫu đã mua phải có thật; phòng chỉ dùng kiểu gốc của chính nó hoặc mẫu đã mua
+  if(sv.wpOwn!=null){const W=sv.wpOwn;if(typeof W!=='object'||Array.isArray(W))return 'Mẫu tường, sàn không hợp lệ';
+    for(const k in W){const o=W[k];if(!own(G.WP_KN,k)||!o||typeof o!=='object'||Array.isArray(o)||Object.entries(o).some(([id,x])=>x!==1||!G.wpValid(k,id)))return 'Mẫu tường, sàn không hợp lệ'}}
+  for(const r in sv.rooms){const st=sv.rooms[r],wp=st&&typeof st==='object'?st.wp:null;if(wp==null)continue;
+    if(typeof wp!=='object'||Array.isArray(wp)||!G.wpRoomOk(r))return 'Mẫu tường, sàn không hợp lệ';
+    for(const k in wp){const id=wp[k];if(!own(G.WP_KN,k)||!G.wpValid(k,id))return 'Mẫu tường, sàn không hợp lệ';
+      if(id!==r&&!(sv.wpOwn&&sv.wpOwn[k]&&sv.wpOwn[k][id]===1))return 'Phòng dùng mẫu tường, sàn chưa mua'}}
   if(sv.fdinv!=null&&(typeof sv.fdinv!=='object'||Object.entries(sv.fdinv).some(([id,q])=>!own(G.FOOD,id)||!int(q,0,1e5))))return 'Kho thức ăn không hợp lệ';
   if(sv.inv!=null&&(typeof sv.inv!=='object'||Object.entries(sv.inv).some(([id,q])=>!own(G.SUP,id)||!int(q,0,1e5))))return 'Túi đồ không hợp lệ';
   for(const p of sv.trips){if(p&&p.kit!=null&&(typeof p.kit!=='object'||Object.entries(p.kit).some(([id,q])=>!own(G.SUP,id)||!int(q,0,1e5))))return 'Vật phẩm mang theo viễn chinh không hợp lệ'}
