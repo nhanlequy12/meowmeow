@@ -35,11 +35,12 @@ const accHideTxt=(c,sl)=>accHidden(look(accBase(c)),sl)?'<div class="u-sub acc-h
 
 /* ---------- trong phòng ---------- */
 {const D0=drawEnt;drawEnt=function(e,p){
-  const c=p&&entCat(e);if(!c||!c.acc)return D0.apply(this,arguments);
+  const c=p&&entCat(e);if(!c)return D0.apply(this,arguments);
+  if(accHooked()){ // lk đã có hậu tố (tuổi, phụ kiện): thêm bí danh cho ngoại hình dùng riêng trong phòng (Faker Ahri…)
+    const k0=lk(c),b=accBase(c);if(k0!==b&&RKEY[b]&&!RKEY[k0]){RKEY[k0]=RKEY[b]+k0.slice(b.length);if(LOOKFX[b])LOOKFX[k0]=LOOKFX[b]}return D0.apply(this,arguments)}
+  if(!c.acc)return D0.apply(this,arguments);
   const sfx=accSfx(c);if(!sfx)return D0.apply(this,arguments);
   const k0=lk(c);
-  if(accHooked()){ // lk đã có hậu tố: thêm bí danh cho ngoại hình dùng riêng trong phòng (Faker Ahri…)
-    const b=accBase(c);if(RKEY[b]&&!RKEY[k0]){RKEY[k0]=RKEY[b]+sfx;if(LOOKFX[b])LOOKFX[k0]=LOOKFX[b]}return D0.apply(this,arguments)}
   if(p.look&&String(p.look).includes('~@'))return D0.apply(this,arguments);
   if(!p.look&&!(e.fm&&e.fm.key)&&RKEY[k0]){const o=RKEY[k0];RKEY[k0]=o+sfx;try{return D0.apply(this,arguments)}finally{RKEY[k0]=o}}
   const o=p.look;p.look=(p.look||(e.fm&&e.fm.key)||k0)+sfx;try{return D0.apply(this,arguments)}finally{p.look=o}}}

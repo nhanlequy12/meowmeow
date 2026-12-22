@@ -154,7 +154,7 @@ function newCat(sp,star,coatId){
 const coatOf=c=>{const sp=SP[c.sp];return sp.coats?(ALLCOAT[c.coat]||COATS[sp.coats[0]]):null};
 const isRare=c=>!!RARE[c.coat];
 const lk0=c=>SP[c.sp].coats?c.sp+'~'+(c.coat||SP[c.sp].coats[0]):c.sp;
-const lk=c=>lk0(c)+(typeof accSfx==='function'?accSfx(c):'');   // hậu tố phụ kiện đang đeo (js/acc.js); lk0 là khóa ngoại hình gốc
+const lk=c=>lk0(c)+(typeof ageSfx==='function'?ageSfx(c):'')+(typeof accSfx==='function'?accSfx(c):'');   // hậu tố tuổi (js/cats/age_key.js) và phụ kiện đang đeo (js/acc.js); lk0 là khóa ngoại hình gốc
 function markSeen(c){
   S.seen[c.sp]=1;S.seenCoat=S.seenCoat||{};S.seenRare=S.seenRare||{};
   if(!SP[c.sp].coats)return;
