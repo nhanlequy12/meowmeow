@@ -1,0 +1,20 @@
+/* Sổ kỷ vật viễn chinh (js/loot-ui.js): Sưu tập › Kỷ vật */
+.lt-sum{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin:var(--sp-2) 0}
+.lt-sec{border:2px solid var(--c-line);border-radius:12px;background:var(--c-surface);padding:var(--sp-3);margin-top:var(--sp-3)}
+.lt-sec.is-done{border-color:var(--c-ok,#6fb486)}
+.lt-hd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
+.lt-hd>b{font-size:var(--fs-16)}
+.lt-bar{flex:1 1 140px;min-width:120px;max-width:280px}
+.lt-rw{margin:var(--sp-1) 0 var(--sp-2);display:flex;align-items:center;gap:var(--sp-1)}
+.lt-grid{--tp-min:132px}
+.lt-c{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);padding:var(--sp-2);text-align:center;min-width:0}
+.lt-c>b{font-size:var(--fs-14);line-height:1.3}
+.lt-c.is-off>b{color:var(--c-lock)}
+.lt-im{min-height:40px;display:flex;align-items:center;justify-content:center}
+.lt-sil img{filter:brightness(0);opacity:.3}
+.lt-r2{color:#3f7fc0}
+.lt-r3{color:#9a5fc8}
+html[data-theme=dark] .lt-r2{color:#8ec1f0}
+html[data-theme=dark] .lt-r3{color:#cfa6f2}
+html[data-theme=dark] .lt-sil img{filter:brightness(0) invert(1);opacity:.25}
+.lt-c:focus-visible{outline:3px solid var(--c-ink);outline-offset:2px}

@@ -3,8 +3,8 @@
    Dùng đúng mã game (data.js, price.js, game.js, event.js...) để dựng bản lưu. Thoát mã 1 nếu có phần hỏng. */
 const fs=require('fs'),path=require('path'),cp=require('child_process');const R=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
-(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/garden.js','js/orders.js','js/bond.js','js/train.js','js/wallpaper.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
-  `\n;globalThis.T={get S(){return S},TRAITS,STORY,fresh,newCat,SP,evSetDate,evSync,evShop,evBuy,evSt,ordSync,ordGive,ORD_IT,setNotify:f=>{notify=f},BOND,trnOpts,trnStart,trnCost,trnTick,wpBuy,wpUse,wpPrice};`);
+(0,eval)(['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/garden.js','js/orders.js','js/bond.js','js/train.js','js/wallpaper.js','js/loot.js'].map(f=>fs.readFileSync(path.join(R,f),'utf8')).join('\n;\n')+
+  `\n;globalThis.T={get S(){return S},TRAITS,STORY,fresh,newCat,SP,evSetDate,evSync,evShop,evBuy,evSt,ordSync,ordGive,ORD_IT,setNotify:f=>{notify=f},BOND,trnOpts,trnStart,trnCost,trnTick,wpBuy,wpUse,wpPrice,LOOT_SET,LOOT_RW,lootReward,FURN};`);
 let fail=0;const ok=(name,cond,info)=>{console.log((cond?'ĐẠT ':'HỎNG')+'  '+name+(info!=null?'  ('+info+')':''));if(!cond)fail++};
 T.setNotify(()=>{});
 const J=o=>JSON.parse(JSON.stringify(o));
@@ -156,4 +156,22 @@ for(const lv of [6,18]){const S=reset(lv);S.story={ch:20};S.gd={inv:{grass:9,car
  const e1=J(n);e1.rooms.kitchen={bowlAt:0,wp:{w:'kitchen'}};e1.coins-=2000;const e=q(Object.assign(base(old,e1),{budget:{c:5000,x:5000}}));ok('Kiểu gốc của chính phòng: không cần mua',e.ok===1,JSON.stringify(e).slice(0,120));
  const f1=J(n);f1.wpOwn.w.zzz=1;const f=q(base(old,f1));ok('Mẫu id lạ: bị từ chối',f.ok===0,f.why);}
 
+
+// 11. sổ kỷ vật viễn chinh (js/loot.js): không lùi, không nhặt quá nhanh, món trang trí chỉ có khi đã đủ bộ
+{const S=reset(6);S.loot={lt_cap:2,lt_sock:1};const old=J(S);
+ const n1=J(S);n1.loot.lt_bikebell=1;const a=q(base(old,n1));ok('Nhặt thêm một kỷ vật: nhận',a.ok===1,JSON.stringify(a).slice(0,120));
+ const n2=J(S);n2.loot.lt_cap=1;const b=q(base(old,n2));ok('Số lần nhặt bị lùi: bị từ chối',b.ok===0,b.why);
+ const n3=J(S);delete n3.loot;const c=q(base(old,n3));ok('Xóa cả sổ kỷ vật: bị từ chối',c.ok===0,c.why);
+ const n4=J(S);n4.loot.lt_pearl=500;const d=q(base(old,n4));ok('Tự cộng 500 lần nhặt trong 60 giây: bị từ chối',d.ok===0,d.why);
+ const n5=J(S);n5.loot.zzz=1;const e=q(base(old,n5));ok('Kỷ vật id lạ: bị từ chối',e.ok===0,e.why);
+ // đủ bộ Quanh xóm bằng game thật: cờ quà và món trang trí vào Kho đồ
+ S.loot.lt_bikebell=1;const g0=T.lootReward('alley');const n6=J(S);const f=q(base(old,n6));
+ ok('Đủ bộ Quanh xóm: nhận cờ quà và '+T.FURN.ldchime.n,g0==='ldchime'&&f.ok===1,JSON.stringify(f).slice(0,120));
+ const n7=J(n6);n7.items.push({iid:n7.nid++,fid:'ldchime',room:null,x:0,y:0});const g=q(base(n6,n7));ok('Thêm chiếc thứ hai cùng món trang trí: bị từ chối',g.ok===0,g.why);
+ const n8=J(old);n8.items.push({iid:n8.nid++,fid:'ldtrain',room:null,x:0,y:0});const h=q(base(old,n8));ok('Món trang trí của bộ chưa đủ: bị từ chối',h.ok===0,h.why);
+ const n9=J(old);n9.lootRw={park:1};const i=q(base(old,n9));ok('Cờ quà đủ bộ khi chưa đủ bộ: bị từ chối',i.ok===0,i.why);
+ const n10=J(n6);delete n10.lootRw;const k=q(base(n6,n10));ok('Xóa cờ quà đủ bộ để nhận lại: bị từ chối',k.ok===0,k.why);
+ // Sân sau dùng chung món trang trí với Quanh xóm: đủ bộ cả hai thì có hai chiếc
+ const S2=J(n6);['lt_bangleaf','lt_pebble','lt_chestnut'].forEach(id=>S2.loot[id]=1);S2.lootRw.yard=1;S2.items.push({iid:S2.nid++,fid:'ldchime',room:null,x:0,y:0});
+ const m=q(Object.assign(base(n6,S2),{dt:600}));ok('Đủ bộ Sân sau (dùng chung món): chiếc thứ hai được nhận',m.ok===1,JSON.stringify(m).slice(0,120));}
 console.log(fail?'\n'+fail+' phần HỎNG':'\nTất cả đều đạt');process.exit(fail?1:0);

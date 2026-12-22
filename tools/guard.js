@@ -15,8 +15,8 @@
 const fs=require('fs'),path=require('path'),readline=require('readline');
 const ROOT=path.join(__dirname,'..');
 globalThis.localStorage={getItem(){return null},setItem(){},removeItem(){}};
-const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/roomup.js','js/bond.js','js/train.js','js/wallpaper.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
-  '\n;globalThis.G={nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,STORY:typeof STORY!="undefined"?STORY:[],visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,DAY,rupPrice,EVENTS,RUP,trnOk,trnCost,TRN,wpPrice,wpValid,wpRoomOk,WP_KN};';
+const src=['js/data.js','js/wx-data.js','js/pw-data.js','js/med-data.js','js/garden-data.js','js/event-data.js','js/visit-data.js','js/story-data.js','js/price.js','js/game.js','js/event.js','js/roomup.js','js/bond.js','js/train.js','js/wallpaper.js','js/loot.js'].filter(f=>f!=='js/visit-data.js'||fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
+  '\n;globalThis.G={LOOT_BY:typeof LOOT_BY!="undefined"?LOOT_BY:{},LOOT_SET:typeof LOOT_SET!="undefined"?LOOT_SET:{},LOOT_RW:typeof LOOT_RW!="undefined"?LOOT_RW:{},nicePrice,getS:()=>S,setS:v=>{S=v},gachaCore,prng,releaseGift,SP,FURN,ROOM,STAR,TRAITS,ALLCOAT,RARE,GACHA_COST,TICKET_COST,MAX_LV,PITY,SUP,FOOD,STORY:typeof STORY!="undefined"?STORY:[],visGen:typeof visGen=="function"?visGen:null,visParse:typeof visParse=="function"?visParse:null,visDay:typeof visDay=="function"?visDay:null,visSlot:typeof visSlot=="function"?visSlot:null,VIS:typeof VIS!="undefined"?VIS:null,evParse,evShop,DAY,rupPrice,EVENTS,RUP,trnOk,trnCost,TRN,wpPrice,wpValid,wpRoomOk,WP_KN};';
 // mã game in gì ra console cũng không được lẫn vào stdout: server.py ghép câu trả lời theo thứ tự dòng
 console.log=console.info=console.warn=(...a)=>console.error(...a);
 (0,eval)(src);
@@ -89,6 +89,9 @@ function bad(sv){
   if(sv.inv!=null&&(typeof sv.inv!=='object'||Object.entries(sv.inv).some(([id,q])=>!own(G.SUP,id)||!int(q,0,1e5))))return 'Túi đồ không hợp lệ';
   for(const p of sv.trips){if(p&&p.kit!=null&&(typeof p.kit!=='object'||Object.entries(p.kit).some(([id,q])=>!own(G.SUP,id)||!int(q,0,1e5))))return 'Vật phẩm mang theo viễn chinh không hợp lệ'}
   // tiền sự kiện: phép kiểm cửa hàng sự kiện tin c, tot của bản lưu, nên chúng phải là số không âm (c âm = đổi đồ không mất tiền)
+  // sổ kỷ vật viễn chinh (js/loot.js): số lần nhặt từng món, cờ đã nhận quà đủ bộ
+  if(sv.loot!=null&&(typeof sv.loot!=='object'||Array.isArray(sv.loot)||Object.entries(sv.loot).some(([id,q])=>!own(G.LOOT_BY,id)||!int(q,0,1e6))))return 'Sổ kỷ vật không hợp lệ';
+  if(sv.lootRw!=null&&(typeof sv.lootRw!=='object'||Array.isArray(sv.lootRw)||Object.entries(sv.lootRw).some(([d,v])=>!own(G.LOOT_SET,d)||v!==1)))return 'Sổ kỷ vật không hợp lệ';
   const evi=sv.ev&&sv.ev.i;if(evi!=null&&(typeof evi!=='object'||Object.values(evi).some(x=>!x||typeof x!=='object'||!num(x.c,0,1e7)||!num(x.tot,0,1e7))))return 'Tiền sự kiện không hợp lệ';
   return '';
 }
@@ -228,10 +231,20 @@ function judge(o){
   }
   // kỷ vật cốt truyện: mỗi món tối đa 1 chiếc, chỉ được thêm khi chương tương ứng đã nhận
   if(ST.length){const oc=new Set(O.items.map(x=>x.fid)),nc={};
-    for(const it of N.items){const f=FURN[it.fid];if(!f||f.cat!=='story')continue;
+    for(const it of N.items){const f=FURN[it.fid];if(!f||f.cat!=='story'||f.lootOf)continue;
       if((nc[it.fid]=(nc[it.fid]||0)+1)>1)return {ok:0,why:'Trùng kỷ vật cốt truyện'};
       if(!oc.has(it.fid)){const ci=ST.findIndex(c=>c.fid===it.fid);if(ci<0||!ngot.has(ci))return {ok:0,why:'Kỷ vật cốt truyện chưa mở khóa'}}}
   }
+  // sổ kỷ vật viễn chinh (js/loot.js): số lần nhặt và cờ quà đủ bộ không được lùi; tổng số lần nhặt thêm tối đa 5 ô × một chuyến 3 phút;
+  // món trang trí đủ bộ (lootOf) chỉ có từ cờ quà của bộ đã đủ: số chiếc mỗi món không vượt số nơi đã nhận quà dùng món đó
+  {const ol=(O.loot&&typeof O.loot==='object')?O.loot:{},nl=(N.loot&&typeof N.loot==='object')?N.loot:{},orw=(O.lootRw&&typeof O.lootRw==='object')?O.lootRw:{},nrw=(N.lootRw&&typeof N.lootRw==='object')?N.lootRw:{};
+    let add=0;for(const id in ol)if((nl[id]|0)<(ol[id]|0))return {ok:0,why:'Sổ kỷ vật bị lùi'};
+    for(const id in nl)add+=Math.max(0,(nl[id]|0)-(ol[id]|0));
+    if(add>5*(1+Math.ceil(Math.max(0,o.dt||0)/180)))return {ok:0,why:'Nhặt kỷ vật quá nhanh'};
+    for(const d in orw)if(!nrw[d])return {ok:0,why:'Sổ kỷ vật bị lùi'};
+    for(const d in nrw)if(!orw[d]&&!(G.LOOT_SET[d]||[]).every(id=>(nl[id]|0)>0))return {ok:0,why:'Quà đủ bộ kỷ vật khi chưa đủ bộ'};
+    const cnt=sv=>{const m={};for(const it of sv.items){const f=FURN[it.fid];if(f&&f.lootOf)m[it.fid]=(m[it.fid]||0)+1}return m},oc=cnt(O),nc=cnt(N);
+    for(const fid in nc)if(nc[fid]>(oc[fid]||0)&&nc[fid]>Object.keys(nrw).filter(d=>G.LOOT_RW[d]===fid).length)return {ok:0,why:'Món trang trí đủ bộ chưa mở khóa'}}
   // cửa hàng sự kiện (js/event.js, S.ev.i[khóa].b): món đổi bằng tiền sự kiện làm V tăng mà tiền sự kiện không nằm trong V.
   // Tính món mới đổi so với O, mỗi món tối đa lim của đợt, chỉ khi đợt đã bắt đầu, chưa quá 14 ngày sau khi hết và O chưa quy đổi (cv); số đã đổi không được lùi
   const oi=(O.ev&&O.ev.i)||{},ni=(N.ev&&N.ev.i)||{},tn=o.now||Date.now();let evv=0;const accGot={};

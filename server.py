@@ -119,7 +119,7 @@ RATE = Rate()
 
 class Judge:
     """Trọng tài tools/guard.js chạy nền bằng Node; tự khởi động lại khi mã game hoặc trọng tài đổi."""
-    FILES = ('js/data.js', 'js/wx-data.js', 'js/pw-data.js', 'js/med-data.js', 'js/garden-data.js', 'js/event-data.js', 'js/visit-data.js', 'js/story-data.js', 'js/price.js', 'js/game.js', 'js/event.js', 'js/roomup.js', 'js/bond.js', 'js/train.js', 'js/wallpaper.js', 'tools/guard.js')
+    FILES = ('js/data.js', 'js/wx-data.js', 'js/pw-data.js', 'js/med-data.js', 'js/garden-data.js', 'js/event-data.js', 'js/visit-data.js', 'js/story-data.js', 'js/price.js', 'js/game.js', 'js/event.js', 'js/roomup.js', 'js/bond.js', 'js/train.js', 'js/wallpaper.js', 'js/loot.js', 'tools/guard.js')
 
     def __init__(self):
         self.node = shutil.which('node')
